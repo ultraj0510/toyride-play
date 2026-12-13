@@ -3536,6 +3536,7 @@ function makeQuiz(key,id){
     const score=w=>Number(w.endsWith(word.slice(-1)))+Number(w.startsWith(word[0]));
     pool.sort((a,b)=>score(b)-score(a))
    }
+   q.hint=tr('はじめの おとを きこう。'+word[0],'听听开头的音。'+word[0]);
    choice(word,pool.slice(0,3),String,4)
   }else if(key==='K3'||key==='K5'||key==='K1'&&age===5){
    const candidates=age===6?list.filter(([w])=>w.length>=3):list;
@@ -3546,20 +3547,25 @@ function makeQuiz(key,id){
     initials.add(sound);others.push(age===3?w[0]:w)
    }
    if(age===3)word=word[0];
-   q.art=emoji+' '+word[0];q.prompt=say(word[0]+' で はじまるのは どれ？');
+   q.place=emoji;q.art=emoji+' '+word[0];q.prompt=tr(word[0]+' で はじまるのは どれ？','哪个以「'+word[0]+'」开头？');
+   q.hint=tr('さいしょの もじを みくらべよう','比一比开头的假名');
    choice(word,others)
   }else{
-   if(word.length>3)word=pick(['きっぷ','えき']);
+   if(word.length>3){word=pick(['きっぷ','えき']);emoji=word==='きっぷ'?'🎫':'🚉'}
    if(age>=5)word=word==='なりた'?'ナリタ':'ハネダ';
    const i=pick([...word].map((_,j)=>j).filter(j=>age>4||!/[ぁぃぅぇぉっゃゅょゎァィゥェォッャュョヮー]/.test(word[j])));
    const letter=word[i];
-   q.art=emoji+' '+word.slice(0,i)+'＿'+word.slice(i+1);
+   // 题面和线索共用同一个空位，站名牌也不能补出原词。
+   const masked=[...word];masked[i]='＿';
+   q.place=emoji;q.art=emoji+' '+masked.join('');
+   q.hint=emoji+' '+masked.join(' ・ ');
+   q.hintVoice=tr(masked.join('、').replace('＿',reading(letter)==='ん'?'むー':'んー'),'看看空格前后的假名');
    q.title=tr('ぬけた もじは どれ？','少了哪个假名？');
    q.prompt=say(word+'。'+q.title);
    const pool=/[ァ-ヶ]/.test(letter)?'ニナハダタリネテカト':'あえりたねかまの';
    choice(letter,[...pool])
   }
-  q.word=word;q.hint=q.art.includes('＿')?tr('ゆっくり よもう。'+[...word].join('、'),'慢慢读。'+word):tr('はじめの おとを きこう。'+word[0],'听听开头的音。'+word[0]);q.won=tr('よめたね！','读对了！')
+  q.word=word;q.won=tr('よめたね！','读对了！')
  }else if(key[0]==='C'){
   const shapes=['●','■','▲'],colors=['#d73b37','#1875be','#f7a311'];
   const token=i=>'<i class="token" style="color:'+colors[i%3]+'">'+shapes[Math.floor(i/3)]+'</i>';
@@ -3652,7 +3658,7 @@ function startQuiz(q){
  readQuestion(q)
 }
 function readQuestion(q){
- if(!q.memory){speak(q.prompt);return}
+ if(!q.memory){speak(q.stage&&q.hintVoice?q.hintVoice:q.prompt);return}
  // 有朗读时以最后一个站名读完为准。没有语音或回调时，按站数给足观察时间。
  $('.quizArt').innerHTML=q.art;q.covered=false;
  const version=q.reading=(q.reading||0)+1;
@@ -3680,12 +3686,12 @@ function helpQuiz(q){
   speak(tr('ここだよ！','在这里！'))
  }else if(!q.stage){
   q.stage=1;q.helpAt=t+age*.8;
-  speak(q.memory?q.title:q.prompt)
+  speak(q.memory||q.hintVoice?q.title:q.prompt)
  }else{
   q.helped=true;q.stage=2;q.helpAt=reveal;
   if(q.help)showExample(q);
   $('.quizPlace').textContent=q.hint;
-  speak(q.hint)
+  speak(q.hintVoice||q.hint)
  }
 }
 function advanceQuiz(q,i){
