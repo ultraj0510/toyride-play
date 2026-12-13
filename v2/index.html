@@ -195,6 +195,7 @@ summary{line-height:64px;color:#056698;cursor:pointer;touch-action:pan-y}
 .railDo button,.railExtra button,.railExit,#skipView{min-height:84px;min-width:84px;font-size:25px;padding:8px 24px;gap:12px;border:4px solid white}
 .railDo button{white-space:nowrap;background:#ffee91;box-shadow:0 7px #dfa035}
 .railExtra{bottom:22px;right:20px;display:flex;gap:10px}.circlewide{min-height:80px;min-width:145px;font-size:22px;padding:12px}.railExit{top:120px;left:14px;padding:0}
+.railDo button[aria-disabled="true"],.railBoard[aria-disabled="true"]{opacity:.52;animation:none}
 .railDo .suggest{animation:railHint 1.35s ease-in-out infinite}
 @keyframes railHint{50%{transform:translateY(-9px);box-shadow:0 8px 0 #ffa834,0 0 0 10px #fff691aa}}
 #changeTrack{position:absolute;inset:0;display:grid;place-content:center;text-align:center;background:#fef7da;color:#153856;z-index:3;pointer-events:none;font-size:clamp(28px,5vw,60px);font-weight:bold}
@@ -306,7 +307,8 @@ summary{line-height:64px;color:#056698;cursor:pointer;touch-action:pan-y}
 #extraQuiz{position:absolute;right:14px;bottom:calc(var(--bottom) + 106px);min-width:84px;min-height:84px;z-index:6;background:#fff3ab;font-size:23px;border:4px solid white}
 @media(max-width:680px){#extraQuiz{bottom:calc(var(--bottom) + 196px)}}
 .answers button.wiggle{animation:wrong .35s ease}
-@keyframes wrong{25%,75%{margin-left:-5px;outline:5px solid #ffb449}50%{margin-left:5px;outline:5px solid #ffb449}}
+.answers button.wiggle,.inputs button.wiggle{outline:5px solid #ff9a32;outline-offset:2px}
+@keyframes wrong{25%,75%{margin-left:-5px}50%{margin-left:5px}}
 #quiz[data-key=O3] .quizArt{gap:4px;align-items:flex-start}
 #quiz[data-key=O3] .quizArt span{flex:1;min-width:0}
 #quiz[data-key=O3] small{display:block;font-size:clamp(14px,2vw,19px);overflow-wrap:anywhere}
@@ -2984,7 +2986,14 @@ function animateTown(dt){
   w.obj.position.set(w.x+q*cos(w.angle)+w.side*2.61*sin(w.angle),.11+jump(w),w.z-q*sin(w.angle)+w.side*2.61*cos(w.angle));
   w.obj.rotation.y=w.angle+(cos(t)>0?1:-1)*PI/2
  }
+ const boarding=network==='road'&&stopSign.visible&&(ride.approach||ride.action==='board'||ride.animation==='board');
+ const c=boarding&&cos(ride.yaw),s=boarding&&sin(ride.yaw);
  for(let w of walkers.concat(crosswalkers)){
+  // 上客镜头能看到站牌两端和对面人行道。只略过站点附近的路人，行走模拟照常。
+  if(boarding){
+   const dx=w.obj.position.x-ride.x,dz=w.obj.position.z-ride.z;
+   w.obj.visible=Math.abs(dx*c-dz*s)>B*U*.6||Math.abs(dx*s+dz*c-ride.side*ride.curb)>B*U/2
+  }else w.obj.visible=true
   w.arm.rotation.z=now()<w.until?2+.43*sin(lifeTime*13):.17;
   for(let i=0;i<2;i++)w.stride[i].rotation.x=.57*sin(lifeTime*8+i*PI+w.phase)
  }
@@ -3172,7 +3181,7 @@ const readPlace=['うえのどうぶつえん','おだいば','ようちえん',
 readPlace.push(...morePlaces.map(r=>r[2]));
 const readTime=['あさ','おひる','ゆうがた','よる'];
 // 旁白始终使用日语。选项、题面和字幕仍跟随界面语言。
-const passengers=['','ひとり','ふたり','さんにん'],fuelWords=['','ひとつ','ふたつ','みっつ'];
+const passengers=['','ひとり','ふたり','さんにん','よにん'],fuelWords=['','ひとつ','ふたつ','みっつ'];
 const stopCount=['','ひとつ！','ふたつ！','みっつ！','よっつ！','いつつ！','むっつ！','ななつ！','やっつ！','ここのつ！','とお！'];
 const stationReading=id=>stationNames[id]?.[0]||readPlace[stationPlaces[id]];
 const stopReading=(id,rail=false)=>rail?stationReading(stationId(id)):id===14?'おうちの しゃこ':readPlace[id];
@@ -3231,7 +3240,7 @@ function cancelSpeech(){
 function speak(text,test=false,finished){
  if((muted&&!test)||!voiceReady)return;
  cancelSpeech();
- const parts=speechParts(text),line=voice={parts};
+ const parts=speechParts(text),line=voice={parts,text};
  function end(){
   if(voice!==line)return;
   voice=null;duck(false);finished?.()
@@ -3244,7 +3253,7 @@ function speak(text,test=false,finished){
   current.then(buffer=>{
    if(voice!==line)return;
    const source=line.source=audio.createBufferSource();
-   source.buffer=buffer;source.connect(audio.destination);source.onended=next;
+   source.buffer=buffer;source.connect(audio.destination);source.onended=()=>{line.source=null;next()};
    duck(true);source.start()
   }).catch(end)
  }
@@ -3436,6 +3445,7 @@ for(const k of topics){
 }
 const enabledTopics=()=>topics.filter(k=>prefs.enabled[k]);
 const today=()=>new Date().toDateString();
+const trainHours=[5,7,8],extraHours=[2,3,9];
 function setAge(age){
  prefs.confirmed=age?today():null;prefs.skipDay=null;
  if(prefs.age!==age){
@@ -3477,6 +3487,11 @@ function ageInput(id){
  if(id!=='ageYes')speak(lines.birthday(age)+storyLine)
 }
 function startOuting(){
+ if(outing.kind==='rail'){
+  const previous=read('clockHour');
+  const i=(trainHours.indexOf(previous)+1)%trainHours.length;
+  outing.hour=trainHours[i];outing.extraHour=extraHours[i]
+ }
  outing.played=[];outing.patterns=new Set();outing.parity=Number(prefs.alternate);
  if(prefs.frequency==='few'&&!outing.skip&&!mat&&enabledTopics().length){
   prefs.alternate=!prefs.alternate;save('puzzles',prefs)
@@ -3512,6 +3527,13 @@ function startTask(key){
 function sayNext(text){
  if(voice)voice.parts.push(...speechParts(text));else speak(text)
 }
+function countAloud(words,n){
+ if(n===1)speak(words[n]);else sayNext(words[n]);
+ if(voice)voice.counting=true
+}
+function readingCount(){
+ return voice?.counting&&voice.source&&voice.source.context.state==='running'
+}
 function scheduled(){
  return !outing.skip&&!mat&&prefs.age&&(prefs.frequency!=='few'||slot%2===outing.parity)
 }
@@ -3527,6 +3549,8 @@ function atStop(stop,id,task){
   Number(outing.played.includes(k))*4+Number(prefs.recent.slice(-2).some(s=>s.startsWith(k+':')))*2;
  ids.sort((a,b)=>used(a)-used(b));
  for(const key of ids){
+  // 傍晚的发车钟占一个名额，加玩最多再读一次。
+  if(key==='N5'&&extra&&outing.extraClock)continue;
   const q=makeQuiz(key,id,!extra);
   q.signature=[key,id,q.identity||q.answers.join(','),q.prompt].join(':');
   if(key==='C2'&&outing.patterns.has(q.identity))continue;
@@ -3597,7 +3621,7 @@ function makeQuiz(key,id,assigned=false){
   q.hint=tr('いっしょに かぞえよう','一起数一数');
   numbers(n,max);q.identity=n;q.won=tr('ぴったり！','正好！')
  }else if(key==='N5'){
-  const h=assigned?5:pick([2,3,5,7,8,9]),half=assigned?age===6:quizInt(2)===0;
+  const h=assigned?outing.hour:outing.extraHour,half=assigned?age===6:quizInt(2)===0;
   if(assigned)q.place+=' 🚃 '+tr('しゅっぱつ','发车');
   q.prompt=tr((h===7?'しち':h===9?'く':numberWord(h))+'じ'+(half?'はん':'')+'は どれ？',h+'点'+(half?'半':'')+'是哪一个？');
   q.art=h+':'+(half?'30':'00');q.hint=tr('みじかい はりを みよう','先看短针');
@@ -3641,9 +3665,13 @@ function makeQuiz(key,id,assigned=false){
 }
 function startQuiz(q){
  quiz=q;q.index=0;q.stage=0;
- q.limit=[5,7,10,10,10][prefs.age-2];q.start=now();
+ q.limit=[5,7,10,10,10][prefs.age-2];q.start=now();q.end=q.start+q.limit;
  q.helpAt=q.start+Math.min(prefs.age,5);
  if(q.key==='C2')outing.patterns.add(q.identity);
+ if(q.key==='N5'){
+  if(q.extra)outing.extraClock=true;
+  save('clockHour',outing.hour)
+ }
  outing.played.push(q.key);
  prefs.recent=[...prefs.recent.slice(-3),q.signature];save('puzzles',prefs);
  const element=document.createElement('div');
@@ -3674,13 +3702,15 @@ function startQuiz(q){
  readQuestion(q)
 }
 function tryAgain(b){
- b.classList.remove('wiggle');void b.offsetWidth;b.classList.add('wiggle');
+ b.classList.add('wiggle');
+ document.addEventListener('pointerdown',()=>b.classList.remove('wiggle'),{once:true,capture:true});
  sound([[440,0,.18,'sine',.07],[494,.14,.23,'sine',.055]]);
  speak('もういちど みてみよう！')
 }
 function readQuestion(q){
- if(!q.memory){speak(q.stage&&q.hintVoice?q.hintVoice:q.prompt);return}
- if(q.covered){speak(q.title);return}
+ const text=q.covered?q.title:q.stage&&q.hintVoice?q.hintVoice:q.prompt;
+ if(voice?.text===text)return;
+ if(!q.memory||q.covered){speak(text);return}
  for(const b of q.buttons)b.disabled=true;
  const version=q.reading=(q.reading||0)+1;
  q.cover=q.start+Math.min(5.5,q.answers.length+1);
@@ -3734,21 +3764,21 @@ function endQuiz(skip=false){
 }
 function tickQuiz(t){
  const q=quiz;
- if(q.until){if(t>=Math.min(q.until,q.start+q.limit))endQuiz();return}
- if(t>=q.start+q.limit){endQuiz();return}
+ if(q.until){if(t>=Math.min(q.until,q.end))endQuiz();return}
  if(q.memory&&!q.covered){
   if(t<q.deadline&&(t<q.cover||q.waitVoice&&voice))return;
-  q.covered=true;q.helpAt=t+1;
+  q.covered=true;q.end=t+q.limit;q.helpAt=t+prefs.age;
   for(const b of q.buttons)b.disabled=false;
   $('.quizArt').textContent='？ '.repeat(q.answers.length)
  }
- if(t>=q.start+q.limit-1.6){
+ if(t>=q.end){endQuiz();return}
+ if(t>=q.end-1.6){
   if(!q.demo){
    q.demo=true;speak('いっしょに やってみよう');
    $('.question h2').textContent=tr('いっしょに やってみよう','一起来试试');
    for(const b of q.buttons)b.disabled=true
   }
-  const next=q.index+Math.floor((t-q.start-q.limit+1.6)*(q.answers.length-q.index)/1.6);
+  const next=q.index+Math.floor((t-q.end+1.6)*(q.answers.length-q.index)/1.6);
   q.buttons.forEach((b,i)=>b.classList.toggle('lit',q.cards[i].value===q.answers[next]))
  }else if(t>=q.helpAt)helpQuiz(q)
 }
@@ -3932,6 +3962,7 @@ function planSlot(){
   ui.innerHTML='<div class="tools left">'+button('cancel','↩','circle')+'</div><div class="tools">'+replay()+mute()+'</div>'+
    '<div id="routeBoards"><strong>'+tr('どこへ いこう？','去哪一站？')+'</strong><div>'+
    choices.map((c,i)=>button('option'+i,placeArt(c.place)+'<span>'+stationReading(stationId(c.place))+'</span><small>'+detail(c,i)+'</small>','railBoard')).join('')+'</div></div>';
+  waitForRelease();
   storyLine=lines.boards(jp.names);
   speak(storyLine);return
  }
@@ -3940,15 +3971,14 @@ function planSlot(){
    '<small>'+detail(c,i)+'</small>',slot===3&&!i?'planOption direct':'planOption')).join('')+'</div><div class="actions">'+button('cancel','↩','circle',tr('おしまい','退出'))+replay()+'</div>','chooser');
  speak(storyLine)
 }
-function choosePlan(i,auto=false){
+function choosePlan(i){
  if(mode!=='planning')return;
  const route=!!train;
  if(route){clearTrain();removePlayer()}
  trip=day[slot]=choices[i];leg=0;choices=[];
- if(auto)trip.platformTask=null;
  if(route&&!trip.platformTask){
   startTask('K2');
-  if(!auto)completed('K2')
+  completed('K2')
  }
  sound([[587,0,.17],[784,.13,.28]]);
  if(mat){
@@ -4267,7 +4297,7 @@ function pauseRide(action,t){
   if(transfer&&scheduled()&&!trip.asked){
    atStop('board',trip.end,'K4')
   }else if(count&&startTask('N1')){
-   ride.board={start:t,from:ride.seated,taps:[]};seats();
+   ride.board={next:t+10,from:ride.seated,taps:[]};seats();
    $('#board').innerHTML='🚪 '+tr('のる','上车')+' 1';
    speak('ひとりずつ のせよう！')
   }else atStop('board',trip.from)
@@ -4276,15 +4306,15 @@ function pauseRide(action,t){
 function countBoard(t,auto){
  const b=ride.board;
  if(!b||ride.action!=='board')return;
- if(auto){
-  speak('いっしょに やってみよう');
-  while(b.taps.length<ride.party)b.taps.push(t);
-  $('#bubbles').replaceChildren()
- }else{
-  b.taps.push(t);
-  if(b.taps.length===1)speak(passengers[1]);else sayNext(passengers[b.taps.length]);
-  sound([[520+b.taps.length*90,0,.14]]);
-  $('#bubbles span')?.remove()
+ if(b.demo&&!auto)return;
+ if(auto&&!b.demo){
+  b.demo=true;$('#board').disabled=true;speak('いっしょに やってみよう')
+ }
+ b.taps.push(t);b.next=t+(auto?.9:8);
+ $('#bubbles span')?.remove();
+ if(!auto){
+  countAloud(passengers,b.taps.length);
+  sound([[520+b.taps.length*90,0,.14]])
  }
  ride.seated=b.from+b.taps.length;
  ride.waveUntil=t+1.8;seats();
@@ -4333,7 +4363,7 @@ function waitForRiders(t){
  if(ride.animation==='work')ride.animate(Math.min(elapsed/1.55,1));
  if(ride.action){
   if(ride.board){
-   if(t-ride.board.start>=10)countBoard(t,true);
+   if(t>=ride.board.next&&!readingCount())countBoard(t,true);
    return
   }
   if(ride.action==='work'&&homePier()){
@@ -4343,7 +4373,7 @@ function waitForRiders(t){
   if(elapsed>=8){
    ride.since=t;$('.door').classList.add('suggest');speak(rideLine())
   }
- }else if(ride.animation&&elapsed>=1.64)finishStop(ride.animation)
+ }else if(ride.animation&&elapsed>=1.64&&!(ride.board&&readingCount()))finishStop(ride.animation)
 }
 function riderMotion(t){
  const {seated,party,action,animation,approach}=ride;
@@ -4721,7 +4751,7 @@ function beginActivity(t){
  a.prompt=prompt;
  const controls=$('.inputs');
  if(kind==='fuel'&&startTask('N4')){
-  a.count=0;
+  a.count=0;a.progress=0;a.next=t+10;
   $('.meter').insertAdjacentHTML('beforeend','<span id="fuelMarks"><i>1</i><i>2</i><i>3</i></span>');
   $('.meter').classList.add('counting')
  }
@@ -4760,16 +4790,19 @@ function tickActivity(t,dt){
  if(a.start===null){
   if(a.hold!=null)a.fuel=clamp(a.fuel+dt*.63,0,1);
   if(a.count!=null){
-   if(!a.demo&&t-a.since>=9&&a.fuel<1){
-    a.demo=true;speak('いっしょに やってみよう')
+   if(!a.demo&&a.fuel>a.progress){a.progress=a.fuel;a.next=t+8}
+   if(t>=a.next&&!readingCount()&&a.fuel<1){
+    if(!a.demo){
+     a.demo=true;$('#do0').disabled=true;speak('いっしょに やってみよう')
+    }
+    a.fuel=(a.count+1)/3;a.next=t+.9
    }
-   if(a.demo)a.fuel=Math.min(1,a.fuel+dt*1.3);
    const n=Math.floor(a.fuel*3);
    if(n>a.count){
     a.count=n;
     $('#fuelMarks').children[n-1].classList.add('full');
     if(!a.demo){
-     if(n===1)speak(fuelWords[n]);else sayNext(fuelWords[n]);
+     countAloud(fuelWords,n);
      if(n===3)completed('N4')
     }
    }
@@ -5249,8 +5282,9 @@ function hint(t){
 }
 $('main').addEventListener('pointerup',e=>{
  if(e.target!==canvas)return;
- if(mode!=='drive')return;
+ if(mode!=='drive'||voice?.counting)return;
  for(let group of [walkers,crosswalkers,pandas])for(let friend of group){
+  if(!friend.obj.visible)continue;
   const pos=friend.obj.position.clone();pos.y+=.84;pos.project(driveCam);
   if(Math.abs(pos.z)<1&&Math.hypot(e.clientX-(1+pos.x)*innerWidth/2,e.clientY-(1-pos.y)*innerHeight/2)<29){
    friend.untilJump=lifeTime+.65;unlock();speak(group===pandas?'パンダさん！':'やっほー！');return
@@ -5489,10 +5523,9 @@ function railInput(id){
  if(id==='railExit'){clearTrain();removePlayer();title();return}
  if(id==='front'){r.front=!r.front;r.cameraReady=false}
  if(id==='trainBell'){wave();tramBell()}
- if(id==='repeat')speak(r.words);
  if(id==='skipView'&&r.phase==='journey')r.age=9;
  if(id==='trainBoard'&&r.phase==='trainBoard'){
-  if(!r.moved)speak(passengers[1]);else sayNext(passengers[r.moved+1]);
+  r.boardUntil=now()+8;countAloud(passengers,r.moved+1);
   if(r.in===1){completed('N1');lightPlatform()}
   railState('boarding')
  }
@@ -5684,9 +5717,9 @@ function railState(phase){
   if(i||!trip.platformTask)atStop('station',placeOf(r.stations[i]));
   action='openTrain';label='◀ ▐▌ ▶ '+tr('ひらく','开门');
   words=lines.station(r.stations[i].id,i)
- } else if(phase==='trainBoard'){
+ } else if(phase==='trainBoard'||phase==='boarding'&&r.boardUntil){
   action='trainBoard';label='🚪 '+tr('のる','上车')+' '+(r.moved+1);
-  if(!r.moved){
+  if(!r.moved&&phase==='trainBoard'){
    r.boardUntil=now()+10;r.words='ひとりずつ のせよう！';speak(r.words)
   }
  } else if(phase==='ready'){
@@ -5700,8 +5733,10 @@ function railState(phase){
   const boarded=r.moved+Number(phase==='boarding');
   $('.railDots').innerHTML=Array.from({length:r.moved+r.in},(_,i)=>i<boarded?seatFace(i):'<i></i>').join('')
  }
- if(phase==='ready'&&trip.platformTask==='N5'&&!i)$('.railStatus span').textContent+=' 🕒 '+(prefs.age===6?'5:30':'5:00');
+ if(phase==='ready'&&trip.platformTask==='N5'&&!i)$('.railStatus span').textContent+=' 🕒 '+outing.hour+(prefs.age===6?':30':':00');
  $('.railDo').innerHTML=action?button(action,label):'';
+ if(phase==='ready')waitForRelease();
+ if(phase==='boarding'&&r.boardUntil)$('#trainBoard').setAttribute('aria-disabled','true');
  $('.railExtra').innerHTML=travel&&phase!=='journey'?(r.car===30?button('front','📷'):r.car===12?button('trainBell',icon('bell',38)):''):''
 }
 const turnTime=1.26;
@@ -5809,7 +5844,7 @@ function tickTrain(dt){
    railState(count?'trainBoard':r.out?'alighting':'boarding')
   }
  }else if(r.phase==='trainBoard'){
-  if(now()>=r.boardUntil){r.boardUntil=0;speak('いっしょに やってみよう');railState('boarding')}
+  if(now()>=r.boardUntil&&!readingCount()){r.boardUntil=0;speak('いっしょに やってみよう');railState('boarding')}
  }else if(r.phase==='boarding'||r.phase==='alighting'){
   if(t>=.67){
    if(r.phase==='boarding')r.in--;else r.out--;
@@ -5819,7 +5854,7 @@ function tickTrain(dt){
   }
  }else if(r.phase==='closing'){
   r.open=Math.max(0,1-t/.42);
-  if(t>=.42){
+  if(t>=.42&&!readingCount()){
    r.boardUntil=0;
    if(r.index===r.stations.length-1){
     if(!r.paid){r.paid=true;arrive()}return
@@ -5854,6 +5889,39 @@ function tickTrain(dt){
  trainPose(dt)
 }
 
+// 站牌和发车键共用停手时间。aria-disabled 保留触摸事件，以便连点时推迟启用。
+function waitForRelease(){
+ train.readyAt=now()+1;
+ for(const b of ui.querySelectorAll('.railBoard,#depart'))b.setAttribute('aria-disabled','true')
+}
+// 记住这串点按开始时的控件。界面更换后，原地连点不能操作新控件。
+// 逐人上车仍允许同一点连按，每次上车动画都会重建按钮。
+let tapRun;
+const tapAction=b=>b?.id==='trainBoard'?'openTrain':b?.id||b;
+function guardTap(e){
+ const b=e.target.closest('button');
+ if(!b||!tapRun)return;
+ if(!tapRun.blocked&&b.getAttribute('aria-disabled')!=='true'&&
+    (!tapRun.repeating||tapAction(b)===tapRun.action))return;
+ tapRun.blocked=true;
+ if(train&&e.type!=='pointerdown'&&b.matches('.railBoard,#depart'))waitForRelease();
+ e.stopPropagation()
+}
+document.addEventListener('pointerdown',e=>{
+ const x=e.clientX,y=e.clientY;
+ if(!tapRun||performance.now()-tapRun.last>=1000||Math.hypot(x-tapRun.x,y-tapRun.y)>28){
+  tapRun={x,y,action:tapAction(e.target.closest('button'))}
+ }else tapRun.repeating=true;
+ tapRun.blocked=false;
+ guardTap(e)
+},true);
+document.addEventListener('pointerup',e=>{
+ if(tapRun)tapRun.last=performance.now();
+ guardTap(e)
+},true);
+document.addEventListener('pointercancel',()=>{tapRun=null},true);
+// WebKit 可能把站牌间隙的 pointerup 改派为相邻站牌的 click。
+document.addEventListener('click',e=>{if(e.detail)guardTap(e)},true);
 const playButtons=new Set(['bell','wave','horn','board','drop','work','siren']);
 ui.addEventListener('pointerup',e=>{
  let b=e.target.closest('button');
@@ -5863,6 +5931,7 @@ ui.addEventListener('pointerup',e=>{
 ui.addEventListener('click',e=>{
  let b=e.target.closest('button');if(!b)return;
  if(e.detail&&playButtons.has(b.id))return;
+ if(b.getAttribute('aria-disabled')==='true')return;
  unlock();let id=b.id;railInput(id);
  if(id==='spot'){
   const v=(train||ride).visitor;
@@ -5894,8 +5963,11 @@ ui.addEventListener('click',e=>{
  if(id==='keep')planSlot();
  if(id==='option0'||id==='option1')choosePlan(Number(id.slice(-1)));
  if(id==='matDone'&&mode==='mission')arrive();
- if(id==='repeat'&&ride?.board&&mode==='drive')speak('ひとりずつ のせよう！');
- else if(id==='repeat'&&mode!=='rail')speak(mode!=='drive'?storyLine:waiting?directionWords():ride.action?rideLine():nextStopLine());
+ if(id==='repeat'){
+  const text=mode==='rail'?train.words:mode!=='drive'?storyLine:ride.board?'ひとりずつ のせよう！':
+   waiting?directionWords():ride.action?rideLine():nextStopLine();
+  if(!voice?.counting&&!voice?.text.endsWith(text))speak(text)
+ }
  if(id==='board'||id==='drop'||id==='work')takeRiders(id);
  if(id==='bell')doorBell();
  if(id==='wave'){ride.waveUntil=now()+2.9;wave();sound([[670,0,.19],[840,.12,.21],[990,.24,.28]])}
@@ -5924,8 +5996,13 @@ function frame(){
   requestAnimationFrame(frame);return
  }
  if(mode==='matStamp'&&t-arrivedAt>2.4)advanceDay();
+ if(train?.readyAt&&t>=train.readyAt){
+  train.readyAt=0;
+  for(const b of ui.querySelectorAll('.railBoard,#depart'))b.removeAttribute('aria-disabled')
+ }
  if(mode==='planning'&&train&&t-train.selectAt>=10){
-  choosePlan(0,true);speak('いっしょに やってみよう');sayNext(train.words)
+  train.selectAt=Infinity;
+  if(voice?.text!==storyLine)speak(storyLine)
  }
  if(mode==='rail'||train&&mode==='matStamp'){
   sampleSpeed(t);tint(t);if(mode==='rail')tickTrain(dt);
