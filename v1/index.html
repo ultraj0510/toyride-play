@@ -197,7 +197,6 @@ summary{line-height:64px;color:#056698;cursor:pointer;touch-action:pan-y}
 @media(max-width:680px){.middle{padding:8px}.sheet{max-width:100%}}
 .progress b.planned{background:#dbf6d6;outline:2px solid #81cd72}.planned img{width:40px;height:36px}
 .toyPic{display:flex;width:100%;min-width:0;align-items:center;justify-content:center}
-.toyPic.paired{gap:4px}.toyPic.paired img{width:48%;min-width:0}.toyPic .real{border-radius:16px;background:white;object-fit:contain;padding:3px}
 .storySheet{width:min(790px,95vw)}
 .storybook .scenery{position:relative;isolation:isolate;border-radius:26px;overflow:hidden;background:linear-gradient(#73cdff,#e0f9ff 72%,var(--story) 72%);margin-bottom:19px}
 .scenery:before,.scenery:after{content:"";position:absolute;background:white;width:18%;height:11%;left:6%;top:20%;border-radius:55px;box-shadow:24px -12px 0 -1px white;z-index:-1;opacity:.83}
@@ -220,11 +219,6 @@ summary{line-height:64px;color:#056698;cursor:pointer;touch-action:pan-y}
 .pictureDay .sticker{position:absolute;right:-5px;top:-10px;transform:rotate(13deg);width:41px;height:41px}
 .parent .daySettings{background:#e0f2ff;border-radius:19px;padding:3px 10px;margin:9px 0}
 .parent .daySettings select{background:white}
-#album{padding-bottom:9px}#album select{width:100%}
-#album p{padding:9px 0;text-align:center}#toyPreview img{height:143px;max-width:245px}
-.photoActions{display:flex;gap:9px;justify-content:center}.photoActions button{background:#d9f3ff;font-size:17px;padding:0 14px;min-height:66px}
-#eraseToy{background:#ffe0d7;color:#ad3820}#eraseToy[hidden]{display:none}
-.photoActions button:disabled{opacity:.42}
 .decor{position:absolute;inset:0;pointer-events:none;overflow:hidden}
 .decor b{position:absolute;top:calc(var(--top) + 93px);left:var(--gap);font-size:34px;border-radius:50%;padding:7px;line-height:1.2;background:#fffdf1e6;border:3px solid var(--story)}
 .decor i{position:absolute;top:-5%;height:23px;width:3px;background:#dcf7ffad;border-radius:8px;animation:drops 1.32s linear infinite}
@@ -234,8 +228,8 @@ summary{line-height:64px;color:#056698;cursor:pointer;touch-action:pan-y}
  .planOption .toyPic img{height:16vh}.planOption .where img{height:11vh}
  .pictureDay{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 8px}.pictureDay .sticker{width:32px;height:32px;top:-6px;right:-2px}
  .pictureDay img{height:min(8.6vh,76px)}.pictureDay .destinations img{height:min(7vh,61px)}
- .choice .toyPic{width:48%}.choice .toyPic img{width:100%}.choice .toyPic.paired img{width:49%}
- .photoActions button{padding:0 9px;font-size:14px}.decor b{font-size:25px}
+ .choice .toyPic{width:48%}.choice .toyPic img{width:100%}
+ .decor b{font-size:25px}
 }
 @media(max-height:550px){
  .scenery img{height:29vh}.storybook p,.premise{font-size:16px;margin:7px auto}.either{margin:10px auto 14px}
@@ -2389,97 +2383,16 @@ let hintDelay=[1,3,5].includes(read('delay'))?read('delay'):3;
 let duo=false,bonus=0,ride,soloStops=read('soloStops')!==false;
 const savedTickets=read('tickets');
 let ticketCount=Number.isSafeInteger(savedTickets)&&savedTickets>=0?savedTickets:0;
-// Only the resized JPEG enters this origin's local database. The original stays in the file picker.
-const photos=new Map();
-let photoDB,photoReady=false;
-function photoTransaction(mode,operation){
- return new Promise((resolve,reject)=>{
-  try{
-   const tx=photoDB.transaction('toys',mode),req=operation(tx.objectStore('toys'));
-   tx.oncomplete=()=>{try{resolve(req.result)}catch(e){reject(e)}};
-   tx.onabort=tx.onerror=()=>reject()
-  }catch(e){reject(e)}
- })
-}
-function cacheToy(id,blob){
- const prior=photos.get(id);
- if(blob)photos.set(id,{url:URL.createObjectURL(blob),bytes:blob.size});else photos.delete(id);
- if(prior)URL.revokeObjectURL(prior.url)
-}
-async function loadToys(){
- try{
-  photoDB=await new Promise((resolve,reject)=>{
-   const req=indexedDB.open('toyride.photos',1);
-   req.onupgradeneeded=()=>{try{req.result.createObjectStore('toys',{keyPath:'id'})}catch(e){reject(e)}};
-   req.onsuccess=()=>resolve(req.result);req.onerror=req.onblocked=()=>reject()
-  });
-  photoDB.onversionchange=()=>{try{photoDB.close()}catch{}photoDB=null;updateAlbum()};
-  const rows=await photoTransaction('readonly',s=>s.getAll());
-  for(const {id,jpeg} of rows)if(Number.isInteger(id)&&cars[id]&&jpeg instanceof ArrayBuffer)cacheToy(id,new Blob([jpeg],{type:'image/jpeg'}));
-  for(const pair of ui.querySelectorAll('[data-toy]'))pair.outerHTML=toyPicture(Number(pair.dataset.toy))
- }catch{photoDB=null}
- photoReady=true;updateAlbum()
-}
+// 老版本的相册只清理一次。受限浏览环境下先继续游戏，下次启动再试。
+try{
+ if(read('photosRemoved')!==true&&window.indexedDB){
+  const cleanup=indexedDB.deleteDatabase('toyride.photos');
+  cleanup.onsuccess=()=>save('photosRemoved',true);
+  cleanup.onerror=e=>e.preventDefault()
+ }
+}catch{}
 function toyPicture(id){
- const photo=photos.get(id);
- return '<span class="toyPic'+(photo?' paired':'')+'" data-toy="'+id+'">'+picture(id)+(photo?'<img alt="" class="real" src="'+photo.url+'">':'')+'</span>'
-}
-async function resizeToy(file){
- const url=URL.createObjectURL(file);
- try{
-  const img=new Image();
-  await new Promise((resolve,reject)=>{img.onload=resolve;img.onerror=reject;img.src=url});
-  const c=document.createElement('canvas'),scale=Math.min(1,512/Math.max(img.naturalWidth,img.naturalHeight));
-  c.width=Math.max(1,Math.round(img.naturalWidth*scale));c.height=Math.max(1,Math.round(img.naturalHeight*scale));
-  const ctx=c.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,c.width,c.height);ctx.drawImage(img,0,0,c.width,c.height);
-  return await new Promise((resolve,reject)=>c.toBlob(b=>b?resolve(b):reject(),'image/jpeg',.84))
- }finally{URL.revokeObjectURL(url)}
-}
-function updateAlbum(msg=''){
- if(!$('#toyId'))return;
- const id=Number($('#toyId').value),ready=photoReady&&!!photoDB;
- $('#toyPreview').innerHTML=toyPicture(id);
- const bytes=Array.from(photos.values()).reduce((n,p)=>n+p.bytes,0);
- $('#toyUsage').textContent=msg||(!photoReady?tr('読み込み中…','读取中…'):!ready?tr('このブラウザでは写真を保存できません。写真なしで遊べます。','浏览器无法保存照片，仍然可以直接玩。'):
-  tr('保存済み ','已保存 ')+photos.size+tr(' 枚',' 张')+' · '+Math.ceil(bytes/1024)+' KB');
- for(const b of ui.querySelectorAll('#album button'))b.disabled=!ready;
- $('#eraseToy').hidden=!photos.has(id);$('#eraseToy').textContent=tr('削除','删除');$('#eraseToy').dataset.confirm=''
-}
-function albumMarkup(){
- return '<details id="album"><summary>'+tr('うちのくるま','我的车')+'</summary><p>'+tr('写真はこのブラウザにだけ保存します。サイトデータを消すと写真も消えます。','照片只保存在本浏览器。清除网站数据会同时删除照片。')+'</p>'+
-  '<select id="toyId" aria-label="'+tr('乗り物','交通工具')+'">'+cars.map((c,i)=>'<option value="'+i+'">'+c[lang]+'</option>').join('')+'</select><div id="toyPreview"></div><p id="toyUsage" role="status"></p><div class="photoActions">'+
-  button('takeToy',tr('撮影','拍照'))+button('pickToy',tr('写真を選ぶ','选照片'))+button('eraseToy','')+'</div>'+
-  '<input id="toyCamera" type="file" accept="image/*" capture="environment" hidden><input id="toyFile" type="file" accept="image/*" hidden></details>'
-}
-function bindAlbum(){
- const select=$('#toyId'),album=$('#album');
- async function change(file){
-  const id=Number(select.value);
-  select.disabled=true;
-  for(const b of album.querySelectorAll('button'))b.disabled=true;
-  let message='';
-  try{
-   const blob=file?await resizeToy(file):null;
-   // WebKit can reject Blob writes in a private browsing session.
-   const jpeg=blob?await blob.arrayBuffer():null;
-   await photoTransaction('readwrite',s=>jpeg?s.put({id,jpeg}):s.delete(id));
-   cacheToy(id,blob)
-  }catch{message=tr('写真を変更できませんでした。','无法更改照片。')}
-  select.disabled=false;updateAlbum(message)
- }
- select.onchange=()=>updateAlbum();
- album.ontoggle=()=>{if(album.open)updateAlbum()};
- for(const [buttonId,inputId] of [['takeToy','toyCamera'],['pickToy','toyFile']]){
-  const input=$('#'+inputId);
-  $('#'+buttonId).onclick=()=>input.click();
-  input.onchange=()=>{const file=input.files[0];input.value='';if(file)change(file)}
- }
- $('#eraseToy').onclick=e=>{
-  const b=e.currentTarget;
-  if(b.dataset.confirm)change(null);
-  else{b.dataset.confirm='yes';b.textContent=tr('削除する？','确认删除？')}
- };
- updateAlbum()
+ return '<span class="toyPic">'+picture(id)+'</span>'
 }
 // Stories refer to vehicle and place IDs, never to map coordinates.
 const option=(car,place,cargo)=>({car,place,cargo});
@@ -2599,8 +2512,8 @@ function parentSettings(){
  mode='parent';let plan=(preset||newPlan()).map(v=>({...v}));
  let enabled=planner,key=storyKey,onMat=mat,manual=!!preset;
  function list(){
-  ui.innerHTML=sheet('<h1>'+tr('きょうの予定','今天的安排')+'</h1><p>'+icon('star',30)+tr(' シール ',' 贴纸 ')+(stickers+ticketCount)+'</p>'+storyPreferences(enabled,key,onMat)+albumMarkup()+preferences()+(enabled?'':plan.slice(0,daySize).map(({car,place,task},i)=>'<label>'+timeName(i)+'<select aria-label="'+timeName(i)+tr('の車','车辆')+'" data-car="'+i+'">'+cars.map((v,k)=>'<option value="'+k+'" '+(k===car?'selected':plan.slice(0,daySize).some(t=>t.car===k)?'disabled':'')+'>'+v[lang]+'</option>').join('')+'</select><select aria-label="'+timeName(i)+tr('の行き先','目的地')+'" data-place="'+i+'">'+cars[car][2].map(k=>'<option value="'+k+'" '+(!task&&k===place?'selected':'')+'>'+itinerary({car,place:k})+'</option>').join('')+deliveryIds.filter(id=>trips[id].car===car).map(id=>'<option value="'+id+'" '+(id===task?'selected':'')+'>'+itinerary(assignment(id))+'</option>').join('')+'</select></label>').join(''))+'<div class="actions">'+button('cancel',icon('close',26),'circle',tr('閉じる','关闭'))+(enabled?'':button('random',tr('おまかせ','随机安排')))+button('save',tr('決定','保存'),'primary')+'</div>','parent');
-  bindAlbum();fillVoices();
+  ui.innerHTML=sheet('<h1>'+tr('きょうの予定','今天的安排')+'</h1><p>'+icon('star',30)+tr(' シール ',' 贴纸 ')+(stickers+ticketCount)+'</p>'+storyPreferences(enabled,key,onMat)+preferences()+(enabled?'':plan.slice(0,daySize).map(({car,place,task},i)=>'<label>'+timeName(i)+'<select aria-label="'+timeName(i)+tr('の車','车辆')+'" data-car="'+i+'">'+cars.map((v,k)=>'<option value="'+k+'" '+(k===car?'selected':plan.slice(0,daySize).some(t=>t.car===k)?'disabled':'')+'>'+v[lang]+'</option>').join('')+'</select><select aria-label="'+timeName(i)+tr('の行き先','目的地')+'" data-place="'+i+'">'+cars[car][2].map(k=>'<option value="'+k+'" '+(!task&&k===place?'selected':'')+'>'+itinerary({car,place:k})+'</option>').join('')+deliveryIds.filter(id=>trips[id].car===car).map(id=>'<option value="'+id+'" '+(id===task?'selected':'')+'>'+itinerary(assignment(id))+'</option>').join('')+'</select></label>').join(''))+'<div class="actions">'+button('cancel',icon('close',26),'circle',tr('閉じる','关闭'))+(enabled?'':button('random',tr('おまかせ','随机安排')))+button('save',tr('決定','保存'),'primary')+'</div>','parent');
+  fillVoices();
   $('#dayMode').onchange=e=>{enabled=e.target.value==='story';list()};
   if(enabled)$('#storyKey').onchange=e=>key=e.target.value;
   $('#matMode').onchange=e=>onMat=e.target.value==='mat';
@@ -3702,7 +3615,7 @@ function frame(){
  }
  requestAnimationFrame(frame)
 }
-title();frame();loadToys();window.__boot=1;$("#bootStatus").remove();
+title();frame();window.__boot=1;$("#bootStatus").remove();
 </script>
 </body>
 </html>

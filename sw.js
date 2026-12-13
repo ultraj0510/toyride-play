@@ -1,6 +1,6 @@
 const root = self.registration.scope;
 const prefix = 'toyride:' + root + ':';
-const cacheName = prefix + 'a3f24619e8a2a0acf6d4';
+const cacheName = prefix + '66b7da0df9255ce41f90';
 const urls = ["icon-167.png", "icon-180.png", "icon-192.png", "icon-512.png", "index.html", "manifest.webmanifest", "pages.js", "sw.js", "v1/index.html", "v2/index.html", "vendor/LICENSE", "vendor/three.module.js"].map(path => new URL(path, root).href);
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(cacheName).then(cache =>
