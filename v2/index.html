@@ -147,6 +147,7 @@ button.primary{min-height:80px}
  #seats{margin:0 0 4px}.cockpit .controls{bottom:10px}.cockpit .turns{bottom:10px}
 }
 #bootStatus{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);text-align:center;padding:24px;width:min(90vw,520px);background:#fffdf3;border-radius:34px;box-shadow:0 8px 0 #92cce0;font-size:21px;line-height:1.6}
+#ageEdit,#ageSkip,#skipQuiz,#listen{background:#d9f3ff;color:var(--ink);border-radius:24px}
 #bootStatus strong{font-size:56px}#bootStatus button{background:#ffdc44;padding:0 30px}#bootStatus button[hidden]{display:none}
 details{background:#eaf7ff;border-radius:24px;padding:0 16px;margin-bottom:12px}
 summary{line-height:64px;color:#056698;cursor:pointer;touch-action:pan-y}
@@ -167,7 +168,7 @@ summary{line-height:64px;color:#056698;cursor:pointer;touch-action:pan-y}
 #service strong{display:flex;align-items:center;gap:7px;font-size:20px;margin-bottom:8px;color:#8c4118}
 .inputs{display:flex;gap:12px}.inputs.park{display:grid;grid-template-columns:repeat(3,1fr)}
 .inputs button{height:clamp(80px,11vh,112px);min-width:clamp(80px,11vh,112px);border-radius:26px;font-size:clamp(22px,3.4vh,32px);padding:0 21px;background:#06ad86;color:white;box-shadow:0 6px 0 #00746a}
-.inputs b{font-size:39px}.inputs.park button,.inputs.bags button{color:var(--ink);background:white;font-size:39px;padding:0;box-shadow:0 5px 0 #91b2c1}
+.inputs button>svg{color:var(--ink)}.inputs.park button,.inputs.bags button{color:var(--ink);background:white;font-size:39px;padding:0;box-shadow:0 5px 0 #91b2c1}
 .inputs.busy,.inputs button:disabled{opacity:.53}
 .meter{background:#aac1cc;border-radius:12px;height:11px;margin-top:16px;overflow:hidden}.meter div{transform:scaleX(0);transform-origin:left;height:100%;background:#118bd2}.fuel+.meter{height:19px}.fuel+.meter div{background:#03a276}
 @media(max-width:620px){.flow.itinerary{gap:3px}.flow.itinerary svg{width:16px}.flow.itinerary img{height:85px}.flow.itinerary figure{font-size:13px}#service footer{padding:10px}.inputs{gap:9px}.inputs button{padding:0 12px;font-size:21px}}
@@ -186,11 +187,10 @@ summary{line-height:64px;color:#056698;cursor:pointer;touch-action:pan-y}
 }
 .go button{white-space:nowrap;flex-shrink:0}
 .railStatus,.railDo,.railExtra,#skipView,.railExit{position:absolute;z-index:4}
-.railStatus{left:14px;top:14px;border:4px solid white;border-radius:32px;background:#fffdf6;padding:11px 18px;box-shadow:0 5px #22558244;font-size:23px;max-width:56vw}
-.railDots{display:flex;gap:6px;justify-content:center;margin-top:7px}
+.railStatus{left:14px;top:14px;border:4px solid white;border-radius:20px;background:#fffdf6;padding:2px 8px 4px;box-shadow:0 5px #22558244;font-size:23px;max-width:56vw}
+.railDots{display:flex;justify-content:center;margin-top:3px;gap:5px;align-items:center}
 .railDots i{border-radius:18px;width:18px;height:18px;background:#cee0e8}
-.railDots svg{width:40px;height:40px;animation:seatIn .5s ease-out}
-.railDots .past{background:#18bf83}.railDots .here{background:#ffac05;box-shadow:0 0 0 3px #ffdc92}
+.railDots svg{width:22px;height:22px;animation:seatIn .5s ease-out}
 .railDo{left:50%;transform:translateX(-50%);bottom:max(25px,env(safe-area-inset-bottom))}
 .railDo button,.railExtra button,.railExit,#skipView{min-height:84px;min-width:84px;font-size:25px;padding:8px 24px;gap:12px;border:4px solid white}
 .railDo button{white-space:nowrap;background:#ffee91;box-shadow:0 7px #dfa035}
@@ -199,15 +199,15 @@ summary{line-height:64px;color:#056698;cursor:pointer;touch-action:pan-y}
 .railDo .suggest{animation:railHint 1.35s ease-in-out infinite}
 @keyframes railHint{50%{transform:translateY(-9px);box-shadow:0 8px 0 #ffa834,0 0 0 10px #fff691aa}}
 #changeTrack{position:absolute;inset:0;display:grid;place-content:center;text-align:center;background:#fef7da;color:#153856;z-index:3;pointer-events:none;font-size:clamp(28px,5vw,60px);font-weight:bold}
-#changeTrack b{font-size:2em}
+.railExtra button.circle,.railExit{padding:0;border-radius:50%}
 #journeyView{position:absolute;inset:0;overflow:hidden;background:#1c334a;z-index:2}
 #journeyView svg{width:100%;height:100%}#skipView{right:16px;bottom:18px}
 @media(max-width:680px){
-.railStatus{top:104px;left:50%;transform:translateX(-50%);max-width:96%;width:max-content;padding:8px 14px;font-size:18px}.railExit{left:6px;top:8px}.railDots i{height:13px;width:13px}.railDo button{font-size:20px;padding:6px 15px;gap:6px}.railExtra button{padding:6px}}
+.railStatus{top:104px;left:50%;transform:translateX(-50%);max-width:96%;width:max-content;font-size:18px}.railExit{left:6px;top:8px}.railDots i{height:13px;width:13px}.railDo button{font-size:20px;padding:6px 15px;gap:6px}.railExtra button{padding:6px}}
 
 .cockpit .turns{display:flex;gap:12px;justify-content:center}
 #spot{position:absolute;top:max(111px,calc(env(safe-area-inset-top) + 104px));left:50%;transform:translateX(-50%);min-width:94px;min-height:80px;border-radius:30px;background:#fff9da;box-shadow:0 6px #dda334;border:4px solid white;display:flex;align-items:center;gap:9px;font-size:22px;white-space:nowrap;padding:8px 19px;z-index:4}
-#spot b{font-size:38px}
+.status span svg{display:inline-block;width:18px;height:18px}
 @media(max-width:680px){#spot{top:110px;font-size:16px;padding:6px 12px}.railStatus~#spot{top:191px}}
 .door.suggest,.inputs .suggest{animation:railHint 1.35s ease-in-out infinite}
 .roadPin{position:absolute;transition:none;left:0;top:0;width:80px;height:80px;display:flex;align-items:center;justify-content:center;background:none;border:0;box-shadow:none;padding:0;pointer-events:auto}
@@ -278,10 +278,11 @@ summary{line-height:64px;color:#056698;cursor:pointer;touch-action:pan-y}
 @media(min-width:850px){.seaPins .roadPin span{width:170px;height:116px;flex-shrink:0}.seaPins .roadPin svg{width:46px;height:46px;flex-shrink:0}.seaPins .roadPin{width:170px;height:160px;margin:-38px 0 0 -45px}}
 .ageCards,.ageConfirm,.answers,.quizActions{display:flex;justify-content:center;align-items:center;gap:12px;flex-wrap:wrap}
 .ageCards,.ageConfirm{margin:24px auto}
+#ageEdit,#ageSkip,#skipQuiz,#skipView,#listen,.pad .door{flex-direction:column;gap:1px;line-height:1.1}
 .birthday button,.question button{min-width:80px;min-height:80px;font-size:20px;padding:8px 13px}
 .cakeCard{flex-direction:column;background:#d8f3ff;border:3px solid #99d8fc;border-radius:24px;gap:2px}
 .cakeCard:nth-child(even){background:#fff0c3;border-color:#ffc95d}
-.cakeCard b{font-size:44px;line-height:1.1}.cakeCard .cake{width:min(13vw,96px);height:min(13vw,88px);stroke:none}
+.cakeCard b{font-size:44px;line-height:1.1}.cakeCard .cake{width:min(13vw,96px);height:min(13vw,88px)}
 .ageConfirm .cakeCard{background:#ffdf56;border-color:#ffb129;width:50%}
 #quiz{position:fixed;inset:0;background:#14375b60;display:grid;place-items:center;z-index:15;pointer-events:auto}
 .question{width:min(94vw,570px);max-height:94vh;overflow:auto;touch-action:pan-y;background:#fffdf3;border:5px solid white;border-radius:36px;box-shadow:0 9px #a5c9dd,0 20px 42px #102e564d;padding:20px;text-align:center;animation:showQuestion .26s both}
@@ -297,7 +298,7 @@ summary{line-height:64px;color:#056698;cursor:pointer;touch-action:pan-y}
 .answers button:disabled:not(.lit):not(.picked){opacity:.38;box-shadow:none;cursor:default}
 .answers button.lit{border-color:#ff7a22;box-shadow:0 0 0 5px #ffd344}
 .answers button.picked{background:#c8f7d8;border-color:#5cc4a2;box-shadow:0 4px #59aa91;opacity:.68}
-.quizActions{gap:18px}.quizActions button{background:#e9edf4;color:#416585}
+.quizActions{gap:18px}.quizActions button{background:#d9f3ff;color:var(--ink)}
 .token{font-style:normal;line-height:1;font-size:54px;-webkit-text-stroke:1px #183c6044}
 .pattern{display:grid;grid-template-columns:repeat(3,1fr);align-items:center;gap:3px 12px}
 @media(max-width:600px){
@@ -320,9 +321,8 @@ summary{line-height:64px;color:#056698;cursor:pointer;touch-action:pan-y}
 .answers button.wiggle{animation:wrong .35s ease}
 .answers button.wiggle,.inputs button.wiggle{outline:5px solid #ff9a32;outline-offset:2px}
 @keyframes wrong{25%,75%{margin-left:-5px}50%{margin-left:5px}}
-#quiz[data-key=O3] .quizArt{gap:4px;align-items:flex-start}
+#quiz[data-key=O3] .quizArt{gap:4px;align-items:center}
 #quiz[data-key=O3] .quizArt span{flex:1;min-width:0}
-#quiz[data-key=O3] small{display:block;font-size:clamp(14px,2vw,19px);overflow-wrap:anywhere}
 .quizArt:empty{display:none}
 .question .answers.streets{display:block;position:relative;margin:10px auto 18px;width:clamp(270px,42vh,360px);max-width:100%;aspect-ratio:1;background:#b2dfaa;border-radius:20px;overflow:hidden}
 .streets svg{width:100%;height:100%;position:absolute;inset:0}
@@ -333,14 +333,14 @@ summary{line-height:64px;color:#056698;cursor:pointer;touch-action:pan-y}
 .quizStamp{animation:pop .26s both;display:flex;align-items:center;font-size:min(7vw,36px)}
 
 #board{padding:3px 8px;font-size:19px;min-width:106px}
+#seats.boarding+.pad #board{min-width:109px}
 #seats.boarding .newSeat{animation:seatIn .58s ease-out}
 @keyframes seatIn{35%{transform:scale(1.45);background:white;box-shadow:0 0 0 5px orange}}
 .achieved{display:block;line-height:1.12;font-size:22px}
 #routeBoards{position:absolute;left:50%;bottom:var(--bottom);transform:translateX(-50%);text-align:center;width:min(96%,740px)}
-#routeBoards strong,#crossLight{display:inline-block;border-radius:25px;background:#143b5d;color:white;font-size:22px;padding:8px 18px}
+#routeBoards>strong,#crossLight{display:inline-block;border-radius:25px;background:#143b5d;color:white;font-size:22px;padding:8px 18px}
 #routeBoards>div{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:12px 0}
-.railBoard{display:grid;grid-template-columns:auto 1fr;align-content:center;gap:4px 12px;padding:10px;min-height:114px;background:#fffef1;border:5px solid #fff;border-bottom:12px solid #06a587;box-shadow:0 6px #164971aa;font-size:24px;line-height:1.18}
-.railBoard:last-child{border-bottom-color:#3388d6}.railBoard b{grid-row:span 2;font-size:51px}.railBoard small{font-size:16px}
+.railBoard small{font-size:16px}
 .railStatus.lit{box-shadow:0 0 0 5px #ffda4f,0 0 25px #ffea61}
 #crossLight{position:absolute;bottom:calc(var(--bottom) + clamp(94px,12vh,126px) + 24px);left:50%;transform:translateX(-50%);white-space:nowrap}
 .stopLight .turn{filter:saturate(.55);border-color:#ff8878}.stopLight .reserved{outline:6px solid #ffd539}
@@ -351,8 +351,6 @@ summary{line-height:64px;color:#056698;cursor:pointer;touch-action:pan-y}
 #fuelMarks i:last-child{border:0}#fuelMarks .full{color:#fff584;background:#058564}
 @media(max-width:700px){
  #crossLight{bottom:calc(var(--bottom) + 242px);font-size:17px}
- .railBoard{grid-template-columns:1fr;align-content:center;font-size:20px;padding:6px;gap:4px}
- .railBoard b{grid-row:auto;font-size:41px}.railBoard small{font-size:14px}
 }
 .jobShelf{display:flex;justify-content:center;gap:16px;margin:24px 0 30px}
 .jobCard{width:47%;padding:10px 5px 16px;flex-direction:column;gap:10px;background:#dff5ff;border:4px solid #99dbfa;box-shadow:0 7px #5eafdb;font-size:clamp(17px,2.3vw,24px)}
@@ -442,6 +440,113 @@ summary{line-height:64px;color:#056698;cursor:pointer;touch-action:pan-y}
 .busCabin #seats i.requested:after{background:#fe3514;box-shadow:0 0 5px 3px #ff9c29}
 .busCabin #seats i.requested:before{content:"";position:absolute;top:6px;right:4px;width:6px;height:14px;border-radius:5px;background:#ffcf98;border:1px solid #7f4223;transform-origin:bottom;animation:pressBell .7s both;z-index:1}
 @keyframes pressBell{0%,100%{transform:rotate(75deg)}45%,65%{transform:rotate(12deg) translateY(-2px)}}
+/* 站名、线路带和站号在选站、报站和回顾中共用。 */
+.station{display:inline-flex;vertical-align:middle;flex-direction:column;align-items:stretch;justify-content:center;width:100%;min-width:0;max-width:100%;background:white;color:#153856;box-shadow:0 2px 0 #173b5f42;border:2px solid #254768;border-radius:10px;overflow:hidden;line-height:1.2;white-space:nowrap}
+.station em,.station i{font-style:normal}
+.stationHead,.neighbors{display:flex;align-items:center}
+.stationHead{justify-content:center;gap:8px;padding:10px 3px;font-size:28px}
+.stationHead strong,.railDots b{display:inline-flex;justify-content:center;align-items:center;background:var(--rail);color:white;border-radius:6px;font:bold 17px/1 Arial,sans-serif;width:42px;height:42px;flex:none;letter-spacing:-.5px}
+.longName .stationHead{font-size:19px;letter-spacing:-.5px}
+.band{background:var(--rail);height:13px;position:relative}
+.band:after{content:"";position:absolute;right:9%;width:15px;top:0;bottom:0;background:white;clip-path:polygon(0 0,50% 0,100% 50%,50% 100%,0 100%,50% 50%)}
+.neighbors{justify-content:space-between;font-size:13px;padding:5px 7px;color:#365775}
+.compact .stationHead,.stamps .stationHead{font-size:17px;gap:4px;padding:4px 3px}
+.compact strong,.stamps .stationHead strong{font-size:13px;width:30px;height:30px}
+.compact .band,.stamps .band{height:7px}
+.compact .band:after,.stamps .band:after{width:10px}
+.railBoard{min-height:114px;box-shadow:0 6px #164971aa;line-height:1.18;display:flex;flex-direction:column;justify-content:center;gap:2px;padding:4px 6px;background:#e0f2fd;border:3px solid white;border-radius:21px}
+.railBoard .stationHead{padding:6px 2px}
+.railBoard .neighbors{padding:3px 7px}
+.railBoard small:empty{display:none}
+.railBoard.homeward .stationHead{padding:1px 2px}
+.railBoard.homeward .band{height:9px}
+.railBoard small,.railPlan small{white-space:nowrap}
+.planOption .station{width:95%}
+.chooser .railPlan{gap:0}
+.railPlan div{margin-bottom:calc(1.35em + 9px)}
+.railPlan small{margin-top:9px}
+#changeTrack .station{width:min(86vw,640px);border-width:4px;border-radius:18px}
+#changeTrack .stationHead{font-size:clamp(22px,5vw,49px);padding:24px 6px}
+#changeTrack .longName .stationHead{font-size:clamp(17px,3.7vw,38px)}
+#changeTrack .neighbors{font-size:clamp(13px,1.8vw,21px)}
+.railHead{display:flex;align-items:center;justify-content:center;gap:5px;font-size:15px;white-space:nowrap}
+.railHead .station{width:auto;min-width:141px;flex:none}
+.railHead .stationHead{font-size:20px;flex-direction:row}
+.railHead .longName .stationHead{font-size:17px}
+.railDots b{width:35px;height:24px;font-size:13px;background:white;color:var(--rail);border:2px solid var(--rail)}
+.railDots b.past{color:white;background:var(--rail)}
+.railDots b.here{color:#153856;background:#ffdc72;border-color:#ed9c12;box-shadow:none}
+.stamps .station,.flow .station{width:100%}
+.stamps .stationHead,.flow .stationHead{font-size:15px}
+.stamps .longName .stationHead,.flow .longName .stationHead{flex-direction:column;gap:1px;font-size:13px;padding:2px 0;letter-spacing:-.8px}
+.stamps .longName strong,.flow .longName strong{width:27px;height:27px;font-size:12px}
+.stamps .station{margin:0}
+.stamps .railStamp{height:calc(min(10vh,84px) + 1.28em)}
+.flow .wideName .stationHead i,.stamps .wideName .stationHead i{transform:scaleX(.9)}
+#openTrain{width:9.84em}
+#trainBoard{width:6.55em;padding-left:12px;padding-right:12px}
+#depart{width:8.56em;padding-left:12px;padding-right:12px}
+#skipView{width:106px;padding:0;font-size:20px}
+#trainBell{width:94px}
+#save{width:80px;flex-direction:column;gap:2px;padding:0}
+.token svg{display:block}
+.cases svg{margin:.1em 0}
+#quiz[data-key=O3] .quizArt.four .stationHead{font-size:13px}
+#quiz[data-key=O3] .answers:not(.wide) .stationHead{font-size:13px;letter-spacing:-.9px}
+#quiz[data-key=O3] .answers:not(.wide) .longName i{transform:scaleX(.70)}
+#quiz[data-key=O3] .answers:not(.wide) .wideName i{transform:scaleX(.51)}
+#quiz[data-key=O3] .quizArt.four .wideName i{transform:scaleX(.8)}
+@media(min-width:681px){
+ #spot{min-height:81px}
+ #quiz[data-key=K4] .quizPlace{min-height:38px}
+ .railPlan.tall div{margin-bottom:calc(2.7em + 9px)}
+ .stamps .tall{height:calc(min(10vh,84px) + 2.56em)}
+ #quiz[data-key=O3] .quizArt{min-height:116px}
+}
+#quiz[data-key=O3] .stationHead{flex-direction:column;font-size:16px;gap:3px}
+#quiz[data-key=O3] .longName .stationHead{font-size:13px;letter-spacing:-.8px}
+#quiz[data-key=O3] .answers button{width:96px;padding:4px}
+#quiz[data-key=O3] .wide button{width:100%}
+@media(max-width:680px){
+ .stationHead{font-size:15px;gap:4px;padding:7px 2px}
+ .stationHead strong{font-size:13px;width:31px;height:31px}
+ .longName .stationHead{flex-direction:column;font-size:13px;padding:3px 0;gap:2px;letter-spacing:-.9px}
+ .longName strong{width:28px;height:28px;font-size:12px}
+ .station .neighbors{padding:3px 2px;letter-spacing:-.5px}
+ .railBoard .roomy,.planOption .roomy{display:none}
+ .planOption .station{width:100%}
+ .railPlan div{margin-bottom:calc(13px * 1.35 + 9px)}
+ .railBoard small{font-size:13px}
+ .railBoard.homeward{min-height:134px}
+ #seats.boarding+.pad #board{min-width:114px}
+ .inputs:not(.bags) button>svg{width:44px}
+ #spot>svg:first-child{width:43px}
+ .railBoard .stationHead,.planOption .stationHead{flex-direction:column;font-size:17px;gap:3px;padding:3px 0}
+ .railBoard .longName .stationHead,.planOption .longName .stationHead{font-size:16px}
+ .railBoard .wideName .stationHead,.planOption .wideName .stationHead{font-size:13px;letter-spacing:-1px}
+ .planOption .wideName .stationHead i,.railBoard .wideName .stationHead i{transform:scaleX(.94)}
+ .railHead .stationHead{flex-direction:row;font-size:17px;padding:3px 4px}
+ .railHead .longName .stationHead{font-size:14px}
+ .railDots{gap:3px}
+ .railDots b{width:32px;height:22px}
+ .railHead .stationHead strong{height:28px;width:28px;font-size:12px}
+ .railHead{font-size:13px}
+ #quiz[data-key=O3] .stationHead{font-size:13px;letter-spacing:-.65px;padding:4px 0}
+ .stamps .railStamp{height:calc(7vh + 1.28em)}
+ #openTrain{width:9.75em}
+ #trainBoard{width:6.6em}
+ #depart{width:8.45em}
+ #skipView{width:107px}
+ #trainBell{width:84px}
+ #quiz[data-key=O3] .quizArt .longName i{transform:scaleX(.88)}
+ #quiz[data-key=O3] .quizArt .wideName i{transform:scaleX(.65)}
+ #quiz[data-key=O3] .wide .wideName i{transform:scaleX(.92)}
+ #quiz[data-key=O3] .quizArt.four .stationHead{flex-direction:row;padding:3px 0}
+ #quiz[data-key=O3] .quizArt.four .wideName i{transform:scaleX(.77);margin:0 -16px}
+ #quiz[data-key=O3] .quizArt.four .band{height:5px}
+ .planOption small svg{vertical-align:top;height:1.3em}
+ #quiz[data-key=O3] .quizArt.four{display:grid;grid-template-columns:1fr 1fr;padding:0}
+}
 </style>
 <meta name="theme-color" content="#66d1ff">
 <meta name="apple-mobile-web-app-title" content="うんてんごっこ">
@@ -453,7 +558,7 @@ summary{line-height:64px;color:#056698;cursor:pointer;touch-action:pan-y}
 </head>
 <body>
 <main><div id="sky"></div><canvas id="world"></canvas><div id="ui"></div><div id="bits"></div></main>
-<aside id="bootStatus" role="status"><strong>🚙</strong><p></p><button hidden onclick="location.reload()"></button></aside>
+<aside id="bootStatus" role="status"><strong><svg width="66" height="66" viewBox="0 0 48 48" aria-hidden="true" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path fill="#79dcff" d="M4 21 11 8H37L44 21V36H4Z"/><path d="M5 21H43M11 29H14M34 29H37M10 37V41M38 37V41"/></svg></strong><p></p><button hidden onclick="location.reload()"><svg width="30" height="30" viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M11 14A17 17 0 1 1 8 32M11 4V15H22"/></svg><span></span></button></aside>
 <script>
 window.__boot=0;
 (function(){
@@ -464,7 +569,7 @@ window.__boot=0;
  function help(){
   if(window.__boot)return;
   msg.textContent=zh?'小镇没有加载成功。请检查网络。如果仍无法打开，请更新 iPadOS。':'まちを ひらけません。ネットにつないで、もういちど。うごかないときは iPadOS をアップデートしてください。';
-  btn.hidden=false;btn.textContent=zh?'重新加载':'もういちど';
+  btn.hidden=false;btn.querySelector('span').textContent=zh?'重新加载':'もういちど';
  }
  window.addEventListener('error',help,true);
  setTimeout(help,5000);
@@ -3677,30 +3782,64 @@ function picture(id,place=false){
 }
 const svg=(d,n=36,v='0 0 48 48',cls='')=>'<svg class="'+cls+'" width="'+n+'" height="'+n+'" viewBox="'+v+'" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">'+d+'</svg>';
 const starPath='<path fill="#ffbe14" stroke="#ed8916" stroke-width="2" d="M24 3 31 16 46 19 35 30 37 45 24 38 11 45 13 30 2 19 17 16Z"/>';
-function icon(key,n=34){
- let d={
+const iconArt={
+  yes:'<path d="M7 24 19 36 41 12"/>',
+  prev:'<path d="M30 9 15 24 30 39"/>',
+  more:'<path d="M18 9 33 24 18 39"/>',
+  play:'<path fill="currentColor" d="M13 7 39 24 13 41Z"/>',
+  case:'<rect x="6" y="13" width="36" height="28" rx="5" fill="#ffda68"/><path d="M18 13V7H30V13M15 14V40M33 14V40"/>',
+  fuel:'<rect x="6" y="6" width="23" height="35" rx="5" fill="#ffda68"/><path d="M4 42H31M29 22Q35 22 35 29V34A4 4 0 0 0 43 34V16L36 9M38 12V19H43"/><path d="M12 12H23V21H12Z" fill="white"/>',
+  clock:'<circle cx="24" cy="24" r="19" fill="white"/><path d="M24 11V24L34 29"/>',
+  train:'<rect x="8" y="4" width="32" height="34" rx="8" fill="#79dcff"/><path d="M9 12H39V24H9Z" fill="white"/><path d="M24 12V24M15 31H16M32 31H33M16 38 10 44M32 38 38 44"/>',
+  tag:'<path d="M5 7H24L44 27 27 44 5 22Z" fill="#ffda68"/><circle cx="15" cy="16" r="3" fill="white"/>',
+  dot:'<circle cx="24" cy="24" r="17" fill="#5295d3"/>',
+  map:'<path d="M4 12 17 6 31 12 44 6V36L31 42 17 36 4 42Z" fill="#b9ea89"/><path d="M17 6V36M31 12V42"/>',
+  signal:'<rect x="13" y="3" width="22" height="42" rx="8" fill="currentColor"/><g stroke="none"><circle cx="24" cy="12" r="4.5" fill="#ff6256"/><circle cx="24" cy="24" r="4.5" fill="#ffda68"/><circle cx="24" cy="36" r="4.5" fill="#30da98"/></g>',
+  red:'<circle cx="24" cy="24" r="17" fill="#ef4740"/>',
+  green:'<circle cx="24" cy="24" r="17" fill="#00b977"/>',
+  anchor:'<circle cx="24" cy="10" r="6" fill="white"/><path d="M24 16V42M14 22H34M5 29Q24 55 43 29M5 36V28H13M35 28H43V36"/>',
+  box:'<path d="M5 14 24 5 43 14V35L24 44 5 35Z" fill="#ffda68"/><path d="M5 14 24 23 43 14M24 23V44M15 10 33 19V26"/>',
+  fish:'<path d="M4 24Q16 4 34 19L44 13V35L34 29Q16 44 4 24Z" fill="#79dcff"/><path d="M14 22H15M24 16Q29 24 24 32"/>',
+  bucket:'<path d="M6 17H42L37 42H11Z" fill="#79dcff"/><path d="M11 17A13 13 0 0 1 37 17M17 25H31"/>',
+  swirl:'<path d="M41 36A20 20 0 1 0 13 39C29 50 45 28 32 17 20 8 9 25 20 30Q27 33 27 25"/>',
+  pack:'<rect x="8" y="11" width="32" height="32" rx="9" fill="#ff7469"/><path d="M18 11V5H30V11M9 20H39M16 43V30H32V43" fill="#ffda68"/>',
+  heart:'<path d="M24 42 8 26C-6 10 14-1 24 13 34-1 54 10 40 26Z" fill="#ff7469"/><path d="M17 24H31M24 17V31" stroke="white"/>',
+  water:'<path d="M24 4C21 12 9 22 9 30A15 15 0 0 0 39 30C39 22 27 12 24 4Z" fill="#79dcff"/><path d="M17 29Q17 35 23 36" stroke="white"/>',
+  hook:'<path d="M24 4V12M15 12H33L29 23H19Z" fill="#ffda68"/><path d="M24 23V28A8 8 0 1 1 16 36"/>',
+  bin:'<path d="M9 13H39L36 43H12Z" fill="#b9ea89"/><path d="M5 13H43M17 13V6H31V13M19 22V34M29 22V34"/>',
+  park:'<rect x="5" y="5" width="38" height="38" rx="5" fill="#5295d3"/><path d="M18 35V13H25A7 7 0 0 1 25 27H18" stroke="white"/>',
+  shine:'<path d="M20 6Q22 24 37 25Q22 27 20 44Q17 27 3 25Q17 23 20 6Z" fill="#ffda68"/><path d="M38 4V16M32 10H44"/>',
+  gull:'<path d="M4 12Q18 10 24 23Q30 10 44 12L30 28 24 37 18 28Z" fill="white"/>',
+  kite:'<path d="M5 13 27 4 42 17 24 34Z" fill="#ffda68"/><path d="M5 13 42 17M27 4 24 34Q24 45 10 43"/>',
+  balloon:'<path d="M18 34C-12-6 60-6 30 34Z" fill="#ff7469"/><path d="M20 33Q11 5 24 4Q37 5 28 33M18 34H30L28 43H20Z" fill="#ffda68"/>',
+  plane:'<path d="M20 19V10Q24-2 28 10V19L44 28V33L28 29V37L34 41V44L24 42 14 44V41L20 37V29L4 33V28Z" fill="white"/>',
+  bridge:'<path d="M4 34H44M12 41V8M36 41V8M4 22 12 11Q24 40 36 11L44 22M24 26V34"/>',
+  waves:'<path d="M4 16Q9 8 14 16T24 16 34 16 44 16M4 31Q9 23 14 31T24 31 34 31 44 31"/>',
   busLook:'<path fill="#fff" d="M4 14H14L18 8H30L34 14H44V40H4Z"/><circle cx="24" cy="26" r="9" fill="#79dcff"/><path d="M37 19H38"/>',
-  busOpen:'<path fill="#fff" stroke-width="3" d="M4 43V5H17V43ZM31 43V5H44V43Z"/><path fill="#5295d3" stroke="none" d="M7 9H14V21H7ZM34 9H41V21H34Z"/><path d="M19 32H4L9 27M4 32L9 37M29 32H44L39 27M44 32L39 37"/>',
+  busOpen:'<rect x="5" y="5" width="14" height="38" rx="4" fill="white"/><rect x="29" y="5" width="14" height="38" rx="4" fill="white"/><path d="M11 12H13V18H11ZM35 12H37V18H35Z" stroke="#5295d3"/><path d="M19 31H5L10 26M5 31L10 36M29 31H43L38 26M43 31L38 36"/>',
   busBoard:'<circle cx="16" cy="9" r="6" fill="#ffcca1" stroke-width="3"/><path d="M7 42 17 28 26 30V37M5 26 11 18 21 22 29 16" stroke-width="5"/><path d="M15 20 17 28" stroke="#e74d52" stroke-width="9"/><path d="M21 43H33V30H44V6"/>',
   busGo:'<path d="M3 17H10M1 25H8M5 33H10"/><rect x="14" y="11" width="31" height="25" rx="5" fill="#ffbd21" stroke-width="3"/><path d="M16 17H43V26H16Z" fill="#fff" stroke-width="2"/><path d="M25 17V26M34 17V26" stroke-width="2"/><circle cx="21" cy="37" r="4" fill="#fff"/><circle cx="38" cy="37" r="4" fill="#fff"/>',
   ticket:'<g transform="rotate(-15 24 24)"><path fill="#ffe48b" stroke-width="3" d="M3 10H45V19Q35 24 45 29V38H3V29Q13 24 3 19Z"/><path d="M33 13V35" stroke-dasharray="2 5" stroke-width="2"/><path fill="#f67845" stroke="none" d="M21 14 24 20 31 21 26 26 27 33 21 29 15 33 16 26 11 21 18 20Z"/></g>',
   bell:'<path d="M9 32Q14 28 14 19A10 10 0 0 1 34 19Q34 28 39 32Z" fill="#ffc533"/><path d="M19 38Q24 45 29 38M24 6V4M6 12 3 19M42 12 45 19" />',
-  wave:'<path stroke-width="3" fill="#ffda89" d="M10 26 6 15Q5 10 10 11L17 23 11 8Q11 3 16 5L23 20 20 5Q21 1 25 3L31 20 32 9Q34 6 37 10L37 29Q33 49 17 42Q12 40 5 30Q5 24 10 26Z"/><path stroke-width="3" d="M42 8Q46 14 45 20M6 39 11 44"/>',
+  wave:'<path fill="#ffda89" d="M10 26 6 15Q5 10 10 11L17 23 11 8Q11 3 16 5L23 20 20 5Q21 1 25 3L31 20 32 9Q34 6 37 10L37 29Q33 49 17 42Q12 40 5 30Q5 24 10 26Z"/><path d="M42 8Q46 14 45 20M6 39 11 44"/>',
   music:'<path d="M17 34V12L40 6V29M17 19L40 13"/><ellipse cx="11" cy="36" rx="7" ry="5" fill="currentColor"/><ellipse cx="34" cy="30" rx="7" ry="5" fill="currentColor"/>',
   siren:'<path d="M8 39H40L37 21Q36 11 24 11T11 21Z" fill="#ff5043"/><path d="M5 40H43M24 2V5M6 9L10 12M42 9L38 12M19 21L18 27" />',
+  back:'<path d="M20 10 8 22 20 34M9 22H28Q40 22 40 33"/>',
+  edit:'<path d="M7 41 9 31 32 8Q35 5 38 8L40 10Q43 13 40 16L17 39ZM28 12 36 20"/>',
+  skip:'<path d="M7 10 22 24 7 38ZM26 10 41 24 26 38Z"/>',
   repeat:'<path d="M11 14A17 17 0 1 1 8 32M11 4V15H22"/><path fill="currentColor" d="M21 18L31 24L21 30Z"/>',
   sound:'<path fill="currentColor" d="M5 18H13L24 9V39L13 30H5Z"/><path d="M31 16Q39 24 31 32M37 9Q50 24 37 39"/>',
   mute:'<path fill="currentColor" d="M5 18H13L24 9V39L13 30H5Z"/><path d="m32 18 12 12m0-12L32 30"/>',
   globe:'<circle cx="24" cy="24" r="19"/><ellipse cx="24" cy="24" rx="9" ry="19"/><path d="M5 24H43"/>',
-  gear:'<circle cx="24" cy="24" r="14" stroke-width="8"/>'+Array.from({length:8},(_,i)=>'<path stroke-width="7" transform="rotate('+i*45+' 24 24)" d="M24 5V10"/>').join(''),
-  arrow:'<path stroke="#1d82b5" stroke-width="7" d="M6 24H41M27 10 41 24 27 38"/>',
-  next:'<path stroke="#ed5a26" stroke-width="8" d="m9 10 13 14-13 14m18-28 13 14-13 14"/>',
+  gear:'<circle cx="24" cy="24" r="7"/><path d="M19 8 20 4H28L29 8 33 10 38 9 42 16 39 20V28L42 32 38 39 33 38 29 40 28 44H20L19 40 15 38 10 39 6 32 9 28V20L6 16 10 9 15 10Z"/>',
+  arrow:'<path d="M6 24H41M27 10 41 24 27 38"/>',
+  next:'<path d="m9 10 13 14-13 14m18-28 13 14-13 14"/>',
   star:starPath,
   horn:'<path stroke="#8c4220" fill="#fc5734" d="m13 19 27-11v30L13 27Z"/><circle fill="#f7372a" stroke="#8c4220" cx="11" cy="25" r="8"/><path d="M26 16V30" stroke="white"/>',
   close:'<path d="m10 10 28 28m0-28L10 38"/>',
   flag:'<path d="M11 42V6" stroke="#fff" stroke-width="8"/><path stroke="white" fill="#ff443d" d="M11 8Q20 3 28 8T44 8V29Q37 34 28 29T11 29Z"/><path d="M11 42V7" stroke="#234977" stroke-width="3"/><g transform="translate(18 10) scale(.4)">'+starPath+'</g>'
- }[key];return svg(d,n)
-}
+};
+function icon(key,n=34){return svg(iconArt[key],n)}
 function timeIcon(i,n=36){
  let rays=Array.from({length:8},(_,k)=>'<path transform="rotate('+k*45+' 24 24)" d="M24 3V7"/>').join('');
  return svg(i===3?'<path fill="#ffd247" stroke="#f5a421" stroke-width="2" d="M30 4A20 20 0 1 0 44 31Q17 35 30 4Z"/><g transform="translate(28 5) scale(.38)">'+starPath+'</g>':'<g stroke="'+(i===2?'#ff7624':'#ffad17')+'">'+rays+'<circle cx="24" cy="24" r="12" fill="'+(i===2?'#ff9142':'#ffda34')+'"/></g>'+(i===1?'':'<path fill="'+(i===2?'#fc7971':'#b0e5ff')+'" stroke="white" stroke-width="2" d="M2 35Q3 27 11 28Q18 19 26 30Q37 27 38 38H4Z"/>'),n)
@@ -4044,9 +4183,9 @@ function askAge(change=false){
  storyLine=lines.age(n);
  const cakeCard=i=>cake(i)+'<b>'+i+'</b>';
  ui.innerHTML=sheet('<h1>'+(n?n+tr('さい だよね？','岁，对吗？'):tr(storyLine,'几岁啦？'))+'</h1>'+
-  (n?'<div class="ageConfirm">'+button('ageYes',cakeCard(n)+'<span>✓ '+tr('うん','对')+'</span>','cakeCard')+button('ageEdit',tr('かえる','改年龄'))+'</div>':
+  (n?'<div class="ageConfirm">'+button('ageYes',cakeCard(n)+'<span>'+icon('yes',22)+' '+tr('うん','对')+'</span>','cakeCard')+button('ageEdit',icon('edit',28)+'<span>'+tr('かえる','改年龄')+'</span>')+'</div>':
    '<div class="ageCards">'+ages.map(i=>button('age'+i,cakeCard(i),'cakeCard')).join('')+'</div>')+
-  '<div class="actions">'+button('cancel','↩','circle',tr('もどる','返回'))+replay()+button('ageSkip',tr('とばす','跳过'))+'</div>','birthday');
+  '<div class="actions">'+button('cancel',icon('back'),'circle',tr('もどる','返回'))+replay()+button('ageSkip',icon('skip',26)+'<span>'+tr('とばす','跳过')+'</span>')+'</div>','birthday');
  speak(storyLine)
 }
 function ageInput(id){
@@ -4092,7 +4231,7 @@ function jobCards(){
  ui.innerHTML=sheet('<h1>'+tr('きょうの おしごと','今天做什么')+'</h1><div class="jobShelf'+(road?' roadJobs':'')+'">'+
   (work[kind]?card('job',work[kind]):'')+(road?card('tour',[31,'かんこうバス','观光巴士'])+
   button('linePick',routeBadge(),'',tr('ろせんを かえる','切换线路')):'')+card('free',free[kind])+'</div><div class="actions">'+
-  button('cancel','↩','circle',tr('もどる','返回'))+replay()+'</div>');
+  button('cancel',icon('back'),'circle',tr('もどる','返回'))+replay()+'</div>');
  speak(storyLine)
 }
 function routePreview(){
@@ -4126,7 +4265,7 @@ function puzzleIds(stop){
  if(stop==='pier'&&prefs.age>=5)return ['O2'];
  return []
 }
-const badges={N1:'👋',N2:'🧳',N4:'⛽',N5:'🕒',K2:'🚉',K4:'🏷️',C2:'🔵',O2:'🗺️',O3:'🚃',O4:'🚦',moor:'⚓',load:'📦',catch:'🐟',fill:'🪣'};
+const badges={N1:'wave',N2:'case',N4:'fuel',N5:'clock',K2:'train',K4:'tag',C2:'dot',O2:'map',O3:'train',O4:'signal',moor:'anchor',load:'box',catch:'fish',fill:'bucket'};
 function completed(key){
  if(!trip.marks)trip.marks=[];
  if(!trip.marks.includes(key))trip.marks.push(key)
@@ -4170,7 +4309,7 @@ function atStop(stop,id,task){
   if(extra&&prefs.recent.includes(q.signature))continue;
   if(extra){
    q.extra=true;
-   ui.insertAdjacentHTML('beforeend',button('extraQuiz',badges[key]+' ？','',tr('あそぶ','加玩')));
+   ui.insertAdjacentHTML('beforeend',button('extraQuiz',icon(badges[key],28)+'？','',tr('あそぶ','加玩')));
    $('#extraQuiz').onclick=()=>{clearExtra();startQuiz(q)};
    return
   }
@@ -4190,7 +4329,7 @@ function clockFace(hour,half){
   hand(hour*30+(half?15:0),18,'#e15141')+hand(half?180:0,27,'#1565a8'),78,'0 0 80 80')
 }
 function bags(n){
- return '<span class="cases">'+('<span>🧳</span>'.repeat(n))+'</span>'
+ return '<span class="cases">'+icon('case','1em').repeat(n)+'</span>'
 }
 function streetPuzzle(q,turn,wording){
  // 屏幕坐标的 y 轴向下。船沿河向上，转弯后的右岸法向为 (-dy, dx)。
@@ -4235,7 +4374,7 @@ function makeQuiz(key,id,assigned=false){
   numbers(n,max);q.identity=n;q.won=tr('ぴったり！','正好！')
  }else if(key==='N5'){
   const h=assigned?outing.hour:outing.extraHour,half=assigned?age===6:quizInt(2)===0;
-  if(assigned)q.place+=' 🚃 '+tr('しゅっぱつ','发车');
+  if(assigned)q.place+=icon('train',23)+tr('しゅっぱつ','发车');
   q.prompt=tr((h===7?'しち':h===9?'く':numberWord(h))+'じ'+(half?'はん':'')+'は どれ？',h+'点'+(half?'半':'')+'是哪一个？');
   q.art=h+':'+(half?'30':'00');q.hint=tr('みじかい はりを みよう','先看短针');
   choice(h*2+Number(half),age===6?[h*2+Number(!half),(h+1)*2+Number(half),(h-1)*2+Number(!half)]:[h*2+Number(!half),h*2+2,h*2-2,h*2+4],v=>clockFace(Math.floor(v/2),v%2))
@@ -4243,17 +4382,17 @@ function makeQuiz(key,id,assigned=false){
   const word=age>=5?(id===13?'ナリタ':'ハネダ'):(id===13?'なりた':'はねだ');
   const i=age===2?0:quizInt(word.length),masked=[...word];
   masked[i]='＿';
-  q.kana=true;q.word=word;q.place=age<4?'🧳 '+word:'🧳';
+  q.kana=true;q.word=word;q.place=icon('case',26)+(age<4?' '+word:'');
   q.title=tr('ぬけた もじは どれ？','少了哪个假名？');
-  q.art='🧳 '+masked.join('');
+  q.art=icon('case',38)+masked.join('');
   q.prompt=word+'。'+q.title;
   q.hint=masked.join(' ・ ');
   q.hintVoice=masked.join('、').replace('＿','んー');
   choice(word[i],[...(age>=5?'ニナハダタリネテカト':'あえりたねかまの')]);
   q.won=tr('よめたね！','读对了！')
  }else if(key==='C2'){
-  const shapes=['●','■','▲'],colors=['#d73b37','#1875be','#f7a311'];
-  const token=i=>'<i class="token" style="color:'+colors[i%3]+'">'+shapes[Math.floor(i/3)]+'</i>';
+  const shapes=['<circle cx="24" cy="24" r="18"/>','<rect x="6" y="6" width="36" height="36" rx="5"/>','<path d="M24 5 44 41H4Z"/>'],colors=['#d73b37','#1875be','#f7a311'];
+  const token=i=>'<i class="token" style="color:'+colors[i%3]+'">'+svg('<g fill="currentColor">'+shapes[Math.floor(i/3)]+'</g>','1em')+'</i>';
    const pattern=age===6&&!easy?[0,4,6,1,3,7]:age===5&&!easy?[0,1,6,1,0,7]:age>=4&&(hard||slot===2)?[0,0,4]:age>=3&&!easy?[0,4,8]:[0,4];
    const row=pattern.concat(pattern),i=age===6?2+Math.floor(Math.random()*(row.length-4)):age>=4&&hard?Math.floor(Math.random()*(row.length-1)):row.length-1;
    q.art='<div class="pattern" style="grid-template-columns:repeat('+Math.min(pattern.length,3)+',1fr)">'+row.map((v,j)=>i===j?'？':token(v)).join('')+'</div>';
@@ -4266,8 +4405,8 @@ function makeQuiz(key,id,assigned=false){
   const stops=train.stations.slice(train.index+1,train.index+1+n);
   q.answers=stops.map(st=>stopStyle[st.id][1]);
   q.memory=true;
-  q.art=stops.map(st=>'<span>'+stopStyle[st.id][1]+'<small>'+stationName(st.id)+'</small></span>').join('');
-  q.cards=mix([...new Set(q.answers)]).map(value=>({value,html:value}));
+  q.stops=stops;
+  q.cards=mix([...new Set(q.answers)]).map(value=>({value}));
   q.title=tr('じゅんばんに おしてね','按顺序点');
   q.prompt=q.title+'。'+stops.map(st=>stationReading(st.id)).join('。');
   q.hint=tr('つぎの えを おもいだそう','想一想下一张图');q.won=tr('じゅんばん ばっちり！','顺序对啦！')
@@ -4289,14 +4428,20 @@ function startQuiz(q){
  prefs.recent=[...prefs.recent.slice(-3),q.signature];save('puzzles',prefs);
  const element=document.createElement('div');
  element.id='quiz';element.dataset.key=q.key;
+ if(q.memory){
+  q.signs=q.stops.map((st,i)=>stationBoard(trip.segments[train.index+i],st.id,true));
+  q.art=q.signs.join('');
+  for(const c of q.cards)c.html=q.signs[q.answers.indexOf(c.value)]
+ }
  const cards=q.map||q.cards.map((c,i)=>'<button data-answer="'+i+'">'+c.html+'</button>').join('');
  const wide=q.cards.length===4||q.kana&&q.cards.some(c=>c.html.length>2);
  element.innerHTML='<section class="question"><div class="quizPlace">'+timeIcon(slot,24)+' '+q.place+'</div>'+
   '<h2>'+q.label(q.title||q.prompt)+'</h2><div class="quizArt">'+q.art+'</div>'+
   '<div class="answers'+(wide?' wide':'')+(q.map?' streets':'')+'">'+cards+'</div><div class="quizActions">'+
-  button('hearQuiz',icon('repeat',30),'',tr('もういちど','重听'))+button('skipQuiz',tr('とばす','跳过'))+'</div></section>';
+  button('hearQuiz',icon('repeat'),'circle',tr('もういちど','重听'))+button('skipQuiz',icon('skip',26)+'<span>'+tr('とばす','跳过')+'</span>')+'</div></section>';
  document.body.append(element);q.element=element;
  q.buttons=[...element.querySelectorAll('[data-answer]')];
+ if(q.memory&&q.answers.length===4)element.querySelector('.quizArt').classList.add('four');
  element.onclick=e=>{
   const b=e.target.closest('button');
   if(!b||quiz!==q)return;
@@ -4344,12 +4489,12 @@ function advanceQuiz(q,i){
  const b=q.buttons[i];
  b.classList.remove('lit');q.index++;
  b.classList.add('picked');b.disabled=!q.memory||!q.answers.slice(q.index).includes(q.cards[i].value);
- if(q.memory)$('.quizArt').textContent=q.answers.slice(0,q.index).join(' ')+' ・'.repeat(q.answers.length-q.index);
+ if(q.memory)$('.quizArt').innerHTML=q.signs.map((sign,j)=>j<q.index?sign:'<span>・</span>').join('');
  sound([[520+q.index*105,0,.17]]);
  if(q.index<q.answers.length)return;
  q.until=now()+.64;
  $('.question h2').textContent=q.label(q.won);
- $('.quizArt').innerHTML='<span class="quizStamp">'+(q.word||badges[q.key])+icon('star',44)+'</span>';
+ $('.quizArt').innerHTML='<span class="quizStamp">'+(q.word||icon(badges[q.key],40))+icon('star',44)+'</span>';
  completed(q.key);speak(q.won)
 }
 function endQuiz(skip=false){
@@ -4382,7 +4527,7 @@ function tickQuiz(t){
   if(t<q.deadline&&(t<q.cover||q.waitVoice&&voice))return;
   q.covered=true;q.end=t+q.limit;q.helpAt=t+prefs.age;
   for(const b of q.buttons)b.disabled=false;
-  $('.quizArt').textContent='？ '.repeat(q.answers.length)
+  $('.quizArt').innerHTML='<span>？</span>'.repeat(q.answers.length)
  }
  if(t>=q.end){endQuiz();return}
  if(t>=q.end-1.6){
@@ -4419,8 +4564,8 @@ function garage(index){
   return button(keep?'keep':'car'+id,toyPicture(id)+'<span>'+(keep?tr('このまま','继续开'):carName(id))+'</span>','choice')
  }).join('');
  ui.innerHTML=sheet('<h1>'+garageLine(rail,boat,swap,tr)+'</h1><div class="shelf">'+cards+'</div><div class="actions">'+
-  (swap?'':button('cancel','↩','circle',tr('もどる','返回')))+
-  (pages>1?button('prev','◀','circle',tr('まえ','上一页'))+'<small>'+(page+1)+' / '+pages+'</small>'+button('more','▶','circle',tr('つぎ','下一页')):'')+'</div>','toyshop');
+  (swap?'':button('cancel',icon('back'),'circle',tr('もどる','返回')))+
+  (pages>1?button('prev',icon('prev'),'circle',tr('まえ','上一页'))+'<small>'+(page+1)+' / '+pages+'</small>'+button('more',icon('more'),'circle',tr('つぎ','下一页')):'')+'</div>','toyshop');
  speak(storyLine)
 }
 function pickToy(car){
@@ -4531,8 +4676,10 @@ function makeTrip(choice){
  }
  return {car,from:here,place,steps,task:choice.task,end:steps[steps.length-1].place,view,segments,event,path:[]}
 }
-function placeArt(id){
- return outing.kind==='rail'?'<b>'+stopStyle[stationId(id)][1]+'</b>':picture(id,true)
+function placeArt(c,compact=false){
+ if(!c.segments)return picture(c.place,true);
+ const id=stationId(c.place);
+ return stationBoard(c.segments.find(s=>s.to.id===id),id,compact)
 }
 function planLabels(kind,car,back,choices,tr,stopName){
  const question=back?tr((kind==='air'?'かくのうこ':kind==='rail'?'しゃこ':kind==='water'?'さんばし':'おうち')+'へ かえろう！','一起回'+(kind==='air'?'机库':kind==='water'?'码头':'车库')+'吧！'):
@@ -4566,27 +4713,27 @@ function planSlot(){
  const {question,names}=planLabels(kind,car,back,choices,tr,stopName);
  const jp=planLabels(kind,car,back,choices,jaOnly,id=>stopReading(id,kind==='rail'));
  function detail(c,i){
-  if(c.event)return '🔔 '+jobs[c.steps[0].action][lang];
+  if(c.event)return icon('bell',17)+jobs[c.steps[0].action][lang];
   if(back&&!i)return tr('まっすぐ','直接返回');
   if(c.end===c.place)return '';
   const extra=c.segments?c.steps.length-choices[0].steps.length:1;
-  return (back&&extra>0?'＋'+extra+tr(c.segments?' えき ':' かしょ ',' 站 '):'')+'→ '+stopName(c.end)
+  return (back&&extra>0?'＋'+extra+tr(c.segments?' えき ':' かしょ ',' 站 '):'')+icon('arrow',17)+stopName(c.end)
  }
  storyLine=lines.plan(slot,jp.question,jp.names);
  if(kind==='rail')for(const c of choices)c.platformTask=platformTask(c);
  if(kind==='rail'&&scheduled()&&prefs.enabled.K&&!choices.every(c=>c.platformTask)){
   trip=choices[0];launchTrain(true);
   train.selectAt=now();
-  ui.innerHTML='<div class="tools left">'+button('cancel','↩','circle')+'</div><div class="tools">'+replay()+mute()+'</div>'+
+  ui.innerHTML='<div class="tools left">'+button('cancel',icon('back'),'circle',tr('もどる','返回'))+'</div><div class="tools">'+replay()+mute()+'</div>'+
    '<div id="routeBoards"><strong>'+tr('どこへ いこう？','去哪一站？')+'</strong><div>'+
-   choices.map((c,i)=>button('option'+i,placeArt(c.place)+'<span>'+stationReading(stationId(c.place))+'</span><small>'+detail(c,i)+'</small>','railBoard')).join('')+'</div></div>';
+   choices.map((c,i)=>button('option'+i,placeArt(c)+'<small>'+detail(c,i)+'</small>',back?'railBoard homeward':'railBoard')).join('')+'</div></div>';
   waitForRelease();
   storyLine=lines.boards(jp.names);
   speak(storyLine);return
  }
  ui.innerHTML=sheet(progress()+'<div class="from">'+timeIcon(slot,30)+timeName(slot)+' · '+stopName(here)+'</div><h1>'+question+'</h1><div class="either'+(slot===3?' homeward':'')+'">'+
-  choices.map((c,i)=>button('option'+i,'<div>'+placeArt(c.place)+'</div><span>'+names[i]+'</span>'+
-   '<small>'+detail(c,i)+'</small>',slot===3&&!i?'planOption direct':'planOption')).join('')+'</div><div class="actions">'+button('cancel','↩','circle',tr('おしまい','退出'))+replay()+'</div>','chooser');
+  choices.map((c,i)=>button('option'+i,'<div>'+placeArt(c)+'</div>'+(c.segments?'':'<span>'+names[i]+'</span>')+
+   '<small>'+detail(c,i)+'</small>','planOption'+(slot===3&&!i?' direct':'')+(c.segments?' railPlan'+(names[i].length>10?' tall':''):''))).join('')+'</div><div class="actions">'+button('cancel',icon('back'),'circle',tr('おしまい','退出'))+replay()+'</div>','chooser');
  speak(storyLine)
 }
 function choosePlan(i){
@@ -4609,8 +4756,9 @@ function choosePlan(i){
    const n=lots[id].dest,p=n.curb?.point||n;return [p.x,p.z]
   });
   mode='mission';storyLine=lines.mat(trip.car,stopReading(trip.place,outing.kind==='rail'));
-  const instruction=carName(trip.car)+'、'+stopName(trip.place)+tr('へ いこう！','出发！');
-  ui.innerHTML=sheet(progress()+'<h1>'+instruction+'</h1><div class="flow"><figure>'+toyPicture(trip.car)+'</figure>'+icon('arrow',36)+'<figure>'+placeArt(trip.place)+'</figure></div>'+button('matDone',icon('star',36)+tr('できた！','完成啦！'),'primary'));
+  const destination=trip.segments?'<span style="white-space:nowrap">'+stopName(trip.place)+'</span>':stopName(trip.place);
+  const instruction=carName(trip.car)+'、'+destination+tr('へ いこう！','出发！');
+  ui.innerHTML=sheet(progress()+'<h1>'+instruction+'</h1><div class="flow"><figure>'+toyPicture(trip.car)+'</figure>'+icon('arrow',36)+'<figure>'+placeArt(trip,true)+'</figure></div>'+button('matDone',icon('star',36)+tr('できた！','完成啦！'),'primary'));
   speak(storyLine)
  }else if(trip.segments)launchTrain();
  else drive()
@@ -4632,11 +4780,11 @@ function preferences(){
  prefSelect('delay',tr('ヒントまで','提示时间'),[1,3,5].map(i=>[i,i+'秒']),hintDelay)+
  prefSelect('matMode',tr('遊ぶ場所','在哪里玩'),[['game',tr('画面で運転','屏幕驾驶')],['mat',tr('マットで遊ぶ','实物游戏垫')]],mat?'mat':'game')+
  prefSelect('soloStops',tr('乗り降り','上下车'),[[true,tr('あり','开启')],[false,tr('なし','关闭')]],soloStops)+
- '<label class="narration">'+tr('こえ','语音')+'<small>VOICEVOX:玄野武宏</small>'+button('listen',tr('試聴','试听'),'circle',tr('ためしに聞く','试听'))+'</label></details>'
+ '<label class="narration">'+tr('こえ','语音')+'<small>VOICEVOX:玄野武宏</small>'+button('listen',icon('sound',23)+tr('試聴','试听'),'circle',tr('ためしに聞く','试听'))+'</label></details>'
 }
 function parentSettings(){
  mode='parent';
- ui.innerHTML=sheet('<h1>'+tr('おうちの ひとへ','家长设置')+'</h1><p>'+icon('star',30)+tr(' シール ',' 贴纸 ')+(stickers+ticketCount)+'</p>'+puzzleSettings()+preferences()+'<div class="actions">'+button('cancel',icon('close',26),'circle',tr('閉じる','关闭'))+button('save',tr('決定','保存'),'primary')+'</div>','parent');
+ ui.innerHTML=sheet('<h1>'+tr('おうちの ひとへ','家长设置')+'</h1><p>'+icon('star',30)+tr(' シール ',' 贴纸 ')+(stickers+ticketCount)+'</p>'+puzzleSettings()+preferences()+'<div class="actions">'+button('cancel',icon('close',26),'circle',tr('閉じる','关闭'))+button('save',icon('yes',24)+tr('決定','保存'),'primary')+'</div>','parent');
  $('#listen').onclick=()=>{unlock();speak('こんにちは。いっしょに、おでかけしよう！',true)};
  // 调整期间只读控件预览。关闭面板时直接丢弃未确认的值。
  $('#save').onclick=()=>{
@@ -4651,7 +4799,7 @@ function parentSettings(){
  }
 }
 function journey(active){
- return trip.steps.map(({place},i)=>'<figure class="'+(i===active?'current':i<active?'visited':'')+'">'+picture(place,true)+'<span>'+(i<active?'✓ ':i+1+' ')+placeName(place)+'</span></figure>').join(icon('arrow',30))
+ return trip.steps.map(({place},i)=>'<figure class="'+(i===active?'current':i<active?'visited':'')+'">'+picture(place,true)+'<span>'+(i<active?icon('yes',19):i+1+' ')+placeName(place)+'</span></figure>').join(icon('arrow',30))
 }
 function routeMap(){
  const paths=day.map(t=>t.path),points=paths.flat();
@@ -4673,6 +4821,13 @@ function routeMap(){
    pins+='<g transform="translate('+end.join(' ')+')"><circle r="21" fill="white" stroke="'+color+'"/><g transform="translate(-17 -17)">'+stopIcon(day[i].place,34)+'</g></g>';
    return
   }
+  if(day[i].segments){
+   const segments=day[i].segments,last=segments[segments.length-1];
+   const {code,color:rail}=signData(last,last.to.id);
+   const x=end[0]+(end[0]>300?-1:1)*offset*65;
+   pins+='<g transform="translate('+x+' '+end[1]+')" stroke="white"><rect x="-31" y="-23" width="62" height="46" rx="7" fill="white"/><path d="M-30 14H30" stroke="'+rail+'" stroke-width="9"/><text text-anchor="middle" y="5" fill="'+rail+'" stroke="none" font-size="25">'+code+'</text></g>';
+   return
+  }
   if(!offset&&day[i].end!==outing.home)pins+='<g transform="translate('+(end[0]+9)+' '+(end[1]-35)+') scale(.48)">'+starPath+'</g>';
   pins+='<g transform="translate('+(end[0]+(end[0]>300?-1:1)*offset*36)+' '+end[1]+')"><circle r="18" fill="'+color+'" stroke="white"/><text fill="white" stroke="none" text-anchor="middle" y="8" font-size="23">'+(i+1)+'</text></g>'
  });
@@ -4681,7 +4836,7 @@ function routeMap(){
 function done(){
  mode='done';
  if(outing.job==='bus')save('busLine',outing.line%3+1);
- const stamps=day.map((v,i)=>'<article>'+timeIcon(i,30)+'<div>'+placeArt(v.place)+'</div>'+stopName(v.place)+(outing.bus?'<aside>'+seatFace(0)+' × '+v.onboard+'</aside>':'')+'<small class="achieved">'+(v.marks||[]).map(k=>badges[k]).join(' ')+'</small><i class="sticker">'+icon('star',26)+'</i></article>').join('');
+ const stamps=day.map((v,i)=>'<article>'+timeIcon(i,30)+(v.segments?'<div class="railStamp'+(stopName(v.place).length>10?' tall':'')+'">'+placeArt(v,true)+'</div>':'<div>'+placeArt(v)+'</div>'+stopName(v.place))+(outing.bus?'<aside>'+seatFace(0)+' × '+v.onboard+'</aside>':'')+'<small class="achieved">'+(v.marks||[]).map(k=>icon(badges[k],25)).join(' ')+'</small><i class="sticker">'+icon('star',26)+'</i></article>').join('');
  ui.innerHTML=sheet('<h1>'+(outing.bus?routeBadge()+picture(outing.car):'')+tr('きょうの おでかけ','今天的旅程')+'</h1>'+routeMap()+'<div class="stamps">'+stamps+'</div><div class="actions">'+(bonus?'<span>'+icon('star',32)+' +'+bonus+'</span>':'')+button('again',tr('おやすみ','晚安')+timeIcon(3),'primary')+'</div>','recap');
  speak('シールが よっつ！よくできたね！おやすみ。')
 }
@@ -4860,13 +5015,17 @@ box(busPole,navy,0,1.32,0,.095,2.64,.095);
 box(busPole,blue,0,.09,0,.47,.18,.47);
 actor(busPole);busPole.visible=false;
 function stopIcon(id,n=34){
+ // 观光巴士在东京站与环线共用站点。
+ if(id===9){
+  const {color,code}=signData({line:railLines.inner,sign:1},'tokyo');
+  return svg('<rect x="2" y="5" width="44" height="38" rx="6" fill="white"/><path d="M5 35H43" stroke="'+color+'" stroke-width="6"/><text x="24" y="27" text-anchor="middle" font-size="20" fill="'+color+'" stroke="none">'+code+'</text>',n)
+ }
  const art={
   0:'<g fill="#173453"><circle cx="10" cy="12" r="8"/><circle cx="38" cy="12" r="8"/><ellipse cx="24" cy="26" rx="20" ry="17" fill="white"/><ellipse cx="15" cy="24" rx="4" ry="6"/><ellipse cx="33" cy="24" rx="4" ry="6"/><path d="M22 33H26L24 35Z"/></g>',
   1:'<path d="M19 42 27 11"/><path fill="#ff7566" d="M4 18Q31 -12 45 29Z"/><path d="M5 42H43" stroke="#16add6" stroke-width="6"/>',
   2:'<path fill="#ffe17e" d="M5 20H43V43H5Z"/><path fill="#ff875a" d="M2 20 24 4 46 20Z"/><path d="M19 43V29H29V43M11 30H12M36 30H37"/>',
   4:'<rect x="4" y="4" width="40" height="40" rx="9" fill="white"/><path stroke="#ef5152" stroke-width="9" d="M24 12V36M12 24H36"/>',
   8:'<path fill="#57c9ed" d="M3 24Q16 2 34 18L45 11V37L34 30Q16 46 3 24Z"/><circle cx="14" cy="21" r="2" fill="#193d63"/>',
-  9:'<path fill="#da754d" d="M3 41V16L10 7 17 16H31L38 7 45 16V41Z"/><path stroke="white" d="M5 21H43M10 29V34M38 29V34"/><path d="M18 41V30Q24 23 30 30V41Z" fill="#fff1c0"/>',
   16:'<ellipse cx="24" cy="38" rx="21" ry="6" fill="#76ddff"/><path stroke-width="6" d="M23 38V19"/><path fill="#6dd873" d="M13 28Q0 25 9 14Q21 -6 33 11Q49 25 32 28Z"/>',
   21:'<path fill="#ff7345" d="M7 44V9H13V44ZM35 44V9H41V44Z"/><path d="M3 7H45M5 16H43" stroke-width="6"/><ellipse cx="24" cy="28" rx="8" ry="12" fill="#ed4230"/>',
   25:'<path fill="#ff633c" d="M6 44Q22 20 24 3Q26 20 42 44H32Q24 29 16 44Z"/><path stroke="white" d="M19 24H29M15 32H33"/><path d="M16 19H32"/>',
@@ -5155,7 +5314,9 @@ function pauseRide(action,t){
  ride.approach=false;ride.action=action;ride.since=t;
  if(action==='drop')setStop(base.position.x,base.position.z,heading,ride.seated,false);
  const text=action==='work'&&homePier()?tr('つなぐ','系船'):action==='work'?taskLabels[ride.job][lang]:action==='board'?tr('のる','上车'):tr('おりる','下车');
- $('#doors').innerHTML=button(action,text,'door');
+ const mark=action==='board'?'busBoard':action==='drop'?'busOpen':homePier()?'anchor':
+  ({catch:'fish',unload:'box',push:'arrow',police:'siren',fire:'water',pour:'bucket',dig:'bucket',bags:'bin',tow:'hook',fuel:'fuel',parcel:'box'})[ride.job];
+ $('#doors').innerHTML=button(action,icon(mark,30)+'<span>'+text+'</span>','door');
  if([9,10,11].includes(trip.car))recording('airdoor',.68);else doorBell();
  speak(rideLine());
  if(action==='board'){
@@ -5168,7 +5329,7 @@ function pauseRide(action,t){
    atStop('board',trip.end,'K4')
   }else if(count&&startTask('N1')){
    ride.board={next:t+10,from:ride.seated,taps:[]};seats();
-   $('#board').innerHTML='🚪 '+tr('のる','上车')+' 1';
+   $('#board').innerHTML=icon('busBoard',30)+'<span>'+tr('のる','上车')+' 1</span>';
    speak('ひとりずつ のせよう！')
   }else atStop('board',trip.from)
  }else if(network==='water'&&action==='drop')atStop('pier',step().place)
@@ -5189,7 +5350,7 @@ function countBoard(t,auto){
  ride.seated=b.from+b.taps.length;
  ride.waveUntil=t+1.8;seats();
  if(b.taps.length<ride.party){
-  $('#board').innerHTML='🚪 '+tr('のる','上车')+' '+(b.taps.length+1);return
+  $('#board').innerHTML=icon('busBoard',30)+'<span>'+tr('のる','上车')+' '+(b.taps.length+1)+'</span>';return
  }
  if(!auto)completed('N1');
  takeRiders('board',auto)
@@ -5305,11 +5466,11 @@ function riderMotion(t){
 }
 
 const jobs={
- load:['つみこもう','装上货物','📦'],deliver:['とどけよう','送到啦','📦'],fill:['まぜよう','装料搅拌','🌀'],pour:['ながそう','浇混凝土','🌀'],
- kids:['のってね','小朋友上车','🎒'],doors:['おりてね','打开车门','🚪'],rescue:['たすけよう','送上担架','💗'],
- spray:['みずを かけよう','喷水灭烟','💦'],hook:['つなごう','挂上拖钩','🪝'],direct:['あんないしよう','指挥交通','🚦'],
- lift:['もちあげよう','吊起箱子','📦'],bags:['ごみを あつめよう','收起三个垃圾袋','♻️'],park:['とめよう','停车','🅿️'],
- fuel:['おして いれよう','按下加油','⛽'],wash:['あらおう','洗车','✨'],catch:['つりあげよう','钓鱼','🎣']
+ load:['つみこもう','装上货物','box'],deliver:['とどけよう','送到啦','box'],fill:['まぜよう','装料搅拌','swirl'],pour:['ながそう','浇混凝土','swirl'],
+ kids:['のってね','小朋友上车','pack'],doors:['おりてね','打开车门','busOpen'],rescue:['たすけよう','送上担架','heart'],
+ spray:['みずを かけよう','喷水灭烟','water'],hook:['つなごう','挂上拖钩','hook'],direct:['あんないしよう','指挥交通','signal'],
+ lift:['もちあげよう','吊起箱子','box'],bags:['ごみを あつめよう','收起三个垃圾袋','bin'],park:['とめよう','停车','park'],
+ fuel:['おして いれよう','按下加油','fuel'],wash:['あらおう','洗车','shine'],catch:['つりあげよう','钓鱼','fish']
 };
 const digits=['いち','に','さん','よん','ご','ろく'];
 let activity,incident;
@@ -5616,7 +5777,7 @@ function beginActivity(t){
  const label=jobs[kind][lang],num=a.spot+1,fishJob=trip.steps[0].cargo==='fish';
  const title=kind==='park'?tr(num+'ばんに とめよう','停到 '+num+' 号车位'):label;
  const buttons=kind==='park'||kind==='bags'?Array.from({length:kind==='park'?6:3},(_,i)=>button('do'+i,kind==='park'?i+1:svg('<path d="M20 13 15 5H33L28 13Q44 25 41 37Q40 43 24 43Q7 43 7 37Q4 25 20 13Z" fill="'+['#11b894','#278be6','#995ad9'][i]+'" stroke="white" stroke-width="2"/><path d="M17 14H31" stroke="#ffcb1c"/>',55),'',kind==='bags'?tr('ふくろ','垃圾袋')+(i+1):'')).join(''):
-  button('do0','<b>'+(fishJob?'🐟':jobs[kind][2])+'</b>'+label);
+  button('do0',icon(fishJob?'fish':jobs[kind][2],39)+label);
  const prompt=kind==='park'?lines.park(a.spot):jobs[kind][0]+'！';
  ui.classList.add('operating');
  ui.insertAdjacentHTML('beforeend','<section id="service"><header><small>'+placeName(step().place)+'</small>'+title+'</header><footer><div class="inputs '+kind+'">'+buttons+'</div><div class="meter"><div></div></div></footer></section>');
@@ -5771,7 +5932,7 @@ function nextStopLine(){
 }
 function displayPlace(){return trip.view&&!trip.passed?trip.view:step().place}
 function destinationLabel(){
- return (trip.steps.length>1?(leg+1)+'/2 ':trip.event?'🔔 ':'')+stopName(displayPlace())
+ return (trip.steps.length>1?(leg+1)+'/2 ':trip.event?icon('bell',18):'')+stopName(displayPlace())
 }
 function drive(){
  mode='drive';const {car}=trip;
@@ -6109,7 +6270,7 @@ function junction(t){
   const shape=svg('<path transform="rotate('+angle*180/PI+' 24 24)" fill="white" stroke="white" d="M24 4 44 24H32V44H16V24H4Z"/>',52);
   const sign=signs[key];
   const route=outing.bus&&m===state.hint;
-  const label=tr(ja,zh)+' '+(route?(outing.job==='tour'?'📷 ':'①②③'[outing.line-1]+' '):'')+stopName(sign);
+  const label=tr(ja,zh)+' '+(route?(outing.job==='tour'?tr('かんこう ','观光 '):'①②③'[outing.line-1]+' '):'')+stopName(sign);
   const attr='data-dir="'+key+'" aria-label="'+label+'" style="--color:'+color+';--base:'+bottom+'"';
   buttons+='<button class="turn" '+attr+'>'+shape+'</button>';
   pins.insertAdjacentHTML('beforeend','<button class="roadPin" '+attr+'><span>'+picture(sign,true)+'</span>'+(route?routeBadge():'')+shape+'</button>');
@@ -6124,7 +6285,7 @@ function beginSignal(){
  if(ride.signal||trip.steps.some(s=>s.action==='fuel')||!startTask('O4'))return;
  ride.signal={since:now()};
  $('.turns').classList.add('stopLight');
- ui.insertAdjacentHTML('beforeend','<div id="crossLight">🔴 '+tr('まってね','等一等')+'</div>');
+ ui.insertAdjacentHTML('beforeend','<div id="crossLight">'+icon('red',27)+tr('まってね','等一等')+'</div>');
  ride.signal.prompt=speak('あおで おしてね')
 }
 function tickSignal(t){
@@ -6133,13 +6294,13 @@ function tickSignal(t){
  if(state.at.lights.get(state.prev).red){
   if(light.green){
    light.green=0;$('.turns').classList.replace('goLight','stopLight');
-   $('#crossLight').textContent='🔴 '+tr('まってね','等一等')
+   $('#crossLight').innerHTML=icon('red',27)+tr('まってね','等一等')
   }
   return
  }
  if(!light.green){
   light.green=t;$('.turns').classList.replace('stopLight','goLight');
-  $('#crossLight').textContent='🟢 '+tr('すすめ','出发')
+  $('#crossLight').innerHTML=icon('green',27)+tr('すすめ','出发')
  }
  // 自动放行等提示播完。静音、取消或加载失败时不等待，网络卡住也不锁车。
  if(voice&&voice===light.prompt&&(voice.source||t-light.since<4))return;
@@ -6234,10 +6395,10 @@ function arrive(){
 }
 // 发现点取自实际站间里程、桥位和街区。只有经过该处才会遇见，鸣笛后小伙伴会回应。
 const discoveries={
- gull:['🕊️','かもめさん！','海鸥！'],kite:['🪁','たこが あがった！','风筝飞起来了！'],
- balloon:['🎈','ききゅうだ！','热气球！'],plane:['✈️','ひこうきだ！','飞机！'],
- loop:['🌀','ぐるぐる みち！','环形道！'],bridge:['🌉','にじの はし！','彩虹桥！'],
- river:['🌊','はしを くぐるよ！','穿桥啦！']
+ gull:['gull','かもめさん！','海鸥！'],kite:['kite','たこが あがった！','风筝飞起来了！'],
+ balloon:['balloon','ききゅうだ！','热气球！'],plane:['plane','ひこうきだ！','飞机！'],
+ loop:['swirl','ぐるぐる みち！','环形道！'],bridge:['bridge','にじの はし！','彩虹桥！'],
+ river:['waves','はしを くぐるよ！','穿桥啦！']
 };
 const visitors={};
 for(const kind of ['gull','kite','balloon','plane']){
@@ -6299,7 +6460,7 @@ function travelCue(run,dt,moving){
  const [mark,ja,zh]=discoveries[kind],obj=visitors[kind]||visitors.gull;
  run.visitor={site,kind,obj,age:0,until:network==='water'&&kind==='bridge'?1.06:network==='water'?1.74:3};obj.visible=true;
  const label=tr(ja,zh);
- ui.insertAdjacentHTML('beforeend',button('spot','<b>'+mark+'</b><span>'+label+'</span>'+icon(train?'bell':'horn',36)));
+ ui.insertAdjacentHTML('beforeend',button('spot',icon(mark,38)+'<span>'+label+'</span>'+icon(train?'bell':'horn',36)));
  speak(ja)
 }
 function flyPast(v){
@@ -6396,7 +6557,7 @@ function updateDrive(t,dt){
    if(d<=move+.0001&&(!red||ride.approach||state.moves.length>1)&&!backing&&(network!=='water'||Math.abs(turn)<.45)){
     if(state.at.view){
      trip.passed=true;marker.position.copy(goal);
-     $('.status img').outerHTML=picture(step().place,true);$('.status span').textContent=destinationLabel();
+     $('.status img').outerHTML=picture(step().place,true);$('.status span').innerHTML=destinationLabel();
      speak(lines.visible(trip.view))
     }
     if(ride.approach)pauseRide('board',t);
@@ -6428,7 +6589,7 @@ function updateDrive(t,dt){
    if(!ride.launched&&base.position.y>3){
     ride.launched=t;
     sound([523,659,784,1047,1319,1568].map((hz,i)=>[hz,i*.11,.49,'triangle']));
-    $('#thanks').innerHTML='<div>★ ★ ★</div>'
+    $('#thanks').innerHTML='<div>'+icon('star',32).repeat(3)+'</div>'
    }
    if(ride.launched&&t-ride.launched>1.6){
     $('#thanks').replaceChildren();ride.launched=Infinity
@@ -6481,15 +6642,48 @@ function railInput(id){
   sound([[523.25,0,.15,'sine'],[659.25,.15,.14,'sine'],[587.33,.29,.17,'sine'],[783.99,.46,.27,'sine']])
  }
 }
-// 图案同时出现在雨棚和报站卡上，孩子可以按图认站。
+// 环线双向共用站号。其他线路按建线顺序编号，邻站随行车方向交换。
+const lineStyles={inner:['L','#16804c'],north:['P','#245eb5'],south:['Q','#674baa'],bay:['W','#007e9c'],tram:['D','#ba415a']};
+function signData({line,sign},id){
+ const ring=line.car===28,canonical=ring?railLines.inner:line;
+ const [letter,color]=lineStyles[canonical.key];
+ const number=canonical.stations.findIndex(s=>s.id===id)+1;
+ const stops=line.stations,i=stops.findIndex(s=>s.id===id);
+ const name=key=>!lang&&key==='tele'?'てれこむせんたー':stationName(key);
+ const neighbor=step=>{
+  const j=i+step*sign,st=stops[ring&&j<0?stops.length-2:j];
+  return st?name(st.id):''
+ };
+ return {color,code:letter+String(number).padStart(2,'0'),name:name(id),prev:neighbor(-1),next:neighbor(1)}
+}
+function stationBoard(segment,id,compact=false){
+ const {color,code,name,prev,next}=signData(segment,id);
+ const long=(name.length>6?' longName':'')+(name.length>10?' wideName':'');
+ const sides=compact?'':'<em class="neighbors'+(prev.length+next.length>10?' roomy':'')+'"><i>'+prev+'</i><i>'+next+'</i></em>';
+ return '<span class="station'+long+(compact?' compact':'')+'" style="--rail:'+color+'">'+
+  '<em class="stationHead"><strong>'+code+'</strong><i>'+name+'</i></em><em class="band"></em>'+sides+'</span>'
+}
+function platformSign(ctx,segment,id,depot){
+ const {color,code,name,prev,next}=signData(segment,id);
+ ctx.fillStyle='#183c60';ctx.fillRect(0,0,576,148);
+ ctx.fillStyle='white';ctx.fillRect(5,5,566,138);
+ ctx.fillStyle=color;ctx.fillRect(15,14,67,67);ctx.fillRect(5,89,566,19);
+ ctx.fillStyle='white';ctx.font='bold 31px sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';
+ ctx.fillText(code,48,49,62);
+ ctx.beginPath();ctx.moveTo(538,89);ctx.lineTo(552,98);ctx.lineTo(538,108);ctx.lineTo(527,108);ctx.lineTo(541,98);ctx.lineTo(527,89);ctx.fill();
+ ctx.fillStyle='#153856';ctx.font='bold 58px sans-serif';ctx.fillText(name+(depot?tr(' しゃこ',' 车库'):''),326,48,462);
+ ctx.font='bold 27px sans-serif';ctx.textAlign='left';ctx.fillText(prev,14,126,265);
+ ctx.textAlign='right';ctx.fillText(next,562,126,265)
+}
+// 第二项保留旧存档中记忆题的答案值，只用来判题和去重。
 const stopStyle={
- tokyo:[0xc74a38,'🧱','gable',-.54,.69],akiba:[0x975aca,'🤖','saw',0.42,0.39],ueno:[0x13976d,'🐼','arch',0.14,0.26],ike:[0x1889c6,'🐧','tent',-0.2,0.53],
- shinjuku:[0x5563ae,'🏙️','saw',-0.32,0.27],hara:[0xe579a5,'🌳','arch',0.36,0.33],shibuya:[0xb36f32,'🐕','gable',0.29,0.46],shinagawa:[0x2baabc,'🐬','sail',-0.43,0.32],
- hama:[0xf1663d,'🗼','tent',0.1,0.43],yura:[0x336bab,'🎬','wing',-0.12,0.28],shimbashi:[0x237983,'🚂','gable',-0.39,0.36],shibaura:[0xe57532,'🌉','arch',.18,.36],
- odaiba:[0x29a9d3,'⛱️','sail',-0.21,0.23],daiba:[0x4f9885,'🗽','tent',0.15,0.46],tele:[0x685eaa,'📺','saw',0.48,0.25],ariake:[0xdb5876,'🎾','wing',-0.38,0.47],
- shijo:[0x147dba,'🐟','arch',-0.13,0.31],toyosu:[0xf1a528,'⛵','sail',0.33,0.36],mountain:[0x3e84bd,'🗻','gable',0.22,0.31],fields:[0x9b820b,'🌾','saw',-0.19,0.36],
- waseda:[0xb24253,'📚','wing',0.3,0.44],kishibo:[0xef9247,'🍡','arch',-0.25,0.31],otsuka:[0xdb5476,'🌹','gable',0.11,0.28],asuka:[0x569a47,'🌸','saw',0.46,0.5],
- oji:[0xdf5c22,'🦊','sail',-0.3,0.29],depot:[0x267673,'🔧','tent',-0.09,0.42],minowa:[0x517cd1,'🛍️','wing',0.38,0.35]
+ tokyo:[0xc74a38,'\u{1f9f1}','gable',-.54,.69],akiba:[0x975aca,'\u{1f916}','saw',0.42,0.39],ueno:[0x13976d,'\u{1f43c}','arch',0.14,0.26],ike:[0x1889c6,'\u{1f427}','tent',-0.2,0.53],
+ shinjuku:[0x5563ae,'\u{1f3d9}\u{fe0f}','saw',-0.32,0.27],hara:[0xe579a5,'\u{1f333}','arch',0.36,0.33],shibuya:[0xb36f32,'\u{1f415}','gable',0.29,0.46],shinagawa:[0x2baabc,'\u{1f42c}','sail',-0.43,0.32],
+ hama:[0xf1663d,'\u{1f5fc}','tent',0.1,0.43],yura:[0x336bab,'\u{1f3ac}','wing',-0.12,0.28],shimbashi:[0x237983,'\u{1f682}','gable',-0.39,0.36],shibaura:[0xe57532,'\u{1f309}','arch',.18,.36],
+ odaiba:[0x29a9d3,'\u{26f1}\u{fe0f}','sail',-0.21,0.23],daiba:[0x4f9885,'\u{1f5fd}','tent',0.15,0.46],tele:[0x685eaa,'\u{1f4fa}','saw',0.48,0.25],ariake:[0xdb5876,'\u{1f3be}','wing',-0.38,0.47],
+ shijo:[0x147dba,'\u{1f41f}','arch',-0.13,0.31],toyosu:[0xf1a528,'\u{26f5}','sail',0.33,0.36],mountain:[0x3e84bd,'\u{1f5fb}','gable',0.22,0.31],fields:[0x9b820b,'\u{1f33e}','saw',-0.19,0.36],
+ waseda:[0xb24253,'\u{1f4da}','wing',0.3,0.44],kishibo:[0xef9247,'\u{1f361}','arch',-0.25,0.31],otsuka:[0xdb5476,'\u{1f339}','gable',0.11,0.28],asuka:[0x569a47,'\u{1f338}','saw',0.46,0.5],
+ oji:[0xdf5c22,'\u{1f98a}','sail',-0.3,0.29],depot:[0x267673,'\u{1f527}','tent',-0.09,0.42],minowa:[0x517cd1,'\u{1f6cd}\u{fe0f}','wing',0.38,0.35]
 };
 function clearPlatform(r){
  r.platform.traverse(disposeBatch);
@@ -6526,7 +6720,7 @@ function dressPlatform(r,st){
  if(r.platformId===st.id)return;
  clearPlatform(r);r.platformId=st.id;$('.railStatus')?.classList.remove('lit');
  const {car,length,roots,platform:p}=r;
- const [ribbonColor,symbol,shape]=stopStyle[st.id];
+ const [ribbonColor,,shape]=stopStyle[st.id];
  const bullet=car===29,s=railScale[car],edge=(bullet?1.69:1.57)*s+.11;
  const floor=(bullet?1.12:.8)*s,span=length*roots.length+.26*(roots.length-1)+1.1,mid=0;
  if(car!==12)for(let k of [-1,1])box(p,0x91a7b4,mid+k*span*.32,floor-.51,edge+.94,.4,.24,3.28);
@@ -6592,11 +6786,8 @@ function dressPlatform(r,st){
  r.platformLight.visible=false;
  const board=document.createElement('canvas');board.width=576;board.height=148;
  const ctx=board.getContext('2d');
- ctx.fillStyle='#'+ribbonColor.toString(16).padStart(6,'0');ctx.fillRect(0,0,576,148);
- ctx.fillStyle='#fffdf7';ctx.fillRect(7,7,562,123);
- ctx.textAlign='center';ctx.textBaseline='middle';ctx.font='85px sans-serif';ctx.fillText(symbol,73,74);
- ctx.fillStyle='#153856';ctx.font='bold 64px sans-serif';const depot=placeOf(st)===outing.home&&st.id===r.stations[slot===3?r.stations.length-1:0].id;
- ctx.fillText(stationName(st.id)+(depot?tr(' しゃこ',' 车库'):''),343,76,424);
+ const depot=placeOf(st)===outing.home&&st.id===r.stations[slot===3?r.stations.length-1:0].id;
+ platformSign(ctx,r,st.id,depot);
  const texture=new T.CanvasTexture(board);texture.colorSpace=T.SRGBColorSpace;
  r.board=mesh(p,new T.PlaneGeometry(signWidth,signWidth/3.89),new T.MeshBasicMaterial({map:texture}),signX,floor+3.35,edge+1.64)
 }
@@ -6641,7 +6832,7 @@ function launchTrain(preview=false){
  const color=bullet?white:car===28?0x95d52d:car===12?0x168764:0x00a7d6;
  r.slide=slidingLeaves(r.door,bullet?.99:1.42,bullet?2.22:2.14,color,bullet?1.41:1.51,.95,bullet?0x1357a3:null);
  if(preview){r.phase='preview';trainPose(.1);return}
- ui.innerHTML='<div class="railStatus"></div><div class="tools">'+replay()+musicButton()+mute()+'</div><div class="railDo"></div><div class="railExtra"></div>' +button('railExit','↩','railExit',tr('もどる','返回'));
+ ui.innerHTML='<div class="railStatus"></div><div class="tools">'+replay()+musicButton()+mute()+'</div><div class="railDo"></div><div class="railExtra"></div>' +button('railExit',icon('back'),'railExit circle',tr('もどる','返回'));
  railState(slot?'ready':'stopped');trainPose(.1);
  if(trip.marks?.includes('K2'))lightPlatform()
 }
@@ -6674,33 +6865,37 @@ function railState(phase){
  let i=r.index,last=i===r.stations.length-1,action='',label='',words='';
  const target=r.stations[Math.min(i+1,r.stations.length-1)];
  const travel=['running','braking','journey','departing'].includes(phase);
- const here=stationName(r.stations[i].id),next=stationName(target.id);
  if(phase==='stopped'){
   r.out=i?1+i%2:0;r.in=last&&slot===3?0:1+(i+1)%2;r.moved=0;
   if(i||!trip.platformTask)atStop('station',placeOf(r.stations[i]));
-  action='openTrain';label='◀ ▐▌ ▶ '+tr('ひらく','开门');
+  action='openTrain';label=icon('busOpen',38)+tr('ひらく','开门');
   words=lines.station(r.stations[i].id,i)
  } else if(phase==='trainBoard'||phase==='boarding'&&r.boardUntil){
-  action='trainBoard';label='🚪 '+tr('のる','上车')+' '+(r.moved+1);
+  action='trainBoard';label=icon('busBoard',30)+tr('のる','上车')+' '+(r.moved+1);
   if(!r.moved&&phase==='trainBoard'){
    r.boardUntil=now()+10;r.words='ひとりずつ のせよう！';speak(r.words)
   }
  } else if(phase==='ready'){
   if(slot&&i===0)atStop('station',placeOf(r.stations[i]),trip.platformTask);
-  action='depart';label='▶ '+tr('しゅっぱつ','发车');words=lines.departure(target.id)
+  action='depart';label=icon('play',26)+tr('しゅっぱつ','发车');words=lines.departure(target.id)
  }
  if(travel)r.words=speechParts(lines.departure(target.id))[0];
  if(words){r.words=words;speak(words)}
- $('.railStatus').innerHTML='<span>'+stopStyle[travel?target.id:r.stations[i].id][1]+' '+(travel?tr('つぎは ','下一站 '):'')+(travel?next:here)+' ・ ⚑ '+stopStyle[r.stations[r.stations.length-1].id][1]+'</span><div class="railDots">'+r.stations.slice(1).map((_,j)=>'<i class="'+(j<i?'past':j===i?'here':'')+'"></i>').join('')+'</div>';
+ const clock=phase==='ready'&&trip.platformTask==='N5'&&!i?icon('clock',22)+outing.hour+(prefs.age===6?':30':':00'):'';
+ const lead=travel?tr('つぎは','下一站'):'';
+ const strip=trip.segments.map((segment,j)=>{
+  const {color,code,name}=signData(segment,segment.to.id);
+  return '<b style="--rail:'+color+'" aria-label="'+name+'" class="'+(j<i?'past':j===i?'here':'')+'">'+code+'</b>'
+ }).join('');
+ $('.railStatus').innerHTML='<div class="railHead">'+lead+stationBoard(r,travel?target.id:r.stations[i].id,true)+clock+'</div><div class="railDots">'+strip+icon('flag',22)+'</div>';
  if(r.boardUntil){
   const boarded=r.moved+Number(phase==='boarding');
   $('.railDots').innerHTML=Array.from({length:r.moved+r.in},(_,i)=>i<boarded?seatFace(i):'<i></i>').join('')
  }
- if(phase==='ready'&&trip.platformTask==='N5'&&!i)$('.railStatus span').textContent+=' 🕒 '+outing.hour+(prefs.age===6?':30':':00');
  $('.railDo').innerHTML=action?button(action,label):'';
  if(phase==='ready')waitForRelease();
  if(phase==='boarding'&&r.boardUntil)$('#trainBoard').setAttribute('aria-disabled','true');
- $('.railExtra').innerHTML=travel&&phase!=='journey'?(r.car===30?button('front','📷'):r.car===12?button('trainBell',icon('bell',38)):''):''
+ $('.railExtra').innerHTML=travel&&phase!=='journey'?(r.car===30?button('front',icon('busLook'),'circle',tr('まえを みる','看前方')):r.car===12?button('trainBell',icon('bell'),'circle',tr('ベル','车铃')):''):''
 }
 const turnTime=1.26;
 function trainPose(dt){
@@ -6712,7 +6907,7 @@ function trainPose(dt){
  if(moving&&next&&(next.part.yaw!==part.yaw||next.sign!==r.sign)&&Math.abs(st.d-r.d)<.94){
   if(!r.card){
    r.card=document.createElement('div');r.card.id='changeTrack';
-   r.card.innerHTML='<b>'+stopStyle[st.id][1]+'</b>'+stationName(st.id);ui.appendChild(r.card)
+   r.card.innerHTML=stationBoard(r,st.id);ui.appendChild(r.card)
   }
   r.card.style.opacity=clamp(1.6-Math.abs(st.d-r.d)*1.7,0,1)
  }else if(r.card){
@@ -6789,7 +6984,7 @@ function journeyWindow(){
   if(j%3===1)trees+='<g transform="translate('+x+' 318)"><rect width="62" height="42" fill="#fff6df"/><path d="M-10 0L31 -29 72 0Z" fill="#ee8052"/><rect x="15" y="15" width="18" height="17" fill="#368da9"/></g>';
   fields+='<path d="M'+x+' 369l-202 186h72l164 -186z" fill="'+(south?'#42964f':'#dfc44a')+'"/>'
  }
- ui.insertAdjacentHTML('beforeend','<div id="journeyView"><svg viewBox="0 0 940 560" preserveAspectRatio="xMidYMid slice"><rect width="940" height="560" fill="#89d9ff"/><circle cx="620" cy="116" r="54" fill="#fff4ae"/><g id="ridgeView">'+(south?'<path d="M124 345L472 78 537 78 850 345Z" fill="#6d9bd1"/><path d="M350 171L472 78 537 78 665 187 555 150 528 184 469 148 422 190 409 158Z" fill="white"/>':'<path d="M-100 320L180 187 310 258 513 134 710 237 960 140 1090 360H-100Z" fill="#6ab5ac"/>')+'</g><rect y="326" width="940" height="240" fill="'+(south?'#a6d653':'#f5db68')+'"/><g id="housesView">'+trees+'</g><g id="fieldView">'+fields+(south?'':'<path fill="#37bde6" d="M1100 359h78l405 201h-490z"/>')+'</g><rect x="0" y="0" width="940" height="560" rx="60" stroke="#314761" stroke-width="48" fill="none"/></svg></div>'+button('skipView','▶▶','',tr('とばす','跳过')))
+ ui.insertAdjacentHTML('beforeend','<div id="journeyView"><svg viewBox="0 0 940 560" preserveAspectRatio="xMidYMid slice"><rect width="940" height="560" fill="#89d9ff"/><circle cx="620" cy="116" r="54" fill="#fff4ae"/><g id="ridgeView">'+(south?'<path d="M124 345L472 78 537 78 850 345Z" fill="#6d9bd1"/><path d="M350 171L472 78 537 78 665 187 555 150 528 184 469 148 422 190 409 158Z" fill="white"/>':'<path d="M-100 320L180 187 310 258 513 134 710 237 960 140 1090 360H-100Z" fill="#6ab5ac"/>')+'</g><rect y="326" width="940" height="240" fill="'+(south?'#a6d653':'#f5db68')+'"/><g id="housesView">'+trees+'</g><g id="fieldView">'+fields+(south?'':'<path fill="#37bde6" d="M1100 359h78l405 201h-490z"/>')+'</g><rect x="0" y="0" width="940" height="560" rx="60" stroke="#314761" stroke-width="48" fill="none"/></svg></div>'+button('skipView',icon('skip',26)+tr('とばす','跳过'),'',tr('とばす','跳过')))
 }
 function tickTrain(dt){
  const r=train;r.age+=dt;
