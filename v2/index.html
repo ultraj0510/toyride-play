@@ -242,7 +242,9 @@ summary{line-height:64px;color:#056698;cursor:pointer;touch-action:pan-y}
 .shelf .choice:nth-child(2),.shelf .choice:nth-child(3){background:#fff0c7;border-color:#ffcd76;box-shadow:0 6px #eda743}
 .actions button{min-height:80px;min-width:80px}
 .from{color:#376388;font-size:clamp(16px,2.6vw,24px);margin:8px 0}
-.chooser h1{font-size:clamp(19px,3vw,29px)}
+.chooser h1{font-size:clamp(16px,4.5vw,29px)}
+.chooser h1,#routeBoards>strong{word-break:keep-all;line-height:1.35}
+#routeBoards>strong{font-size:clamp(15px,4.6vw,22px)}
 .chooser .planOption{flex-direction:column;min-width:80px;min-height:100px;font-size:clamp(17px,2.7vw,26px);line-height:1.35}
 .planOption div,.stamps article div{display:grid;place-items:center;width:100%;height:clamp(86px,23vh,185px);min-width:0;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr)}
 .planOption div img,.stamps img{width:100%;height:100%;object-fit:contain}
@@ -349,7 +351,8 @@ summary{line-height:64px;color:#056698;cursor:pointer;touch-action:pan-y}
 @keyframes seatIn{35%{transform:scale(1.45);background:white;box-shadow:0 0 0 5px orange}}
 .achieved{display:block;line-height:1.12;font-size:22px}
 #routeBoards{position:absolute;left:50%;bottom:var(--bottom);transform:translateX(-50%);text-align:center;width:min(96%,740px)}
-#routeBoards>strong,#crossLight{display:inline-block;border-radius:25px;background:#143b5d;color:white;font-size:22px;padding:8px 18px}
+#routeBoards>strong,#crossLight{display:inline-block;border-radius:25px;background:#143b5d;color:white;padding:8px 18px}
+#crossLight{font-size:22px}
 #routeBoards>div{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:12px 0}
 .railStatus.lit{box-shadow:0 0 0 5px #ffda4f,0 0 25px #ffea61}
 #crossLight{position:absolute;bottom:calc(var(--bottom) + clamp(94px,12vh,126px) + 24px);left:50%;transform:translateX(-50%);white-space:nowrap}
@@ -451,7 +454,7 @@ summary{line-height:64px;color:#056698;cursor:pointer;touch-action:pan-y}
 .stationHead strong,.railDots b{display:inline-flex;justify-content:center;align-items:center;background:var(--rail);color:white;border-radius:6px;font:bold 17px/1 Arial,sans-serif;width:42px;height:42px;flex:none;letter-spacing:-.5px}
 .longName .stationHead{font-size:19px;letter-spacing:-.5px}
 .band{background:var(--rail);height:13px;position:relative}
-.band:after{content:"";position:absolute;right:9%;width:15px;top:0;bottom:0;background:white;clip-path:polygon(0 0,50% 0,100% 50%,50% 100%,0 100%,50% 50%)}
+.band:after,.from .both:before{content:"";position:absolute;right:9%;width:15px;top:0;bottom:0;background:white;clip-path:polygon(0 0,50% 0,100% 50%,50% 100%,0 100%,50% 50%)}
 .neighbors{justify-content:space-between;gap:5px;font-size:clamp(11px,1.55vw,13px);padding:5px 7px;color:#365775}
 .compact .stationHead,.stamps .stationHead{font-size:17px;gap:4px;padding:4px 3px}
 .compact strong,.stamps .stationHead strong{font-size:13px;width:30px;height:30px}
@@ -461,7 +464,18 @@ summary{line-height:64px;color:#056698;cursor:pointer;touch-action:pan-y}
 .railBoard,.chooser .railPlan{gap:8px;padding:10px 7px}
 .shelf .toyPic.pair{flex-direction:column;gap:4px}
 .shelf .toyPic.pair img{width:100%;height:46%}
-.railBoard>img,.railPlan>img{height:clamp(34px,5.5vh,58px);max-width:95%}
+.railHeading{width:100%;display:flex;justify-content:center;align-items:center;gap:4px}
+.railHeading img{width:min(73%,190px);height:auto}
+.railHeading svg{width:21%;max-width:46px;height:auto;stroke-width:6}
+.railHeading.leftward{transform:scaleX(-1)}
+.leftward .band:after,.from .both:before{left:9%;right:auto;transform:scaleX(-1)}
+.station .origin{text-align:left;display:block;font-weight:bold}
+.leftward .origin{text-align:right}
+.from .station{display:flex;margin:6px auto;width:min(100%,420px)}
+.from .station .neighbors{display:flex;font-size:clamp(11px,3vw,15px)}
+.from .neighbors i{width:auto}
+.from .stationHead{font-size:clamp(17px,4.5vw,24px);padding:4px}
+.from .stationHead strong{width:34px;height:34px;font-size:15px}
 .railDots img{width:58px;height:18px}
 .railBoard small,.railPlan small{white-space:nowrap;font-size:16px}
 .loopHeading{display:flex;align-items:center;gap:8px;font-size:26px;color:#153856}
@@ -3057,8 +3071,8 @@ function track(key,car,stops){
  }
  railLines[key]={key,car,stations,parts,length:d,sample:runningPoint,railTop};
  if(key==='outer')return;
- // 统一按最长编组留车挡，低画质少一节车厢也不改变高架桥墩位置。
- const buffer=((tram?1:3)*formation(car).pitch/2+.6)/U;
+ // 按玩家列车的完整编组留车挡，街景列车的节数不影响桥墩位置。
+ const {roles,pitch}=formation(car),buffer=(roles.length*pitch/2+.6)/U;
  for(const p of parts){
   const g=group(land);g.userData.street=true;g.userData.deck=!tram;
   const spans=[0];let lastPier=-Infinity;
@@ -3126,7 +3140,7 @@ track('bay',30,[['shimbashi',5.5,4.5,5.7],['shibaura',5.5,5.18,5.7],['odaiba',7.
 track('tram',12,tramNodes.map(n=>[n.id,n.x/U/B,n.z/U/B,.086]));
 function formation(car){
  const scale=railScale[car],length=(car===29?20:16.13)*scale;
- return {length,scale,pitch:length+carGap,roles:car===12?['single']:lite?['lead','tail']:['lead','middle','tail']}
+ return {length,scale,pitch:length+carGap,roles:car===12?['single']:['lead','middle','tail']}
 }
 function railCar(car,role,openSide=0,lineKey='south'){
  const g=new T.Group(),shell=group(g),flip=(role==='tail')!==(car===29);
@@ -3612,8 +3626,10 @@ for(const w of [...walkers,...crosswalkers])w.obj.scale.multiplyScalar(toyScale)
 smallModel=true;
 const locals=[];
 for(const [key,car,speed] of [['inner',28,5],['bay',30,3.8],['tram',12,3.1],['south',29,6.3]]){
- const line=railLines[key],roots=formation(car).roles.map(role=>{
-  const root=new T.Group();root.add(railCar(car,role,0,key));root.userData.radius=formation(car).length/2;return actor(root)
+ // 低画质只缩短街景列车。玩家列车和车库预览都保留完整编组。
+ const line=railLines[key],{roles,length}=formation(car);
+ const roots=roles.filter(role=>!lite||role!=='middle').map(role=>{
+  const root=new T.Group();root.add(railCar(car,role,0,key));root.userData.radius=length/2;return actor(root)
  });
  locals.push({line,roots,speed,d:0})
 }
@@ -4821,19 +4837,33 @@ function placeArt(c,compact=false){
  const id=stationId(c.place);
  return stationBoard(c.segments.find(s=>s.to.id===id),id,compact)
 }
-function railChoice(c){
+// 站台镜头以首个候选的站台为基准。沿出站轨道取切向，换算到站牌正面的左右轴。
+function orderRailCards(preview){
+ const first=preview.segments[0];
+ const direction=s=>s.line.sample(s.st.d+s.sign*.4,s.part).sub(s.st.v).setY(0);
+ const right=direction(first).multiplyScalar(first.st.platformSide*first.sign);
+ for(const c of choices){
+  c.left=direction(c.segments[0]).dot(right)<0;
+  c.distance=c.segments.findIndex(s=>placeOf(s.to)===c.place)+1
+ }
+ // 同向时先列近站。夜间经停后的回库里程不计入到达所选站的距离。
+ choices.sort((a,b)=>Number(b.left)-Number(a.left)||a.distance-b.distance);
+ return platformData(first.line,first.st)
+}
+function railChoice(c,origin){
  const first=c.segments[0],key=first.line.key;
- let heading='',detail=c.segments.length+tr(' えき',' 站');
+ let heading='',detail=c.distance+tr(' えき',' 站');
  if(c.car===28){
   const ring=svg('<g stroke="'+lineStyles.inner[1]+'" stroke-width="5"'+(key==='inner'?' transform="translate(48 0) scale(-1 1)"':'')+'><path d="M39 32a17 17 0 1 1 0-16l2 5m-11-5 11 5 3-12"/></g>',52);
   heading='<span class="loopHeading">'+ring+tr(...loopNames[key])+'</span>';
-  if(slot===3)detail=tr('つぎは ','下一站 ')+stationName(first.to.id)+' · '+detail
- }else if(c.end!==c.place)detail+=icon('arrow',17)+stopName(c.end);
- if(c.car===29)heading=picture(29,false,key);
- return heading+placeArt(c)+'<small>'+detail+'</small>'
+  if(slot===3)detail=tr('つぎは ','下一站 ')+stationName(first.to.id)+'<br>'+detail
+ }else if(c.end!==c.place)detail+='<br>'+tr('あとで ','再回 ')+stopName(c.end);
+ heading+='<span class="railHeading'+(c.left?' leftward':'')+'">'+picture(c.car,false,key)+icon('arrow',40)+'</span>';
+ const last=c.segments[c.distance-1];
+ return heading+boardHtml(signData(last,last.to.id),{origin,left:c.left})+'<small>'+detail+'</small>'
 }
 function planLabels(kind,car,back,choices,tr,stopName){
- if(car===28)return {question:back?tr('どっちまわりで かえろう？','往哪边回车库？'):tr('どっちまわりで いこう？','往哪边开？'),names:Object.values(loopNames).map(pair=>tr(...pair))};
+ if(car===28)return {question:back?tr('どっちまわりで かえろう？','往哪边回车库？'):tr('どっちまわりで いこう？','往哪边开？'),names:choices.map(c=>tr(...loopNames[c.segments[0].line.key]))};
  const question=back?tr((kind==='air'?'かくのうこ':kind==='rail'?'しゃこ':kind==='water'?'さんばし':'おうち')+'へ かえろう！','一起回'+(kind==='air'?'机库':kind==='water'?'码头':'车库')+'吧！'):
   kind==='rail'?tr('おきゃくさんを どこまで のせよう？','送旅客去哪一站？'):
   kind==='air'?tr('くもの わっかを くぐろう！','一起穿过云环吧！'):
@@ -4861,6 +4891,8 @@ function planSlot(){
  for(const c of choices)c.sticker=tripSticker(c);
  if(outing.bus){choosePlan(0);return}
  outing.offered.push(choices.map(c=>c.place));
+ const preview=choices[0];
+ const board=kind==='rail'?orderRailCards(preview):null;
  const back=slot===3||slot===1&&kind==='road';
  const {question,names}=planLabels(kind,car,back,choices,tr,stopName);
  const jp=planLabels(kind,car,back,choices,jaOnly,id=>stopReading(id,kind==='rail'));
@@ -4873,17 +4905,18 @@ function planSlot(){
  storyLine=lines.plan(slot,jp.question,jp.names);
  if(kind==='rail')for(const c of choices)c.platformTask=platformTask(c);
  if(kind==='rail'&&scheduled()&&prefs.enabled.K&&!choices.every(c=>c.platformTask)){
-  trip=choices[0];
+  trip=preview;
   ui.innerHTML='<div class="tools left">'+button('cancel',icon('back'),'circle',tr('もどる','返回'))+'</div><div class="tools">'+replay()+mute()+'</div>'+
    '<div id="routeBoards"><strong>'+question+'</strong><div>'+
-   choices.map((c,i)=>button('option'+i,railChoice(c),'railBoard')).join('')+'</div></div>';
+   choices.map((c,i)=>button('option'+i,railChoice(c,board.name),'railBoard')).join('')+'</div></div>';
   launchTrain(true);train.selectAt=now();
   storyLine=lines.boards(jp.names);
   speak(storyLine);return
  }
- const cards=choices.map((c,i)=>c.segments?button('option'+i,railChoice(c),'planOption railPlan'):
+ const cards=choices.map((c,i)=>c.segments?button('option'+i,railChoice(c,board.name),'planOption railPlan'):
   button('option'+i,'<div>'+placeArt(c)+stickerPic(c.sticker,58,'previewSticker')+'</div><span>'+names[i]+'</span><small>'+detail(c,i)+'</small>','planOption'+(slot===3&&!i?' direct':''))).join('');
- ui.innerHTML=sheet(progress()+'<div class="from">'+timeIcon(slot,30)+timeName(slot)+' · '+stopName(here)+'</div><h1>'+question+'</h1><div class="either'+(slot===3&&kind!=='rail'?' homeward':'')+'">'+cards+'</div><div class="actions">'+button('cancel',icon('back'),'circle',tr('おしまい','退出'))+replay()+'</div>','chooser');
+ const from=board?boardHtml(board,{left:!board.next}):' · '+stopName(here);
+ ui.innerHTML=sheet(progress()+'<div class="from">'+timeIcon(slot,30)+timeName(slot)+from+'</div><h1>'+question+'</h1><div class="either'+(slot===3&&kind!=='rail'?' homeward':'')+'">'+cards+'</div><div class="actions">'+button('cancel',icon('back'),'circle',tr('おしまい','退出'))+replay()+'</div>','chooser');
  speak(storyLine)
 }
 function choosePlan(i){
@@ -7269,21 +7302,35 @@ function bookInput(id){
  if(zoom)speak(lines.stickerName(book.last))
 }
 function stationBoard(segment,id,compact=false){
- const {color,code,name,prev,next}=signData(segment,id);
- const long=(name.length>7?' longName':'')+(name.length>10?' wideName':'');
- const sides=compact?'':'<em class="neighbors"><i>'+prev+'</i><i>'+next+'</i></em>';
- return '<span class="station'+long+(compact?' compact':'')+'" style="--rail:'+color+'">'+
-  '<em class="stationHead"><strong>'+code+'</strong><i>'+name+'</i></em><em class="band"></em>'+sides+'</span>'
+ return boardHtml(signData(segment,id),{compact})
 }
-function platformSign(ctx,segment,id){
- const {color,code,name,prev,next}=signData(segment,id);
+function boardHtml({color,code,name,prev,next},{compact,origin,left}){
+ const long=(name.length>7?' longName':'')+(name.length>10?' wideName':'');
+ const sides=compact?'':origin?'<em class="neighbors origin">'+origin+'</em>':'<em class="neighbors"><i>'+prev+'</i><i>'+next+'</i></em>';
+ return '<span class="station'+long+(left?' leftward':'')+(compact?' compact':'')+'" style="--rail:'+color+'">'+
+  '<em class="stationHead"><strong>'+code+'</strong><i>'+name+'</i></em><em class="band'+(prev&&next?' both':'')+'"></em>'+sides+'</span>'
+}
+function platformData(line,st,side=st.platformSide){
+ // 站牌固定在站台正面。新干线在东京共用出发站，另一侧接上另一条线。
+ const data=signData({line,sign:side},st.id);
+ if(line.car===29&&st.id==='tokyo'){
+  const other=line===railLines.south?railLines.north:railLines.south;
+  data[side===1?'prev':'next']=stationName(other.stations[1].id)
+ }
+ return data
+}
+function platformSign(ctx,{color,code,name,prev,next}){
  ctx.fillStyle='#183c60';ctx.fillRect(0,0,576,148);
  ctx.fillStyle='white';ctx.fillRect(5,5,566,138);
  ctx.fillStyle=color;ctx.beginPath();ctx.moveTo(24,14);ctx.arcTo(82,14,82,81,9);ctx.arcTo(82,81,15,81,9);
  ctx.arcTo(15,81,15,14,9);ctx.arcTo(15,14,82,14,9);ctx.fill();ctx.fillRect(5,89,566,19);
  ctx.fillStyle='white';ctx.font='bold 31px sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';
  ctx.fillText(code,48,49,62);
- ctx.beginPath();ctx.moveTo(538,89);ctx.lineTo(552,98);ctx.lineTo(538,108);ctx.lineTo(527,108);ctx.lineTo(541,98);ctx.lineTo(527,89);ctx.fill();
+ function chevron(){
+  ctx.beginPath();ctx.moveTo(538,89);ctx.lineTo(552,98);ctx.lineTo(538,108);ctx.lineTo(527,108);ctx.lineTo(541,98);ctx.lineTo(527,89);ctx.fill()
+ }
+ if(next)chevron();
+ if(prev){ctx.save();ctx.translate(576,0);ctx.scale(-1,1);chevron();ctx.restore()}
  ctx.fillStyle='#153856';ctx.font='bold 58px sans-serif';ctx.fillText(name,326,48,462);
  ctx.fillStyle='#365775';ctx.font='bold 27px sans-serif';ctx.textAlign='left';ctx.fillText(prev,14,126,265);
  ctx.textAlign='right';ctx.fillText(next,562,126,265)
@@ -7334,7 +7381,7 @@ function stationBackdrop(p,id,mid,span,color){
 }
 function paintPlatform(r,st){
  r.boardLine=r.line;r.boardSign=r.sign;
- platformSign(boardCanvas.getContext('2d'),r,st.id);
+ platformSign(boardCanvas.getContext('2d'),platformData(r.line,st,r.sign*st.platformSide));
  boardTexture.needsUpdate=true
 }
 function dressPlatform(r,st){
@@ -7659,7 +7706,9 @@ function trainPose(dt){
  if(g.visible){
   const f=r.phase==='board'?0:Math.min(1,r.age/.67),q=r.phase==='alighting'?f:1-f;
   g.scale.setScalar(railScale[r.car]*1.08);
-  g.position.copy(base.localToWorld(new V(r.door.position.x+q*.73*toyScale,r.door.position.y+.05*sin(PI*f),r.door.position.z+st.platformSide*q*1.91)));
+  // 候车点在黄线与长椅之间。三节车从站台中央一侧上车，避开画面边缘。
+  const along=(r.roots.length===1?.73:-.73)*toyScale;
+  g.position.copy(base.localToWorld(new V(r.door.position.x+q*along,r.door.position.y+.05*sin(PI*f),r.door.position.z+st.platformSide*q*.82)));
   g.rotation.y=y+(r.phase==='alighting'?0:PI);guest.arm.rotation.z=1.53+.48*sin(f*10);guest.stride.forEach((o,i)=>o.rotation.x=sin(f*12+i*PI)*.61)
  }
 }
