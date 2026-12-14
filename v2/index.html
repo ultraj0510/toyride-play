@@ -343,6 +343,74 @@ summary{line-height:64px;color:#056698;cursor:pointer;touch-action:pan-y}
  .railBoard{grid-template-columns:1fr;align-content:center;font-size:20px;padding:6px;gap:4px}
  .railBoard b{grid-row:auto;font-size:41px}.railBoard small{font-size:14px}
 }
+.jobShelf{display:flex;justify-content:center;gap:16px;margin:24px 0 30px}
+.jobCard{width:47%;padding:10px 5px 16px;flex-direction:column;gap:10px;background:#dff5ff;border:4px solid #99dbfa;box-shadow:0 7px #5eafdb;font-size:clamp(17px,2.3vw,24px)}
+#free{background:#fff1c9;border-color:#ffcc69;box-shadow:0 7px #e7982a}
+.jobScene{position:relative;width:100%;height:clamp(104px,22vh,186px);display:grid;place-items:center;border-radius:20px;background:linear-gradient(#a3e3fe 58%,#b9ea89 58% 72%,#8595aa 72% 92%,#f8fffa 92% 95%,#8595aa 95%)}
+.jobScene img{width:94%;height:100%;object-fit:contain;min-height:0;position:absolute}
+.jobScene>svg,.jobScene>b{position:absolute;left:5%;top:6%;z-index:1}
+.jobScene i{position:absolute;bottom:3%;right:4%;display:flex}
+.jobScene.boardingAir img{height:85%;top:0;left:0;width:88%}
+.jobScene.boardingAir i{bottom:4%;right:6%;width:42%;height:48%;align-items:flex-end;justify-content:space-around}
+.boardingAir i:before{content:"";position:absolute;inset:0;background:#fca137;clip-path:polygon(0 88%,33% 88%,33% 67%,66% 67%,66% 46%,100% 46%,100% 100%,0 100%)}
+.boardingAir i svg{position:relative;width:31%;height:48%;bottom:10%}
+.boardingAir i svg:nth-child(2){bottom:31%}.boardingAir i svg:last-child{bottom:52%}
+.jobScene.flying{overflow:hidden;background:linear-gradient(#53baf7,#b9f2ff)}
+.flying img{transform:rotate(-21deg)}
+.flying:before,.flying:after{content:"";position:absolute;width:29%;height:16%;border-radius:60px;background:white;box-shadow:0 -14px 0 -4px white}
+.flying:before{top:32%;left:-6%}.flying:after{bottom:5%;right:0}
+.lineNo{display:inline-grid;place-items:center;background:#005f98;border:3px solid white;color:white;width:38px;height:38px;border-radius:50%;font-size:23px;line-height:1;box-shadow:0 2px 4px #24456550}
+@media(max-width:540px) and (min-height:620px){.jobShelf{flex-direction:column;align-items:center}.jobCard{width:85%;padding:6px 6px 10px;gap:5px;font-size:20px}.jobScene{height:17vh}}
+#routeStrip,#request,#busSign{position:absolute;z-index:2;display:flex;align-items:center;justify-content:center;border-radius:24px;background:#fffdf4;box-shadow:0 4px 0 #23365055;transform:translateX(-50%);pointer-events:none}
+#routeStrip{top:var(--top);left:50%;padding:5px 15px;gap:6px}
+#routeStrip span{position:relative;display:grid;place-items:center;width:60px;height:65px;grid-template-rows:36px 28px}
+#routeStrip span:before{content:"";position:absolute;top:48px;height:5px;background:#9dc2d4;width:110%;left:50%}
+#routeStrip span:last-child:before{display:none}
+#routeStrip span.past:before{background:#078473}
+#routeStrip i{background:white;width:12px;height:12px;border:3px solid #9dc2d4;border-radius:50%;z-index:1}
+#routeStrip .past i{background:#078473;border-color:#078473}
+#routeStrip .next i{border:4px solid #0064ac;width:20px;height:20px}
+#routeStrip img{width:49px;height:36px;position:relative}
+#request{top:calc(var(--top) + 80px);left:50%;font-size:19px;background:#ffe24b;padding:4px 14px;white-space:nowrap}
+#request:empty,#busSign:empty{display:none}
+#busSign{transform:translate(-50%,-100%);flex-direction:column;padding:4px}
+.roadPin .lineNo{position:absolute;right:-4px;top:-5px;width:31px;height:31px;font-size:19px}
+#cabin.busCabin{width:330px}
+.busCabin #seats i{border-radius:12px;height:48px;width:43px;display:flex;flex-direction:column;align-items:center}
+.busCabin #seats .requested{background:white;outline:4px solid #ff6434}
+.busCabin #seats .requested svg:last-child{filter:drop-shadow(0 0 3px orange)}
+.busCabin .door{min-width:124px;padding:2px 4px;font-size:19px;flex-direction:column;gap:1px;line-height:1.1;color:var(--ink)}
+#busOpen{background:#8de2ff}
+#busGo{background:#7cf2ac}
+.busCabin .door[aria-disabled]{opacity:.52;animation:none}
+.recap h1 img{display:inline-block;width:64px;height:45px;vertical-align:middle;margin:0 6px}
+.stamps aside{color:#126f82;font-size:20px}
+.stamps aside svg{width:24px;height:24px}
+@media(max-width:1020px){
+ #routeStrip{top:calc(var(--top) + 83px);padding:2px 9px;gap:2px}
+ #routeStrip span{width:min(15vw,56px);height:55px;grid-template-rows:31px 24px}
+ #routeStrip span:before{top:41px}#routeStrip span svg{width:29px;height:29px}
+ #request{top:calc(var(--top) + 147px);font-size:16px}
+}
+@media(max-width:700px){
+ #cabin.busCabin{width:284px}
+ .busCabin .pad{flex-wrap:nowrap;gap:4px}
+ .busCabin .door{min-width:96px;font-size:16px;margin:0}
+ .busCabin .door span{white-space:nowrap}.busCabin #busGo span{font-size:15px}
+ .busCabin #seats i{width:42px}
+ .busCabin #seats{gap:4px}
+ .busCabin .toy{flex:none}
+ .busCabin~.turns{bottom:calc(var(--bottom) + 170px)}
+ .busCabin~.controls{right:5px}
+ .busCabin #seats i.filled{min-width:42px}
+}
+.busCabin~#bubbles{inset:0;display:block;transform:none;pointer-events:none}
+.busCabin~#bubbles span{position:absolute;transform:translate(-50%,-100%)}
+.busCabin #seats i.filled{position:relative}
+.busCabin #seats i.filled:after{content:"";position:absolute;right:0;top:4px;width:7px;height:7px;border-radius:50%;background:#a4503a;border:1px solid white}
+.busCabin #seats i.requested:after{background:#fe3514;box-shadow:0 0 5px 3px #ff9c29}
+.busCabin #seats i.requested:before{content:"";position:absolute;top:6px;right:4px;width:6px;height:14px;border-radius:5px;background:#ffcf98;border:1px solid #7f4223;transform-origin:bottom;animation:pressBell .7s both;z-index:1}
+@keyframes pressBell{0%,100%{transform:rotate(75deg)}45%,65%{transform:rotate(12deg) translateY(-2px)}}
 </style>
 <meta name="theme-color" content="#66d1ff">
 <meta name="apple-mobile-web-app-title" content="うんてんごっこ">
@@ -720,7 +788,7 @@ function partition(p,parts){
   for(const cell of cells)cell.items=cell.items.map(({o,matrix,style,block})=>{
    const first=data.indices.length;
    diecast.append(data,o,matrix,style);
-   return {first,end:data.indices.length,block,x:matrix.elements[12],z:matrix.elements[14]}
+   return {first,end:data.indices.length,block,x:matrix.elements[12],y:matrix.elements[13],z:matrix.elements[14]}
   });
   const batch=diecast.merged(p,data,key.startsWith('shade:')?shade:diecast.material,true);
   batch.m.frustumCulled=false;
@@ -748,7 +816,7 @@ function sightPoints(bodyOnly=false){
   targets.push(base.localToWorld(train.door.position.clone().add(new V(0,.47,0))));
   targets.push(train.board.getWorldPosition(new V()))
  }
- if(!train&&(stopSign.visible||stretcher.visible))targets.push(new V(ride.x+ride.door*cos(ride.yaw)+ride.side*ride.curb*sin(ride.yaw),1,ride.z+ride.side*ride.curb*cos(ride.yaw)));
+ if(!train&&(stopSign.visible||busPole.visible||stretcher.visible))targets.push(new V(ride.x+ride.door*cos(ride.yaw)+ride.side*ride.curb*sin(ride.yaw),1,ride.z+ride.side*ride.curb*cos(ride.yaw)));
  return targets
 }
 function obstructs(b,eye,target){
@@ -836,7 +904,12 @@ function cull(cam){
    const radius=cell.detail===2?(lite?10:14):cell.detail===1?(lite?16:30):(lite?27:51);
    cell.shown=d<(radius+(cell.shown?2:0))*range&&frustum.intersectsBox(cell.box);
    if(!cell.shown)continue;
-   for(const {first,end,block,x,z} of cell.items){
+   for(const {first,end,block,x,y,z} of cell.items){
+    // 车门近景里，镜头和人行道之间的建筑也会遮住队尾和站杆。
+    if(busPole.visible&&ride.platform&&y>.21&&Math.abs(z-ride.z)<8){
+     const side=(ride.x-x)*sin(ride.yaw);
+     if(side>3.05&&side<18)continue
+    }
     if(block?.fade){
      if(!section.fade){
       const copy=new T.BufferGeometry();
@@ -2017,7 +2090,7 @@ function walker(x,z,i,across,guest=false){
  }
  lump(p,c,0,.64,0,.36,.4,.27);oval(p,skin,0,1.18,0,.36,.38,.35);
  for(let k of [-1,1])oval(p,navy,k*.14,1.19,.342,.036,.052,.033);
- const hat=x<-49||i%3===1?gold:c;
+ const hat=!guest&&(x<-49||i%3===1)?gold:c;
  oval(p,hat,0,1.47,-.04,.397,.214,.385);box(p,hat,0,1.43,.31,.53,.06,.39);
  let arm=group(p,.235,.83,0);bar(arm,c,[0,0,0],[.17,-.24,0],.1);lump(arm,skin,.2,-.31,0,.113,.119);
  bar(p,c,[-.24,.8,0],[-.4,.57,.1],.102);
@@ -3371,7 +3444,7 @@ function animateTown(dt){
   w.obj.position.set(w.x+q*cos(w.angle)+w.side*2.61*sin(w.angle),.11+jump(w),w.z-q*sin(w.angle)+w.side*2.61*cos(w.angle));
   w.obj.rotation.y=w.angle+(cos(t)>0?1:-1)*PI/2
  }
- const boarding=network==='road'&&stopSign.visible&&(ride.approach||ride.action==='board'||ride.animation==='board');
+ const boarding=busPole.visible||network==='road'&&stopSign.visible&&(ride.approach||ride.action==='board'||ride.animation==='board');
  const c=boarding&&cos(ride.yaw),s=boarding&&sin(ride.yaw);
  for(let w of walkers.concat(crosswalkers)){
   // 上客镜头能看到站牌两端和对面人行道。只略过站点附近的路人，行走模拟照常。
@@ -3442,15 +3515,15 @@ function driveSeconds(a,b){
  if(a.network==='road'){const edge=roadEdge(a,b);return edge.length/(edge===bridgeEdge?spanSpeed:roadSpeed)}
  return distance(a,b)/(a.network==='water'?waterSpeed(a,b):33)
 }
-function navigation(graph,goal,origin){
+function navigation(graph,goal,origin,finish=goal.curb,startAt=origin.curb){
  let states=new Map(),queue=[];
  function state(prev,at){
   let key=graph.indexOf(prev)+'/'+graph.indexOf(at);
   if(!states.has(key)){
    let v={prev,at,steps:Infinity,incoming:[],moves:[],seconds:driveSeconds(prev,at),cost:Infinity};
    states.set(key,v);
-   if(at===goal&&(!at.curb||at.curb.from===prev)){
-    if(at.curb)v.seconds*=at.curb.d/roadEdge(prev,at).length;
+   if(at===goal&&(!finish||finish.from===prev)){
+    if(finish)v.seconds*=finish.d/roadEdge(prev,at).length;
     v.steps=0;v.cost=v.seconds;queue.push(v)
    }
   }
@@ -3473,7 +3546,7 @@ function navigation(graph,goal,origin){
   }
  }
  // 路边车位包含进站方向。船和飞机从码头或停机坪的唯一出口驶出。
- const start=origin.curb?state(origin.curb.from,origin):state(origin,origin.next[0]);
+ const start=startAt?state(startAt.from,origin):state(origin,origin.next[0]);
  if(!Number.isFinite(start.cost))throw Error('No route from '+origin.id+' to '+goal.id);
  return start
 }
@@ -3505,6 +3578,9 @@ const svg=(d,n=36,v='0 0 48 48',cls='')=>'<svg class="'+cls+'" width="'+n+'" hei
 const starPath='<path fill="#ffbe14" stroke="#ed8916" stroke-width="2" d="M24 3 31 16 46 19 35 30 37 45 24 38 11 45 13 30 2 19 17 16Z"/>';
 function icon(key,n=34){
  let d={
+  busOpen:'<path fill="#fff" stroke-width="3" d="M4 43V5H17V43ZM31 43V5H44V43Z"/><path fill="#5295d3" stroke="none" d="M7 9H14V21H7ZM34 9H41V21H34Z"/><path d="M19 32H4L9 27M4 32L9 37M29 32H44L39 27M44 32L39 37"/>',
+  busBoard:'<circle cx="16" cy="9" r="6" fill="#ffcca1" stroke-width="3"/><path d="M7 42 17 28 26 30V37M5 26 11 18 21 22 29 16" stroke-width="5"/><path d="M15 20 17 28" stroke="#e74d52" stroke-width="9"/><path d="M21 43H33V30H44V6"/>',
+  busGo:'<path d="M3 17H10M1 25H8M5 33H10"/><rect x="14" y="11" width="31" height="25" rx="5" fill="#ffbd21" stroke-width="3"/><path d="M16 17H43V26H16Z" fill="#fff" stroke-width="2"/><path d="M25 17V26M34 17V26" stroke-width="2"/><circle cx="21" cy="37" r="4" fill="#fff"/><circle cx="38" cy="37" r="4" fill="#fff"/>',
   ticket:'<g transform="rotate(-15 24 24)"><path fill="#ffe48b" stroke-width="3" d="M3 10H45V19Q35 24 45 29V38H3V29Q13 24 3 19Z"/><path d="M33 13V35" stroke-dasharray="2 5" stroke-width="2"/><path fill="#f67845" stroke="none" d="M21 14 24 20 31 21 26 26 27 33 21 29 15 33 16 26 11 21 18 20Z"/></g>',
   bell:'<path d="M9 32Q14 28 14 19A10 10 0 0 1 34 19Q34 28 39 32Z" fill="#ffc533"/><path d="M19 38Q24 45 29 38M24 6V4M6 12 3 19M42 12 45 19" />',
   wave:'<path stroke-width="3" fill="#ffda89" d="M10 26 6 15Q5 10 10 11L17 23 11 8Q11 3 16 5L23 20 20 5Q21 1 25 3L31 20 32 9Q34 6 37 10L37 29Q33 49 17 42Q12 40 5 30Q5 24 10 26Z"/><path stroke-width="3" d="M42 8Q46 14 45 20M6 39 11 44"/>',
@@ -3566,6 +3642,12 @@ const passengers=['','ひとり','ふたり','さんにん','よにん'],fuelWor
 const stopCount=['','ひとつ！','ふたつ！','みっつ！','よっつ！','いつつ！','むっつ！','ななつ！','やっつ！','ここのつ！','とお！'];
 const stationReading=id=>stationNames[id]?.[0]||readPlace[stationPlaces[id]];
 const stopReading=(id,rail=false)=>rail?stationReading(stationId(id)):id===14?'おうちの しゃこ':readPlace[id];
+const busWords={
+ jobs:'きょうの おしごとは なにに する？',line:'いちばんの バスだよ。',
+ next:['つぎは コンビニです。','つぎは しょうてんがいです。','つぎは ゆうびんきょくです。','つぎは しゃこです。'],
+ bell:'つぎ とまります。',last:'しゅうてんです。',empty:'みんな おりたね。',
+ open:'ドアを ひらこう！',go:'しゅっぱつ しよう！'
+};
 const lines={
  boards:names=>names.join('？ それとも、')+'？',
  detour:'だいじょうぶ、こっちからも いけるよ！',
@@ -3619,7 +3701,8 @@ function cancelSpeech(){
  voice=null;duck(false)
 }
 function speak(text,test=false,finished){
- if((muted&&!test)||!voiceReady)return;
+ // 下车请求从排队到播完优先于所有插话。播完当前站名，跳过此间的红灯、绕路和重听提示。
+ if((muted&&!test)||!voiceReady||voice?.stopRequest)return;
  cancelSpeech();
  const parts=speechParts(text),line=voice={parts,text};
  function end(){
@@ -3638,7 +3721,7 @@ function speak(text,test=false,finished){
    duck(true);source.start()
   }).catch(end)
  }
- next()
+ next();return line
 }
 function tone(bus,hz,at,length,volume,type='sine',end=hz){
  const a=audio.createOscillator(),g=audio.createGain();
@@ -3877,7 +3960,39 @@ function startOuting(){
  if(prefs.frequency==='few'&&!outing.skip&&!mat&&enabledTopics().length){
   prefs.alternate=!prefs.alternate;save('puzzles',prefs)
  }
- if(outing.kind==='air')pickToy(13);else garage(0)
+ if(mat)chooseJob('free');else jobCards()
+}
+function jobCards(){
+ mode='jobs';storyLine=busWords.jobs;
+ const {kind}=outing;
+ const free={road:[15,'じゆうに はしる','自由驾驶'],rail:[29,'じゆうに はしる','自由驾驶'],water:[20,'じゆうに すすむ','自由航行'],air:[13,'じゆうに とぶ','自由飞行']};
+ const work={road:[10,'ろせんバス','公交司机'],rail:[28,'まちのでんしゃ','市内电车'],air:[13,'おきゃくさんを のせる','客运航班']};
+ function card(id,[car,ja,zh]){
+  if(kind==='air'){
+   const boarding=id==='job';
+   const art=boarding?'<i>'+seatFace(0)+seatFace(1)+seatFace(2)+'</i>':timeIcon(0,38);
+   return button(id,'<span class="jobScene '+(boarding?'boardingAir':'flying')+'">'+picture(car)+art+'</span>'+tr(ja,zh),'jobCard')
+  }
+  const scene=id==='free'?'':kind==='road'?'<b class="lineNo">1</b>':timeIcon(0,38);
+  const riders=id==='free'?'':seatFace(1)+seatFace(2);
+  return button(id,'<span class="jobScene">'+scene+picture(car)+'<i>'+riders+'</i></span>'+tr(ja,zh),'jobCard')
+ }
+ ui.innerHTML=sheet('<h1>'+tr('きょうの おしごと','今天做什么')+'</h1><div class="jobShelf">'+
+  (work[kind]?card('job',work[kind]):'')+card('free',free[kind])+'</div><div class="actions">'+
+  button('cancel','↩','circle',tr('もどる','返回'))+replay()+'</div>');
+ speak(storyLine)
+}
+function chooseJob(id){
+ outing.job=id==='free'?'free':({road:'bus',rail:'commuter',air:'passenger'})[outing.kind];
+ if(outing.job==='bus'){
+  const previous=read('busDay');
+  const offset=Number.isInteger(previous)&&previous>=0?(previous+1)%guests.length:0;
+  save('busDay',offset);
+  outing.bus={seats:Array(6).fill(null),offset,plan:boardingPlans[offset%boardingPlans.length]};
+  pickToy(10)
+ }else if(outing.job==='commuter')pickToy(28);
+ else if(outing.kind==='air')pickToy(13);
+ else garage(0)
 }
 let quiz=null,pendingQuiz=null;
 // 自动任务只占一次。多档的加玩按钮随本次停靠一起消失。
@@ -4141,7 +4256,7 @@ function endQuiz(skip=false){
  if(train){
   // 已将站台指令排在夸奖后面，无须在下一帧再读一次。
   train.hinted=true;sayNext(train.words)
- }else if(ride.action)sayNext(rideLine())
+ }else if(ride.action)sayNext(outing.bus?busWords.open:rideLine())
 }
 function tickQuiz(t){
  const q=quiz;
@@ -4323,6 +4438,11 @@ function platformTask(c){
 function planSlot(){
  mode='planning';setTime(slot);
  const {kind,here,car}=outing;
+ if(outing.bus){
+  const place=busLine[slot+1];
+  choices=[{from:here,car,place,end:place,steps:[stop(place,slot===3?'park':null)],path:[]}];
+  choosePlan(0);return
+ }
  choices=placesForLeg().map(makeTrip);
  outing.offered.push(choices.map(c=>c.place));
  const back=slot===3||slot===1&&kind==='road';
@@ -4439,8 +4559,8 @@ function routeMap(){
 }
 function done(){
  mode='done';
- const stamps=day.map((v,i)=>'<article>'+timeIcon(i,30)+'<div>'+placeArt(v.place)+'</div>'+stopName(v.place)+'<small class="achieved">'+(v.marks||[]).map(k=>badges[k]).join(' ')+'</small><i class="sticker">'+icon('star',26)+'</i></article>').join('');
- ui.innerHTML=sheet('<h1>'+tr('きょうの おでかけ','今天的旅程')+'</h1>'+routeMap()+'<div class="stamps">'+stamps+'</div><div class="actions">'+(bonus?'<span>'+icon('star',32)+' +'+bonus+'</span>':'')+button('again',tr('おやすみ','晚安')+timeIcon(3),'primary')+'</div>','recap');
+ const stamps=day.map((v,i)=>'<article>'+timeIcon(i,30)+'<div>'+placeArt(v.place)+'</div>'+stopName(v.place)+(outing.bus?'<aside>'+seatFace(0)+' × '+v.onboard+'</aside>':'')+'<small class="achieved">'+(v.marks||[]).map(k=>badges[k]).join(' ')+'</small><i class="sticker">'+icon('star',26)+'</i></article>').join('');
+ ui.innerHTML=sheet('<h1>'+(outing.bus?'<b class="lineNo">1</b>'+picture(10):'')+tr('きょうの おでかけ','今天的旅程')+'</h1>'+routeMap()+'<div class="stamps">'+stamps+'</div><div class="actions">'+(bonus?'<span>'+icon('star',32)+' +'+bonus+'</span>':'')+button('again',tr('おやすみ','晚安')+timeIcon(3),'primary')+'</div>','recap');
  speak('シールが よっつ！よくできたね！おやすみ。')
 }
 const themes=[
@@ -4517,8 +4637,8 @@ function removePlayer(){
  player=base=null;headlights.visible=false
 }
 function seatFace(i){
- const colors=['#ff604d','#ffac19','#2d9ef8','#12b78b','#eb7193','#9d62ed'];
- return svg('<circle cx="24" cy="26" r="18" fill="#ffd09a" stroke="#fff" stroke-width="3"/><path d="M5 20Q6 2 24 2T44 20Z" fill="'+colors[i]+'" stroke="none"/><path d="M6 19H44" stroke="'+colors[i]+'"/><path d="M17 25V27M31 25V27M19 33Q24 38 29 33" stroke-width="3"/>',30)
+ const hat='#'+palette[i].toString(16).padStart(6,'0');
+ return svg('<circle cx="24" cy="26" r="18" fill="#ffd09a" stroke="#fff" stroke-width="3"/><path d="M5 20Q6 2 24 2T44 20Z" fill="'+hat+'" stroke="none"/><path d="M6 19H44" stroke="'+hat+'"/><path d="M17 25V27M31 25V27M19 33Q24 38 29 33" stroke-width="3"/>',30)
 }
 // All props use local coordinates, with the front of the vehicle on +X.
 const stretcher=group(world),stairs=group(world);
@@ -4590,6 +4710,202 @@ function busEntrance(v,id,side){
  const slide=slidingLeaves(door,id===11?.96:1.04,h,[0xf32830,0xffad17,0x08b4dd][id-9],h-.49,.84,white);
  return {x,slide}
 }
+// 站序和目的地按序号保存，车库的起点和终点各占一格。
+const busLine=[14,15,19,39,14];
+// 按上车站列出每人的下车站序。三天都在店、街、邮局、总站分别下 1、2、2、4 人。
+const boardingPlans=[
+ [[1,2,3],[2,4],[3,4],[4,4],[]],
+ [[1,2,2],[3,3],[4,4],[4,4],[]],
+ [[1,3,4],[2,2],[3,4],[4,4],[]]
+];
+const busStops=[[14,23],[40,15],[4,19],[20,39],[23,14]].map(([a,b],i)=>{
+ const from=lots[a].dest,to=lots[b].dest,d=i?roadEdge(from,to).length-6.5:6.5;
+ return {from,to,d,point:lanePoint(from,to,d)}
+});
+function lineBadge(parent,x,y,z,angle){
+ const g=group(parent,x,y,z);g.rotation.y=angle;
+ mesh(g,disk,white,0,0,0,.41,.41);
+ mesh(g,disk,blue,0,0,.009,.35,.35);
+ box(g,white,0,0,.02,.097,.45,.018);
+ box(g,white,-.073,.14,.02,.19,.079,.018).rotation.z=.56
+}
+const busPole=new T.Group();
+box(busPole,navy,0,1.32,0,.095,2.64,.095);
+box(busPole,blue,0,.09,0,.47,.18,.47);
+actor(busPole);busPole.visible=false;
+function stopIcon(id,n=34){
+ const art={
+  14:'<path fill="#ed8650" d="M4 20 24 4 44 20V43H4Z"/><path fill="#fff6be" d="M13 43V23H35V43Z"/><path d="M14 30H34M14 37H34"/>',
+  15:'<path fill="#fff" d="M5 7H43V42H5Z"/><path fill="#46c5a7" d="M5 12H43V21H5Z"/><path fill="#8bd9ff" d="M10 27H23V37H10ZM29 27H38V42H29Z"/>',
+  19:'<path fill="#fff0b9" d="M7 15H41V42H7Z"/><path fill="#ff7770" d="M9 5H39L46 20Q39 30 31 20Q24 30 17 20Q9 30 2 20Z"/><path fill="white" d="M20 5H28L31 20Q24 30 17 20Z"/>',
+  39:'<rect x="3" y="9" width="42" height="31" rx="4" fill="#fff"/><path d="M5 12 24 28 43 12" stroke="#e74d52" stroke-width="5"/>'
+ };
+ return svg('<g stroke-width="3" stroke="#193d63">'+art[id]+'</g>',n)
+}
+function routeStrip(index){
+ return '<div id="routeStrip"><b class="lineNo">1</b>'+busLine.map((id,i)=>
+  '<span class="'+(i===index?'here':i<index?'past':i===index+1?'next':'')+'">'+stopIcon(id)+
+  (i===index?picture(10):'<i></i>')+'</span>').join('')+'</div>'
+}
+function busSeats(){
+ const row=$('#seats'),list=outing.bus.seats;
+ ride.seated=list.filter(Boolean).length;
+ if(!row.childElementCount)row.innerHTML='<i></i>'.repeat(list.length);
+ list.forEach((r,i)=>{
+  const cell=row.children[i];
+  cell.classList.toggle('requested',!!(r&&ride.rang&&r.dest===slot+1));
+  if(!!r===cell.classList.contains('filled'))return;
+  cell.classList.toggle('filled',!!r);
+  cell.innerHTML=r?seatFace(r.id)+stopIcon(busLine[r.dest],23):''
+ })
+}
+function busAction(action,words,label){
+ ride.action=action;ride.since=now();ride.words=words;ride.reminded=false;
+ $('#doors').innerHTML=label?button(action,icon(action,42)+'<span>'+label+'</span>','door'):'';
+ if(words)speak(words)
+}
+function waitBus(){
+ ride.readyAt=now()+1;$('#busGo').setAttribute('aria-disabled','true')
+}
+function readyBus(){
+ busAction('busGo',busWords.go,tr('しゅっぱつ','发车'));waitBus()
+}
+function showBusStop(index){
+ const {point:p}=busStops[index],a=p.yaw;
+ ride.x=p.x;ride.z=p.z;ride.yaw=a;ride.side=-1;ride.curb=2.75;ride.door=0;
+ busPole.position.copy(localEye(p,a,2.33,.15,-ride.curb));busPole.visible=true;
+ $('#busSign').innerHTML='<b class="lineNo">1</b>'+stopIcon(busLine[index],29)
+}
+function dockBus(index){
+ if(!busPole.visible)showBusStop(index);
+ const bus=outing.bus;
+ const out=bus.seats.filter(r=>r?.dest===index);
+ const free=guests.map((_,i)=>(bus.offset+i)%guests.length).filter(id=>!bus.seats.some(r=>r?.id===id));
+ const queue=bus.plan[index].map((dest,i)=>({dest,id:free[i]}));
+ bus.offset=(bus.offset+queue.length)%guests.length;
+ ride.platform={index,queue,out,waved:[],moved:0};
+ marker.visible=false;brake();
+ $('#routeStrip').outerHTML=routeStrip(index);
+ $('#bubbles').innerHTML=queue.map(r=>'<span>'+stopIcon(busLine[r.dest])+'</span>').join('');
+ $('#request').textContent=index===4?tr('しゅうてん','终点站'):'';
+ busAction('busOpen',(index===4?busWords.last:!index?busWords.line:'')+busWords.open,tr('あける','开门'));
+ if(queue.length)atStop('board',busLine[index])
+}
+function boardBus(){
+ const p=ride.platform;
+ p.count=!p.index&&prefs.age>=3&&startTask('N1');
+ busAction('busBoard',p.count?'ひとりずつ のせよう！':'おきゃくさんが まってるよ。のるを おしてね！',
+  tr('のる','上车')+(p.count?' '+(p.moved+1):''));
+ p.next=ride.since+8
+}
+function moveRider(t){
+ const p=ride.platform;
+ if(p.count&&!p.demo)countAloud(passengers,p.moved+1);
+ p.start=t;ride.action='busMoving';ride.reminded=true;
+ $('#busBoard').setAttribute('aria-disabled','true')
+}
+function busInput(id){
+ if(mode!=='drive'||ride.action!==id)return;
+ const t=now();
+ if(id==='busOpen'){
+  clearExtra();recording('airdoor',.68);busAction('busOpening')
+ }else if(id==='busBoard')moveRider(t);
+ else if(id==='busGo'){
+  busAction(null);ride.platform=null;busPole.visible=false;
+  $('#busSign').replaceChildren();marker.visible=true;
+  speak(busWords.next[slot])
+ }
+}
+function closeBus(){
+ recording('airdoor',.68);busAction('busClosing')
+}
+function tickBus(t){
+ const p=ride.platform,elapsed=t-ride.since,slide=player.userData.entry.slide;
+ if(ride.action==='busOpening'){
+  slide(Math.min(1,elapsed/.46));
+  if(elapsed<.46)return;
+  if(p.out.length)busAction('busOut');else boardBus()
+ }else if(ride.action==='busOut'){
+  if(elapsed<.78)return;
+  const r=p.out.shift();
+  outing.bus.seats[outing.bus.seats.indexOf(r)]=null;p.waved.push(r);busSeats();ride.since=t;
+  if(!p.out.length)busAction('busWave',p.index===4?busWords.empty:null)
+ }else if(ride.action==='busWave'&&elapsed>=(p.index===4?2:.86)){
+  p.waved=[];
+  if(p.queue.length)boardBus();else closeBus()
+ }else if(ride.action==='busBoard'&&p.count&&t>=p.next&&!readingCount()){
+  p.demo=true;speak('いっしょに やってみよう');moveRider(t)
+ }else if(ride.action==='busMoving'&&t-p.start>=(p.demo?.98:.68)){
+  const list=outing.bus.seats;
+  list[list.indexOf(null)]=p.queue.shift();p.moved++;busSeats();$('#bubbles span').remove();
+  if(!p.queue.length){
+   if(p.count&&!p.demo){
+    completed('N1');bonus++;ticketCount++;save('tickets',ticketCount);
+    $('#thanks').innerHTML='<div>'+icon('star',55)+' +1</div>'
+   }
+   busAction('busFull')
+  }else if(p.count&&!p.demo){
+   ride.action='busBoard';p.next=t+8;
+   $('#busBoard').removeAttribute('aria-disabled');$('#busBoard span').textContent=tr('のる','上车')+' '+(p.moved+1)
+  }else moveRider(t)
+ }else if(ride.action==='busFull'&&elapsed>.4&&!readingCount())closeBus();
+ else if(ride.action==='busClosing'){
+  slide(Math.max(0,1-elapsed/.52));
+  if(elapsed<.65)return;
+  $('#thanks').replaceChildren();
+  if(!p.index)readyBus();
+  else{
+   busPole.visible=false;trip.onboard=ride.seated;
+   if(p.index===4)beginActivity(t);else finishVisit()
+  }
+ }else if(ride.action==='busGo'&&ride.readyAt&&t>=ride.readyAt){
+  ride.readyAt=0;$('#busGo').removeAttribute('aria-disabled')
+ }
+ if(ride.words&&!ride.reminded&&!(ride.action==='busBoard'&&p.count)&&!readingCount()&&elapsed>=10){speak(ride.words);ride.reminded=true}
+}
+function busMotion(t){
+ for(const g of guests)g.obj.visible=false;
+ const p=ride.platform;
+ if(!state.hint&&!busPole.visible)showBusStop(slot+1);
+ if(busPole.visible)pin($('#busSign'),busPole.position.clone().add(new V(0,2.3,0)));
+ if(!p){
+  if(!ride.rang&&travel>6&&outing.bus.seats.some(r=>r?.dest===slot+1)){
+   ride.rang=t;doorBell();sayNext(busWords.bell);
+   if(voice)voice.stopRequest=true;
+   busSeats();
+   $('#request').textContent=tr('つぎ とまります','下站停车')
+  }
+  for(const [i,r] of outing.bus.seats.entries()){
+   if(!r)continue;
+   const pressing=r.dest===slot+1&&ride.rang&&t-ride.rang<1.6;
+   if(!pressing&&t>=ride.waveUntil)continue;
+   const {obj,arm}=guests[r.id];
+   obj.visible=true;obj.scale.setScalar(.64);
+   obj.position.copy(localEye(base.position,base.rotation.y,[-1.46,-.74,.74,1.46,-1,1][i],.68,player.position.z-.91));
+   obj.rotation.y=base.rotation.y+PI;arm.rotation.z=pressing?2.3+.45*sin((t-ride.rang)*5):2.3+.59*sin(t*9)
+  }
+  return
+ }
+ const a=ride.yaw,origin=busStops[p.index].point;
+ function pose(r,offset,u){
+  const {obj,arm,stride}=guests[r.id],walk=u>0&&u<1;
+  obj.visible=true;obj.scale.setScalar(.87*Math.min(1,u*4));
+  obj.position.copy(localEye(origin,a,offset*u,.17+(walk?.1*Math.abs(sin(t*14)):0),-2.11-(ride.curb-2.11)*u));
+  obj.rotation.y=a+PI;arm.rotation.z=2.3+.57*sin(t*9+r.id);
+  stride[0].rotation.x=walk?.5*sin(t*14):0;stride[1].rotation.x=-stride[0].rotation.x
+ }
+ p.queue.forEach((r,i)=>pose(r,-.34-.92*i,!i&&ride.action==='busMoving'?Math.max(0,1-(t-p.start)/.68):1));
+ const exit=i=>p.index===4?1.42-i*.94:.66+i*.91;
+ p.waved.forEach((r,i)=>pose(r,exit(i),1));
+ if(ride.action==='busOut')pose(p.out[0],exit(p.waved.length),Math.min(1,(t-ride.since)/.78));
+ function pin(el,v){
+  v.project(driveCam);
+  el.style.left=clamp((1+v.x)*innerWidth/2,34,innerWidth-34)+'px';
+  el.style.top=(1-v.y)*innerHeight/2+'px'
+ }
+ p.queue.forEach((r,i)=>pin($('#bubbles').children[i],localEye(origin,a,-.34-.92*i,1.94,-ride.curb)))
+}
+
 function cabinPanel(){
  const {car}=day[slot];
  const job=cars[car].job;
@@ -5225,7 +5541,7 @@ function renderActivity(){
  view(h,new V(0,(parking?.12:activity.kind==='fill'?1.76:1.22)-h*(innerHeight<510?.11:parking?.092:.078),0),parking?1.24:.36,parking?0:-.28);
  renderer.render(activity.scene,camera)
 }
-let mileage=0,cornerPath=null,rideOrigin;
+let mileage=0,cornerPath=null,rideOrigin,startAt,finish;
 function enterEdge(next){
  trip.path.push([next.prev.x,next.prev.z]);
  state=next;heading=facing(state.prev,state.at);mileage=0;cornerPath=null;
@@ -5253,19 +5569,23 @@ function selectLeg(){
  }else{
   start=lots[from].dest;goal=lots[step().place].dest
  }
- state=navigation(network==='road'?nodes:network==='water'?waterNodes:airNodes,goal,start);
- mileage=start.curb?.d||0;cornerPath=null;
- const origin=start.curb?.point||start;
+ startAt=outing.bus?busStops[slot]:start.curb;
+ finish=outing.bus?busStops[slot+1]:goal.curb;
+ if(outing.bus)start=startAt.to;
+ state=navigation(network==='road'?nodes:network==='water'?waterNodes:airNodes,goal,start,finish,startAt);
+ mileage=startAt?.d||0;cornerPath=null;
+ const origin=startAt?.point||start;
  base.position.set(origin.x,network==='water'?sea:.17+origin.y,origin.z);
- if(start.curb)player.position.z=base.userData.shade.position.z=-streetLane-curbShift;
+ if(startAt)player.position.z=base.userData.shade.position.z=-streetLane-curbShift;
  rideOrigin=start;
  trip.path.push([origin.x,origin.z]);
- const stop=trip.view?airNodes.find(p=>p.view):goal.curb?.point||goal;
+ const stop=trip.view?airNodes.find(p=>p.view):finish?.point||goal;
  marker.position.set(stop.x,stop.y,stop.z);marker.visible=true;
  base.userData.arrival=null;
  heading=facing(state.prev,state.at)
 }
 function nextStopLine(){
+ if(outing.bus)return busWords.next[slot];
  const id=displayPlace();
  return trip.view&&!trip.passed?lines.sky(id):trip.event?lines.help(id):lines.next(id)
 }
@@ -5285,6 +5605,10 @@ function drive(){
   s=Math.min(s,streetLane/Math.max(-min.z,max.z))
  }
  player.position.z=network==='road'?-streetLane:0;player.scale.setScalar(s);if(network!=='water')base.userData.shade=shadow(base,0,.02,player.position.z,player.userData.l*.61*s,player.userData.w*.77*s);
+ if(outing.bus){
+  lineBadge(player,2.46,1.81,0,PI/2);
+  lineBadge(player,1.8,1.8,-1.01,PI)
+ }
  let wheels=player.userData.wheels;
  for(let w of wheels)player.remove(w);
  batch(player);
@@ -5319,8 +5643,12 @@ function drive(){
  }
 
  ui.innerHTML='<div class="status">'+timeIcon(slot)+picture(displayPlace(),true)+'<span>'+destinationLabel()+'</span></div><div class="tools">'+replay()+musicButton()+mute()+'</div><div id="target" class="beacon">'+icon('flag',70)+'</div><div class="cockpit">'+cabinPanel()+travelControls(car)+'</div>';
- seats();
- if(!(network==='air'&&slot===3&&trip.from===trip.end&&!trip.view)&&!trip.event&&!step().cargo&&!(leg&&trip.steps[leg-1].cargo)&&ride.capacity>0&&ride.job==='riders'&&soloStops){
+ if(outing.bus){
+  ui.insertAdjacentHTML('beforeend',routeStrip(slot)+'<div id="request"></div><div id="busSign"></div>');
+  $('#cabin').classList.add('busCabin');busSeats();
+  if(!slot)dockBus(0);else readyBus()
+ }else seats();
+ if(!outing.bus&&!(network==='air'&&slot===3&&trip.from===trip.end&&!trip.view)&&!trip.event&&!step().cargo&&!(leg&&trip.steps[leg-1].cargo)&&ride.capacity>0&&ride.job==='riders'&&soloStops){
   setStop(base.position.x,base.position.z,heading,Math.min(3,ride.capacity),true);
   pauseRide('board',now())
  }
@@ -5423,7 +5751,7 @@ function projectView(eye,target,dt,fov,panorama=false,front=false,snap=false,fix
   const {min,max}=obj.userData.bounds;
   for(const x of [min.x,max.x])for(const z of [min.z,max.z])for(const y of [min.y,max.y])include(corner.set(x,y,z).applyMatrix4(obj.matrixWorld))
  }
- if(!train&&network==='road'&&!state.hint&&distance(base.position,goal.curb.point)<10){
+ if(!train&&!outing.bus&&network==='road'&&!state.hint&&distance(base.position,finish.point)<10){
   const p=parcelByPlace.get(step().place);
   for(const k of [-1,1])include(corner.set((p.x+k*p.w)*U,p.h*U,(p.z+k*p.d)*U))
  }
@@ -5456,8 +5784,8 @@ function follow(dt,snap=false){
  const span=road===bridgeEdge,along=span?(state.prev===ramp?mileage:road.length-mileage):0;
  const circ=span&&along>1&&along<road.miles[81]+2;
  const deckView=span&&!circ&&pos.x>5.65*B*U&&pos.x<7.24*B*U;
- const arriving=!air&&!state.hint&&distance(base.position,goal.curb?.point||goal)<(sailing?5:13);
- const lot=arriving&&parcelByPlace.get(step().place);
+ const arriving=!air&&!state.hint&&distance(base.position,finish?.point||goal)<(sailing?5:13);
+ const lot=arriving&&!outing.bus&&parcelByPlace.get(step().place);
  const bay=sailing&&[state.at,state.prev].some(n=>n.id==='rb');
  let target=localEye(pos,cameraYaw,3,1.04,0),eye=localEye(target,cameraYaw,-h*.73,h*.77,h*.08);
  if(network==='road'&&ride.detour)eye=localEye(target,cameraYaw,-h*.64,h*.49,0);
@@ -5474,6 +5802,10 @@ function follow(dt,snap=false){
    const side=state.at.id==='southBay'?-1.24:state.at.id==='fort'?1.1:-bend*.62;
    eye=localEye(pos,yaw,-d,6.5,d*side);wide=true;fov=ratio<.75?76:62
   }
+ }else if(busPole.visible&&ride.platform){
+  const yaw=ride.yaw,d=Math.max(6.4,5.65/ratio);
+  target=localEye(pos,yaw,0,.8,-.58);
+  eye=localEye(target,yaw,.7,d*.48,-d*.88);wide=true
  }else if(ride.board&&network==='road'){
   // 从路缘一侧看进车门，乘客和座位同时留在画面内。
   const yaw=base.rotation.y,d=Math.max(8,5.6/ratio,c.half*2.8);
@@ -5556,7 +5888,7 @@ function positionFlag(){
  }
  if(waiting)placeArrows();
  flag.style.left=left+'px';flag.style.top=y+'px';
- flag.style.visibility=ride.board||waiting||distance(marker.position,base.position)<10||ride.action==='drop'||ride.action==='work'||ride.animation?'hidden':'visible'
+ flag.style.visibility=busPole.visible||ride.board||waiting||distance(marker.position,base.position)<10||ride.action==='drop'||ride.action==='work'||ride.animation?'hidden':'visible'
 }
 // 每个岔口都立图牌。其他出口优先标记沿这条路可达的最近地标。
 function signposts(){
@@ -5587,10 +5919,11 @@ function junction(t){
   const {key,dir,angle}=m,[color,bottom,ja,zh]=arrowColors[dir];
   const shape=svg('<path transform="rotate('+angle*180/PI+' 24 24)" fill="white" stroke="white" d="M24 4 44 24H32V44H16V24H4Z"/>',52);
   const sign=signs[key];
-  const label=tr(ja,zh)+' '+stopName(sign);
+  const route=outing.bus&&m===state.hint;
+  const label=tr(ja,zh)+' '+(route?'① ':'')+stopName(sign);
   const attr='data-dir="'+key+'" aria-label="'+label+'" style="--color:'+color+';--base:'+bottom+'"';
   buttons+='<button class="turn" '+attr+'>'+shape+'</button>';
-  pins.insertAdjacentHTML('beforeend','<button class="roadPin" '+attr+'><span>'+picture(sign,true)+'</span>'+shape+'</button>');
+  pins.insertAdjacentHTML('beforeend','<button class="roadPin" '+attr+'><span>'+picture(sign,true)+'</span>'+(route?'<b class="lineNo">1</b>':'')+shape+'</button>');
   if(network==='water'){
    const gate=buoyGates[key];gate.visible=true;gate.rotation.y=facing(state.at,m.to.at);gate.position.copy(exitPoint(m));gate.position.y=sea
   }
@@ -5603,8 +5936,7 @@ function beginSignal(){
  ride.signal={since:now()};
  $('.turns').classList.add('stopLight');
  ui.insertAdjacentHTML('beforeend','<div id="crossLight">🔴 '+tr('まってね','等一等')+'</div>');
- speak('あおで おしてね');
- ride.signal.prompt=voice
+ ride.signal.prompt=speak('あおで おしてね')
 }
 function tickSignal(t){
  const light=ride.signal;
@@ -5634,7 +5966,7 @@ function placeArrows(){
  const panel=$('#roadPins'),pins=panel.children,w=innerWidth,h=innerHeight;
  if(panel.lockWidth===w&&panel.lockHeight===h)return;
  if(now()-idleAt>.8){panel.lockWidth=w;panel.lockHeight=h}
- const bar=$('.turns').getBoundingClientRect().top,top=Math.min(151,h*.34);
+ const bar=$('.turns').getBoundingClientRect().top,top=Math.min(outing.bus&&w<=1020?241:151,h*.34);
  const c=playerCenter(),yaw=base.rotation.y;
  let roof=Infinity;
  for(let x of [-c.half,c.half])for(let z of [-c.width,c.width]){
@@ -5697,7 +6029,7 @@ function advanceDay(){
  $('#bits').replaceChildren();if(train)clearTrain();removePlayer();
  outing.here=trip.end;slot++;
  if(slot===day.length)done();
- else if(slot===2&&outing.kind==='road')garage(0);
+ else if(slot===2&&outing.kind==='road'&&!outing.bus)garage(0);
  else planSlot()
 }
 function arrive(){
@@ -5804,7 +6136,8 @@ function updateDrive(t,dt){
     if(step().action)beginActivity(t);else finishVisit();
     return
    }
-  }else if(ride.action||ride.animation)waitForRiders(t);
+  }else if(outing.bus&&ride.action)tickBus(t);
+  else if(ride.action||ride.animation)waitForRiders(t);
   else if(waiting){
    if(!ride.signal&&!trip.asked&&state.at.lights?.get(state.prev).red)beginSignal();
    if(ride.signal)tickSignal(t);else hint(t);
@@ -5824,7 +6157,7 @@ function updateDrive(t,dt){
     // 对向车已上桥时，车头停在转弯区外。即使只剩来路可下桥，也能让巴士转完。
     if(road!==bridgeEdge&&(state.at===ramp||state.at===beach)&&incoming(state.at===ramp?beach:ramp,state.at))
      stop=junctionClear+player.userData.bounds.max.x*player.scale.x;
-    const end=ride.approach?road.length*.5:state.hint?road.length-stop:goal.curb.d;
+    const end=ride.approach?road.length*.5:state.hint?road.length-stop:finish.d;
     d=Math.max(0,end-mileage);
     heading=roadPose(state,Math.min(end,mileage+.25)).yaw;
     dx=cos(heading)*d;dz=-sin(heading)*d
@@ -5856,7 +6189,7 @@ function updateDrive(t,dt){
      const v=roadPose(state,mileage);
      // 到站前缓慢贴向左侧路缘，续程从原车位驶回车道。
      if(!state.hint)v.lane+=curbShift*(1-T.MathUtils.smoothstep(d,0,5));
-     else if(state.at===rideOrigin)v.lane+=curbShift*(1-T.MathUtils.smoothstep(mileage-state.at.curb.d,0,5));
+     else if(state.at===rideOrigin)v.lane+=curbShift*(1-T.MathUtils.smoothstep(mileage-startAt.d,0,5));
      base.position.copy(v);base.position.y+=.17;base.rotation.z=v.pitch;player.position.z=base.userData.shade.position.z=-v.lane;
      updateRoadBox(player);
      if(!roadLimit(player)){
@@ -5876,7 +6209,8 @@ function updateDrive(t,dt){
     if(ride.approach)pauseRide('board',t);
     else if(!state.hint){
      // 在切换到作业或奖章前让孩子看清终点。上下客自带停靠时间。
-     if(homePier()&&prefs.age>=4&&startTask('moor')){
+     if(outing.bus)dockBus(slot+1);
+     else if(homePier()&&prefs.age>=4&&startTask('moor')){
       $('#cabin').style.display='';pauseRide('work',t)
      }else if(ride.seated&&step().action!=='doors')pauseRide('drop',t);
      else{ride.atEntrance=t+1.65;marker.visible=false;brake()}
@@ -5931,7 +6265,7 @@ function updateDrive(t,dt){
   headlights.visible=on&&network!=='water';lamp.color.set(on?0xfff4a5:0xbb7032)
  }
  follow(dt);
- if(mode==='drive')riderMotion(t)
+ if(mode==='drive'){if(outing.bus)busMotion(t);else riderMotion(t)}
 }
 let train=null;
 function railInput(id){
@@ -6339,6 +6673,7 @@ function guardTap(e){
  if(!tapRun.blocked&&b.getAttribute('aria-disabled')!=='true'&&
     (!tapRun.repeating||tapAction(b)===tapRun.action))return;
  tapRun.blocked=true;
+ if(b.id==='busGo'&&e.type!=='pointerdown')waitBus();
  if(train&&e.type!=='pointerdown'&&b.matches('.railBoard,#depart'))waitForRelease();
  e.stopPropagation()
 }
@@ -6368,6 +6703,7 @@ ui.addEventListener('click',e=>{
  if(e.detail&&playButtons.has(b.id))return;
  if(b.getAttribute('aria-disabled')==='true')return;
  unlock();let id=b.id;railInput(id);
+ if(id.startsWith('bus'))busInput(id);
  if(id==='spot'){
   const v=(train||ride).visitor;
   v.reply=v.age;v.until=Math.max(4,v.age+1.75);
@@ -6393,6 +6729,7 @@ ui.addEventListener('click',e=>{
  if(id==='again')title();
  if(b.classList.contains('port'))beginDay(id);
  if(mode==='age'&&id.startsWith('age'))ageInput(id);
+ if(mode==='jobs'&&b.classList.contains('jobCard'))chooseJob(id);
  if(id!=='keep'&&b.classList.contains('choice'))pickToy(Number(id.slice(3)));
  if(id==='more'||id==='prev')garage(page+(id==='more'?1:-1));
  if(id==='keep')planSlot();
@@ -6400,7 +6737,7 @@ ui.addEventListener('click',e=>{
  if(id==='matDone'&&mode==='mission')arrive();
  if(id==='repeat'){
   const text=mode==='rail'?train.words:mode!=='drive'?storyLine:ride.board?'ひとりずつ のせよう！':
-   waiting?directionWords():ride.action?rideLine():nextStopLine();
+   waiting?directionWords():outing.bus?ride.words||nextStopLine():ride.action?rideLine():nextStopLine();
   if(!voice?.counting&&!voice?.text.endsWith(text))speak(text)
  }
  if(id==='board'||id==='drop'||id==='work')takeRiders(id);
