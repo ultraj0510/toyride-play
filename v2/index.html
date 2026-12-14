@@ -382,6 +382,18 @@ summary{line-height:64px;color:#056698;cursor:pointer;touch-action:pan-y}
 .flying img{transform:rotate(-21deg)}
 .flying:before,.flying:after{content:"";position:absolute;width:29%;height:16%;border-radius:60px;background:white;box-shadow:0 -14px 0 -4px white}
 .flying:before{top:32%;left:-6%}.flying:after{bottom:5%;right:0}
+.jobShelf.cargoJobs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));position:relative}
+.jobShelf.cargoJobs .jobCard{width:100%;gap:4px;padding:6px 4px;font-size:clamp(15px,2vw,21px)}
+.cargoJobs .jobScene{height:min(20vh,158px)}
+@media(max-height:600px){.jobShelf.cargoJobs{display:flex}.cargoJobs .jobScene{height:19vh}}
+#cargoSlots{position:absolute;left:var(--gap);bottom:var(--bottom);display:flex;gap:5px;padding:7px;background:#183c60;border-radius:19px;pointer-events:none}
+#cargoSlots i{width:51px;height:51px;display:grid;place-items:center;border-radius:13px;background:#54758a}
+#cargoSlots .full{background:white}
+#service.cargoWork header{display:flex;gap:12px;align-items:center;font-size:min(22px,5.2vw);word-break:keep-all;padding:9px 15px}
+#doors .cargoKey{gap:6px}
+@media(max-width:700px){#doors:not(:empty)~#cargoSlots{bottom:calc(var(--bottom) + 105px)}}
+#ui.operating>#cargoSlots,#ui>#cargoSlots.rail{display:flex!important;left:50%;bottom:calc(var(--bottom) + 108px);transform:translateX(-50%)}
+@media(max-height:510px){#ui.operating>#cargoSlots,#ui>#cargoSlots.rail{left:8px;bottom:8px;transform:none}}
 .roadJobs{position:relative}
 .roadJobs .jobCard{width:calc((100% - 32px)/3);font-size:clamp(15px,2vw,21px)}
 #tour{background:#fff4bb;border-color:#ffd642;box-shadow:0 7px #e8ab27}
@@ -398,6 +410,7 @@ summary{line-height:64px;color:#056698;cursor:pointer;touch-action:pan-y}
 #routeStrip,#request,#busSign{position:absolute;z-index:2;display:flex;align-items:center;justify-content:center;border-radius:24px;background:#fffdf4;box-shadow:0 4px 0 #23365055;transform:translateX(-50%);pointer-events:none}
 #routeStrip{top:var(--top);left:50%;padding:5px 15px;gap:6px}
 #routeStrip span{position:relative;display:grid;place-items:center;width:60px;height:65px;grid-template-rows:36px 28px}
+@media(min-width:1021px){#routeStrip.longRoute span{width:clamp(34px,3.5vw,50px)}#routeStrip.longRoute img{width:100%;object-fit:contain}}
 #routeStrip span:before{content:"";position:absolute;top:48px;height:5px;background:#9dc2d4;width:110%;left:50%}
 #routeStrip span:last-child:before{display:none}
 #routeStrip span.past:before{background:#078473}
@@ -426,6 +439,7 @@ summary{line-height:64px;color:#056698;cursor:pointer;touch-action:pan-y}
 @media(max-width:1020px){
  #routeStrip{top:calc(var(--top) + 83px);padding:2px 9px;gap:2px}
  #routeStrip span{width:min(15vw,56px);height:55px;grid-template-rows:31px 24px}
+ #routeStrip.longRoute span{width:min(11vw,56px)}#routeStrip.longRoute img{width:100%;object-fit:contain}
  #routeStrip span:before{top:41px}#routeStrip span svg{width:29px;height:29px}
  #request{top:calc(var(--top) + 147px);font-size:16px}
  #routeStrip~#spot{top:calc(var(--top) + 151px)}
@@ -1215,8 +1229,10 @@ const cars=[
 const vehicleNetworks=['road','road','road','road','road','road','road','road','road','road','road','road','tram','air','road','road','road','road','road','road','water','water','water','water','water','water','water','road'];cars.forEach((car,id)=>car.network=vehicleNetworks[id]);
 cars.push(['山手線','山手线',[44,47,20,23,43]],['新幹線','新干线',[61,62]],['ゆりかもめ','海湾线',[1,48]],['かんこうバス','观光巴士',[21,1,25,9]]);
 cars[31].network='road';
+cars.push(['かもつれっしゃ','货运列车',[63,64,65,66]]);
+cars[32].network='freight';
 ['yamanote','shinkansen','bayrail'].forEach((n,i)=>cars[i+28].network=n);
-const duties=['police','police','fire','patient','pour','dig','dig','parcel','bags','riders','riders','riders','riders','riders','tow','friends','parcel','parcel','friends','fuel','riders','riders','catch','unload','push','fire','police','parcel','riders','riders','riders','riders'];
+const duties=['police','police','fire','patient','pour','dig','dig','parcel','bags','riders','riders','riders','riders','riders','tow','friends','parcel','parcel','friends','fuel','riders','riders','catch','unload','push','fire','police','parcel','riders','riders','riders','riders','freight'];
 cars.forEach((car,id)=>car.job=duties[id]);
 const taskLabels={
  push:['arrow','おす','推船'],unload:['box','おろす','卸货'],
@@ -1252,7 +1268,7 @@ const hullGeometry=new T.BufferGeometry();
  hullGeometry.setAttribute('position',new T.Float32BufferAttribute(faces,3));hullGeometry.computeVertexNormals()
 }
 const lifeRing=new T.TorusGeometry(.21,.059,5,12);
-function vessel(id){
+function vessel(id,withBoxes=true){
  const p=new T.Group(),b=(...args)=>box(p,...args),t=(...args)=>tube(p,...args);
  let containers;
  const i=id-20,l=[5.1,4.98,4.06,5.72,3.68,4.41,4.32][i],w=[2.02,2.08,1.79,2.12,1.96,1.91,1.72][i];
@@ -1287,8 +1303,8 @@ function vessel(id){
   t(navy,.26,2,0,.046,.78);b(gold,.02,2.19,0,.54,.32,.066)
  }else if(id===23){
   cabin(-2.07,.72,1.01,1.39,1.57,white);t(red,-2.16,2.3,0,.22,.45);
-  containers=[];
-  for(let j=0;j<3;j++)for(let k of [-1,1]){
+  if(withBoxes)containers=[];
+  if(withBoxes)for(let j=0;j<3;j++)for(let k of [-1,1]){
    const crate=group(p,j*1.12-.93,1.19,k*.4);
    box(crate,[0xed5143,0x36b491,0xffb633,blue,0xdf6254,mint][containers.length],0,0,0,1.04,.94,.77);
    for(let m of [-1,0,1])box(crate,0xffdfaa,m*.26,.49,0,.046,.035,.66);
@@ -1345,7 +1361,37 @@ function tourDeck(parent){
   return {body,arm}
  })
 }
-function vehicle(id,hero=false){
+function freightFuselage(g){
+ const orange=0xff7b21;
+ oval(g,white,0,1.02,0,3,.64,.66);
+ oval(g,glass,2.33,1.26,0,.49,.19,.388);
+ for(const side of [-1,1]){
+  box(g,white,-.18,1,side*1.65,1.11,.17,3.14).rotation.y=-side*.32;
+  box(g,orange,-2.15,1.2,side*.73,.6,.14,1.59).rotation.y=-side*.35;
+  tube(g,orange,.55,.78,side*1.47,.3,1.01).rotation.z=PI/2;
+  tube(g,navy,1.07,.78,side*1.47,.22,.06).rotation.z=PI/2
+ }
+ box(g,orange,-2.32,1.73,0,.8,1.65,.18).rotation.z=.32;
+ box(g,white,-2.51,2.24,0,.83,.15,.195).rotation.z=.32;
+ box(g,navy,1.68,1.13,.55,1.08,.9,.19);
+ box(g,silver,1.68,.71,.63,1.16,.08,.24);
+ const hatch=group(g,1.68,1.58,.68);
+ box(hatch,orange,0,-.45,0,1.1,.9,.06);
+ box(hatch,white,0,-.47,.04,.92,.7,.045);
+ box(hatch,navy,0,-.7,.09,.32,.07,.04);
+ g.userData.hatch=hatch
+}
+function cargoLift(p){
+ const base=group(p,1.68,0,1.32),deck=group(p,1.68,.25,1.32),ram=group(p,1.68,.12,1.32);
+ box(base,navy,0,.1,0,.94,.17,1.11);
+ for(const x of [-.42,.42])for(const z of [-.45,.45])box(ram,silver,x,.5,z,.1,1,.1);
+ box(deck,gold,0,-.044,0,1.09,.088,1.16);
+ for(let i=-2;i<=2;i++)box(deck,navy,i*.18,-.045,.58,.09,.08,.02);
+ for(const part of [base,deck,ram])batch(part);
+ return y=>{deck.position.y=y;ram.scale.y=y-.17}
+}
+
+function vehicle(id,hero=false,cargo=false){
  if(id>=28&&id<=30||id===12)return displayTrain(id);
  if(cars[id].network==='water')return vessel(id);
  let g=new T.Group(),wheels=[],l=3.65,w=1.67,R=.41,axles=[-1.15,1.15],body=white;
@@ -1421,6 +1467,8 @@ function vehicle(id,hero=false){
    for(let s of [-1,1]){b(red,l/2,1.8,1.13*s,.25,.43,.18);q(navy,l/2-.11,1.95,1.04*s,.1,.07,.25)}
   }
   if(id===11)for(let i=-3;i<=3;i++)b(i%2?navy:silver,.2+i*.115,1.45,0,.12,2.25,2.06);
+ }else if(id===13&&cargo){
+  l=5.5;w=1.15;R=.24;axles=[-.55,1.93];freightFuselage(g)
  }else if(id===13){
   l=5.5;w=1.15;R=.24;axles=[-.55,1.93];
   oval(g,white,0,1.02,0,3,.64,.66);oval(g,blue,-.03,.89,0,2.99,.41,.68);oval(g,glass,2.33,1.26,0,.49,.19,.388);
@@ -3028,11 +3076,12 @@ for(let i=0;i<420;i++){
  const x=shore+rand()*(i<135?14:120),z=rand()*204;
  if(!onLand(x,z))box(land,0x87e2ee,x,-4.59,z,.34+rand(),.014,.062)
 }
-const railScale={12:.22*toyScale,28:.26*toyScale,29:.24*toyScale,30:.16*toyScale},carGap=.26*toyScale;
+const railScale={12:.22*toyScale,28:.26*toyScale,29:.24*toyScale,30:.16*toyScale,32:.205},carGap=.26*toyScale;
 const railLines={};
-const stationPlaces={tokyo:9,akiba:45,ueno:0,ike:44,shinjuku:20,hara:43,shibuya:23,shinagawa:47,hama:46,yura:54,shimbashi:55,shibaura:56,odaiba:1,daiba:57,tele:58,ariake:59,shijo:60,toyosu:48,mountain:61,fields:62};
+const stationPlaces={tokyo:9,akiba:45,ueno:0,ike:44,shinjuku:20,hara:43,shibuya:23,shinagawa:47,hama:46,yura:54,shimbashi:55,shibaura:56,odaiba:1,daiba:57,tele:58,ariake:59,shijo:60,toyosu:48,mountain:61,fields:62,yard:63,loading:64,warehouse:65,fishmarket:66};
 for(let n of tramNodes)stationPlaces[n.id]=n.station;
-const stationNames={ueno:['うえの','上野'],odaiba:['おだいばかいひんこうえん','台场海滨公园'],otsuka:['おおつかえきまえ','大塚站前'],oji:['おうじえきまえ','王子站前']};
+const stationNames={
+ yard:['みなとの しゃこ','港区货场'],loading:['つみこみせん','装箱线'],warehouse:['そうこ','仓库'],fishmarket:['さかな いちば','鱼市场'],ueno:['うえの','上野'],odaiba:['おだいばかいひんこうえん','台场海滨公园'],otsuka:['おおつかえきまえ','大塚站前'],oji:['おうじえきまえ','王子站前']};
 function stationName(id){return stationNames[id]?.[lang]||placeName(stationPlaces[id])}
 // 弯道在两座直站台之间。轨床、列车、建筑退界和晚安地图共用里程与圆弧。
 const crossings=[],tieFace=new T.PlaneGeometry(1,1).rotateX(-PI/2),railBeds=[],piers=[];
@@ -3074,7 +3123,7 @@ function track(key,car,stops){
   const point=sample(s,segment);point.y+=railTop;return point
  }
  railLines[key]={key,car,stations,parts,length:d,sample:runningPoint,railTop};
- if(key==='outer')return;
+ if(key==='outer'||key==='freight')return;
  // 按玩家列车的完整编组留车挡，街景列车的节数不影响桥墩位置。
  const {roles,pitch}=formation(car),buffer=(roles.length*pitch/2+.6)/U;
  for(const p of parts){
@@ -3143,10 +3192,60 @@ track('south',29,[['tokyo',4.74,3.5],['shinagawa',4.74,6.5],['mountain',4.74,10.
 track('bay',30,[['shimbashi',5.5,4.5,5.7],['shibaura',5.5,5.18,5.7],['odaiba',7.2,5.77,deck],['daiba',7.5,5.77,deck],['tele',7.8,5.77,deck],['ariake',8.2,5.77,deck],['shijo',8.5,5.77,deck],['toyosu',8.8,5.77,deck]]);
 track('tram',12,tramNodes.map(n=>[n.id,n.x/U/B,n.z/U/B,.086]));
 function formation(car){
+ if(car===32)return {length:3.2,scale:1,pitch:3.52,roles:['lead','middle','tail']};
  const scale=railScale[car],length=(car===29?20:16.13)*scale;
  return {length,scale,pitch:length+carGap,roles:car===12?['single']:['lead','middle','tail']}
 }
+function freightCar(role){
+ const g=new T.Group(),engine=role==='lead',body=0x174578;
+ g.userData.style='rail';
+ box(g,navy,0,.43,0,3.12,.19,1.23);
+ for(const end of [-1,1]){
+  box(g,tire,end*1.66,.4,0,.28,.16,.27);
+  box(g,0x394c62,end*1.02,.26,0,.89,.17,1.19);
+  for(const x of [.79,1.26])for(const side of [-1,1]){
+   tube(g,tire,end*x,.19,side*.52,.19,.18).rotation.x=PI/2;
+   tube(g,silver,end*x,.19,side*.62,.091,.036).rotation.x=PI/2
+  }
+ }
+ if(engine){
+  box(g,body,0,.94,0,3.1,.91,1.29);
+  box(g,body,.91,1.67,0,1.31,.83,1.32);
+  box(g,silver,.89,2.12,0,1.44,.13,1.41);
+  box(g,gold,0,1.09,0,3.15,.21,1.33);
+  for(const side of [-1,1]){
+   box(g,0xbdefff,1.58,1.68,.31*side,.06,.51,.52);
+   box(g,glass,.93,1.69,.67*side,.84,.48,.04);
+   box(g,white,1.6,.81,.43*side,.07,.23,.24);
+   for(let j=0;j<4;j++)box(g,navy,-1.23+j*.34,.79,.66*side,.16,.27,.04)
+  }
+  box(g,red,1.58,.49,0,.11,.14,1.29);
+  tube(g,navy,-.67,1.55,0,.16,.36)
+ }else{
+  box(g,silver,0,.57,0,3.18,.13,1.34);
+  for(const side of [-1,1]){
+   box(g,gold,0,.52,.68*side,3.18,.13,.044);
+   for(const x of [-1.33,1.33])box(g,navy,x,.67,side*.59,.14,.16,.14)
+  }
+ }
+ return g
+}
+function flatLoad(parent,item){
+ const g=containerBox(parent,item);
+ g.scale.set(1.75,1.12,.86);g.position.y=.64;
+ return g
+}
+function freightSet(items){
+ const g=new T.Group();
+ for(const [i,role] of ['lead','middle','tail'].entries()){
+  const unit=freightCar(role);g.add(unit);unit.position.x=(1-i)*3.52;
+  const crate=items.find(item=>item.index===i-1);
+  if(crate)flatLoad(unit,crate)
+ }
+ return g
+}
 function railCar(car,role,openSide=0,lineKey='south'){
+ if(car===32)return freightCar(role);
  const g=new T.Group(),shell=group(g),flip=(role==='tail')!==(car===29);
  g.userData.style='rail';
  if(flip)shell.rotation.y=PI;
@@ -3919,8 +4018,17 @@ function vehicleCardPicture(id){
 function pictureUrl(id,place,line,card){
  const key=(place?'p':card?'c':'v')+id+line;
  if(!thumbs.has(key)){
-  const aspect=card?1.55:line?3.4:1.36;
-  const obj=card||line?railCar(id,card&&id===12?'single':'lead',0,line||'south'):place?building(id):vehicle(id),bounds=new T.Box3().setFromObject(obj),center=bounds.getCenter(new V());
+  const cargoShip=line.startsWith('freightShip'),cargoPlane=line==='aircargo',freightTrain=id===32&&!place;
+  const aspect=card?1.55:line&&!cargoShip&&!cargoPlane&&!freightTrain?3.4:1.36;
+  let obj;
+  if(freightTrain||cargoShip){
+   const slots=line?line.slice(line.indexOf(':')+1):'01';
+   const items=[...slots].map(i=>({index:Number(i)}));
+   obj=freightTrain?freightSet(items):freightShip(items)
+  }else if(cargoPlane)obj=vehicle(13,false,true);
+  else if(card||line)obj=railCar(id,card&&id===12?'single':'lead',0,line||'south');
+  else obj=place?building(id):vehicle(id);
+  const bounds=new T.Box3().setFromObject(obj),center=bounds.getCenter(new V());
   thumbScene.add(obj);thumbCam.position.copy(center).add(card?new V(27,11,19):new V(place?6:14,line?5:place?12:9,22));thumbCam.lookAt(center);thumbCam.updateMatrixWorld();
   let b=new T.Box3();obj.updateMatrixWorld(true);
   obj.traverse(o=>{if(o.isMesh){o.geometry.computeBoundingBox();b.expandByPoint(new V());let ext=o.geometry.boundingBox.clone().applyMatrix4(new T.Matrix4().multiplyMatrices(thumbCam.matrixWorldInverse,o.matrixWorld));b.union(ext)}});
@@ -4032,7 +4140,7 @@ function duck(active){
  if(vehicleBus)level(vehicleBus.gain,active?.33:1,active?.025:.2);
  if(musicBus)level(musicBus.gain,musicOff?0:active?.095:.49,active?.025:.22)
 }
-const readCar=['パトカー','しろバイ','しょうぼうしゃ','きゅうきゅうしゃ','ミキサーしゃ','ブルドーザー','ショベルカー','フォークリフト','ごみしゅうしゅうしゃ','にかいだてバス','ろせんバス','れんせつバス','ろめんでんしゃ','ひこうき','レッカーしゃ','きんいろのくるま','はいたつのくるま','キッチンカー','キャンピングカー','タンクローリー','すいじょうバス','かんこうせん','ぎょせん','コンテナせん','タグボート','しょうぼうてい','けいびてい','れいぞうしゃ','やまのてせん','しんかんせん','うみの でんしゃ','かんこうバス'];
+const readCar=['パトカー','しろバイ','しょうぼうしゃ','きゅうきゅうしゃ','ミキサーしゃ','ブルドーザー','ショベルカー','フォークリフト','ごみしゅうしゅうしゃ','にかいだてバス','ろせんバス','れんせつバス','ろめんでんしゃ','ひこうき','レッカーしゃ','きんいろのくるま','はいたつのくるま','キッチンカー','キャンピングカー','タンクローリー','すいじょうバス','かんこうせん','ぎょせん','コンテナせん','タグボート','しょうぼうてい','けいびてい','れいぞうしゃ','やまのてせん','しんかんせん','うみの でんしゃ','かんこうバス','かもつれっしゃ'];
 const readPlace=['うえのどうぶつえん','おだいば','ようちえん','タワーこうじ','びょういん','しょうぼうしょ','けいしちょう','ぎんざ','とよすしじょう','とうきょうえき','ガソリンスタンド','リサイクルこうじょう','とうきょうこう','なりたくうこう','ちゅうしゃじょう','コンビニ','いけのこうえん','せたがや','うみべ','しょうてんがい','しんじゅく','あさくさ','スカイツリー','しぶや','こうきょ','とうきょうタワー','はねだくうこう','わせだ','おうじ','バラのひろば','あさくささんばし','ひのでさんばし','おだいばさんばし','とよすの きしべ','とうきょうこうの ふとう','とうだいのしま','つりば','あさくさの ラーメンや','コンクリートこうじょう','ゆうびんきょく','せんしゃじょう'];
 readPlace.push(...morePlaces.map(r=>r[2]));
 const readTime=['あさ','おひる','ゆうがた','よる'];
@@ -4041,6 +4149,11 @@ const passengers=['','ひとり','ふたり','さんにん','よにん'],fuelWor
 const stopCount=['','ひとつ！','ふたつ！','みっつ！','よっつ！','いつつ！','むっつ！','ななつ！','やっつ！','ここのつ！','とお！'];
 const stationReading=id=>stationNames[id]?.[0]||readPlace[stationPlaces[id]];
 const stopReading=(id,rail=false)=>rail?stationReading(stationId(id)):id===14?'おうちの しゃこ':readPlace[id];
+const freightWords={
+ pier:'みなとに ついたよ。',basket:'かごを のせよう！',
+ delivery:'はいたつに いこう！',load:'にもつを のせよう！',match:'おなじ えは どっち？',ring:'ベルを ならそう！',
+ give:'はい、どうぞ！',done:'とどいたよ！',unload:'にもつを おろそう！'
+};
 const busWords={
  jobs:'きょうの おしごとは なにに する？',line:['いちばんの バスだよ。','にばんの バスだよ。','さんばんの バスだよ。','かんこうバスだよ。'],
  next:[
@@ -4300,7 +4413,7 @@ function garagePicture(id){
 }
 // Stories refer to vehicle and place IDs, never to map coordinates.
 let mat=read('mat')===true,storyLine='',outing,page=0,choices=[];
-const bases={12:52,28:9,29:9,30:55};
+const bases={32:63,12:52,28:9,29:9,30:55};
 const railKeys={12:['tram'],28:Object.keys(loopNames),29:['north','south'],30:['bay']};
 const placeOf=st=>stationPlaces[st.id];
 function stopName(id){
@@ -4382,12 +4495,20 @@ function startOuting(){
  }
  if(mat)chooseJob('free');else jobCards()
 }
+const freightJobs={
+ freight:{kind:'rail',card:[32,'かもつれっしゃ','货运列车'],route:[[64],[65],[66],[63]],capacity:2,actions:['load','unload','unload','park']},
+ aircargo:{kind:'air',card:[13,'にもつの ひこうき','货机'],route:[[13],[26],[13],[26]],capacity:2,actions:['unload','unload','unload','unload']},
+ container:{kind:'water',card:[23,'にもつの ふね','集装箱船'],route:[[34],[33],[32],[31]],capacity:2,actions:['load','unload','unload',null]},
+ fishing:{kind:'water',card:[22,'さかなつり','钓鱼'],route:[[35],[36],[33],[31]],capacity:1,actions:['load','catch','unload',null]},
+ delivery:{kind:'road',card:[16,'はいたつ','配送'],route:[[39,17],[15],[39,19],[17,14]],capacity:2}
+};
 function jobCards(){
  mode='jobs';storyLine=busWords.jobs;
  const {kind}=outing;
  const free={road:[15,'じゆうに はしる','自由驾驶'],rail:[29,'じゆうに はしる','自由驾驶'],water:[20,'じゆうに すすむ','自由航行'],air:[13,'じゆうに とぶ','自由飞行']};
  const work={water:[20,'すいじょうバス','水上巴士'],road:[10,'ろせんバス','公交司机'],rail:[28,'まちのでんしゃ','市内电车'],air:[13,'おきゃくさんを のせる','客运航班']};
  function card(id,[car,ja,zh]){
+  if(freightJobs[id])return button(id,'<span class="jobScene'+(kind==='water'?' harbor':'')+'">'+(id==='aircargo'?picture(13,false,id):id==='container'?picture(23,false,'freightShip:01'):vehicleCardPicture(car))+'<i>'+icon(id==='fishing'?'fish':'box',42)+'</i></span>'+tr(ja,zh),'jobCard');
   if(kind==='air'){
    const boarding=id==='job';
    const art=boarding?'<i>'+seatFace(0)+seatFace(1)+seatFace(2)+'</i>':timeIcon(0,38);
@@ -4398,9 +4519,10 @@ function jobCards(){
   return button(id,'<span class="jobScene'+(kind==='water'?' harbor':'')+'">'+scene+vehicleCardPicture(car)+'<i>'+riders+'</i></span>'+tr(ja,zh),'jobCard')
  }
  const road=kind==='road';
- ui.innerHTML=sheet('<h1>'+tr('きょうの おしごと','今天做什么')+'</h1><div class="jobShelf'+(road?' roadJobs':'')+'">'+
+ const freight=Object.entries(freightJobs).filter(([,j])=>j.kind===kind).map(([id,j])=>card(id,j.card)).join('');
+ ui.innerHTML=sheet('<h1>'+tr('きょうの おしごと','今天做什么')+'</h1><div class="jobShelf'+(freight?' cargoJobs':road?' roadJobs':'')+'">'+
   (work[kind]?card('job',work[kind]):'')+(road?card('tour',[31,'かんこうバス','观光巴士'])+
-  button('linePick',routeBadge(),'',tr('ろせんを かえる','切换线路')):'')+card('free',free[kind])+'</div><div class="actions">'+
+  button('linePick',routeBadge(),'',tr('ろせんを かえる','切换线路')):'')+freight+card('free',free[kind])+'</div><div class="actions">'+
   button('cancel',icon('back'),'circle',tr('もどる','返回'))+replay()+'</div>');
  speak(storyLine)
 }
@@ -4408,6 +4530,12 @@ function routePreview(){
  return routes[outing.line-1].places.slice(1,4).map(id=>stopIcon(id,28)).join('')
 }
 function chooseJob(id){
+ if(freightJobs[id]){
+  const job=freightJobs[id];
+  outing.job=id;
+  outing.freight={places:[job.kind==='rail'?bases[job.card[0]]:outing.home,...job.route.flat()],items:[],capacity:job.capacity};
+  pickToy(job.card[0]);return
+ }
  outing.job=id==='free'||id==='tour'?id:({water:'waterBus',road:'bus',rail:'commuter',air:'passenger'})[outing.kind];
  if(outing.job==='tour'){
   startBus(routes[3],0,[[4,4,4,4],[],[],[],[]])
@@ -4437,7 +4565,7 @@ function puzzleIds(stop){
  if(stop==='pier'&&prefs.age>=5)return ['O2'];
  return []
 }
-const badges={N1:'wave',N2:'case',N4:'fuel',N5:'clock',K2:'train',K4:'tag',C2:'dot',O2:'map',O3:'train',O4:'signal',moor:'anchor',load:'box',catch:'fish',fill:'bucket'};
+const badges={C1:'box',N1:'wave',N2:'case',N4:'fuel',N5:'clock',K2:'train',K4:'tag',C2:'dot',O2:'map',O3:'train',O4:'signal',moor:'anchor',load:'box',catch:'fish',fill:'bucket'};
 function completed(key){
  if(!trip.marks)trip.marks=[];
  if(!trip.marks.includes(key))trip.marks.push(key)
@@ -4673,6 +4801,10 @@ function endQuiz(skip=false){
   }
   save('puzzles',prefs)
  }
+ if(q.key==='C1'){
+  if(!skip&&!q.demo){bonus++;ticketCount++;save('tickets',ticketCount)}
+  sayNext(activity.prompt);return
+ }
  if(!skip&&!q.demo&&train)lightPlatform();
  if(train){
   // 已将站台指令排在夸奖后面，无须在下一帧再读一次。
@@ -4893,12 +5025,21 @@ function platformTask(c){
 function planSlot(){
  mode='planning';setTime(slot);
  const {kind,here,car}=outing;
- if(outing.bus){
+ if(outing.freight){
+  const {route:legs,actions}=freightJobs[outing.job],route=legs[slot];
+  const steps=route.map(id=>stop(id,actions?actions[slot]:id===14?'park':id===39?'load':'deliver'));
+  const choice={from:here,car,place:route.find(id=>id!==39),end:route[route.length-1],steps,path:[]};
+  if(kind==='rail'){
+   const line=railLines.freight;
+   choice.segments=[{line,part:line.parts[slot],st:line.stations[slot],to:line.stations[slot+1],sign:1}]
+  }
+  choices=[choice]
+ }else if(outing.bus){
   const place=outing.bus.route.places[slot+1];
   choices=[{from:here,car,place,end:place,steps:[stop(place,slot===3&&kind==='road'?'park':null)],path:[]}];
  }else choices=placesForLeg().map(makeTrip);
  for(const c of choices)c.sticker=tripSticker(c);
- if(outing.bus){choosePlan(0);return}
+ if(outing.bus||outing.freight){choosePlan(0);return}
  outing.offered.push(choices.map(c=>c.place));
  const preview=choices[0];
  const board=kind==='rail'?orderRailCards(preview):null;
@@ -5044,6 +5185,7 @@ function done(){
  mode='done';
  if(outing.job==='bus')save('busLine',outing.line%3+1);
  const stamps=day.map((v,i)=>'<article>'+timeIcon(i,25)+'<div>'+stickerPic(v.sticker,108)+'</div>'+stickerName(v.sticker)+(v.view?tr(' の そら','上空'):'')+
+  (outing.freight?'<aside>'+icon('box',22)+' × '+v.onboard+'</aside>':'')+
   (outing.bus?'<aside>'+seatFace(0)+' × '+v.onboard+'</aside>':'')+'<small class="achieved">'+(v.marks||[]).map(k=>icon(badges[k],25)).join(' ')+'</small></article>').join('');
  ui.innerHTML=sheet('<h1>'+(outing.bus?routeBadge()+picture(outing.car):'')+tr('きょうの おでかけ','今天的旅程')+'</h1>'+routeMap()+'<div class="stamps">'+stamps+'</div><div class="actions">'+(bonus?'<span>'+icon('star',32)+' +'+bonus+'</span>':'')+button('again',tr('おやすみ','晚安')+timeIcon(3),'primary')+'</div>','recap');
  speak('シールが よっつ！よくできたね！おやすみ。')
@@ -5272,10 +5414,15 @@ function stopIcon(id,n=34){
 }
 function routeStrip(index){
  const tour=outing.job==='tour';
- return '<div id="routeStrip">'+routeBadge()+outing.bus.route.places.map((id,i)=>{
+ const freight=outing.freight;
+ const places=freight?freight.places:outing.bus.route.places;
+ const variant=outing.job==='container'?'freightShip':outing.job==='freight'?'freightTrain':'';
+ const coach=picture(outing.car,false,variant?variant+':'+onboard().map(item=>item.index).join(''):outing.job==='aircargo'?'aircargo':'');
+ return '<div id="routeStrip" class="'+(places.length>5?'longRoute':'')+'">'+(freight?'':routeBadge())+places.map((id,i)=>{
   const state=i===index?'here':i<index?'past':i===index+1?'next':'';
   const photo=tour&&i?(i<=index?' collected':' unseen'):'';
-  return '<span class="'+state+photo+'">'+stopIcon(id)+(i===index?picture(outing.car):'<i></i>')+'</span>'
+  const symbol=outing.job==='freight'?stickerPic({key:'s'+stationId(id)},36):freight?stickerPic({key:'p'+id},36):stopIcon(id);
+  return '<span class="'+state+photo+'">'+symbol+(i===index?coach:'<i></i>')+'</span>'
  }).join('')+'</div>'
 }
 function busSeats(){
@@ -5292,6 +5439,8 @@ function busSeats(){
 }
 // 同一动作只有一个按钮身份。题目只改变提示和次数，不替孩子触发点击。
 const actionLabels={
+ openHatch:['busOpen','あける','开舱'],closeHatch:['box','しめる','关舱'],
+ ring:['bell','ピンポン','按门铃'],give:['box','どうぞ','请收下'],
  openDoor:['busOpen','あける','开门'],board:['busBoard','のる','上客'],
  depart:['play','しゅっぱつ','出发'],stamp:[null,'シール','贴贴纸'],
  moor:['anchor','つなぐ','系船'],park:['park','とめよう','停车'],fuel:['fuel','おして いれよう','按下加油'],
@@ -5503,7 +5652,7 @@ function busMotion(t){
 
 function cabinPanel(){
  const {car}=day[slot];
- const job=network==='air'&&outing.job==='free'?null:cars[car].job;
+ const job=outing.freight||network==='air'&&outing.job==='free'?null:cars[car].job;
  ride={job,capacity:job==='riders'?6:job==='friends'?2:job==='patient'?1:0,
   nextPickup:Infinity,
   seated:0,party:0,dwell:0,action:null,animation:null,waveUntil:0,approach:false};
@@ -5620,7 +5769,7 @@ function takeRiders(action){
  if(action==='moor'){
   ride.animate=moor();
   if(ride.moorTask)completed('moor');
-  else if(outing.bus)return
+  else if(outing.bus||outing.freight)return
  }
  if(action==='drop')speak(rideLine('drop'));
  if(action==='board')ride.waveUntil=now()+2.35;
@@ -6034,11 +6183,347 @@ function activityMotion(a,v,drum,p,piece){
   cable.visible=kind==='hook';cable.scale.x=1.26*clamp(u*3,0,1)-.58*f;cable.position.x=v.position.x-2.14-cable.scale.x*.5
  }
 }
-function beginActivity(t){
- travelCue(ride,0,false);
- const kind=step().action;
+// 货物在整天共用一份记录。搬运期间仍归原处，动画结束才交接。
+function freightIndex(){
+ return freightJobs[outing.job].route.slice(0,slot).flat().length+leg
+}
+function onboard(){return outing.freight.items.filter(item=>item.at==='aboard')}
+function freightItem(mark,dest,index){
+ const item={mark,dest,index,at:'dock'};
+ outing.freight.items.push(item);return item
+}
+function cargoArt(item,n){
+ if(item.mark==='case')return icon('box',n);
+ if(item.mark==='post')return stopIcon(39,n);
+ if(item.mark==='empty')return svg('<path d="M6 16 24 9 42 16V36L24 43 6 36Z" fill="#ffd488"/><path d="M6 16 24 23 42 16M24 23V43M6 16 3 7 20 2 24 9 28 2 45 7 42 16"/>',n);
+ if(item.mark==='container'){
+  const color=item.index?'#27b8a0':'#ff7359';
+  return svg('<rect x="3" y="7" width="42" height="34" rx="4" fill="'+color+'"/><path d="M12 12V36M20 12V36M28 12V36M36 12V36" stroke-width="3"/>',n)
+ }
+ const art={
+  apple:'<path fill="#ef5551" d="M24 15C2 3 3 41 19 42L24 40Q39 47 41 25Q41 9 24 15Z"/><path d="M24 16L20 5M24 12Q26 1 38 5Q34 14 24 12Z" fill="#86dc61"/>',
+  basket:iconArt.bucket,fish:iconArt.fish,star:iconArt.star,heart:iconArt.heart
+ };
+ return svg('<rect x="2" y="2" width="44" height="44" rx="9" stroke-width="3" fill="'+({basket:'#ffe7a5',apple:'#ffc4b3',fish:'#b2eaff',star:'#fff1a3',heart:'#ffc7e6'})[item.mark]+'"/><g transform="translate(4 4) scale(.83)">'+art[item.mark]+'</g>',n)
+}
+function cargoSlots(){
+ const load=onboard();
+ $('#cargoSlots').innerHTML=Array.from({length:outing.freight.capacity},(_,i)=>{
+  const item=load.find(v=>v.index===i);
+  return item?'<i class="full" data-mark="'+item.mark+'">'+cargoArt(item,45)+'</i>':'<i></i>'
+ }).join('')
+}
+function packageModel(parent,item){
+ const g=group(parent);
+ box(g,0xffbc61,0,.42,0,1.05,.84,.88);
+ box(g,white,0,.43,0,.22,.86,.89);
+ const color={apple:red,fish:blue,star:gold,heart:pink}[item.mark];
+ for(const side of [-1,1]){
+  const face=group(g,0,.43,side*.46,1,side>0?0:PI);
+  box(face,white,0,0,0,.7,.69,.04);
+  if(item.mark==='fish')fish(face,0,0,.05,.26);
+  else if(item.mark==='star')star(face,color,0,0,.04,.3);
+  else{
+   for(const x of [-1,1])oval(face,color,x*.08,.04,.04,.15,.17,.05);
+   if(item.mark==='apple')oval(face,mint,.07,.23,.05,.11,.05,.04);
+   else tip(face,color,0,-.11,.05,.19,.3).rotation.z=PI
+  }
+ }
+ return g
+}
+function truckPoint(item){return new V(-1.31+item.index*1.38,2.51,0)}
+function containerBox(parent,item){
+ const g=group(parent),color=item.index?0x21ae98:0xee5641;
+ box(g,color,0,.51,0,1.43,1.02,1.34);
+ for(const k of [-1,1]){
+  for(let j=-2;j<=2;j++)box(g,color,j*.26,.5,k*.68,.076,.9,.045);
+  for(const x of [-.65,.65])box(g,white,x,.51,k*.68,.053,1,.045);
+  box(g,navy,0,.07,k*.68,1.4,.08,.045)
+ }
+ return g
+}
+function shipSlot(item){return new V(-.65+item.index*1.62,.754,0)}
+function freightShip(items){
+ const ship=vessel(23,false);
+ for(let i=0;i<2;i++)for(const k of [-1,1])box(ship,navy,-.65+i*1.62+k*.52,.731,0,.105,.046,1.62);
+ for(const item of items)containerBox(ship,item).position.copy(shipSlot(item));
+ return ship
+}
+function dockCrane(p){
+ const frame=group(p),beam=group(p),cables=group(p),height=4.73;
+ box(frame,gold,-4.31,2.46,-1.08,.29,4.92,.36);
+ box(frame,red,-.82,4.96,-.1,7.35,.34,.48);
+ box(frame,gold,-4.31,4.95,-.67,.36,.36,1.43);
+ bar(frame,gold,[-4.31,2.6,-1.08],[-2.58,4.94,-.16],.11);
+ box(frame,glass,-3.95,3.37,-.84,.83,.79,.81);
+ box(frame,gold,-3.95,3.01,-.84,.94,.21,.9);
+ box(beam,gold,0,.14,0,1.62,.18,1.47);
+ for(const x of [-.57,.57]){
+  box(cables,navy,x,-.5,0,.045,1,.045);
+  for(const z of [-.65,.65])box(beam,navy,x*1.25,0,z,.118,.33,.15)
+ }
+ batch(frame);batch(beam);batch(cables);
+ return (x,y)=>{
+  beam.position.set(x,y,0);cables.position.set(x,height,0);cables.scale.y=height-y-.2
+ }
+}
+function freightPad(parent,x,width){
+ const g=group(parent);
+ box(g,0x627991,x,.32,0,width,.66,3.36);
+ for(const z of [-1.48,1.48])box(g,white,x,.66,z,width,.04,.21);
+ for(const side of [-1,1])box(g,gold,x+side*(width/2-.12),.67,0,.22,.04,3.12);
+ return g
+}
+
+function craneTransfer(a,work,slotPoint){
+ const load=a.kind==='load',hoist=dockCrane(work);
+ const dock=freightPad(work,-2.84,3.65);batch(dock);
+ for(const item of load?a.queue:onboard()){
+  const g=containerBox(work,item);batch(g);
+  const shore=new V(-3.61+item.index*1.62,.69,0),vehicle=slotPoint(item);
+  g.position.copy(load?shore:vehicle);
+  a.pieces.set(item,{g,to:load?vehicle:shore})
+ }
+ let start=a.pieces.get(a.queue[0]).g.position.x;
+ hoist(start,3.91);
+ a.motion=(u,item)=>{
+  const {g,from,to}=a.pieces.get(item),ease=(lo,hi)=>T.MathUtils.smoothstep(u,lo,hi);
+  const x=T.MathUtils.lerp(start,from.x,ease(0,.14))+(to.x-from.x)*ease(.46,.71);
+  const y=3.91+(from.y+1.02-3.91)*(ease(.14,.27)-ease(.32,.46))+
+   (to.y+1.02-3.91)*(ease(.71,.84)-ease(.88,1));
+  hoist(x,y);
+  if(u>=.27&&u<=.84)g.position.set(x,y-1.02,0);
+  if(u>.84)g.position.copy(to);
+  if(u===1)start=to.x
+ }
+ a.duration=3.16;a.center=2.17
+}
+function fishBasket(p,item){
+ const g=group(p);
+ box(g,blue,0,.08,0,1.43,.16,1.09);
+ for(const side of [-1,1]){
+  box(g,gold,0,.29,side*.51,1.44,.39,.09);
+  box(g,gold,side*.68,.29,0,.09,.39,1.06);
+  box(g,white,0,.49,side*.51,1.46,.065,.11)
+ }
+ if(item.mark==='fish')fish(g,0,.56,0,.56);
+ return g
+}
+function fishingStage(a,work,v){
+ const item=a.queue[0],catching=a.kind==='catch',load=a.kind==='load';
+ v.position.x=1.27;
+ const aboard=new V(.31,1.02,0),dock=new V(-3,.79,.85);
+ const basket=fishBasket(work,item);basket.position.copy(load?dock:aboard);
+ if(catching){
+  const leap=group(work,-2.85,.11,1.48);fish(leap,0,0,0,.56);
+  const ripples=group(work);
+  for(let i=-1;i<=1;i++)oval(ripples,white,-2.85+i*.62,.045,1.78+cos(i)*.32,.35,.045,.12);
+  batch(ripples);batch(leap);batch(basket);
+  const to=aboard.clone();to.y+=.56;
+  a.pieces.set(item,{g:leap,to})
+ }else{
+  const pier=group(work,-3,0,0);
+  box(pier,0xba7337,0,.35,0,2.68,.7,3.26);
+  box(pier,0xffdf88,0,.74,0,2.75,.1,3.31);
+  if(load){
+   tube(pier,white,0,1.91,-.78,.49,2.22);tube(pier,red,0,2.05,-.78,.51,.61);tip(pier,red,0,3.26,-.78,.67,.57)
+  }else{
+   figurine(pier,0,-.44,mint).position.y=.79;
+   for(const x of [-1,1])box(pier,navy,x,1.8,-.73,.08,2.1,.08);
+   for(let i=-2;i<=2;i++)box(pier,i%2?white:red,.49*i,2.8,-.45,.49,.14,1.86)
+  }
+  batch(pier);batch(basket);a.pieces.set(item,{g:basket,to:load?aboard:dock})
+ }
+ a.motion=u=>{
+  const {g,from,to}=a.pieces.get(item);
+  g.position.lerpVectors(from,to,u);g.position.y+=(catching?2.23:1.78)*sin(PI*u);
+  if(catching)g.rotation.z=sin(2*PI*u)*.85
+ }
+}
+function carryFreight(){
+ if(!onboard().length||outing.job==='container'||outing.job==='aircargo')return;
+ const load=group(player);
+ if(outing.job==='fishing')fishBasket(load,onboard()[0]).position.set(-.96,1.02,0);
+ else for(const item of onboard())packageModel(load,item).position.copy(truckPoint(item));
+ batch(load)
+}
+function deliveryStage(a,work,v){
+ const load=a.kind==='load',stand=group(work,-3,0,-.5);
+ v.position.x=1.23;
+ if(load){
+  const post=building(39);stand.add(post);post.scale.setScalar(.42);post.position.z=-1.1;
+  box(stand,navy,0,.34,1.56,2.78,.68,1.39);box(stand,gold,0,.67,1.56,2.87,.12,1.46)
+ }else{
+  box(stand,slot===3?0x6082d5:mint,0,1.46,-.55,2.48,2.92,1.15);
+  box(stand,red,0,3,0,2.88,.29,1.76);box(stand,navy,0,1,.05,1.56,2,.1);
+  const plate=packageModel(stand,a.queue[0]);plate.scale.setScalar(.82);plate.position.set(0,2.12,-.24);
+  if(slot===3)for(const x of [-.86,.86])box(stand,gold,x,2.54,.09,.35,.39,.15);
+  a.door=group(work,-3,0,-.28);box(a.door,0xb86733,0,1,0,1.53,2,.11);
+  oval(a.door,gold,.48,1,.13,.11,.11);batch(a.door);
+  a.person=figurine(work,-3,-.12,slot===3?pink:blue);a.person.scale.setScalar(1.32);a.person.visible=false;batch(a.person)
+ }
+ batch(stand);
+ for(const item of load?a.queue:onboard()){
+  const g=packageModel(work,item);batch(g);
+  const truck=truckPoint(item).add(v.position),dock=new V(-3.65+item.index*1.3,.74,1.06);
+  g.position.copy(load?dock:truck);
+  a.pieces.set(item,{g,to:load?truck:new V(-3,.31,1.48)})
+ }
+ a.motion=(u,item)=>{
+  if(a.phase==='ring'){
+   a.door.position.x=-3-1.27*u;a.person.visible=u>.43;a.person.position.z=-.12+.94*u;return
+  }
+  const {g,from,to}=a.pieces.get(item);
+  g.position.lerpVectors(from,to,u);g.position.y+=1.73*sin(PI*u);
+  if(!load){g.scale.setScalar(1-.28*u);const f=Math.max(0,(u-.8)*5);g.position.x-=f*.49;a.person.position.x=-3-f*.49}
+ }
+}
+function aircraftStage(a,work,v){
+ const load=a.kind==='load',hatch=v.userData.hatch;
+ v.remove(hatch);batch(v);batch(hatch);v.add(hatch);
+ const handoff=!load&&slot===1;
+ v.position.x=handoff?-1.62:-.9;
+ const ramp=group(work,v.position.x,0,0),lift=cargoLift(ramp);
+ const cart=group(ramp);
+ box(cart,blue,3.23,.19,1.32,1.97,.12,1.05);
+ for(const x of [2.62,3.87])for(const z of [.95,1.69])tube(cart,tire,x,.13,z,.13,.14).rotation.x=PI/2;
+ if(handoff){
+  a.width=10.6;
+  const truck=vehicle(16);cart.add(truck);truck.scale.setScalar(.49);truck.position.set(4.85,0,1.32)
+ }
+ batch(cart);
+ for(const item of a.queue){
+  const g=group(ramp),color=[blue,red,gold,silver][slot];
+  if(item.mark==='empty'){
+   box(g,silver,0,.05,0,.7,.1,.64);
+   for(const k of [-1,1]){
+    box(g,silver,.32*k,.21,0,.06,.42,.63);box(g,silver,0,.21,.3*k,.69,.42,.06)
+   }
+  }else{
+   box(g,color,0,.26,0,.7,.52,.64);box(g,white,0,.27,0,.12,.53,.66);
+   if(item.mark==='post'){
+    box(g,white,0,.26,.34,.52,.34,.04);
+    for(const side of [-1,1])bar(g,red,[.23*side,.41,.37],[0,.21,.37],.024)
+   }
+  }
+  batch(g);g.visible=load;
+  const dock=new V(2.77+item.index*.9,.25,1.32);
+  g.position.copy(dock);a.pieces.set(item,{g,dock})
+ }
+ a.phase='openHatch';a.duration=2.55;
+ a.motion=(u,item)=>{
+  if(a.phase==='openHatch'||a.phase==='closeHatch'){
+   hatch.rotation.x=-1.54*(a.phase==='openHatch'?u:1-u);return
+  }
+  const {g,dock}=a.pieces.get(item),f=load?u:1-u;
+  const rise=T.MathUtils.smoothstep(f,.26,.53),slide=T.MathUtils.smoothstep(f,.54,.78);
+  const height=.25+.5*rise;
+  lift(height-.5*T.MathUtils.smoothstep(f,.79,1));
+  g.visible=f<.775;
+  g.position.set(T.MathUtils.lerp(dock.x,1.68,T.MathUtils.smoothstep(f,0,.26)),height,1.32-1.03*slide)
+ };
+ lift(.25)
+}
+function cargoStage(a){
+ a.transfer=true;a.pieces=new Map();a.phase=a.kind;
+ const load=a.kind==='load';
+ const air=outing.job==='aircargo';
+ if(air&&!a.origin)$('#routeStrip').outerHTML=routeStrip(slot+1);
+ if(train)a.queue=load?[65,66].map((dest,i)=>freightItem('container',dest,i)):onboard().filter(item=>item.dest===step().place);
+ else if(air)a.queue=load?[['case','case'],['case'],['post'],['empty']][slot].map((mark,i)=>freightItem(mark,trip.end,i)):onboard();
+ else if(outing.job==='container')a.queue=load?[33,32].map((dest,i)=>freightItem('container',dest,i)):onboard().filter(item=>item.dest===step().place);
+ else if(outing.job==='fishing')a.queue=load?[freightItem('basket',33,0)]:onboard();
+ else a.queue=load?(slot?['star','heart']:['apple','fish']).map((mark,i)=>freightItem(mark,slot?[19,17][i]:[17,15][i],i)):
+  onboard().filter(item=>item.dest===step().place);
+ lighting(a.scene);
+ const work=group(a.scene),v=train?freightSet([]):outing.job==='container'?freightShip([]):vehicle(trip.car,false,air);work.add(v);
+ if(air)aircraftStage(a,work,v);else batch(v);
+ const pad=group(work);
+ tube(pad,0x28afad,0,-.24,0,4.76,.38);tube(pad,network==='water'?0x45bdeb:0xffdfae,0,-.08,0,4.64,.16);batch(pad);
+ if(train)freightRailStage(a,work,v);
+ else if(outing.job==='container'){
+  v.position.x=1.57;craneTransfer(a,work,item=>shipSlot(item).add(v.position))
+ }else if(outing.job==='fishing')fishingStage(a,work,v);else if(!air)deliveryStage(a,work,v);
+ ui.classList.add('operating');
+ ui.insertAdjacentHTML('beforeend','<section id="service" class="cargoWork"><header></header></section>');
+ cargoPrompt(a);
+ if(outing.job==='delivery'&&!load&&onboard().length===2&&scheduled()&&prefs.enabled.C&&prefs.age>=3&&!trip.asked){
+  const target=a.queue[0];
+  pendingQuiz={key:'C1',signature:'C1:'+target.mark,place:stopName(step().place),answers:[target.mark],
+   cards:mix(onboard()).map(item=>({value:item.mark,html:cargoArt(item,72)})),art:cargoArt(target,80),
+   prompt:freightWords.match,hint:'ここを みてね',won:'できたね！',
+   label:t=>tr(t,t===freightWords.match?'哪个图案一样？':t==='ここを みてね'?'看看这里':'做到了！')}
+ }
+}
+function cargoPrompt(a){
+ const item=a.queue[0],load=a.kind==='load';
+ a.since=now();a.start=null;
+ const header=$('#service header');
+ header.innerHTML='<span>'+stopName(a.origin?trip.from:step().place)+'</span>'+(item?cargoArt(item,58):icon('yes',46));
+ if(a.phase==='openHatch'||a.phase==='closeHatch'){
+  showAction(a.phase);a.prompt=a.phase==='openHatch'?busWords.open:busWords.close;speak(a.prompt);return
+ }
+ if(!item){
+  if(a.origin||leg+1<trip.steps.length){a.phase='depart';showAction('depart');a.prompt=busWords.go;speak(a.prompt)}
+  else{a.phase='stamp';a.prompt=busWords.stamp;offerStamp()}
+  return
+ }
+ if(a.phase==='ring'||a.phase==='give'){
+  showAction(a.phase);a.prompt=freightWords[a.phase]
+ }else{
+  const catching=a.kind==='catch',unload=a.kind==='unload';
+  a.prompt=catching?jobs.catch[0]+'！':unload?freightWords.unload:load?(item.mark==='basket'?freightWords.basket:freightWords.load):jobs.deliver[0]+'！';
+  const label=catching?tr('つる','钓鱼'):load?tr('のせる','装上'):unload?tr('おろす','卸下'):tr('とどける','交给');
+  $('#doors').innerHTML=button(a.phase+item.index,(catching?icon('fish',56):cargoArt(item,56))+label,'coreAction cargoKey')
+ }
+ speak(a.prompt)
+}
+function cargoInput(a,id){
+ if(a.start!==null)return;
+ if(id==='depart'){finishActivity(id);return}
+ const item=a.queue[0];
+ if(a.phase==='deliver'){a.phase='ring';cargoPrompt(a);return}
+ if(id==='openHatch'||id==='closeHatch')recording('airdoor',.68);
+ else if(id==='ring')doorBell();
+ else{
+  const piece=a.pieces.get(item);piece.from=piece.g.position.clone();
+  sound([[492,0,.18],[659,.21,.26]])
+ }
+ if(id==='give')speak(freightWords.done);
+ a.start=now();showAction(null)
+}
+function tickCargo(a,t){
+ if(a.start===null){
+  if(t-a.since>=8){a.since=Infinity;speak(a.prompt)}
+  return
+ }
+ const item=a.queue[0],u=T.MathUtils.smoothstep(t-a.start,0,a.phase.endsWith('Hatch')?.65:a.phase==='ring'?.79:a.duration||1.34);
+ a.motion(u,item);
+ if(u<1)return;
+ if(a.phase==='openHatch'){a.phase=a.kind;cargoPrompt(a);return}
+ if(a.phase==='closeHatch'){
+  if(!a.origin&&slot===3){finishActivity('taxi');return}
+  a.phase='closed';cargoPrompt(a);return
+ }
+ if(a.phase==='ring'){a.phase='give';cargoPrompt(a);return}
+ if(a.kind==='catch')item.mark='fish';
+ else item.at=a.kind==='load'?'aboard':item.dest;
+ if(train){
+  train.boxes[item.index].visible=item.at==='aboard';
+  if(train.stock)train.stock[item.index].visible=false;
+  if(a.lit){a.lit.visible=true;train.warehouse.visible=true}
+ }
+ a.queue.shift();cargoSlots();
+ if(outing.job==='aircargo'&&!a.queue.length)a.phase='closeHatch';
+ cargoPrompt(a)
+}
+
+function beginActivity(t,origin=false){
+ travelCue(train||ride,0,false);
+ const kind=origin?'load':step().action;
  mode='activity';brake();stopEngine();sirenOn=false;marker.visible=false;
- const a=activity={kind,scene:new T.Scene(),since:t,start:null,toss:[],fuel:0,spot:Math.floor(Math.random()*6)};
+ const a=activity={kind,origin,scene:new T.Scene(),since:t,start:null,toss:[],fuel:0,spot:Math.floor(Math.random()*6)};
+ if(outing.freight&&kind!=='park'){cargoStage(a);return}
  serviceStage(a);
  const label=jobs[kind][lang],num=a.spot+1,fishJob=trip.steps[0].cargo==='fish';
  const chooseSpot=kind==='park'&&prefs.age>=3&&startTask('park','N');
@@ -6086,6 +6571,7 @@ function beginActivity(t){
 }
 function serviceInput(id){
  const a=activity;
+ if(a.transfer){cargoInput(a,id);return}
  if(id==='openDoor'){
   if(a.kind==='doors'){animateJob(now());return}
   a.since=now();showAction('board');a.prompt=busWords.board;speak(a.prompt)
@@ -6104,6 +6590,7 @@ function animateJob(t){
 }
 function tickActivity(t,dt){
  const a=activity;
+ if(a.transfer){tickCargo(a,t);return}
  if(a.start===null){
   if(a.hold!=null)a.fuel=clamp(a.fuel+dt*.63,0,1);
   if(a.count!=null){
@@ -6135,10 +6622,17 @@ function tickActivity(t,dt){
  a.paint(t,u)
 }
 function finishActivity(next){
- const {scene,kind}=activity;
+ const {scene,kind,transfer,origin}=activity;
  scene.traverse(disposeBatch);
  $('#service').remove();ui.classList.remove('operating');activity=null;
  if(incident){world.remove(incident.g);incident.g.traverse(disposeBatch);incident=null}
+ if(origin||next==='taxi'){
+  mode='drive';startEngine();
+  if(origin){rideAction(null);speak(nextStopLine())}
+  else{step().action=null;rideAction('park','とめよう！')}
+  return
+ }
+ if(transfer){if(train)arrive();else finishVisit(next);return}
  bonus++;ticketCount++;save('tickets',ticketCount);
  if(['load','catch','fill'].includes(kind))completed(kind)
  if(ride.cargo)ride.cargo.visible=false;
@@ -6168,6 +6662,10 @@ function startLeg(departing){
  speak(nextStopLine())
 }
 function renderActivity(){
+ if(activity.transfer){
+  view(Math.max(8.8,(activity.width||9.45)/ratio),new V(0,activity.center||1.1,0),.36,-.18);
+  renderer.render(activity.scene,camera);return
+ }
  const parking=activity.kind==='park',h=Math.max(parking?16.8:activity.kind==='fill'?13.15:11.67,11.8/ratio,innerHeight<510?18:0);
  view(h,new V(0,(parking?.12:activity.kind==='fill'?1.76:1.22)-h*(innerHeight<510?.11:parking?.092:.078),0),parking?1.24:.36,parking?0:-.28);
  renderer.render(activity.scene,camera)
@@ -6227,7 +6725,7 @@ function destinationLabel(){
 }
 function drive(departing=false){
  mode='drive';const {car}=trip;
- removePlayer();smallModel=lite;player=vehicle(car);smallModel=false;base=group(world);base.add(player);
+ removePlayer();smallModel=lite;player=outing.job==='container'?freightShip(onboard()):vehicle(car,false,outing.job==='aircargo');smallModel=false;base=group(world);base.add(player);
  player.userData.bounds=new T.Box3().setFromObject(player);
  let s=cars[car].network==='water'?.73:car===13?.67:car===11?.78:car===9||car===10||car===31?.84:1;
  network=cars[car].network;
@@ -6284,7 +6782,10 @@ function drive(departing=false){
  }
 
  ui.innerHTML='<div class="status">'+timeIcon(slot)+picture(displayPlace(),true)+'<span>'+destinationLabel()+'</span></div><div class="tools">'+replay()+musicButton()+mute()+'</div><div id="target" class="beacon">'+icon('flag',70)+'</div><div id="doors"></div><div class="cockpit">'+cabinPanel()+travelControls(car)+'</div>';
- if(outing.bus){
+ if(outing.freight){
+  ui.insertAdjacentHTML('beforeend',routeStrip(freightIndex())+'<div id="cargoSlots"></div>');
+  cargoSlots();carryFreight();
+ }else if(outing.bus){
   ui.insertAdjacentHTML('beforeend',routeStrip(slot)+'<div id="request"></div><div id="busSign"></div>');
   $('#cabin').classList.add('busCabin');busSeats();
   if(!slot)dockBus(0);else rideAction('depart',busWords.go)
@@ -6300,10 +6801,11 @@ function drive(departing=false){
  if(!outing.bus&&!(network==='air'&&slot===3&&trip.from===trip.end&&!trip.view)&&!trip.event&&!step().cargo&&!(leg&&trip.steps[leg-1].cargo)&&ride.capacity>0&&ride.job==='riders'&&soloStops){
   setStop(base.position.x,base.position.z,heading,Math.min(3,ride.capacity),true);
   pauseRide('board')
- }else if(!outing.bus&&!departing)rideAction('depart',busWords.go)
+ }else if(!outing.bus&&!departing&&outing.job!=='aircargo')rideAction('depart',outing.job==='delivery'&&!slot&&!leg?freightWords.delivery:busWords.go)
  // 公交下一程仍在同一个站位，沿用领贴纸时的机位。
  if(outing.bus?.camera)base.userData.camera=outing.bus.camera;
- railWait=false;startEngine();follow(0);sound([[523,0,.19],[784,.11,.25]])
+ railWait=false;startEngine();follow(0);sound([[523,0,.19],[784,.11,.25]]);
+ if(outing.job==='aircargo')beginActivity(now(),true)
 }
 function localEye(origin,yaw,forward,height,side){
  return origin.clone().add(new V(forward*cos(yaw)+side*sin(yaw),height,-forward*sin(yaw)+side*cos(yaw)))
@@ -6627,6 +7129,7 @@ function positionFlag(){
 }
 // 每个岔口都立图牌。其他出口优先标记沿这条路可达的最近地标。
 function signposts(){
+ if(outing.job==='aircargo')return state.moves.map(()=>displayPlace());
  if(network==='air')return state.moves.map(m=>m===state.hint?displayPlace():(displayPlace()===26?13:26));
  const target=step().place;
  const model=id=>({43:15,44:20,45:23,47:9,48:8,49:26})[id]??id;
@@ -6641,6 +7144,10 @@ function signposts(){
    for(const next of node.next)seen.add(next)
   }
  })
+}
+function freightArrow(angle){
+ const vehicle=network==='air'?'<g transform="translate(9 15) scale(.63)">'+iconArt.plane+'</g>':'<rect x="14" y="20" width="20" height="24" rx="5" fill="#fff"/><path d="M17 25H31V31H17Z" fill="#214579" stroke="none"/>';
+ return svg('<g transform="rotate('+angle*180/PI+' 24 24)" fill="white" stroke="white" stroke-width="2"><path d="M7 17 24 2 41 17H30V21H18V17Z"/>'+vehicle+'</g>',57)
 }
 function junction(t){
  travelCue(ride,0,false);
@@ -6657,7 +7164,7 @@ function junction(t){
   const route=outing.bus&&m===state.hint;
   const label=tr(ja,zh)+' '+(route&&network==='road'?(outing.job==='tour'?tr('かんこう ','观光 '):'①②③'[outing.line-1]+' '):'')+stopName(sign);
   const attr='data-dir="'+key+'" aria-label="'+label+'" style="--color:'+color+';--base:'+bottom+'"';
-  const arrow=outing.job==='waterBus'?svg('<g transform="rotate('+angle*180/PI+' 24 24)" fill="white" stroke="white"><path d="M6 18 24 2 42 18H32L24 11 16 18Z"/><path d="M24 18Q38 27 34 44H14Q10 27 24 18Z"/><rect x="17" y="29" width="14" height="11" rx="3" fill="#176d9f"/></g>',52):shape;
+  const arrow=outing.freight&&network!=='water'?freightArrow(angle):outing.job==='waterBus'||outing.freight?svg('<g transform="rotate('+angle*180/PI+' 24 24)" fill="white" stroke="white"><path d="M6 18 24 2 42 18H32L24 11 16 18Z"/><path d="M24 18Q38 27 34 44H14Q10 27 24 18Z"/><rect x="17" y="29" width="14" height="11" rx="3" fill="#176d9f"/></g>',52):shape;
   buttons+='<button class="turn" '+attr+'>'+arrow+'</button>';
   pins.insertAdjacentHTML('beforeend','<button class="roadPin" '+attr+'><span>'+picture(sign,true)+'</span>'+(route?routeBadge():'')+shape+'</button>');
   if(network==='water'){
@@ -6668,7 +7175,8 @@ function junction(t){
  if(state.at.lights?.get(state.prev).red)beginSignal()
 }
 function beginSignal(){
- if(ride.signal||trip.steps.some(s=>s.action==='fuel')||!startTask('O4'))return;
+ const matching=outing.job==='delivery'&&slot%2===0&&prefs.age>=3&&prefs.enabled.C;
+ if(ride.signal||matching||trip.steps.some(s=>s.action==='fuel')||!startTask('O4'))return;
  ride.signal={};
  $('.turns').classList.add('stopLight');
  ui.insertAdjacentHTML('beforeend','<div id="crossLight">'+icon('red',27)+tr('まってね','等一等')+'</div>');
@@ -6700,7 +7208,7 @@ function placeArrows(){
  const panel=$('#roadPins'),pins=panel.children,w=innerWidth,h=innerHeight;
  if(panel.lockWidth===w&&panel.lockHeight===h)return;
  if(now()-idleAt>.8){panel.lockWidth=w;panel.lockHeight=h}
- const bar=$('.turns').getBoundingClientRect().top,top=Math.min(outing.bus&&w<=1020?241:151,h*.34);
+ const bar=$('.turns').getBoundingClientRect().top,top=Math.min((outing.bus||outing.freight)&&w<=1020?241:151,h*.34);
  const c=playerCenter(),yaw=base.rotation.y;
  let roof=Infinity;
  for(let x of [-c.half,c.half])for(let z of [-c.width,c.width]){
@@ -6799,7 +7307,7 @@ function advanceDay(){
  if(train)clearTrain();removePlayer();
  outing.here=trip.end;slot++;
  if(slot===day.length)done();
- else if(slot===2&&outing.kind==='road'&&!outing.bus)garage(0);
+ else if(slot===2&&outing.kind==='road'&&!outing.bus&&!outing.freight)garage(0);
  else planSlot()
 }
 function requestStamp(){
@@ -6831,6 +7339,7 @@ function peelSticker(b){
 }
 function arrive(){
  if(trip.collected)return;
+ if(outing.freight)trip.onboard=onboard().length;
  trip.collected=true;
  const first=collectSticker();
  if(base)travelCue(train||ride,0,false);
@@ -7028,16 +7537,19 @@ function updateDrive(t,dt){
      // 在切换到作业或奖章前让孩子看清终点。上下客自带停靠时间。
      if(outing.job==='tour')seeLandmark();
      else if(step().action==='park')beginActivity(t);
-     else if(homePier()||outing.job==='waterBus'){
-      if(outing.bus){marker.visible=false;brake()}
+     else if(homePier()||outing.job==='waterBus'||outing.freight&&network==='water'){
+      if(outing.freight)$('#routeStrip').outerHTML=routeStrip(freightIndex()+1);
+      if(outing.bus||outing.freight){marker.visible=false;brake()}
       ride.moorTask=homePier()&&prefs.age>=4&&startTask('moor','O');
-      rideAction('moor',rideLine('work'))
+      rideAction('moor',outing.freight?freightWords.pier+'ふねを つなごう！':rideLine('work'))
      }else if(outing.bus)dockBus(slot+1);
      else if(ride.seated&&step().action!=='doors')pauseRide('drop');
      else{ride.atEntrance=t+1.65;marker.visible=false;brake()}
     }
     else if(state.moves.length===1){
-     if(network==='air'&&slot===3&&state.moves[0].to.at===goal)rideAction('park','とめよう！');
+     if(network==='air'&&slot===3&&state.moves[0].to.at===goal){
+      if(outing.job==='aircargo')beginActivity(t);else rideAction('park','とめよう！')
+     }
      else enterEdge(state.moves[0].to)
     }else junction(t)
    }
@@ -7090,6 +7602,9 @@ function railInput(id){
  if(id==='front')r.front=!r.front;
  if(id==='trainBell'){wave();tramBell()}
  if(id==='skipView'&&r.phase==='journey')r.age=9;
+ if(id==='park'&&r.phase==='parking'&&r.yard){
+  brake();railState('lights');return
+ }
  if(id==='park'&&r.phase==='parking'){brake();lightPlatform();railState('stopped')}
  if(id==='openDoor'&&r.phase==='stopped'){
   r.count=!r.index&&trip.platformTask==='N1'&&startTask('N1');
@@ -7108,7 +7623,7 @@ function railInput(id){
  }
 }
 // 环线双向共用站号。其他线路按建线顺序编号，邻站随行车方向交换。
-const lineStyles={inner:['L','#16804c'],north:['P','#245eb5'],south:['Q','#674baa'],bay:['W','#007e9c'],tram:['D','#ba415a']};
+const lineStyles={freight:['F','#205477'],inner:['L','#16804c'],north:['P','#245eb5'],south:['Q','#674baa'],bay:['W','#007e9c'],tram:['D','#ba415a']};
 function signData({line,sign},id){
  const ring=line.car===28,canonical=ring?railLines.inner:line;
  const [letter,color]=lineStyles[canonical.key];
@@ -7194,6 +7709,7 @@ const stickerArt=(()=>{
   shibuya:path('M9 25Q-1 24 7 7L18 11Q24 8 30 11L41 7Q49 24 39 25Q40 42 24 42T9 25Z',gold)+cheeks,
   shinagawa:art[47],hama:art[25],yura:box(4,18,40,24,3,ink)+path('M4 17 41 4 44 12 6 25Z',white)+'<path stroke="white" d="M12 32H36"/>',
   fields:path('M11 43Q44 3 7 5')+dot(17,9,5,gold)+dot(28,16,5,gold)+dot(25,29,5,gold),
+  yard:art[34],loading:iconArt.box,warehouse:art[14],fishmarket:art[8],
   mountain:path('M3 40 24 5 45 40Z',blue)+path('M14 22 24 5 34 22 27 20 22 26Z',white),
   shimbashi:box(5,20,38,15,3,red)+box(26,6,17,17,2,gold)+path('M12 19V9M7 9H17')+dot(13,38,5,white)+dot(33,38,6,white),
   shibaura:iconArt.bridge,odaiba:parasol,daiba:path('M16 24H32L27 43H21Z',gold)+path('M14 22Q10 17 19 10L23 15 29 3Q42 17 33 22Z',red),
@@ -7210,8 +7726,9 @@ const stickerArt=(()=>{
  return {art,stations}
 })();
 // 版本 1 的枚举顺序固定。环线两个方向共用一个色带号，换乘站用当程的到达线。
-const stickerJobs=['free','bus','tour','commuter','passenger','waterBus'];
-const stickerLines=['inner','north','south','bay','tram'];
+track('freight',32,[['yard',6.02,7.6,0,false],['loading',7.6,8.82,0,true],['warehouse',9.12,7.5,0,false],['fishmarket',7.96,6.19,0,true],['yard',6.02,7.6,0]]);
+const stickerJobs=['free','bus','tour','commuter','passenger','waterBus','delivery','fishing','container','aircargo','freight'];
+const stickerLines=['inner','north','south','bay','tram','freight'];
 const stickerTabs=[
  [...new Set([...routes.flatMap(r=>r.places.slice(1)),...cityStops.map(row=>row[0])])].map(i=>'p'+i),
  [...new Set(stickerLines.flatMap(k=>railLines[k].stations.map(s=>'s'+s.id)))],
@@ -7531,10 +8048,101 @@ function dressPlatform(r,st){
  if(r.board)p.add(r.board);
  else r.board=mesh(p,new T.PlaneGeometry(signWidth,signWidth/3.89),boardMaterial,signX,floor+3.35,edge+1.64)
 }
+// 货场区使用单独的场景位置，避免在自由驾驶的道路及航道上铺轨。
+// 车辆和轨床一起平移，四个站的里程与回顾图仍以港区为原点。
+const yardShift=500;
+function buildYard(r){
+ const yard=r.yard=group(world,yardShift),land=group(yard),line=r.line;
+ const point=(d,p)=>line.sample(d,p).multiplyScalar(U);
+ const center=point(0).lerp(point(line.stations[2].d),.5);
+ box(land,0x62c6dd,center.x,-.92,center.z,240,.2,240);
+ box(land,0xa9d984,center.x,-.5,center.z,77,.53,65);
+ for(const part of line.parts){
+  const n=Math.ceil(part.len*U/.78);
+  for(let i=0;i<n;i++){
+   const a=point(part.d+part.len*i/n,part),b=point(part.d+part.len*(i+1)/n,part);
+   const mid=a.clone().lerp(b,.5),bed=group(land,mid.x,mid.y,mid.z),length=distance(a,b);
+   bed.rotation.y=facing(a,b);
+   box(bed,0x8596a0,0,-.23,0,length+.09,.26,2.07);
+   box(bed,0x895b39,0,-.1,0,.19,.08,1.52);
+   for(const z of [-.52,.52])box(bed,navy,0,-.035,z,length+.05,.07,.08)
+  }
+ }
+ for(const [i,st] of line.stations.slice(0,4).entries()){
+  const pos=point(st.d),yaw=facing(pos,point(st.d+.3));
+  const station=parent=>{const g=group(parent,pos.x,pos.y,pos.z);g.rotation.y=yaw;return g};
+  const site=station(land);
+  box(site,0xd0c9b6,0,-.12,-4.22,14,.25,6.25);
+  box(site,gold,0,.03,-1.36,14,.06,.22);
+  if(i<=1)crane(site,-3,-4.5);
+  if(i===1){
+   if(!slot)r.stock=[0,1].map(index=>{
+    const stock=station(yard);containerBox(stock,{index}).position.set(index*2.1,.03,-3.38);batch(stock);
+    return stock
+   })
+  }else{
+   box(site,i===3?mint:0x4573ae,1,1.79,-5.46,7,3.6,3.65);
+   box(site,i===3?red:navy,1,3.72,-5.46,7.47,.32,4.12);
+   box(site,0x274266,1,1.48,-3.58,3.61,2.97,.14);
+   if(i===3)fish(site,1,2.34,-3.33,1.15);
+   if(i===2){
+    r.warehouse=station(yard);
+    box(r.warehouse,0xffdd67,1,1.39,-3.47,3.36,2.74,.12);batch(r.warehouse);
+    r.warehouse.visible=slot>=2
+   }
+   if(!i){
+    r.lamps=[-3,0,3].map(x=>{
+     const lamp=station(yard);
+     box(lamp,warm,x,3.31,-3.47,1.38,.38,.17);
+     return lamp
+    });
+    for(const z of [-1.05,1.05])box(site,white,0,.04,z,11.2,.065,.16)
+   }
+  }
+  for(let j=-2;j<=2;j++)tree(site,7.9,j*2.2-6,.66)
+ }
+ batch(land)
+}
+function freightPose(r,dt){
+ for(const root of r.roots)root.position.x+=yardShift;
+ const center=base.position.clone().lerp(r.roots[2].position,.5);
+ center.y+=.87;
+ const moving=r.phase==='running'||r.phase==='braking',d=ratio<.78?22:13;
+ const eye=localEye(center,r.roots[1].rotation.y,moving?-d*.71:d*.21,d*(moving?.63:.38),d*.94);
+ projectView(eye,center,dt,ratio<.78?61:48,true,false,!r.cameraReady);
+ r.cameraReady=true
+}
+function freightRailState(r,phase){
+ const target=r.stations[1],ready=phase==='ready',parking=phase==='parking';
+ if(ready||parking){
+  r.words=ready?lines.departure(target.id):'とめよう！';
+  speak(r.words)
+ }
+ showAction(ready?'depart':parking?'park':null);
+ if(phase==='stopped'||parking){
+  $('#routeStrip').outerHTML=routeStrip(slot+1);
+  if(!parking)beginActivity(now())
+ }
+}
+function freightRailStage(a,work,v){
+ v.scale.setScalar(.51);v.position.set(1.76,.22,0);
+ const track=group(work);
+ box(track,navy,1.76,.15,0,5.47,.14,.83);
+ for(let j=-5;j<=5;j++)box(track,0x925938,1.76+j*.51,.06,0,.19,.12,1.34);
+ if(slot===1){
+  box(track,0x4173aa,-2.67,1.41,-1.75,3.22,2.82,1.23);
+  box(track,navy,-2.67,1.33,-1.11,2.38,2.43,.1);
+  a.lit=group(work);box(a.lit,0xffdf62,-2.67,1.33,-1.01,2.29,2.36,.1);batch(a.lit);a.lit.visible=false
+ }
+ if(slot===2)fish(track,-2.65,1.56,-1,1.05);
+ batch(track);
+ craneTransfer(a,work,item=>new V(1.76-item.index*3.52*.51,.55,0))
+}
+
 function railSegment(r){
  const segment=trip.segments[Math.min(r.index,trip.segments.length-1)];
  r.line=segment.line;r.part=segment.part;r.sign=segment.sign;
- r.maxSpeed=r.car===29?10:r.car===28?8.8:r.car===30&&r.part===r.line.parts[1]?5.4:4.9;
+ r.maxSpeed=r.car===32?8:r.car===29?10:r.car===28?8.8:r.car===30&&r.part===r.line.parts[1]?5.4:4.9;
  r.brakeDistance=r.maxSpeed*r.maxSpeed/12;
  r.approachDistance=r.brakeDistance+r.maxSpeed*stationBlend;
  r.d=r.index===trip.segments.length?segment.to.d:segment.st.d
@@ -7581,6 +8189,17 @@ function launchTrain(preview=false){
   if(!i){base=root;player=g;player.userData={l:length/g.scale.x,w:1.61*toyScale/g.scale.x}}
  }
  smallModel=false;r.platform=group(world);
+ if(car===32){
+  r.platform.visible=false;
+  buildYard(r);
+  r.boxes=roots.slice(1).map((root,index)=>{
+   const box=flatLoad(root,{index});batch(box);box.visible=onboard().some(item=>item.index===index);
+   root.userData.bounds.max.y=1.81;return box
+  });
+  ui.innerHTML='<div class="tools">'+replay()+musicButton()+mute()+'</div><div id="doors"></div>'+
+   button('railExit',icon('back'),'railExit circle',tr('もどる','返回'))+routeStrip(slot)+'<div id="cargoSlots" class="rail"></div>';
+  cargoSlots();railState('ready');trainPose(.1);return
+ }
  const bullet=car===29,s=railScale[car];
  r.door=group(base,(bullet?.943:1.61)*s,(bullet?1.12:.8)*s,(bullet?1.69:1.52)*s);
  r.door.scale.setScalar(s);
@@ -7603,7 +8222,9 @@ function lightPlatform(){
 function clearTrain(){
  if(!train)return;
  stopEngine();travelCue(train,0,false);
- clearPlatform(train);train.board.geometry.dispose();
+ clearPlatform(train);
+ if(train.yard){world.remove(train.yard);train.yard.traverse(disposeBatch)}
+ else train.board.geometry.dispose();
  if(train.bus){
   const u=train.bus;
   if(u.a.busy===u)u.a.busy=null;
@@ -7620,6 +8241,7 @@ function clearTrain(){
 function railState(phase){
  clearExtra();const r=train;r.phase=phase;r.age=0;r.hinted=false;
  if(phase==='stopped'||phase==='journey'||phase==='parking')travelCue(r,0,false);
+ if(r.yard){freightRailState(r,phase);return}
  let i=r.index,last=i===r.stations.length-1,action='',words='';
  const target=r.stations[Math.min(i+1,r.stations.length-1)];
  const travel=['running','braking','journey','departing'].includes(phase);
@@ -7681,6 +8303,7 @@ function trainPose(dt){
   else{r.card.remove();r.card=null}
  }
  poseCars(r.line,r.roots,r.d,r.sign,part);
+ if(r.yard){freightPose(r,dt);return}
  if(r.phase==='turning'){
   // 站名卡完全遮住转角时，整列车绕车站中心连续换向。
   const upAxis=new V(0,1,0),f=clamp(r.age/.62,0,1),center=curve(stationD);
@@ -7771,7 +8394,10 @@ function tickTrain(dt){
  if(!r.hinted&&t>=8&&$('#doors button')){
   r.hinted=true;speak(r.words)
  }
- if(r.phase==='turning'&&t>=turnTime)railStop();
+ if(r.phase==='lights'){
+  r.lamps.forEach((lamp,i)=>lamp.visible=t<(i+1)*.42);
+  if(t>=1.66){requestStamp();return}
+ }else if(r.phase==='turning'&&t>=turnTime)railStop();
  else if(r.phase==='boarding'||r.phase==='alighting'){
   if(t>=.67){
    const boarding=r.phase==='boarding';
@@ -7979,7 +8605,7 @@ function frame(){
  // 生成下一页的车辆缩略图会复用画布。领贴纸的最后一段先淡出，公交续程仍在原站。
  const leaving=(mode==='arrive'&&(!outing.bus||slot===3)&&t-arrivedAt>2.55)||
   (mode==='matStamp'&&train&&t-arrivedAt>2.1);
- const driving=!leaving&&(mode==='drive'||mode==='arrive'||mode==='claim'||train);
+ const driving=!leaving&&(mode==='drive'||mode==='arrive'||mode==='claim'||train&&mode!=='activity');
  const scene=driving?(train?.phase==='journey'?'window':base.userData.camera.front?'front':base.userData.camera):
   mode==='activity'?activity.scene:mode==='title'||mode==='parent'?cover:'menu';
  if(showScene(scene,dt)){
