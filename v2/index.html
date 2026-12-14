@@ -462,8 +462,11 @@ summary{line-height:64px;color:#056698;cursor:pointer;touch-action:pan-y}
 .compact .band:after,.stamps .band:after{width:10px}
 .railBoard{min-height:114px;box-shadow:0 6px #164971aa;line-height:1.18;display:flex;flex-direction:column;justify-content:center;background:#e0f2fd;border:3px solid white;border-radius:21px}
 .railBoard,.chooser .railPlan{gap:8px;padding:10px 7px}
-.shelf .toyPic.pair{flex-direction:column;gap:4px}
-.shelf .toyPic.pair img{width:100%;height:46%}
+.railShop .toyPic{flex:none}
+.railShop .toyPic img{width:100%}
+.railShop .toyPic.pair{flex-direction:column;gap:4px}
+.railShop .toyPic.pair img{width:92%;height:auto;max-height:46%}
+#guideHand.railGuide{width:38px;height:42px}
 .railHeading{width:100%;display:flex;justify-content:center;align-items:center;gap:4px}
 .railHeading img{width:min(73%,190px);height:auto}
 .railHeading svg{width:21%;max-width:46px;height:auto;stroke-width:6}
@@ -3906,15 +3909,18 @@ let trip,leg=0;
 const step=()=>trip.steps[leg];
 const thumbScene=new T.Scene(),thumbCam=new T.OrthographicCamera(-1,1,1,-1,.1,120),thumbs=new Map();
 lighting(thumbScene);
-function picture(id,place=false,line=''){
- return '<img alt="" src="'+pictureUrl(id,place,line)+'">'
+function picture(id,place=false,line='',card=false){
+ return '<img alt="" src="'+pictureUrl(id,place,line,card)+'">'
 }
-function pictureUrl(id,place,line){
- const key=(place?'p':'v')+id+line;
+function vehicleCardPicture(id){
+ return picture(id,false,'',id in railKeys)
+}
+function pictureUrl(id,place,line,card){
+ const key=(place?'p':card?'c':'v')+id+line;
  if(!thumbs.has(key)){
-  const aspect=line?3.4:1.36;
-  const obj=line?railCar(id,'lead',0,line):place?building(id):vehicle(id),bounds=new T.Box3().setFromObject(obj),center=bounds.getCenter(new V());
-  thumbScene.add(obj);thumbCam.position.copy(center).add(new V(place?6:14,line?5:place?12:9,22));thumbCam.lookAt(center);thumbCam.updateMatrixWorld();
+  const aspect=card?1.55:line?3.4:1.36;
+  const obj=card||line?railCar(id,card&&id===12?'single':'lead',0,line||'south'):place?building(id):vehicle(id),bounds=new T.Box3().setFromObject(obj),center=bounds.getCenter(new V());
+  thumbScene.add(obj);thumbCam.position.copy(center).add(card?new V(27,11,19):new V(place?6:14,line?5:place?12:9,22));thumbCam.lookAt(center);thumbCam.updateMatrixWorld();
   let b=new T.Box3();obj.updateMatrixWorld(true);
   obj.traverse(o=>{if(o.isMesh){o.geometry.computeBoundingBox();b.expandByPoint(new V());let ext=o.geometry.boundingBox.clone().applyMatrix4(new T.Matrix4().multiplyMatrices(thumbCam.matrixWorldInverse,o.matrixWorld));b.union(ext)}});
   let r=Math.max(b.max.x,-b.min.x,aspect*b.max.y,-aspect*b.min.y)*1.06;
@@ -4287,9 +4293,9 @@ try{
   cleanup.onerror=e=>e.preventDefault()
  }
 }catch{}
-function toyPicture(id,line){
- if(id===29&&!line)return '<span class="toyPic pair">'+picture(29,false,'south')+picture(29,false,'north')+'</span>';
- return '<span class="toyPic">'+picture(id,false,line)+'</span>'
+function garagePicture(id){
+ if(id===29)return '<span class="toyPic pair">'+picture(29,false,'south')+picture(29,false,'north')+'</span>';
+ return '<span class="toyPic">'+vehicleCardPicture(id)+'</span>'
 }
 // Stories refer to vehicle and place IDs, never to map coordinates.
 let mat=read('mat')===true,storyLine='',outing,page=0,choices=[];
@@ -4388,7 +4394,7 @@ function jobCards(){
   }
   const scene=id==='tour'?icon('busLook',36):id==='job'&&kind==='rail'?timeIcon(0,38):'';
   const riders=id!=='job'?'':kind==='road'?routePreview():seatFace(1)+seatFace(2);
-  return button(id,'<span class="jobScene">'+scene+picture(car)+'<i>'+riders+'</i></span>'+tr(ja,zh),'jobCard')
+  return button(id,'<span class="jobScene">'+scene+vehicleCardPicture(car)+'<i>'+riders+'</i></span>'+tr(ja,zh),'jobCard')
  }
  const road=kind==='road';
  ui.innerHTML=sheet('<h1>'+tr('きょうの おしごと','今天做什么')+'</h1><div class="jobShelf'+(road?' roadJobs':'')+'">'+
@@ -4712,11 +4718,11 @@ function garage(index){
  storyLine=garageLine(rail,boat,swap,jaOnly);
  const cards=available.slice(page*4,page*4+4).map(id=>{
   const keep=swap&&id===outing.car;
-  return button(keep?'keep':'car'+id,toyPicture(id)+'<span>'+(keep?tr('このまま','继续开'):carName(id))+'</span>','choice')
+  return button(keep?'keep':'car'+id,garagePicture(id)+'<span>'+(keep?tr('このまま','继续开'):carName(id))+'</span>','choice')
  }).join('');
  ui.innerHTML=sheet('<h1>'+garageLine(rail,boat,swap,tr)+'</h1><div class="shelf">'+cards+'</div><div class="actions">'+
   (swap?'':button('cancel',icon('back'),'circle',tr('もどる','返回')))+
-  (pages>1?button('prev',icon('prev'),'circle',tr('まえ','上一页'))+'<small>'+(page+1)+' / '+pages+'</small>'+button('more',icon('more'),'circle',tr('つぎ','下一页')):'')+'</div>','toyshop');
+  (pages>1?button('prev',icon('prev'),'circle',tr('まえ','上一页'))+'<small>'+(page+1)+' / '+pages+'</small>'+button('more',icon('more'),'circle',tr('つぎ','下一页')):'')+'</div>','toyshop'+(rail?' railShop':''));
  speak(storyLine)
 }
 function pickToy(car){
@@ -4941,7 +4947,7 @@ function choosePlan(i){
   mode='mission';storyLine=(trip.car===28?lines.loop(trip.segments[0].line.key):'')+lines.mat(trip.car,stopReading(trip.place,outing.kind==='rail'));
   const destination=trip.segments?'<span style="white-space:nowrap">'+stopName(trip.place)+'</span>':stopName(trip.place);
   const instruction=carName(trip.car)+'、'+destination+tr('へ いこう！','出发！');
-  ui.innerHTML=sheet(progress()+'<h1>'+instruction+'</h1><div class="flow"><figure>'+toyPicture(trip.car,trip.car===29?trip.segments[0].line.key:'')+'</figure>'+icon('arrow',36)+'<figure>'+placeArt(trip,true)+'</figure></div>'+button('matDone',stickerPic(trip.sticker,60)+tr('シール','贴贴纸'),'primary'));
+  ui.innerHTML=sheet(progress()+'<h1>'+instruction+'</h1><div class="flow"><figure><span class="toyPic">'+picture(trip.car,false,trip.car===29?trip.segments[0].line.key:'')+'</span></figure>'+icon('arrow',36)+'<figure>'+placeArt(trip,true)+'</figure></div>'+button('matDone',stickerPic(trip.sticker,60)+tr('シール','贴贴纸'),'primary'));
   speak(storyLine)
  }else if(trip.segments)launchTrain();
  else drive()
@@ -4955,7 +4961,7 @@ function title(){
  cancelSpeech();stopEngine();stopEffects();mode='title';slot=0;sky.innerHTML=skyArt();sky.style.background='linear-gradient(#47b9ff,#98e6ff 30%,#fff5ce 58%)';
  document.documentElement.lang=tr('ja','zh-CN');document.title=tr('うんてんごっこ','开车去兜风');
  ui.innerHTML='<div class="tools left">'+button('lang',icon('globe',28)+tr('日本語','中文'),'lang')+'</div><div class="tools">'+musicButton()+mute()+button('gear',icon('gear',30),'circle gear',tr('保護者設定、2秒長押し','长按两秒进入家长设置'))+'</div>'+brand()+'<div class="go">'+bookCover()+'<div class="ports">'+
-  [['road',15,'くるま','汽车'],['rail',28,'でんしゃ','火车'],['air',13,'ひこうき','飞机'],['water',20,'ふね','船']].map(([id,car,ja,zh])=>button(id,picture(car)+'<span>'+tr(ja,zh)+'</span>','port')).join('')+'</div></div>';
+  [['road',15,'くるま','汽车'],['rail',28,'でんしゃ','火车'],['air',13,'ひこうき','飞机'],['water',20,'ふね','船']].map(([id,car,ja,zh])=>button(id,vehicleCardPicture(car)+'<span>'+tr(ja,zh)+'</span>','port')).join('')+'</div></div>';
  let gear=$('#gear');
  gear.oncontextmenu=e=>e.preventDefault();
  gear.onpointerdown=e=>{gear.setPointerCapture(e.pointerId);gear.classList.add('holding');holdTimer=setTimeout(parentSettings,2000)};
@@ -6739,8 +6745,10 @@ function guide(){
   b.classList.add('guidePulse');document.body.append(guideHand)
  }
  const r=b.getBoundingClientRect();
- guideHand.style.left=clamp(r.left+r.width/2-25,0,innerWidth-56)+'px';
- guideHand.style.top=Math.max(0,r.top-56)+'px'
+ const railChoice=b.matches('.railShop .choice');
+ guideHand.classList.toggle('railGuide',railChoice);
+ guideHand.style.left=(railChoice?r.left+10:clamp(r.left+r.width/2-25,0,innerWidth-56))+'px';
+ guideHand.style.top=Math.max(0,r.top-(railChoice?20:56))+'px'
 }
 setInterval(guide,125);
 function hint(t){
