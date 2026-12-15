@@ -395,8 +395,22 @@ summary{line-height:64px;color:#056698;cursor:pointer;touch-action:pan-y}
 #service #routeStrip{position:static;transform:none;padding:0;box-shadow:none}
 #construction{background:#fff2c6;border-color:#ffbc32;box-shadow:0 7px #e59328}
 #doors #swapTool img,#doors #loadSoil img{width:85px;height:66px;object-fit:contain}
-#doors #levelSoil{touch-action:none;-webkit-touch-callout:none;user-select:none}
+#doors #levelSoil,#doors #douse{touch-action:none;-webkit-touch-callout:none;user-select:none}
 .stamps .tool img{width:66px;height:37px}
+#patrol{background:#e6f0ff;border-color:#84b1ec;box-shadow:0 7px #608ac8}
+@media(min-height:601px){
+ .jobShelf.secondRoad .jobScene{height:clamp(72px,13vh,136px)}
+ .jobShelf.secondRoad #patrol{grid-column:1/-1;width:calc(50% - 8px);justify-self:center}
+}
+#fire{background:#ffe6db;border-color:#ff9982;box-shadow:0 7px #ec6a50}
+#tank{position:absolute;bottom:var(--bottom);left:var(--gap);display:flex;align-items:center;gap:5px;background:#173b60;padding:6px;border-radius:20px;pointer-events:none}
+#workTarget{position:absolute;transform:translate(-50%,-50%);min-width:92px;min-height:92px;box-shadow:none;background:none}
+#tank .meter{position:relative;width:103px;height:23px;margin:0;background:#516c86}
+#tank .meter div{background:#50dcff}
+#tank .meter:after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 30%,#173b60 30% 33.333%)}
+#ui.operating>#tank{display:flex!important;left:50%;transform:translateX(-50%);bottom:calc(var(--bottom) + 110px)}
+@media(max-width:700px){#doors:not(:empty)~#tank{bottom:calc(var(--bottom) + 103px)}}
+@media(max-height:510px){#ui.operating>#tank{left:8px;bottom:8px;transform:none}}
 #garbage{background:#d9fae6;border-color:#7adaab;box-shadow:0 7px #42b38c}
 #cargoSlots{position:absolute;left:var(--gap);bottom:var(--bottom);display:flex;gap:5px;padding:7px;background:#183c60;border-radius:19px;pointer-events:none}
 #cargoSlots i{width:51px;height:51px;display:grid;place-items:center;border-radius:13px;background:#54758a}
@@ -1337,7 +1351,7 @@ function vessel(id,withBoxes=true){
    for(let k of [-1,1])for(let j of [-1,0,1])mesh(p,lifeRing,navy,j*.94,.49,k*.92);
    b(navy,1.63,.8,0,.26,.77,1.26);t(navy,-1.11,1.39,0,.206,1.38);t(gold,-1.11,2,0,.22,.31)
   }else if(id===25){
-   t(red,1.14,1.04,0,.24,.68);bar(p,silver,[1.06,1.35,0],[1.79,1.69,0],.141);
+   fireHose(p,1.08,.71);
    b(white,-.52,1.79,0,1.04,.18,.33);b(red,-.52,1.94,0,.65,.17,.33)
   }else{
    for(let k of [-1,1])b(white,1.14,.41,k*.69,.26,.47,.12).rotation.z=-.43;
@@ -1549,6 +1563,15 @@ function tipper(v){
   rod.rotation.z=-Math.atan2(x,y);rod.scale.y=Math.hypot(x,y);rod.visible=f>0
  }
 }
+function fireHose(p,x,y){
+ const g=group(p,x,y,0);g.name='hose';
+ tube(g,navy,0,.06,0,.34,.12);
+ tube(g,red,0,.34,0,.26,.52);
+ for(const z of [-.21,.21])tube(g,gold,0,.59,z,.14,.1).rotation.x=PI/2;
+ bar(g,silver,[-.09,.56,0],[.85,.97,0],.152);
+ bar(g,navy,[.72,.91,0],[.89,.99,0],.183);
+ bar(g,gold,[.87,.98,0],[.98,1.03,0],.14)
+}
 function vehicle(id,hero=false,cargo=false){
  if(id>=28&&id<=30||id===12)return displayTrain(id);
  if(cars[id].network==='water')return vessel(id);
@@ -1563,12 +1586,24 @@ function vehicle(id,hero=false,cargo=false){
   body=id?0xffac04:white;
   b(id?body:navy,0,.58,0,3.84,.52,1.73,.19);b(body,0,.94,0,3.75,.42,1.76,.2);
   b(glass,-.2,1.33,0,2.17,id?.61:.79,1.52,.29);b(body,-.27,id?1.62:1.73,0,1.81,.16,1.44);
-  for(let s of [-1,1]){q(body,-.35,1.4,.76*s,.11,.57,.05);if(!id)star(g,gold,.31,.88,s*.891,.19).rotation.y=s<0?PI:0}
+  for(let s of [-1,1]){
+   q(body,-.35,1.4,.76*s,.11,.57,.05);
+   if(!id){
+    q(navy,-.69,.99,s*.89,.31,.057,.037);
+    q(gold,.41,.94,s*.89,.51,.095,.037)
+   }
+  }
   if(!id)siren(1.9);else b(navy,-1.66,1.24,0,.26,.12,1.85)
  }else if(id===1){
   l=2.8;w=.56;R=.51;axles=[-1,1];
   b(white,0,.93,0,2.1,.65,.67);b(navy,-.28,1.32,0,1.24,.22,.62);b(white,.89,1.48,0,.63,.86,.76);b(0x82d8fa,.83,2,0,.15,.61,.7).rotation.z=-.31;
   for(let s of [-1,1]){b(white,-.87,1,.43*s,.86,.7,.39);bar(g,silver,[1,.53,s*.15],[.59,1.72,s*.43],.07)}
+  for(const k of [-1,1]){
+   q(navy,-.87,1.14,k*.64,.8,.084,.045);
+   q(gold,-1.19,.96,k*.64,.16,.12,.045);
+   bar(g,navy,[.61,1.67,.3*k],[.57,1.91,.55*k],.043);
+   oval(g,silver,.57,1.92,.56*k,.09,.13,.084)
+  }
   siren(1.42,-.88)
  }else if(id===31){
   l=5.3;w=1.92;axles=[-1.79,1.72];body=0xffd216;
@@ -1652,7 +1687,12 @@ function vehicle(id,hero=false,cargo=false){
   else if(id===2){
    b(red,-.61,1.28,0,3.03,1.5,1.77);siren(2.04,1.62);
    for(let s of [-1,1]){for(let i=0;i<3;i++)q(silver,-1.58+i*.97,1.36,s*.899,.81,.89,.05);q(white,-.4,2.28,s*.43,4.1,.16,.12)}
-   for(let i=-6;i<6;i++)q(silver,-.4+i*.31,2.28,0,.096,.14,.87)
+   for(let i=-6;i<6;i++)q(silver,-.4+i*.31,2.28,0,.096,.14,.87);
+   fireHose(g,.42,2.35);
+   for(const side of [-1,1]){
+    q(white,-.62,.84,.91*side,2.91,.12,.06);
+    for(let i=0;i<3;i++)q(navy,-1.58+i*.97,1.14,.93*side,.38,.08,.04)
+   }
   }else if(id===4||id===19){
    let tank=group(g,-.61,1.53,0);tank.rotation.z=id===4?-.25:0;
    if(id===4){
@@ -4241,6 +4281,10 @@ const iconArt={
   swirl:'<path d="M41 36A20 20 0 1 0 13 39C29 50 45 28 32 17 20 8 9 25 20 30Q27 33 27 25"/>',
   pack:'<rect x="8" y="11" width="32" height="32" rx="9" fill="#ff7469"/><path d="M18 11V5H30V11M9 20H39M16 43V30H32V43" fill="#ffda68"/>',
   heart:'<path d="M24 42 8 26C-6 10 14-1 24 13 34-1 54 10 40 26Z" fill="#ff7469"/><path d="M17 24H31M24 17V31" stroke="white"/>',
+  halt:'<path fill="#ffab77" d="M11 25V11a3 3 0 0 1 6 0v10V6a3 3 0 0 1 6 0v15V5a3 3 0 0 1 6 0v16V10a3 3 0 0 1 6 0v16l4-5q7-5 6 2L36 39Q23 54 10 35L3 24q-2-8 5-3Z"/>',
+  feet:'<g fill="#2978bb"><ellipse cx="14" cy="18" rx="8" ry="12"/><ellipse cx="14" cy="35" rx="6" ry="5"/><ellipse cx="35" cy="23" rx="8" ry="12"/><ellipse cx="35" cy="40" rx="6" ry="5"/></g>',
+  smoke:'<path d="M4 42V29H44V42Z" fill="#ffc66b"/><path d="M2 29 9 21H39L46 29Z" fill="#ff6654"/><path d="M18 21C7 15 20 10 24 13C23 1 40 2 39 10C48 13 44 23 36 21Z" fill="#9da9be"/>',
+  reel:'<circle cx="21" cy="24" r="17" fill="#ff7952"/><path d="M45 41H21A17 17 0 1 1 38 24A12 12 0 1 1 26 12A7 7 0 1 1 19 19" fill="none" stroke="white" stroke-width="5"/>',
   water:'<path d="M24 4C21 12 9 22 9 30A15 15 0 0 0 39 30C39 22 27 12 24 4Z" fill="#79dcff"/><path d="M17 29Q17 35 23 36" stroke="white"/>',
   hook:'<path d="M24 4V12M15 12H33L29 23H19Z" fill="#ffda68"/><path d="M24 23V28A8 8 0 1 1 16 36"/>',
   bin:'<path d="M9 13H39L36 43H12Z" fill="#b9ea89"/><path d="M5 13H43M17 13V6H31V13M19 22V34M29 22V34"/>',
@@ -4326,7 +4370,17 @@ const heliWords={
  rise:'あがろう！',steady:'ここで とまろう！',lower:'かごを おろそう！',raise:'かごを あげよう！',descend:'ゆっくり おりよう！',finish:'おしまい！'
 };
 const siteCars=[6,34,5,4];
+const patrolWords={
+ lightOn:'ランプを つけよう！',lightOff:'ランプを けそう！',halt:'くるまを とめよう！',
+ cross:'わたって いいよ！',safe:'みんな わたったね！',release:'くるまを とおそう！'
+};
+const fireWords={
+ testHose:'ホースの みずを だそう！',stow:'ホースを しまおう！',
+ fillTank:'みずを ためよう！',aim:'けむりを タッチしよう！',douse:'けむりに みずを かけよう！',
+ clear:'けむりが きえたよ！',reel:'ホースを まこう！'
+};
 const workWords={
+ patrol:'パトロールに いこう！',
  construction:'こうえんを つくろう！',digPit:'つちを ほろう！',loadSoil:'ダンプカーに のせよう！',
  tipSoil:'つちを おろそう！',levelSoil:'たいらに しよう！',pave:'みちを つくろう！',parkReady:'こうえんが できたよ！',
  garbage:'ごみを あつめよう！',bagLift:'ふくろを いれよう！',compact:'ぎゅっと おそう！',
@@ -4682,6 +4736,11 @@ function startOuting(){
  }
  if(mat)chooseJob('free');else jobCards()
 }
+const serviceJobs={
+ patrol:{card:[0,'パトロール','巡逻'],places:[14,6,19,2,6,14],actions:['lightOn','halt','halt','lightOff'],mark:'siren'},
+ fireboat:{card:[25,'しょうぼうてい','消防艇'],places:[31,32,35,34,31],actions:['testHose','aim','aim','stow'],mark:'water'},
+ fire:{card:[2,'しょうぼう','消防车'],places:[14,5,15,19,5,14],actions:['fillTank','aim','aim','reel'],mark:'water'}
+};
 const freightJobs={
  construction:{kind:'road',card:[siteCars[0],'こうじ','建公园'],route:[[3],[3],[3],[3,14]],capacity:1,actions:['digPit','tipSoil','levelSoil','pave']},
  freight:{kind:'rail',card:[32,'かもつれっしゃ','货运列车'],route:[[64],[65],[66],[63]],capacity:2,actions:['load','unload','unload','park']},
@@ -4697,6 +4756,7 @@ function jobCards(second=false){
  const free={road:[15,'じゆうに はしる','自由驾驶'],rail:[29,'じゆうに はしる','自由驾驶'],water:[20,'じゆうに すすむ','自由航行'],air:[13,'じゆうに とぶ','自由飞行']};
  const work={water:[20,'すいじょうバス','水上巴士'],road:[10,'ろせんバス','公交司机'],rail:[28,'まちのでんしゃ','市内电车'],air:[13,'おきゃくさんを のせる','客运航班']};
  function card(id,[car,ja,zh]){
+  if(serviceJobs[id])return button(id,'<span class="jobScene'+(kind==='water'?' harbor':'')+'">'+picture(car)+'<i>'+icon(serviceJobs[id].mark,44)+'</i></span>'+tr(ja,zh),'jobCard');
   if(id==='heli')return button(id,'<span class="jobScene">'+picture(car,false,'',true)+'</span>'+tr(ja,zh),'jobCard');
   if(id==='construction')return button(id,'<span class="jobScene">'+picture(car)+'<i>'+svg(parkArt(3),48)+'</i></span>'+tr(ja,zh),'jobCard');
   if(id==='garbage')return button(id,'<span class="jobScene">'+picture(car)+'<i>'+bagArt(0,43)+'</i></span>'+tr(ja,zh),'jobCard');
@@ -4713,11 +4773,14 @@ function jobCards(second=false){
  }
  const road=kind==='road';
  const freight=Object.entries(freightJobs).filter(([id,j])=>j.kind===kind&&id!=='garbage'&&id!=='construction').map(([id,j])=>card(id,j.card)).join('');
- const cards=second?card('construction',freightJobs.construction.card)+card('garbage',freightJobs.garbage.card)+card('ambulance',[3,'きゅうきゅう','救护车']):card('job',work[kind])+
+ const cards=second?(road?
+  card('construction',freightJobs.construction.card)+card('garbage',freightJobs.garbage.card)+
+  card('fire',serviceJobs.fire.card)+card('ambulance',[3,'きゅうきゅう','救护车'])+card('patrol',serviceJobs.patrol.card):
+  card('fireboat',serviceJobs.fireboat.card)):card('job',work[kind])+
   (road?card('tour',[31,'かんこうバス','观光巴士'])+button('linePick',routeBadge(),'',tr('ろせんを かえる','切换线路')):'')+
   (kind==='air'?card('heli',[33,'ヘリで たすける','直升机救援']):'')+freight+card('free',free[kind]);
- const flip=second?button('jobsBack',icon('arrow',28)+tr('まえ','上页')):road?button('jobsNext',tr('つぎ','下页')+icon('arrow',28)):'';
- ui.innerHTML=sheet('<h1>'+tr('きょうの おしごと','今天做什么')+'</h1><div class="jobShelf cargoJobs">'+
+ const flip=second?button('jobsBack',icon('arrow',28)+tr('まえ','上页')):road||kind==='water'?button('jobsNext',tr('つぎ','下页')+icon('arrow',28)):'';
+ ui.innerHTML=sheet('<h1>'+tr('きょうの おしごと','今天做什么')+'</h1><div class="jobShelf cargoJobs'+(second&&road?' secondRoad':'')+'">'+
   cards+'</div><div class="actions">'+button('cancel',icon('back'),'circle',tr('もどる','返回'))+replay()+flip+'</div>');
  speak(storyLine)
 }
@@ -4725,6 +4788,11 @@ function routePreview(){
  return routes[outing.line-1].places.slice(1,4).map(id=>stopIcon(id,28)).join('')
 }
 function chooseJob(id){
+ if(serviceJobs[id]){
+  const {card,places,actions}=serviceJobs[id];
+  outing.job=id;outing.service={places,actions,water:0,lit:false};
+  pickToy(card[0]);return
+ }
  if(id==='ambulance'||id==='heli'){
   const heli=id==='heli';
   outing.job=id;outing.rescue={places:heli?[26,35,4,36,4,26]:[14,16,4,17,4,14],patient:null};
@@ -5047,7 +5115,7 @@ function garage(index){
  mode='garage';
  const rail=outing.kind==='rail',boat=outing.kind==='water',swap=slot===2;
  const toys=rail?[28,29,12,30]:boat?[20,21,22,23,24,25,26]:[10,15,2,3,9,11,0,1,4,5,6,7,8,14,16,17,18,19,27];
- const available=swap?[outing.car,...[10,16,4,27].filter(id=>id!==outing.car).slice(0,3)]:toys;
+ const available=outing.job==='patrol'?[0,1]:swap?[outing.car,...[10,16,4,27].filter(id=>id!==outing.car).slice(0,3)]:toys;
  const pages=Math.ceil(available.length/4);
  page=(index+pages)%pages;
  storyLine=garageLine(rail,boat,swap,jaOnly);
@@ -5225,10 +5293,10 @@ function platformTask(c){
 function planSlot(){
  mode='planning';setTime(slot);
  const {kind,here,car}=outing;
- if(outing.rescue){
-  const {places}=outing.rescue,place=places[slot+1];
-  const steps=[stop(place,slot%2?'handoff':'pickup')];
-  if(slot===3)steps.push(stop(outing.home,'park'));
+ if(outing.service||outing.rescue){
+  const {places,actions}=outing.service||outing.rescue,place=places[slot+1];
+  const steps=[stop(place,actions?actions[slot]:slot%2?'handoff':'pickup')];
+  if(slot===3&&kind!=='water')steps.push(stop(outing.home,'park'));
   const end=steps[steps.length-1].place;
   choices=[{from:here,car,place:outing.job==='heli'?end:place,end,steps,path:[]}]
  }else if(outing.freight){
@@ -5245,7 +5313,7 @@ function planSlot(){
   choices=[{from:here,car,place,end:place,steps:[stop(place,slot===3&&kind==='road'?'park':null)],path:[]}];
  }else choices=placesForLeg().map(makeTrip);
  for(const c of choices)c.sticker=tripSticker(c);
- if(outing.bus||outing.freight||outing.rescue){choosePlan(0);return}
+ if(outing.bus||fixedRoute()){choosePlan(0);return}
  outing.offered.push(choices.map(c=>c.place));
  const preview=choices[0];
  const board=kind==='rail'?orderRailCards(preview):null;
@@ -5398,6 +5466,7 @@ function done(){
  if(outing.job==='bus')save('busLine',outing.line%3+1);
  const stamps=day.map((v,i)=>'<article>'+timeIcon(i,25)+'<div>'+stickerPic(v.sticker,108)+'</div>'+stickerName(v.sticker)+(v.view?tr(' の そら','上空'):'')+
   (outing.rescue?'<aside>'+patientFace(v.patient||day[i-1].patient,26)+icon(v.patient?'heart':'wave',24)+(outing.job==='heli'&&!v.patient?stickerPic({key:'p4'},26):'')+'</aside>':'')+
+  (outing.service?'<aside class="tool">'+picture(v.car)+icon(actionLabels[v.steps[0].action][0],24)+'</aside>':'')+
   (outing.job==='construction'?'<aside class="tool">'+picture(v.car)+'</aside>':outing.freight?'<aside>'+(outing.job==='garbage'?bagArt(Math.min(i,2),22):icon('box',22))+' × '+v.onboard+'</aside>':'')+
   (outing.bus?'<aside>'+seatFace(0)+' × '+v.onboard+'</aside>':'')+'<small class="achieved">'+(v.marks||[]).map(k=>icon(badges[k],25)).join(' ')+'</small></article>').join('');
  ui.innerHTML=sheet('<h1>'+(outing.bus?routeBadge()+picture(outing.car):'')+tr('きょうの おでかけ','今天的旅程')+'</h1>'+routeMap()+'<div class="stamps">'+stamps+'</div><div class="actions">'+(bonus?'<span>'+icon('star',32)+' +'+bonus+'</span>':'')+button('again',tr('おやすみ','晚安')+timeIcon(3),'primary')+'</div>','recap');
@@ -5627,9 +5696,10 @@ function stopIcon(id,n=34){
  };
  return svg('<g stroke-width="3" stroke="#193d63">'+art[id]+'</g>',n)
 }
+function fixedRoute(){return outing.freight||outing.rescue||outing.service}
 function routeStrip(index){
  const tour=outing.job==='tour';
- const fixed=outing.freight||outing.rescue;
+ const fixed=fixedRoute();
  const places=fixed?fixed.places:outing.bus.route.places;
  const variant=outing.job==='container'?'freightShip':outing.job==='freight'?'freightTrain':'';
  const coach=picture(outing.car,false,variant?variant+':'+onboard().map(item=>item.index).join(''):outing.job==='aircargo'?'aircargo':'');
@@ -5655,6 +5725,10 @@ function busSeats(){
 }
 // 同一动作只有一个按钮身份。题目只改变提示和次数，不替孩子触发点击。
 const actionLabels={
+ lightOn:['siren','つける','开灯'],lightOff:['siren','けす','关灯'],halt:['halt','とめる','拦车'],
+ cross:['feet','わたる','过马路'],release:['arrow','とおす','放行'],
+ testHose:['water','みずを だす','试水'],stow:['reel','しまう','收管'],
+ fillTank:['water','ためる','装水'],aim:['smoke','けむり','对准烟'],douse:['water','かける','喷水'],reel:['reel','まく','卷水带'],
  siteGo:['play','しゅっぱつ','出发'],digPit:['bucket','ほる','挖土'],tipSoil:['bucket','おろす','卸土'],
  levelSoil:['arrow','おす','推土'],pave:['bucket','ながす','铺路'],
  compact:['bin','ぎゅっ','压一压'],empty:['bin','からに する','清空'],
@@ -5876,7 +5950,7 @@ function busMotion(t){
 
 function cabinPanel(){
  const {car}=day[slot];
- const job=outing.rescue||outing.freight||network==='air'&&outing.job==='free'?null:cars[car].job;
+ const job=fixedRoute()||network==='air'&&outing.job==='free'?null:cars[car].job;
  ride={job,capacity:job==='riders'?6:job==='friends'?2:job==='patient'?1:0,
   nextPickup:Infinity,
   seated:0,party:0,dwell:0,action:null,animation:null,waveUntil:0,approach:false};
@@ -5993,7 +6067,7 @@ function takeRiders(action){
  if(action==='moor'){
   ride.animate=moor();
   if(ride.moorTask)completed('moor');
-  else if(outing.bus||outing.freight)return
+  else if(outing.bus||fixedRoute())return
  }
  if(action==='drop')speak(rideLine('drop'));
  if(action==='board')ride.waveUntil=now()+2.35;
@@ -6294,7 +6368,7 @@ function bindHold(b,r){
 }
 function releaseHold(){
  if(mode==='heli')ride.held=null;
- if(mode==='activity'&&activity.phase==='levelSoil')activity.held=null
+ if(mode==='activity'&&activity.held!=null)activity.held=null
 }
 window.addEventListener('blur',releaseHold);
 document.addEventListener('visibilitychange',releaseHold);
@@ -6676,6 +6750,185 @@ function garbageStage(a,v,p){
   bag.scale.set(1-.36*crush,1-.94*crush,1)
  }
 }
+function patrolStage(a,v,p){
+ const crossing=a.kind==='halt',bike=trip.car===1;
+ v.position.set(crossing?-1.71:0,.05,crossing?2.45:.65);
+ v.rotation.y=crossing?-.08:-.35;
+ batch(v);
+ const beacon=group(v,bike?-.88:0,bike?1.58:2.06,0);
+ box(beacon,stopLight,0,0,0,.47,.29,1.06);
+ for(const k of [-1,1])bar(beacon,lamp,[0,.22,k*.58],[0,.68,k*.97],.07);
+ const blink=t=>{
+  beacon.visible=outing.service.lit;
+  beacon.children[0].material=sin(t*9)>0?stopLight:warm
+ };
+ if(!crossing){
+  a.width=7.65;
+  const station=group(p,.46,0,-1.86);
+  box(station,white,0,1.52,0,4.26,3.04,1.52);
+  box(station,navy,0,2.85,0,4.56,.42,1.91);
+  for(const x of [-1.48,1.48])box(station,slot?lamp:glass,x,1.71,.77,.84,1.07,.06);
+  box(station,glass,0,1.1,.78,1.43,2.2,.09);
+  box(station,white,0,1.14,.84,.09,2.25,.09);
+  oval(station,red,0,3.26,0,.34,.35);batch(station);
+  a.targets=[beacon];
+  return (u,t=0)=>{
+   if(u>.35)outing.service.lit=a.kind==='lightOn';
+   blink(t)
+  }
+ }
+ a.width=9.25;a.elevation=.72;a.angle=-.05;a.center=.6;
+ const street=group(p);
+ box(street,0x596c82,0,.06,0,10.78,.1,3.18);
+ for(const z of [-1.43,1.43])box(street,white,0,.12,z,10.68,.02,.074);
+ for(let i=-3;i<=3;i++)box(street,white,1.79,.13,i*.39,2.84,.02,.225);
+ box(street,white,.08,.13,0,.13,.02,2.71);
+ tube(street,navy,-.24,1.03,-1.84,.08,2.06);
+ box(street,navy,-.24,2.09,-1.84,1.42,.79,.38);
+ batch(street);
+ const redLamp=oval(p,stopLight,-.55,2.09,-1.61,.24,.24,.12);
+ const greenLamp=oval(p,goLight,.07,2.09,-1.61,.24,.24,.12);
+ const queue=[gold,blue].map(c=>{
+  const car=littleCar(p,0,0,c);car.name='queue';car.position.y=.12;batch(car);return car
+ });
+ const walkers=(slot===1?[pink,mint]:[blue,pink,mint]).map((c,i)=>{
+  const child=figurine(p,1.78+(i-(slot===1?.5:1))*.97,0,c);
+  child.name='walker';child.scale.setScalar(slot===1?1.03:.88);batch(child);return child
+ });
+ return (u,t=0)=>{
+  blink(t);
+  // 最后一人走完全程才出现放行键，点下后车队才开始移动。
+  const stop=a.phase==='halt',go=a.phase==='release'&&a.start!==null||a.phase==='stamp';
+  const green=stop&&a.start===null||go;
+  redLamp.material=green?darkLamp:stopLight;
+  greenLamp.material=green?goLight:darkLamp;
+  const travel=stop?-.98*(1-u)**2:go?10*(a.phase==='stamp'?1:u*u):0;
+  queue.forEach((car,i)=>{
+   car.position.x=-1.14-2.24*i+travel;
+   car.scale.setScalar(clamp((5.26-car.position.x)/1.5,0,1))
+  });
+  walkers.forEach((child,i)=>{
+   const f=stop?0:a.phase==='cross'?clamp((u-.13*i)/(1-.13*(walkers.length-1)),0,1):1;
+   child.position.z=-2.38+4.76*f;
+   child.position.y=.03+.12*Math.min(1,f*6,(1-f)*6)+.13*Math.abs(sin(f*PI*6));
+   child.rotation.z=.095*sin(f*PI*6)
+  })
+ }
+}
+function waterLevel(level){
+ outing.service.water=level;
+ $('#tank .meter div').style.transform='scaleX('+level/3+')'
+}
+function fireStage(a,v,p){
+ const hose=v.getObjectByName('hose');
+ v.remove(hose);batch(v);batch(hose);v.add(hose);
+ v.position.set(-1.87,.03,.68);
+ a.width=8.55;a.center=1.43;a.angle=-.24;
+ if(a.kind==='fillTank'){
+  const pump=group(p,2.56,0,0);
+  tube(pump,red,0,1.22,0,.59,2.43);oval(pump,red,0,2.44,0,.6,.4);
+  for(const y of [.2,1.99])tube(pump,white,0,y,0,.66,.22);
+  bar(pump,silver,[-.48,1.33,0],[-1,1.33,0],.25);
+  bar(pump,navy,[-1,1.33,0],[-2.18,1.05,.68],.16);
+  batch(pump);
+  const tank=box(p,0x36c9ff,-2.48,1.02,1.64,2.67,1,.09);
+  return u=>{
+   const f=a.phase==='stamp'?1:u;
+   waterLevel(3*f);
+   tank.scale.y=.01+.84*f;tank.position.y=.96+.42*f
+  }
+ }
+ if(a.kind==='reel'){
+  v.position.x=-1.05;
+  const spool=group(p,-1.77,1.39,1.68);
+  tube(spool,navy,0,0,0,.75,.16).rotation.x=PI/2;
+  for(const r of [.2,.37,.54])mesh(spool,lifeRing,0xffc34a,0,0,.13,r/.21,r/.21,.96);
+  bar(spool,silver,[0,0,.25],[.51,0,.25],.077);
+  oval(spool,red,.51,0,.34,.12,.12);batch(spool);
+  const line=box(p,0xffbd37,0,.16,1.74,1,.2,.21);
+  bar(p,0xffbd37,[-1.77,.16,1.74],[-2.33,1.24,1.74],.11);
+  const end=tube(p,silver,0,.16,1.74,.16,.41);end.rotation.z=PI/2;
+  return u=>{
+   const f=a.phase==='depart'?1:u;
+   spool.rotation.z=f*PI*4;hose.rotation.y=f*PI;
+   line.scale.x=5.6*(1-f);line.position.x=-1.77+line.scale.x/2;
+   end.position.x=-1.77+line.scale.x
+  }
+ }
+ const boat=network==='water',test=a.kind==='testHose';
+ if(a.kind==='stow'){
+  v.position.x=0;
+  return u=>{
+   const f=a.phase==='stamp'?1:u;
+   hose.rotation.y=1.57*(1-f);
+  }
+ }
+ a.clouds=boat||slot===1?1:2;
+ let light,targets;
+ if(boat){
+  const buoy=group(p,2.85,0,-.82);
+  tube(buoy,navy,0,.19,0,.93,.32);
+  tube(buoy,red,0,.82,0,.58,1.18);
+  tube(buoy,white,0,.83,0,.61,.33);
+  tube(buoy,navy,0,1.48,0,.67,.18);
+  tube(buoy,glass,0,1.85,0,.37,.63);
+  batch(buoy);
+  light=group(buoy);
+  tube(light,lamp,0,1.85,0,.4,.64);
+  for(let i=-1;i<=1;i++)bar(light,gold,[.62*i,2.45-.35*Math.abs(i),0],[1.01*i,2.97-.55*Math.abs(i),0],.079);
+  batch(light);
+  targets=[new V(2.85,2.19,-.82)];
+  a.targets=[test?hose:buoy]
+ }else{
+  const shop=group(p,2.64,0,-.82),trim=slot===2?0xf06652:mint;
+  box(shop,0xffdc8d,0,1.08,0,3.09,2.16,2.03);
+  box(shop,trim,0,2.19,0,3.34,.3,2.27);
+  for(let i=-3;i<=3;i++)box(shop,i%2?white:trim,i*.46,1.78,1.19,.46,.14,.69).rotation.x=.34;
+  for(const x of [-.72,.72])box(shop,navy,x,.88,1.02,1.25,1.28,.08);
+  batch(shop);
+  light=group(shop);
+  for(const x of [-.72,.72])box(light,lamp,x,.88,1.07,1.07,1.1,.06);
+  batch(light);
+  targets=Array.from({length:a.clouds},(_,i)=>new V(2.64+(i-(a.clouds-1)/2)*1.73,2.54,-.82));
+  a.targets=[shop]
+ }
+ const clouds=test?[]:targets.map(pos=>{
+  const smoke=group(p,...pos),mist=group(p,...pos);
+  smoke.name='smoke';a.targets.push(smoke);
+  for(const g of [smoke,mist]){
+   for(let j=0;j<5;j++)lump(g,g===mist?white:j%2?0x8594aa:0x677692,.31*sin(j*4),j*.31,.17*cos(j),.48+j*.04,.55);
+   batch(g)
+  }
+  return {smoke,mist}
+ });
+ const jet=Array.from({length:lite?12:20},(_,i)=>lump(p,i%2?0x29c5ff:0x9feaff,0,0,0,.18,.15));
+ const pivot=hose.position.clone().add(v.position),tip=new V();
+ const startWater=outing.service.water;
+ return (u,t=0,flow=false)=>{
+  const aiming=a.phase==='aim',done=a.phase==='stamp';
+  const used=aiming?0:done?a.clouds:u*a.clouds;
+  if(test)flow=u>0&&u<1;
+  const target=targets[Math.min(Math.floor(used),a.clouds-1)];
+  const yaw=Math.atan2(pivot.z-target.z,target.x-pivot.x);
+  hose.rotation.y=aiming?yaw*u-1.18*(1-u):yaw;
+  tip.set(.98,1.03,0).applyQuaternion(hose.quaternion).add(pivot);
+  if(!boat)waterLevel(startWater-used);
+  light.visible=used===a.clouds;
+  clouds.forEach(({smoke,mist},i)=>{
+   const f=clamp(used-i,0,1);
+   smoke.visible=f<.8;mist.visible=f>.45&&f<1;
+   smoke.scale.setScalar(Math.max(0,1-f*1.25));smoke.rotation.y=.15*sin(3*t+i);
+   mist.scale.setScalar(.87*sin(PI*clamp((f-.45)/.55,0,1)));
+   mist.position.y=targets[i].y+f*.51
+  });
+  jet.forEach((m,i)=>{
+   m.visible=flow&&used<a.clouds;
+   if(!m.visible)return;
+   const f=(i/jet.length+t*1.7)%1;
+   m.position.copy(tip).lerp(target,f);m.position.y+=1.17*sin(PI*f)
+  })
+ }
+}
 function workPrompt(a,phase,words){
  a.phase=phase;a.start=null;a.since=now();
  a.prompt=words;
@@ -6685,27 +6938,36 @@ function workPrompt(a,phase,words){
   $('#doors').innerHTML=button(phase,picture(swap?trip.car:34)+(swap?tr('こうたい','交班'):tr('のせる','装土')),'coreAction')
  }else if(phase==='bagLift')$('#doors').innerHTML=button(phase,bagArt(slot,55)+tr('いれる','装入'),'coreAction');
  else showAction(phase);
- if(phase==='levelSoil'){
+ if(phase==='levelSoil'||phase==='douse'){
   a.held=null;a.progress=a.until=0;
-  bindHold($('#levelSoil'),a)
+  bindHold($('#'+phase),a)
  }
  if(words)speak(words)
 }
 function tickWork(a,t,dt){
- if(a.phase==='levelSoil'&&(a.held!==null||a.progress<a.until)){
-  a.progress=Math.min(a.held!==null?1:a.until,a.progress+dt*.53);
-  a.since=t;a.paint(a.progress);
-  if(a.progress===1)workPrompt(a,'stamp');
+ const spraying=a.phase==='douse';
+ if((spraying||a.phase==='levelSoil')&&(a.held!==null||a.progress<a.until)){
+  a.progress=Math.min(a.held!==null?1:a.until,a.progress+dt*(spraying?.52/a.clouds:.53));
+  a.since=t;a.paint(a.progress,t,true);
+  if(a.progress===1)workPrompt(a,'stamp',spraying?fireWords.clear:null);
   return
  }
  if(a.start===null){
+  if(a.fire||a.patrol)a.paint(spraying?a.progress:0,t,false);
   if(t-a.since>=8&&a.phase!=='stamp'){speak(a.prompt);a.since=Infinity}
   return
  }
  const u=clamp((t-a.start)/a.duration,0,1);
- a.paint(u);
+ a.paint(u,t);
  if(u<1)return;
- if(a.phase==='siteGo')workPrompt(a,a.kind,workWords[a.kind]);
+ if(a.phase==='halt')workPrompt(a,'cross',patrolWords.cross);
+ else if(a.phase==='cross')workPrompt(a,'release',patrolWords.safe+patrolWords.release);
+ else if(a.phase==='lightOff')workPrompt(a,'depart',busWords.go);
+ else if(a.patrol)workPrompt(a,'stamp');
+ else if(a.phase==='aim')workPrompt(a,'douse',fireWords.douse);
+ else if(a.phase==='reel')workPrompt(a,'depart',busWords.go);
+ else if(a.fire)workPrompt(a,'stamp');
+ else if(a.phase==='siteGo')workPrompt(a,a.kind,workWords[a.kind]);
  else if(a.phase==='digPit')workPrompt(a,'loadSoil',workWords.loadSoil);
  else if(a.phase==='pave')workPrompt(a,'depart',workWords.parkReady);
  else if(a.phase==='tipSoil'){
@@ -6746,8 +7008,8 @@ function serviceStage(a){
  const work=park?scene:group(scene,0,0,0,toyScale);
  const v=vehicle(trip.car);work.add(v);
  if(a.work){
-  a.paint=garbageStage(a,v,work);
-  shadow(v,0,.051,0,v.userData.l*.63,v.userData.w*.86);
+  a.paint=a.patrol?patrolStage(a,v,work):a.fire?fireStage(a,v,work):garbageStage(a,v,work);
+  if(!seaJob)shadow(v,0,.051,0,v.userData.l*.63,v.userData.w*.86);
   return
  }
  const drum=v.getObjectByName('drum');if(drum)v.remove(drum);
@@ -7276,13 +7538,21 @@ function beginActivity(t,origin=false){
  mode='activity';brake();stopEngine();sirenOn=false;marker.visible=false;
  const a=activity={kind,origin,scene:new T.Scene(),since:t,start:null,toss:[],fuel:0,spot:Math.floor(Math.random()*6)};
  a.site=outing.job==='construction'&&kind!=='park';
- if(a.site||outing.job==='garbage'&&kind!=='park'){
+ a.fire=outing.job==='fireboat'||outing.job==='fire'&&kind!=='park';
+ a.patrol=outing.job==='patrol'&&kind!=='park';
+ if(a.site||a.fire||a.patrol||outing.job==='garbage'&&kind!=='park'){
   a.work=true;serviceStage(a);
   ui.classList.add('operating');
   if(a.site)$('#routeStrip')?.remove();
   const titleArt=a.site?routeStrip(slot+1):stopName(step().place)+stickerPic(trip.sticker,56);
   ui.insertAdjacentHTML('beforeend','<section id="service" class="cargoWork"><header>'+titleArt+'</header></section>');
-  if(a.site){
+  if(a.targets){
+   $('#service').insertAdjacentHTML('beforeend',button('workTarget','','',tr(actionLabels[kind][1],actionLabels[kind][2])));
+   a.targetButton=$('#workTarget')
+  }
+  if(a.patrol)workPrompt(a,kind,patrolWords[kind]);
+  else if(a.fire)workPrompt(a,kind,fireWords[kind]);
+  else if(a.site){
    workPrompt(a,slot?'swapTool':'siteGo',slot?readCar[trip.car]+'！':busWords.go)
   }else workPrompt(a,kind==='empty'?'openHatch':kind,kind==='empty'?busWords.open:workWords.bagLift);
   a.paint(0);return
@@ -7290,6 +7560,7 @@ function beginActivity(t,origin=false){
  if(outing.freight&&kind!=='park'){cargoStage(a);return}
  a.care=kind==='pickup'||kind==='handoff';
  if(outing.rescue&&kind==='park')$('#patientSeat').remove();
+ if(outing.job==='fire'&&kind==='park')$('#tank').remove();
  if(outing.job==='garbage'&&kind==='park')$('#cargoSlots').remove();
  serviceStage(a);
  if(a.care){
@@ -7347,8 +7618,15 @@ function serviceInput(id){
   if(id!==a.phase||a.start!==null)return;
   if(id==='depart'){finishActivity(id);return}
   if(id==='swapTool'){a.takeOver();workPrompt(a,'siteGo',busWords.go);return}
-  if(id==='levelSoil')return;
-  a.start=now();a.duration={siteGo:2.12,digPit:1.9,loadSoil:1.85,tipSoil:2.93,pave:4.28,bagLift:1.45,compact:1.64,openHatch:1.25,empty:3.9}[id];
+  if(id==='levelSoil'||id==='douse')return;
+  if(a.targetButton){a.targetButton.remove();a.targetButton=null}
+  a.start=now();
+  a.duration={
+   lightOn:1.45,lightOff:1.45,halt:1.05,cross:3.55,release:2.62,
+   testHose:2.3,stow:1.55,fillTank:1.85,aim:.91,reel:2.1,
+   siteGo:2.12,digPit:1.9,loadSoil:1.85,tipSoil:2.93,pave:4.28,
+   bagLift:1.45,compact:1.64,openHatch:1.25,empty:3.9
+  }[id];
   showAction(null);
   if(id==='openHatch')recording('airdoor',.68);
   else sound([[id==='compact'?280:490,0,.27],[659,.28,.38]]);
@@ -7456,6 +7734,18 @@ function startLeg(departing){
 function renderActivity(){
  if(activity.transfer||activity.care||activity.work){
   view(Math.max(activity.site?11.7:8.8,(activity.width||9.45)/ratio),new V(0,activity.center||1.1,0),activity.elevation||.36,activity.angle||-.18);
+  const b=activity.targetButton;
+  if(b&&activity.targetRatio!==ratio){
+   // 取实际模型的投影范围，横屏时也能点到棚顶两侧的烟。
+   activity.targetRatio=ratio;
+   activity.scene.updateMatrixWorld();
+   const bounds=new T.Box3();
+   for(const obj of activity.targets)bounds.expandByObject(obj);
+   bounds.applyMatrix4(camera.matrixWorldInverse).applyMatrix4(camera.projectionMatrix);
+   const {min,max}=bounds;
+   b.style.left=(2+min.x+max.x)*25+'%';b.style.top=(2-min.y-max.y)*25+'%';
+   b.style.width=(max.x-min.x)*50+'%';b.style.height=(max.y-min.y)*50+'%'
+  }
   renderer.render(activity.scene,camera);return
  }
  const parking=activity.kind==='park',h=Math.max(parking?16.8:activity.kind==='fill'?13.15:11.67,11.8/ratio,innerHeight<510?18:0);
@@ -7574,7 +7864,13 @@ function drive(departing=false){
  }
 
  ui.innerHTML='<div class="status">'+timeIcon(slot)+picture(displayPlace(),true)+'<span>'+destinationLabel()+'</span></div><div class="tools">'+replay()+musicButton()+mute()+'</div><div id="target" class="beacon">'+icon('flag',70)+'</div><div id="doors"></div><div class="cockpit">'+cabinPanel()+travelControls(car)+'</div>';
- if(outing.rescue){
+ if(outing.service){
+  ui.insertAdjacentHTML('beforeend',routeStrip(slot+leg));
+  if(outing.job==='fire'){
+   ui.insertAdjacentHTML('beforeend','<div id="tank">'+icon('water',33)+'<div class="meter"><div></div></div></div>');
+   waterLevel(outing.service.water)
+  }
+ }else if(outing.rescue){
   ui.insertAdjacentHTML('beforeend',routeStrip(slot+leg)+patientSeat())
  }else if(outing.freight){
   ui.insertAdjacentHTML('beforeend',routeStrip(freightIndex())+'<div id="cargoSlots"></div>');
@@ -7958,7 +8254,7 @@ function junction(t){
   const route=outing.bus&&m===state.hint;
   const label=tr(ja,zh)+' '+(route&&network==='road'?(outing.job==='tour'?tr('かんこう ','观光 '):'①②③'[outing.line-1]+' '):'')+stopName(sign);
   const attr='data-dir="'+key+'" aria-label="'+label+'" style="--color:'+color+';--base:'+bottom+'"';
-  const arrow=(outing.rescue||outing.freight)&&network!=='water'?freightArrow(angle):outing.job==='waterBus'||outing.freight?svg('<g transform="rotate('+angle*180/PI+' 24 24)" fill="white" stroke="white"><path d="M6 18 24 2 42 18H32L24 11 16 18Z"/><path d="M24 18Q38 27 34 44H14Q10 27 24 18Z"/><rect x="17" y="29" width="14" height="11" rx="3" fill="#176d9f"/></g>',52):shape;
+  const arrow=fixedRoute()&&network!=='water'?freightArrow(angle):outing.job==='waterBus'||fixedRoute()?svg('<g transform="rotate('+angle*180/PI+' 24 24)" fill="white" stroke="white"><path d="M6 18 24 2 42 18H32L24 11 16 18Z"/><path d="M24 18Q38 27 34 44H14Q10 27 24 18Z"/><rect x="17" y="29" width="14" height="11" rx="3" fill="#176d9f"/></g>',52):shape;
   buttons+='<button class="turn" '+attr+'>'+arrow+'</button>';
   pins.insertAdjacentHTML('beforeend','<button class="roadPin" '+attr+'><span>'+picture(sign,true)+'</span>'+(route?routeBadge():'')+shape+'</button>');
   if(network==='water'){
@@ -8002,7 +8298,7 @@ function placeArrows(){
  const panel=$('#roadPins'),pins=panel.children,w=innerWidth,h=innerHeight;
  if(panel.lockWidth===w&&panel.lockHeight===h)return;
  if(now()-idleAt>.8){panel.lockWidth=w;panel.lockHeight=h}
- const bar=$('.turns').getBoundingClientRect().top,top=Math.min((outing.bus||outing.freight||outing.rescue)&&w<=1020?241:151,h*.34);
+ const bar=$('.turns').getBoundingClientRect().top,top=Math.min((outing.bus||fixedRoute())&&w<=1020?241:151,h*.34);
  const c=playerCenter(),yaw=base.rotation.y;
  let roof=Infinity;
  for(let x of [-c.half,c.half])for(let z of [-c.width,c.width]){
@@ -8102,7 +8398,7 @@ function advanceDay(){
  outing.here=trip.end;slot++;
  if(slot===day.length)done();
  else if(outing.job==='construction')pickToy(siteCars[slot]);
- else if(slot===2&&outing.kind==='road'&&!outing.bus&&!outing.freight&&!outing.rescue)garage(0);
+ else if(slot===2&&outing.kind==='road'&&(outing.job==='patrol'||!outing.bus&&!fixedRoute()))garage(0);
  else planSlot()
 }
 function requestStamp(){
@@ -8333,11 +8629,11 @@ function updateDrive(t,dt){
      // 在切换到作业或奖章前让孩子看清终点。上下客自带停靠时间。
      if(outing.job==='tour')seeLandmark();
      else if(step().action==='park')beginActivity(t);
-     else if(homePier()||outing.job==='waterBus'||outing.freight&&network==='water'){
-      if(outing.freight)$('#routeStrip').outerHTML=routeStrip(freightIndex()+1);
-      if(outing.bus||outing.freight){marker.visible=false;brake()}
+     else if(homePier()||outing.job==='waterBus'||fixedRoute()&&network==='water'){
+      if(fixedRoute())$('#routeStrip').outerHTML=routeStrip((outing.freight?freightIndex():slot)+1);
+      if(outing.bus||fixedRoute()){marker.visible=false;brake()}
       ride.moorTask=homePier()&&prefs.age>=4&&startTask('moor','O');
-      rideAction('moor',outing.freight?freightWords.pier+'ふねを つなごう！':rideLine('work'))
+      rideAction('moor',fixedRoute()?freightWords.pier+'ふねを つなごう！':rideLine('work'))
      }else if(outing.bus)dockBus(slot+1);
      else if(ride.seated&&step().action!=='doors')pauseRide('drop');
      else{ride.atEntrance=t+1.65;marker.visible=false;brake()}
@@ -8383,7 +8679,7 @@ function updateDrive(t,dt){
   }
  }
  const flash=player.userData.flash;
- if(flash){flash.visible=sirenOn;flash.material=sin(t*15)>0?stopLight:warm}
+ if(flash){flash.visible=sirenOn||!!outing.service?.lit;flash.material=sin(t*15)>0?stopLight:warm}
  if(mode==='arrive'&&theme===3&&t-arrivedAt<1.1){
   const on=(t-arrivedAt)%.55<.3;
   headlights.visible=on&&network!=='water';lamp.color.set(on?0xfff4a5:0xbb7032)
@@ -8523,7 +8819,7 @@ const stickerArt=(()=>{
 })();
 // 版本 1 的枚举顺序固定。环线两个方向共用一个色带号，换乘站用当程的到达线。
 track('freight',32,[['yard',6.02,7.6,0,false],['loading',7.6,8.82,0,true],['warehouse',9.12,7.5,0,false],['fishmarket',7.96,6.19,0,true],['yard',6.02,7.6,0]]);
-const stickerJobs=['free','bus','tour','commuter','passenger','waterBus','delivery','fishing','container','aircargo','freight','ambulance','heli','garbage','construction'];
+const stickerJobs=['free','bus','tour','commuter','passenger','waterBus','delivery','fishing','container','aircargo','freight','ambulance','heli','garbage','construction','fire','fireboat','patrol'];
 const stickerLines=['inner','north','south','bay','tram','freight'];
 const stickerTabs=[
  [...new Set([...routes.flatMap(r=>r.places.slice(1)),...cityStops.map(row=>row[0])])].map(i=>'p'+i),
@@ -9293,6 +9589,7 @@ ui.addEventListener('click',e=>{
  if(id==='album'){showBook();speak(lines.openBook);return}
  if(mode==='book'){bookInput(id);return}
  if(id==='stamp'||(id==='matDone'&&mode==='mission')){peelSticker(b);return}
+ if(id==='workTarget'){serviceInput(activity.kind);return}
  if(b.classList.contains('coreAction')){
   if(id==='openDoor')moveDoors(true,()=>coreInput(id));
   else if(id==='depart'&&(train||ride).open){
@@ -9425,7 +9722,7 @@ function frame(){
 }
 // 行驶场景有雾，停车作业无雾。按各自的场景预编译，样本网格不加入画面。
 renderer.compile(new T.Mesh(cube,[diecast.material,ghost,shade,material(white),warm,boardMaterial,glow]),driveCam,world);
-renderer.compile(new T.Mesh(cube,[shade,material(white)]),camera,cover);
+renderer.compile(new T.Mesh(cube,[shade,material(white),stopLight]),camera,cover);
 title();frame();window.__boot=1;$("#bootStatus").remove();
 </script>
 </body>
