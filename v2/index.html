@@ -177,19 +177,19 @@ summary{line-height:64px;color:#056698;cursor:pointer;touch-action:pan-y}
 .flow.itinerary figure.current{background:#fff0aa;box-shadow:inset 0 0 0 4px #ffb11f}.flow.itinerary figure.visited{opacity:.71}
 #nextLeg{position:absolute;left:50%;top:39%;transform:translate(-50%,-50%);padding:15px;background:var(--paper);border-radius:29px;width:min(92vw,512px);box-shadow:0 9px 28px #00295748;z-index:5}
 #nextLeg img{height:118px}
-.operating>:not(#service):not(#doors){display:none!important}
+.operating>:not(#service):not(#doors):not(#extraQuiz){display:none!important}
 #service{position:absolute;inset:0;text-align:center;display:flex;flex-direction:column;justify-content:space-between;align-items:center;padding:var(--top) var(--gap) var(--bottom)}
 #service header,#service footer{border:5px solid white;border-radius:32px;padding:12px 26px;background:var(--paper);box-shadow:0 6px 0 #29527a36,0 12px 30px #23436d22;font-size:clamp(23px,3.6vh,38px)}
 #service small{display:block;color:#087e82;font-size:clamp(16px,2.4vh,23px)}
 #service footer{padding:12px 16px;background:#d4eeff}
 #service strong{display:flex;align-items:center;gap:7px;font-size:20px;margin-bottom:8px;color:#8c4118}
-.inputs{display:flex;gap:12px}.inputs.park{display:grid;grid-template-columns:repeat(3,1fr)}
+.inputs{display:flex;gap:12px}
 .inputs button{height:clamp(80px,11vh,112px);min-width:clamp(80px,11vh,112px);border-radius:26px;font-size:clamp(22px,3.4vh,32px);padding:0 21px;background:#06ad86;color:white;box-shadow:0 6px 0 #00746a}
-.inputs button>svg{color:var(--ink)}.inputs.park button,.inputs.bags button{color:var(--ink);background:white;font-size:39px;padding:0;box-shadow:0 5px 0 #91b2c1}
+.inputs button>svg{color:var(--ink)}.inputs.bags button{color:var(--ink);background:white;font-size:39px;padding:0;box-shadow:0 5px 0 #91b2c1}
 .inputs.busy,.inputs button:disabled{opacity:.53}
 .meter{background:#aac1cc;border-radius:12px;height:11px;margin-top:16px;overflow:hidden}.meter div{transform:scaleX(0);transform-origin:left;height:100%;background:#118bd2}.fuel+.meter{height:19px}.fuel+.meter div{background:#03a276}
 @media(max-width:620px){.flow.itinerary{gap:3px}.flow.itinerary svg{width:16px}.flow.itinerary img{height:85px}.flow.itinerary figure{font-size:13px}#service footer{padding:10px}.inputs{gap:9px}.inputs button{padding:0 12px;font-size:21px}}
-@media(max-height:510px){#service{padding:7px 10px 10px}#service header{padding:4px 14px}#service small,#service strong,.inputs:not(.fuel)+.meter{display:none}.inputs.park{grid-template-columns:repeat(6,1fr)}#service footer{padding:6px 9px 10px}.inputs{gap:8px}}
+@media(max-height:510px){#service{padding:7px 10px 10px}#service header{padding:4px 14px}#service small,#service strong,.inputs:not(.fuel)+.meter{display:none}#service footer{padding:6px 9px 10px}.inputs{gap:8px}}
 
 @media(max-width:680px){.middle{padding:8px}.sheet{max-width:100%}}
 
@@ -306,21 +306,25 @@ summary{line-height:64px;color:#056698;cursor:pointer;touch-action:pan-y}
 .question h2{font-size:clamp(19px,3.5vw,29px);margin:12px 0 4px;line-height:1.34}
 .quizArt{min-height:100px;display:flex;justify-content:center;align-items:center;gap:6px;font-size:clamp(27px,5vw,44px);line-height:1.2;padding:8px 0}
 .answers{gap:14px;margin:12px 0 24px}
-.answers.wide{display:grid;grid-template-columns:repeat(2,minmax(80px,1fr))}
+#quiz[data-key=K4] .quizArt{font-size:clamp(21px,5.6vw,36px);overflow-wrap:anywhere}
+.banks{display:grid;align-items:center;grid-template-columns:72px 88px 72px;justify-items:center;background:linear-gradient(90deg,#b2df91 31%,#63cff1 31%,#63cff1 69%,#b2df91 69%);padding:15px 0;border-radius:20px}
+#quiz[data-key=O2] .answers button{font-size:22px}
+#demoQuiz{background:#edf1fa;font-size:17px}
 .answers button{background:#ddf4ff;border:3px solid #9ed9f6;font-size:clamp(26px,4.8vw,42px);min-width:96px;min-height:98px;border-radius:23px;box-shadow:0 6px #81b8d9}
 .answers button:nth-child(even){background:#fff0c9;border-color:#ffd574;box-shadow:0 6px #e7b044}
 #quiz[data-key^=K] .answers button{font-size:clamp(19px,3vw,27px);overflow-wrap:anywhere;line-height:1.15}
-.answers button:disabled:not(.lit):not(.picked){opacity:.38;box-shadow:none;cursor:default}
+#ui.maskKana,#ui.maskOrder .railDots{visibility:hidden}
+#quiz[data-key=N3] .answers{display:grid;grid-template-columns:repeat(3,minmax(80px,1fr))}
+#quiz[data-key=N3] .answers button:not(.lit):not(.picked){padding:4px;min-width:80px;background:#ddf4ff;border-color:#9ed9f6;box-shadow:0 6px #81b8d9}
+.answers button.reading{outline:5px solid #0079ad;outline-offset:3px}
 .answers button.lit{border-color:#ff7a22;box-shadow:0 0 0 5px #ffd344}
 .answers button.picked{background:#c8f7d8;border-color:#5cc4a2;box-shadow:0 4px #59aa91;opacity:.68}
 .quizActions{gap:18px}.quizActions button{background:#d9f3ff;color:var(--ink)}
-.token{font-style:normal;line-height:1;font-size:54px;-webkit-text-stroke:1px #183c6044}
 .pattern{display:grid;grid-template-columns:repeat(3,1fr);align-items:center;gap:3px 12px}
 @media(max-width:600px){
  .birthday,.question{padding:16px 10px}.ageCards,.answers{gap:10px}
  .ageCards{max-width:316px}.cakeCard .cake{width:60px;height:56px}.birthday .cakeCard{padding:8px}
- .answers button{padding:6px;min-width:80px;min-height:88px}
- .answers:not(.wide) button{flex:1}
+ .answers button{padding:6px;min-width:80px;min-height:88px;flex:1}
 }
 @media(max-height:540px){
  .question{display:grid;grid-template-columns:1fr 1.1fr;gap:8px 12px;width:96vw;padding:10px}
@@ -329,22 +333,16 @@ summary{line-height:64px;color:#056698;cursor:pointer;touch-action:pan-y}
  .ageCards{margin:8px auto 16px}.cakeCard .cake{height:48px;width:62px}.cakeCard b{font-size:28px}
 }
 
-.cases{display:grid;grid-template-columns:repeat(3,auto);font-size:clamp(29px,4vw,39px)}
-.answers .cases{grid-template-columns:repeat(2,auto);font-size:28px}
+.cases{display:grid;grid-template-columns:repeat(3,auto);gap:6px}
+.cases svg{width:54px;height:54px}
 #extraQuiz{position:absolute;right:14px;bottom:calc(var(--bottom) + 106px);min-width:84px;min-height:84px;z-index:6;background:#fff3ab;font-size:23px;border:4px solid white}
 @media(max-width:680px){#extraQuiz{bottom:calc(var(--bottom) + 196px)}}
 .answers button.wiggle{animation:wrong .35s ease}
-.answers button.wiggle,.inputs button.wiggle{outline:5px solid #ff9a32;outline-offset:2px}
+.answers button.wiggle{outline:5px solid #ff9a32;outline-offset:2px}
 @keyframes wrong{25%,75%{margin-left:-5px}50%{margin-left:5px}}
 #quiz[data-key=O3] .quizArt{gap:4px;align-items:center}
 #quiz[data-key=O3] .quizArt span{flex:1;min-width:0}
 .quizArt:empty{display:none}
-.question .answers.streets{display:block;position:relative;margin:10px auto 18px;width:clamp(270px,42vh,360px);max-width:100%;aspect-ratio:1;background:#b2dfaa;border-radius:20px;overflow:hidden}
-.streets svg{width:100%;height:100%;position:absolute;inset:0}
-.question .streets button{position:absolute;width:32%;height:32%;padding:0;min-width:80px;min-height:80px;background:#89c88e;border:0;box-shadow:none;border-radius:12px;display:grid;place-items:center}
-.question .streets button.lit,.question .streets button.picked{box-shadow:0 0 0 6px #ffc325;background:#ffe493}
-@media(max-width:600px){.answers .cases{font-size:24px}}
-@media(max-height:540px){.question .answers.streets{margin:auto;grid-area:1/2/4/3}}
 .quizStamp{animation:pop .26s both;display:flex;align-items:center;font-size:min(7vw,36px)}
 
 #seats.boarding .newSeat{animation:seatIn .58s ease-out}
@@ -566,13 +564,10 @@ summary{line-height:64px;color:#056698;cursor:pointer;touch-action:pan-y}
 .tramLight.clear i:first-child{background:#54718a;box-shadow:none}
 .tramLight.clear i+i{background:#26f1a0;box-shadow:0 0 8px #63ffad}
 #save{width:80px;flex-direction:column;gap:2px;padding:0}
-.token svg{display:block}
 .cases svg{margin:.1em 0}
-#quiz[data-key=O3] .quizArt.four .stationHead{font-size:13px}
-#quiz[data-key=O3] .answers:not(.wide) .stationHead{font-size:13px;letter-spacing:-.9px}
-#quiz[data-key=O3] .answers:not(.wide) .longName i{transform:scaleX(.70)}
-#quiz[data-key=O3] .answers:not(.wide) .wideName i{transform:scaleX(.51)}
-#quiz[data-key=O3] .quizArt.four .wideName i{transform:scaleX(.8)}
+#quiz[data-key=O3] .answers .stationHead{font-size:13px;letter-spacing:-.9px}
+#quiz[data-key=O3] .answers .longName i{transform:scaleX(.70)}
+#quiz[data-key=O3] .answers .wideName i{transform:scaleX(.51)}
 @media(min-width:681px){
  #spot{min-height:81px}
  #quiz[data-key=K4] .quizPlace{min-height:38px}
@@ -581,7 +576,6 @@ summary{line-height:64px;color:#056698;cursor:pointer;touch-action:pan-y}
 #quiz[data-key=O3] .stationHead{flex-direction:column;font-size:16px;gap:3px}
 #quiz[data-key=O3] .longName .stationHead{font-size:13px;letter-spacing:-.8px}
 #quiz[data-key=O3] .answers button{width:96px;padding:4px}
-#quiz[data-key=O3] .wide button{width:100%}
 @media(max-width:680px){
  .stationHead{font-size:15px;gap:4px;padding:7px 2px}
  .stationHead strong{font-size:13px;width:31px;height:31px}
@@ -614,12 +608,7 @@ summary{line-height:64px;color:#056698;cursor:pointer;touch-action:pan-y}
  #trainBell{width:84px}
  #quiz[data-key=O3] .quizArt .longName i{transform:scaleX(.88)}
  #quiz[data-key=O3] .quizArt .wideName i{transform:scaleX(.65)}
- #quiz[data-key=O3] .wide .wideName i{transform:scaleX(.92)}
- #quiz[data-key=O3] .quizArt.four .stationHead{flex-direction:row;padding:3px 0}
- #quiz[data-key=O3] .quizArt.four .wideName i{transform:scaleX(.77);margin:0 -16px}
- #quiz[data-key=O3] .quizArt.four .band{height:5px}
  .planOption small svg{vertical-align:top;height:1.3em}
- #quiz[data-key=O3] .quizArt.four{display:grid;grid-template-columns:1fr 1fr;padding:0}
 }
 /* 同一张纸贴用于选程、领取、回顾及收藏。 */
 .sticker{color:var(--ink);filter:drop-shadow(0 3px 0 #16456830);pointer-events:none}
@@ -1227,6 +1216,7 @@ function modelStyle(o){
  for(let p=o;p;p=p.parent)if(p.userData.style!==undefined)return p.userData.style
 }
 function disposeBatch(o){
+ if(o.isInstancedMesh)o.dispose();
  if(o.geometry?.userData.baked||o.geometry?.type==='ExtrudeGeometry')o.geometry.dispose()
 }
 function batch(p,terrain=false){
@@ -4735,14 +4725,20 @@ function speechClip(part){
  })
 }
 function cancelSpeech(){
+ voice?.reading?.classList.remove('reading');
  if(voice?.source){clearTimeout(voice.timer);voice.source.stop()}
  voice=null;duck(false)
 }
-function speak(text,test=false){
+function speak(text,test=false,options=[]){
  // 下车请求从排队到播完优先于所有插话。播完当前站名，跳过此间的红灯、绕路和重听提示。
  if((muted&&!test)||!voiceReady||voice?.stopRequest)return;
  cancelSpeech();
- const parts=speechParts(text),line=voice={parts,text};
+ const parts=speechParts(text),line=voice={parts,text},buttons=[];
+ for(const {spoken,button} of options){
+  if(!spoken)continue;
+  buttons[parts.length]=button;parts.push(spoken)
+ }
+ let index=0;
  function end(){
   if(voice!==line)return;
   voice=null;duck(false)
@@ -4750,16 +4746,18 @@ function speak(text,test=false){
  function next(){
   if(voice!==line)return;
   if(!parts.length){end();return}
-  const current=speechClip(parts.shift());
+  const button=buttons[index++],current=speechClip(parts.shift());
   if(parts.length)speechClip(parts[0]);
   current.then(buffer=>{
    if(voice!==line)return;
    const source=line.source=audio.createBufferSource();
    function finished(){
     if(voice!==line||line.source!==source)return;
+    button?.classList.remove('reading');
     clearTimeout(line.timer);line.source=null;next()
    }
    source.buffer=buffer;source.connect(audio.destination);source.onended=finished;
+   line.reading=button;button?.classList.add('reading');
    duck(true);source.start();
    // 若播放结束通知丢失，按片段时长放行。迟到的通知不能跳过下一段。
    line.timer=setTimeout(finished,buffer.duration*1000+350)
@@ -4943,9 +4941,9 @@ const topics=['N','K','C','O'],ages=[2,3,4,5,6];
 const savedQuiz=read('puzzles')||{};
 const prefs={
  version:1,confirmed:savedQuiz.confirmed,skipDay:savedQuiz.skipDay,age:ages.includes(savedQuiz.age)?savedQuiz.age:0,
- frequency:['few','many'].includes(savedQuiz.frequency)?savedQuiz.frequency:'normal',
+ frequency:['off','few','many'].includes(savedQuiz.frequency)?savedQuiz.frequency:'normal',
  enabled:{},level:{},streak:{},alternate:!!savedQuiz.alternate,
- recent:Array.isArray(savedQuiz.recent)?savedQuiz.recent.filter(s=>typeof s==='string'&&s.length<96).slice(-4):[]
+ recent:Array.isArray(savedQuiz.recent)?savedQuiz.recent.filter(s=>typeof s==='string'&&s.length<96).slice(-12):[]
 };
 for(const k of topics){
  prefs.enabled[k]=savedQuiz.enabled?.[k]!==false;
@@ -4954,7 +4952,7 @@ for(const k of topics){
 }
 const enabledTopics=()=>topics.filter(k=>prefs.enabled[k]);
 const today=()=>new Date().toDateString();
-const trainHours=[5,7,8],extraHours=[2,3,9];
+const trainHours=[5,7,8];
 function setAge(age){
  prefs.confirmed=age?today():null;prefs.skipDay=null;
  if(prefs.age!==age){
@@ -4968,8 +4966,10 @@ function puzzleSettings(){
  const labels=tr(['かず','かな','いろ・かたち','みつける・おぼえる'],['数数','假名','颜色和形状','观察和记忆']);
  return '<details id="puzzlePrefs"><summary>'+tr('あそびクイズ','停靠谜题')+'</summary>'+
   prefSelect('agePref',tr('年齢','年龄'),[[0,tr('きいてね','询问')],...ages.map(a=>[a,a+tr('さい','岁')])],prefs.age)+
-  prefSelect('frequency',tr('回数','频率'),[['few',tr('少 · 2回まで','少 · 最多两次')],['normal',tr('普通 · 各区間1回まで','普通 · 每程至多一次')],['many',tr('多 · 追加はタップ','多 · 点开加玩')]],prefs.frequency)+
-  topics.map((k,i)=>prefSelect('topic'+k,labels[i],[[true,tr('あり','开启')],[false,tr('なし','关闭')]],prefs.enabled[k])).join('')+'</details>'
+  prefSelect('frequency',tr('回数','频率'),[['off',tr('なし','关')],['few',tr('少 · 2回まで','少 · 最多两次')],['normal',tr('普通 · 各区間1回','普通 · 每程一次')],['many',tr('多 · 追加はタップ','多 · 点开加玩')]],prefs.frequency)+
+  topics.map((k,i)=>prefSelect('topic'+k,labels[i],[[true,tr('あり','开启')],[false,tr('なし','关闭')]],prefs.enabled[k])).join('')+
+  '<p>'+tr('2さい　みつける → えあわせ（いろ・かたちもオンなら色と形の記録）<br>3・4さい　＋ かず → 数える・駐車、かな → ひらがな、いろ・かたち → 並び方<br>5・6さい　かなはカタカナ。かずに時計（6さいは半）、みつけるに駅の順番・左右を追加。<br>年齢と場面に合う種類がすべてオフなら出題しません。',
+  '2岁　观察 → 找同图（同时开启颜色和形状时记入该类）<br>3、4岁　另有数数和停车、平假名、颜色和形状中的补图案<br>5、6岁　改用片假名。数字类增加时钟（6岁看半点），观察类增加站序和左右。<br>适合年龄和场景的题型全关时不出题。')+'</p></details>'
 }
 const ageWords=['に','さん','よん','ご','ろく'];
 function cake(age){
@@ -4999,9 +4999,9 @@ function startOuting(){
  if(outing.kind==='rail'){
   const previous=read('clockHour');
   const i=(trainHours.indexOf(previous)+1)%trainHours.length;
-  outing.hour=trainHours[i];outing.extraHour=extraHours[i]
+  outing.hour=trainHours[i]
  }
- outing.played=[];outing.patterns=new Set();outing.parity=Number(prefs.alternate);
+ outing.parity=Number(prefs.alternate);
  if(prefs.frequency==='few'&&!outing.skip&&!mat&&enabledTopics().length){
   prefs.alternate=!prefs.alternate;save('puzzles',prefs)
  }
@@ -5102,30 +5102,7 @@ function chooseJob(id){
  else garage(0)
 }
 let quiz=null,pendingQuiz=null;
-// 自动题与自选题共用本程的一次机会。
-function puzzleIds(stop){
- if(stop==='station'){
-  if(prefs.age<5)return ['C2'];
-  const left=train.stations.length-train.index-1;
-  return left>=(prefs.age===6&&prefs.level.O>=2?4:3)?['O3','N5']:['N5']
- }
- if(stop==='board'){
-  if(outing.kind==='air')return ['N2','C2'];
-  if(outing.kind==='water'||[9,10,11,31].includes(trip.car))return ['C2']
- }
- if(stop==='pier'&&prefs.age>=5)return ['O2'];
- return []
-}
-const badges={C1:'box',N1:'wave',N2:'case',N4:'fuel',N5:'clock',K2:'train',K4:'tag',C2:'dot',O2:'map',O3:'train',O4:'signal',moor:'anchor',load:'box',catch:'fish',fill:'bucket'};
-function completed(key){
- if(!trip.marks)trip.marks=[];
- if(!trip.marks.includes(key))trip.marks.push(key)
-}
-function startTask(key,topic=key[0]){
- if(!scheduled()||trip.asked||!prefs.enabled[topic]||key==='N1'&&prefs.age<3)return false;
- trip.asked=true;outing.played.push(key);
- return true
-}
+const badges={O1:'map',C1:'box',N2:'case',N3:'park',N5:'clock',K4:'tag',C2:'dot',O2:'map',O3:'train'};
 function sayNext(text){
  if(voice)voice.parts.push(...speechParts(text));else speak(text)
 }
@@ -5135,35 +5112,49 @@ function countAloud(words,n){
  if(voice)voice.counting=true
 }
 function scheduled(){
- return !outing.skip&&!mat&&prefs.age&&(prefs.frequency!=='few'||slot%2===outing.parity)
+ return !outing.skip&&!mat&&prefs.age&&prefs.frequency!=='off'&&enabledTopics().length&&(prefs.frequency!=='few'||slot%2===outing.parity)
 }
 function clearExtra(){$('#extraQuiz')?.remove()}
-function atStop(stop,id,task){
- // 自动题由当下的真实作业决定。没有作业时，只在多档放一个自选入口。
- clearExtra();
- if(!scheduled()||trip.asked||quiz||pendingQuiz||trip.event&&!ride.serviced)return;
- const extra=!task;
- if(extra&&prefs.frequency!=='many')return;
- const ids=extra?mix(puzzleIds(stop)).filter(k=>prefs.enabled[k[0]]):[task];
- const used=k=>outing.played.filter(p=>p[0]===k[0]).length*10+
-  Number(outing.played.includes(k))*4+Number(prefs.recent.slice(-2).some(s=>s.startsWith(k+':')))*2;
- ids.sort((a,b)=>used(a)-used(b));
- for(const key of ids){
-  // 一天最多主动加玩一次认钟。
-  if(key==='N5'&&extra&&outing.extraClock)continue;
-  const q=makeQuiz(key,id,!extra);
-  q.signature=[key,id,q.identity||q.answers.join(','),q.prompt].join(':');
-  if(key==='C2'&&outing.patterns.has(q.identity))continue;
-  if(extra&&prefs.recent.includes(q.signature))continue;
-  if(extra){
-   q.extra=true;
-   ui.insertAdjacentHTML('beforeend',button('extraQuiz',icon(badges[key],28)+'？','',tr('あそぶ','加玩')));
-   $('#extraQuiz').onclick=()=>{clearExtra();startQuiz(q)};
-   return
-  }
-  pendingQuiz=q;
-  return
+// 选好本程的停靠时机。延后到交件、停车或系船时，才有真实货物、车位或岸边。
+function questionWait(){
+ if(outing.job==='delivery'&&slot%2===0&&(prefs.enabled.O||prefs.age>=3&&prefs.enabled.N))return 'deliver';
+ if(slot===3&&outing.kind==='road'&&trip.steps.some(s=>s.action==='park')&&prefs.age>=3&&prefs.enabled.N)return 'park';
+ if(slot===1&&outing.kind==='water'&&(outing.bus||fixedRoute())&&prefs.age>=5&&prefs.enabled.O)return 'moor';
+ return 'start'
+}
+function atStop(wait){
+ if(trip.wait!==wait)return;
+ trip.wait=null;
+ const age=prefs.age,rail=outing.kind==='rail',items=mode==='activity'?activity.queue:null;
+ const riders=train?train.in:ride.platform?.queue.length||ride.party;
+ const stops=rail?trip.segments.slice(0,3):[];
+ const order=stops.length>=2&&stops[0].to.id!==stops[1].to.id;
+ // 先按年龄和眼前场景列候选，再按近期同地点、同题型降权。并列时洗牌。
+ const keys=[];
+ if(prefs.enabled.O)keys.push(prefs.enabled.C?'C1':'O1');
+ if(age>=3){
+  keys.push('N2','K4','C2');
+  if(wait==='park')keys.push('N3')
  }
+ if(age>=5){
+  if(wait==='moor')keys.push('O2');
+  if(rail&&slot===2&&!train.yard)keys.push('N5');
+  if(order)keys.push('O3')
+ }
+ const recent=prefs.recent.slice().reverse().map(row=>row.split(':'));
+ function score(key){
+  const last=recent.findIndex(([k])=>k===key);
+  const same=recent.findIndex(([k,place])=>k===key&&place===trip.sticker.key);
+  const special=['N3','N5','O2','O3'].includes(key);
+  const cargo=wait==='deliver'&&['C1','O1','N2'].includes(key);
+  return (special?6:cargo?4:0)-(last<0?0:Math.max(0,5-last))-(same<0?0:Math.max(0,9-same))
+ }
+ const allowed=mix(keys.filter(k=>prefs.enabled[k[0]])).sort((a,b)=>score(b)-score(a));
+ if(!allowed.length)return;
+ const data={wait,riders,items:wait==='deliver'?onboard():items,stops};
+ pendingQuiz=makeQuiz(allowed[0],data);
+ if(prefs.frequency==='many'&&allowed.length>1)pendingQuiz.extra=makeQuiz(allowed[1],data);
+ $('#doors').hidden=true
 }
 function numberWord(n){
  const ones=['れい','いち','に','さん','よん','ご','ろく','なな','はち','きゅう'];
@@ -5175,140 +5166,149 @@ function clockFace(hour,half){
   Array.from({length:12},(_,i)=>'<path transform="rotate('+i*30+' 40 40)" d="M40 8v2" stroke-width="2"/>').join('')+
   hand(hour*30+(half?15:0),18,'#e15141')+hand(half?180:0,27,'#1565a8'),78,'0 0 80 80')
 }
-function bags(n){
- return '<span class="cases">'+icon('case','1em').repeat(n)+'</span>'
+const quizWords={
+ O1:[freightWords.match,'找出相同的图。'],C1:[freightWords.match,'哪个图案一样？'],N2:['いくつ あるかな？','一共有几个？'],
+ N3:['なんばんに とめる？','停在几号？'],K4:['ぬけた もじは どれ？','少了哪个假名？'],
+ C2:['どれが はいるかな？','该放哪张图？'],O3:['つぎの えきは どこ？','下一站是哪一站？'],
+ O2:['さんばしは どっち？','码头在哪边？']
+};
+function clockReading(h,half){
+ return ({4:'よ',7:'しち',9:'く'}[h]||numberWord(h))+'じ'+(half?'はん':'')
 }
-function streetPuzzle(q,turn,wording){
- // 屏幕坐标的 y 轴向下。船沿河向上，转弯后的右岸法向为 (-dy, dx)。
- const dx=turn?pick([-1,1]):0,dy=turn?0:-1,side=pick([-1,1]);
- const x=150-dx*112,y=turn?150:270;
- const line='M'+x+' 300V'+y+(turn?'H'+(dx>0?300:0):'V0');
- const route='<path d="'+line+'" fill="none" stroke="#fff4cd" stroke-width="64"/><path d="'+line+'" fill="none" stroke="#54c3eb" stroke-width="50"/>';
- const boat='<g transform="translate('+x+' 254)"><path d="M0 -27Q24 -14 15 21H-15Q-24 -14 0 -27" fill="white" stroke="#145c86" stroke-width="3"/><rect x="-11" y="-10" width="22" height="20" rx="5" fill="#fa6441"/><path d="M-8 -4H8" stroke="#224e68" stroke-width="6"/></g>';
- const marks=[48,143,239].map(d=>'<path transform="translate('+(x+dx*d)+' '+(y+dy*d)+') rotate('+(dx*90)+')" d="M-9 6L0 -4 9 6" fill="none" stroke="white" stroke-width="6" stroke-linecap="round"/>').join('');
- const street='<svg viewBox="0 0 100 100" aria-hidden="true"><path fill="#fcf3d8" d="M0 19H100V81H0Z"/><path fill="#697d95" d="M0 25H100V75H0Z"/><path stroke="#fff5c9" stroke-width="4" stroke-dasharray="14 9" d="M0 50H100"/><g fill="#32896b"><circle cx="22" cy="10" r="8"/><circle cx="40" cy="10" r="8"/><circle cx="77" cy="90" r="8"/></g><path fill="#fff8dd" d="M19 83H40V99H19Z"/><path fill="#ee744e" d="M14 90L29 78 45 90Z"/></svg>';
- let roads='';
- for(const distance of [86,203])for(const bank of [-1,1]){
-  const cx=x+distance*dx-76*dy*bank,cy=y+distance*dy+76*dx*bank;
-  const value=q.cards.length;
-  const label=(bank===1?tr('みぎ','右'):tr('ひだり','左'))+(distance===86?tr(' ひとつめ','第一条'):tr(' ふたつめ','第二条'));
-  q.cards.push({value,html:label});
-  roads+='<button data-answer="'+value+'" aria-label="'+label+'" style="left:'+cx/3+'%;top:'+cy/3+'%;transform:translate(-50%,-50%) rotate('+(dx*90)+'deg)">'+street+'</button>';
-  if(bank===side&&distance===203)q.answers=[value]
+function clockQuestion(h,half){return clockReading(h,half)+'は どれ？'}
+function optionReading(key,value){
+ if(key==='K4')return value+'！';
+ if(key==='N2'||key==='N3')return numberWord(value)+'！';
+ if(key==='N5')return clockReading(Math.floor(value/2),value%2)+'！';
+ if(key==='O2')return value<0?'ひだり！':'みぎ！';
+ if(key==='O3')return stationReading(value)+'！'
+}
+function quizSignature(q){
+ return [q.key,trip.sticker.key,q.answer,q.cards.map(c=>c.value).sort().join(','),q.variant||''].join(':')
+}
+function makeQuiz(key,{wait,riders,items,stops}){
+ const age=prefs.age,size=age<4||prefs.level[key[0]]===0?2:3;
+ const target=trip.sticker,place=stickerName(target);
+ const q={key,place,title:quizWords[key]?.[lang],prompt:quizWords[key]?.[0]};
+ function choice(value,others,draw=String,n=size){
+  const pool=mix([...new Set(others)].filter(v=>v!==value));
+  const sets=n===2||pool.length===1?pool.map(v=>[value,v]):
+   pool.flatMap((v,i)=>pool.slice(i+1).map(w=>[value,v,w]));
+  const seen=prefs.recent.filter(s=>s.startsWith(key+':')).map(s=>s.split(':')[3]);
+  const values=sets.find(set=>!seen.includes(set.slice().sort().join(',')))||sets[0];
+  q.cards=mix(values).map(v=>({value:v,html:draw(v)}));q.answer=value
  }
- q.map='<svg viewBox="0 0 300 300" aria-hidden="true">'+route+marks+boat+'</svg>'+roads;
- q.prompt=wording((turn?'まがってから、':'')+(side===1?'みぎ':'ひだり')+'の ふたつめの みちを おしてね',(turn?'转弯后，':'')+'点'+(side===1?'右':'左')+'边第二条路');
- q.hint=wording('ふねの むきに そって、ひとつ、ふたつ','顺着船头的方向，一、二');
- q.identity=dx+','+side
-}
-const quizInt=n=>Math.floor(Math.random()*n);
-function makeQuiz(key,id,assigned=false){
- const age=prefs.age,level=prefs.level[key[0]],easy=level===0,hard=level>=2;
- const size=age===2?hard?3:2:age===3?easy?2:3:easy?3:4;
- // 语音字段保留原文，仅在显示时翻译。
- const labels=new Map(),tr=(ja,zh)=>{if(lang)labels.set(ja,zh);return ja};
- const q={key,label:t=>labels.get(t)||t,answers:[],cards:[],prompt:'',art:'',hint:tr('ここを みてね','看看这里'),won:tr('できたね！','做到了！')};
- q.place=stopName(id);
- const choice=(value,others,draw=String,n=size)=>{
-  const pool=mix([...new Set(others)].filter(v=>v!==value)).slice(0,n-1);
-  q.cards=mix([value,...pool]).map(v=>({value:v,html:draw(v)}));q.answers=[value]
- };
- const numbers=(n,max)=>choice(n,Array.from({length:max+1},(_,i)=>i).filter(i=>i>0&&Math.abs(i-n)<=4),i=>age===2?bags(i):String(i));
- if(key==='N2'){
-  const max=[3,5,8,10,12][age-2],n=1+quizInt(easy?Math.min(max,4):max);
-  q.art=bags(n);q.prompt=tr('いくつ あるかな？','一共有几个？');
-  q.hint=tr('いっしょに かぞえよう','一起数一数');
-  numbers(n,max);q.identity=n;q.won=tr('ぴったり！','正好！')
+ if(key==='C1'||key==='O1'){
+  if(wait==='deliver'){
+   const parcel=activity.queue[0],mark=parcel.mark;
+   q.art=cargoArt(parcel,104);
+   choice(mark,['apple','fish','star','heart'],v=>cargoArt({mark:v},82),2)
+  }else{
+   const picture=stickerPic(target,96);
+   const others=['p0','p22','p4','p13','p5','p39','p45','p47'].filter(k=>stickerPic(target,96,'',k)!==picture);
+   q.art=stickerPic(target,118);
+   choice(target.key,others,v=>stickerPic(target,96,'',v),2)
+  }
+ }else if(key==='N2'){
+  const pictures=items?.length?items.map(item=>cargoArt(item,52)):
+   riders?Array.from({length:riders},(_,i)=>seatFace(i)):
+   (stops.length?stops.map(s=>stickerPic({key:'s'+s.to.id},58)):trip.steps.map(s=>stickerPic({key:'p'+s.place},58)));
+  q.art='<span class="cases">'+pictures.join('')+'</span>';
+  choice(pictures.length,[1,2,3,4,5,6])
+ }else if(key==='N3'){
+  const n=activity.spot+1;
+  q.place=stopName(step().place);q.prompt=lines.park(n-1)+q.prompt;
+  q.art=icon('park',60);q.answer=n;
+  q.cards=[1,2,3,4,5,6].map(value=>({value,html:String(value)}))
  }else if(key==='N5'){
-  const h=assigned?outing.hour:outing.extraHour,half=assigned?age===6:quizInt(2)===0;
-  if(assigned)q.place+=icon('train',23)+tr('しゅっぱつ','发车');
-  q.prompt=tr((h===7?'しち':h===9?'く':numberWord(h))+'じ'+(half?'はん':'')+'は どれ？',h+'点'+(half?'半':'')+'是哪一个？');
-  q.art=h+':'+(half?'30':'00');q.hint=tr('みじかい はりを みよう','先看短针');
-  choice(h*2+Number(half),age===6?[h*2+Number(!half),(h+1)*2+Number(half),(h-1)*2+Number(!half)]:[h*2+Number(!half),h*2+2,h*2-2,h*2+4],v=>clockFace(Math.floor(v/2),v%2))
+  const h=outing.hour,half=age===6;
+  q.prompt=clockQuestion(h,half);q.title=tr(q.prompt,h+'点'+(half?'半':'')+'是哪一个？');
+  q.art=icon('train',38)+h+':'+(half?'30':'00');
+  choice(h*2+Number(half),[h*2+Number(!half),(h+1)*2+Number(half),(h-1)*2+Number(!half)],v=>clockFace(Math.floor(v/2),v%2))
  }else if(key==='K4'){
-  const word=age>=5?(id===13?'ナリタ':'ハネダ'):(id===13?'なりた':'はねだ');
-  const i=age===2?0:quizInt(word.length),masked=[...word];
-  masked[i]='＿';
-  q.kana=true;q.word=word;q.place=icon('case',26)+(age<4?' '+word:'');
-  q.title=tr('ぬけた もじは どれ？','少了哪个假名？');
-  q.art=icon('case',38)+masked.join('');
-  q.prompt=word+'。'+q.title;
-  q.hint=masked.join(' ・ ');
-  q.hintVoice=masked.join('、').replace('＿','んー');
-  choice(word[i],[...(age>=5?'ニナハダタリネテカト':'あえりたねかまの')]);
-  q.won=tr('よめたね！','读对了！')
+  const name=lines.stickerName(target.key);
+  const word=name.slice(0,-1).replace(/[ぁ-ゖァ-ヶ]/g,c=>{
+   const code=c.charCodeAt(0);
+   return String.fromCharCode(age>=5?code<0x30a0?code+96:code:code>0x30a0?code-96:code)
+  });
+  const i=pick([...word].map((c,j)=>/[ぁ-ゖァ-ヶ]/.test(c)&&!'ぁぃぅぇぉゃゅょっァィゥェォャュョッ'.includes(c)?j:-1).filter(j=>j>=0));
+  q.prompt=name+q.prompt;q.place=stickerPic(target,52);q.word=word;
+  q.art=word.slice(0,i)+'＿'+word.slice(i+1);
+  choice(word[i],[...(age>=5?'ニナハダタリネテカト':'あえりたねかまの')])
  }else if(key==='C2'){
-  const shapes=['<circle cx="24" cy="24" r="18"/>','<rect x="6" y="6" width="36" height="36" rx="5"/>','<path d="M24 5 44 41H4Z"/>'],colors=['#d73b37','#1875be','#f7a311'];
-  const token=i=>'<i class="token" style="color:'+colors[i%3]+'">'+svg('<g fill="currentColor">'+shapes[Math.floor(i/3)]+'</g>','1em')+'</i>';
-   const pattern=age===6&&!easy?[0,4,6,1,3,7]:age===5&&!easy?[0,1,6,1,0,7]:age>=4&&(hard||slot===2)?[0,0,4]:age>=3&&!easy?[0,4,8]:[0,4];
-   const row=pattern.concat(pattern),i=age===6?2+Math.floor(Math.random()*(row.length-4)):age>=4&&hard?Math.floor(Math.random()*(row.length-1)):row.length-1;
-   q.art='<div class="pattern" style="grid-template-columns:repeat('+Math.min(pattern.length,3)+',1fr)">'+row.map((v,j)=>i===j?'？':token(v)).join('')+'</div>';
-   q.prompt=tr('どれが はいるかな？','该放哪个图形？');
-   q.hint=tr('おなじ ならびを さがそう','找找重复的顺序');
-   choice(row[i],age===6?[0,1,3,4,6,7]:age===5?[0,1,6,7]:[0,4,8],token);q.identity=pattern.join('')
-  q.won=tr('ぴったり はまったよ！','放好啦！')
+  const token=v=>v===target.key?stickerPic(target,62):timeIcon(slot,52);
+  const previous=prefs.recent.slice().reverse().find(s=>s.startsWith('C2:'))?.split(':')[4];
+  const pattern=previous?(previous[0]==='0'?['time',target.key]:[target.key,'time']):mix([target.key,'time']);
+  if(age>=4)pattern.push(pattern[0]);
+  const row=pattern.concat(pattern),i=age>=4?pick([1,2,3,4,5].filter(j=>j!==Number(previous?.[1]))):row.length-1;
+  q.variant=(pattern[0]==='time'?'1':'0')+i;
+  q.art='<div class="pattern" style="grid-template-columns:repeat('+pattern.length+',1fr)">'+row.map((v,j)=>i===j?'？':token(v)).join('')+'</div>';
+  choice(row[i],pattern,token)
  }else if(key==='O3'){
-  const n=age===6&&level>=2?4:3;
-  const stops=train.stations.slice(train.index+1,train.index+1+n);
-  q.answers=stops.map(st=>stopStyle[st.id][1]);
-  q.memory=true;
-  q.stops=stops;
-  q.cards=mix([...new Set(q.answers)]).map(value=>({value}));
-  q.title=tr('じゅんばんに おしてね','按顺序点');
-  q.prompt=q.title+'。'+stops.map(st=>stationReading(st.id)).join('。');
-  q.hint=tr('つぎの えを おもいだそう','想一想下一张图');q.won=tr('じゅんばん ばっちり！','顺序对啦！')
- }else if(key==='O2'&&age>=5){
-  streetPuzzle(q,age===6,tr)
+  const pair=stops.slice(0,2),board=s=>stationBoard(s,s.to.id,true);
+  q.place=stationName(pair[0].st.id);
+  q.art=stationBoard(pair[0],pair[0].st.id,true)+icon('arrow',24)+board(pair[0])+icon('arrow',24)+board(pair[1]);
+  choice(pair[0].to.id,[pair[1].to.id],id=>board(pair.find(s=>s.to.id===id)))
+ }else if(key==='O2'){
+  // 河岸在世界坐标的 X 轴上。与系船动画使用相同的船头朝向，图上船头朝上。
+  const side=goal.bank*Math.sign(sin(heading));
+  q.art='<div class="banks">'+(side<0?stickerPic(target,70):'<i></i>')+
+   svg('<path d="M24 3Q45 17 38 43H10Q3 17 24 3" fill="white"/><path d="M16 25L24 15 32 25" fill="none" stroke="#146d99" stroke-width="5"/>',72)+
+   (side>0?stickerPic(target,70):'<i></i>')+'</div>';
+  q.cards=[{value:-1,html:'← '+tr('ひだり','左')},{value:1,html:tr('みぎ','右')+' →'}];q.answer=side
  }
+ for(const card of q.cards)card.spoken=optionReading(key,card.value);
  return q
 }
-function startQuiz(q){
- $('#doors').hidden=true;trip.asked=true;quiz=q;q.index=0;q.stage=0;
- q.limit=[5,7,10,10,10][prefs.age-2];q.start=now();q.end=q.start+q.limit;
- q.helpAt=q.start+Math.min(prefs.age,5);
- if(q.key==='C2')outing.patterns.add(q.identity);
- if(q.key==='N5'){
-  if(q.extra)outing.extraClock=true;
-  save('clockHour',outing.hour)
+function maskQuiz(q,hide){
+ if(q.key==='O3')ui.classList.toggle('maskOrder',hide);
+ if(q.key==='K4'){
+  ui.classList.toggle('maskKana',hide);
+  if(train?.board&&boardMaterial.visible===hide){
+   boardMaterial.visible=!hide;
+   renderer.render(world,driveCam)
+  }
+  if(!hide)q.element.querySelector('.quizPlace').textContent=q.word
  }
- outing.played.push(q.key);
- prefs.recent=[...prefs.recent.slice(-3),q.signature];save('puzzles',prefs);
+ if(q.key==='N3'&&activity.highlight.visible===hide){
+  activity.highlight.visible=!hide;renderActivity()
+ }
+}
+function startQuiz(q){
+ $('#doors').hidden=true;quiz=q;q.start=now();
+ if(q.key==='N5')save('clockHour',outing.hour);
+ prefs.recent=[...prefs.recent.slice(-11),quizSignature(q)];save('puzzles',prefs);
  const element=document.createElement('div');
  element.id='quiz';element.dataset.key=q.key;
- if(q.memory){
-  q.signs=q.stops.map((st,i)=>stationBoard(trip.segments[train.index+i],st.id,true));
-  q.art=q.signs.join('');
-  for(const c of q.cards)c.html=q.signs[q.answers.indexOf(c.value)]
- }
- const cards=q.map||q.cards.map((c,i)=>'<button data-answer="'+i+'">'+c.html+'</button>').join('');
- const wide=q.cards.length===4||q.kana&&q.cards.some(c=>c.html.length>2);
+ const cards=q.cards.map((c,i)=>'<button data-answer="'+i+'">'+c.html+'</button>').join('');
  element.innerHTML='<section class="question"><div class="quizPlace">'+timeIcon(slot,24)+' '+q.place+'</div>'+
-  '<h2>'+q.label(q.title||q.prompt)+'</h2><div class="quizArt">'+q.art+'</div>'+
-  '<div class="answers'+(wide?' wide':'')+(q.map?' streets':'')+'">'+cards+'</div><div class="quizActions">'+
-  button('hearQuiz',icon('repeat'),'circle',tr('もういちど','重听'))+button('skipQuiz',icon('skip',26)+'<span>'+tr('とばす','跳过')+'</span>')+'</div></section>';
- document.body.append(element);q.element=element;
+  '<h2>'+q.title+'</h2><div class="quizArt">'+q.art+'</div>'+
+  '<div class="answers">'+cards+'</div><div class="quizActions">'+
+  button('hearQuiz',icon('repeat'),'circle',tr('もういちど','重听'))+button('demoQuiz',tr('みせて','示范'))+
+  button('skipQuiz',icon('skip',26)+'<span>'+tr('とばす','跳过')+'</span>')+'</div></section>';
+ q.element=element;maskQuiz(q,true);document.body.append(element);
  q.buttons=[...element.querySelectorAll('[data-answer]')];
- if(q.memory){
-  if(q.answers.length===4)element.querySelector('.quizArt').classList.add('four');
-  for(const b of q.buttons)b.disabled=true;
-  q.cover=q.start+Math.min(5.5,q.answers.length+1)
- }
  element.onclick=e=>{
   const b=e.target.closest('button');
-  if(!b||quiz!==q)return;
+  if(!b||quiz!==q||q.until)return;
   unlock();
-  if(q.until)return;
   if(b.id==='skipQuiz'){endQuiz(true);return}
-  if(q.demo)return;
   if(b.id==='hearQuiz'){
-   readQuestion(q);return
+   speak(q.prompt,false,q.cards.map((c,i)=>({spoken:c.spoken,button:q.buttons[i]})));return
   }
-  const i=Number(b.dataset.answer);
-  if(q.memory&&!q.covered)return;
-  if(q.cards[i].value!==q.answers[q.index]){q.helped=true;tryAgain(b);return}
-  advanceQuiz(q,i)
+  if(b.id==='demoQuiz'){
+   maskQuiz(q,false);q.demo=true;speak('いっしょに やってみよう');
+   q.buttons.find((b,i)=>q.cards[i].value===q.answer).classList.add('lit');return
+  }
+  if(q.cards[Number(b.dataset.answer)].value!==q.answer){q.helped=true;tryAgain(b);return}
+  b.classList.add('picked');q.until=now()+.64;
+  if(q.demo)return;
+  maskQuiz(q,false);sound([[625,0,.17]]);
+  $('.question h2').textContent=tr('できたね！','做到了！');
+  $('.quizArt').innerHTML='<span class="quizStamp">'+icon(badges[q.key],52)+'</span>';
+  (trip.marks||(trip.marks=[])).push(q.key);speak('できたね！')
  };
- readQuestion(q)
+ cancelSpeech();speak(q.prompt)
 }
 function tryAgain(b){
  b.classList.add('wiggle');
@@ -5316,33 +5316,12 @@ function tryAgain(b){
  sound([[440,0,.18,'sine',.07],[494,.14,.23,'sine',.055]]);
  speak('もういちど みてみよう！')
 }
-function readQuestion(q){
- const text=q.covered?q.title:q.stage&&q.hintVoice?q.hintVoice:q.prompt;
- if(voice?.text!==text)speak(text)
-}
-function helpQuiz(q){
- q.stage=1;q.helpAt=Infinity;
- if(prefs.age>2)q.helped=true;
- $('.quizPlace').textContent=q.label(q.hint);
- speak(q.hintVoice||q.hint)
-}
-function advanceQuiz(q,i){
- const b=q.buttons[i];
- b.classList.remove('lit');q.index++;
- b.classList.add('picked');b.disabled=!q.memory||!q.answers.slice(q.index).includes(q.cards[i].value);
- if(q.memory)$('.quizArt').innerHTML=q.signs.map((sign,j)=>j<q.index?sign:'<span>・</span>').join('');
- sound([[520+q.index*105,0,.17]]);
- if(q.index<q.answers.length)return;
- q.until=now()+.64;
- $('.question h2').textContent=q.label(q.won);
- $('.quizArt').innerHTML='<span class="quizStamp">'+(q.word||icon(badges[q.key],40))+icon('star',44)+'</span>';
- completed(q.key);speak(q.won)
-}
 function endQuiz(skip=false){
  const q=quiz;
+ if(skip)maskQuiz(q,false);
  q.element.remove();quiz=null;$('#doors').hidden=false;
- if(skip)cancelSpeech();
- // 放行与声音解耦，重听不改动首次出现的时刻。
+ if(skip||q.demo)cancelSpeech();
+ // 答题不消耗场景时间。
  hiddenDuration+=(now()-q.start)*1000;last=now();
  if(!skip&&!q.demo){
   const k=q.key[0],step=q.helped?-1:1;
@@ -5352,42 +5331,21 @@ function endQuiz(skip=false){
   }
   save('puzzles',prefs)
  }
- if(q.key==='C1'){
-  if(!skip&&!q.demo){bonus++;ticketCount++;save('tickets',ticketCount)}
-  sayNext(activity.prompt);return
+ if(q.extra){
+  ui.insertAdjacentHTML('beforeend',button('extraQuiz',icon(badges[q.extra.key],28)+'？','',tr('あそぶ','加玩')));
+  $('#extraQuiz').onclick=()=>{clearExtra();startQuiz(q.extra)}
  }
- if(!skip&&!q.demo&&train)lightPlatform();
- if(train){
-  // 已将站台指令排在夸奖后面，无须在下一帧再读一次。
+ if(mode==='activity')sayNext(activity.prompt);
+ else if(train){
+  if(!skip&&!q.demo&&!train.yard)lightPlatform();
   train.hinted=true;sayNext(train.words)
- }else if(mode==='claim')sayNext(busWords.stamp);
- else if(ride.action)sayNext(ride.words)
-}
-function tickQuiz(t){
- const q=quiz;
- if(q.until){if(t>=Math.min(q.until,q.end))endQuiz();return}
- if(q.memory&&!q.covered){
-  if(t<q.cover)return;
-  q.covered=true;q.end=t+q.limit;q.helpAt=t+prefs.age;
-  for(const b of q.buttons)b.disabled=false;
-  $('.quizArt').innerHTML='<span>？</span>'.repeat(q.answers.length)
- }
- if(t>=q.end){endQuiz();return}
- if(t>=q.end-1.6){
-  if(!q.demo){
-   q.demo=true;speak('いっしょに やってみよう');
-   $('.question h2').textContent=tr('いっしょに やってみよう','一起来试试');
-   for(const b of q.buttons)b.disabled=true
-  }
-  const next=q.index+Math.floor((t-q.end+1.6)*(q.answers.length-q.index)/1.6);
-  q.buttons.forEach((b,i)=>b.classList.toggle('lit',q.cards[i].value===q.answers[next]))
- }else if(t>=q.helpAt)helpQuiz(q)
+ }else if(ride.words)sayNext(ride.words)
 }
 function beginDay(kind){
  bonus=0;slot=0;day=Array(4);sky.innerHTML='';setTime(0);
  outing={kind,offered:[],home:{road:14,water:31,air:26}[kind]};
  outing.skip=prefs.skipDay===today();
- if(mat||outing.skip||!enabledTopics().length||prefs.age&&prefs.confirmed===today())startOuting();
+ if(mat||outing.skip||prefs.frequency==='off'||!enabledTopics().length||prefs.age&&prefs.confirmed===today())startOuting();
  else askAge()
 }
 const jaOnly=ja=>ja;
@@ -5556,8 +5514,7 @@ function railChoice(c,origin){
 }
 function planLabels(kind,car,back,choices,tr,stopName){
  if(car===28)return {question:back?tr('どっちまわりで かえろう？','往哪边回车库？'):tr('どっちまわりで いこう？','往哪边开？'),names:choices.map(c=>tr(...loopNames[c.segments[0].line.key]))};
- const question=back?tr((kind==='air'?'かくのうこ':kind==='rail'?'しゃこ':kind==='water'?'さんばし':'おうち')+'へ かえろう！','一起回'+(kind==='air'?'机库':kind==='water'?'码头':'车库')+'吧！'):
-  kind==='rail'?tr('おきゃくさんを どこまで のせよう？','送旅客去哪一站？'):
+ const question=kind==='rail'?tr('どこへ いこう？','去哪儿？'):back?tr((kind==='air'?'かくのうこ':kind==='water'?'さんばし':'おうち')+'へ かえろう！','一起回'+(kind==='air'?'机库':kind==='water'?'码头':'车库')+'吧！'):
   kind==='air'?tr('くもの わっかを くぐろう！','一起穿过云环吧！'):
   choices[0].event?tr('まちの おてつだいを しよう！','帮帮街坊吧！'):
   choices[0].task?tr(({4:'コンクリートを とどけよう！',10:'パンダさんに あいに いこう！',16:'おてがみを とどけよう！',22:'おさかなを つろう！',27:'おさかなを とどけよう！'})[car],'帮大家跑一趟吧！'):
@@ -5565,13 +5522,6 @@ function planLabels(kind,car,back,choices,tr,stopName){
   kind==='water'?tr('みなとから しゅっこうしよう！','从港口出发吧！'):tr('まちを たんけんしよう！','去城里探险吧！');
  const names=choices.map((c,i)=>slot===3&&!i&&kind==='air'?tr('はねだの かくのうこ','羽田机库'):stopName(c.place)+(c.view?tr('の そら','上空'):''));
  return {question,names}
-}
-// 同一程只安排一次任务。选路仍使用真实线路，读钟和记站在出发站进行。
-function platformTask(c){
- if(!scheduled())return;
- if(!slot&&prefs.age>=3&&prefs.age<=4&&prefs.enabled.N)return 'N1';
- if(slot===2&&prefs.age>=5&&prefs.enabled.N)return 'N5';
- if(slot===3&&prefs.age===6&&prefs.enabled.O&&c.segments.length>=(prefs.level.O>=2?4:3))return 'O3'
 }
 function planSlot(){
  mode='planning';setTime(slot);
@@ -5613,14 +5563,13 @@ function planSlot(){
   return (back?'＋1'+tr(' かしょ ',' 站 '):'')+icon('arrow',17)+stopName(c.end)
  }
  storyLine=lines.plan(slot,jp.question,jp.names);
- if(kind==='rail')for(const c of choices)c.platformTask=platformTask(c);
- if(kind==='rail'&&scheduled()&&prefs.enabled.K&&!choices.every(c=>c.platformTask)){
+ if(kind==='rail'&&!mat){
   trip=preview;
   ui.innerHTML='<div class="tools left">'+button('cancel',icon('back'),'circle',tr('もどる','返回'))+'</div><div class="tools">'+replay()+mute()+'</div>'+
    '<div id="routeBoards"><strong>'+question+'</strong><div>'+
    choices.map((c,i)=>button('option'+i,railChoice(c,board.name),'railBoard')).join('')+'</div></div>';
   launchTrain(true);train.selectAt=now();
-  storyLine=lines.boards(jp.names);
+  storyLine=jp.question+lines.boards(jp.names);
   speak(storyLine);return
  }
  const cards=choices.map((c,i)=>c.segments?button('option'+i,railChoice(c,board.name),'planOption railPlan'):
@@ -5631,13 +5580,9 @@ function planSlot(){
 }
 function choosePlan(i){
  if(mode!=='planning')return;
- const route=!!train;
- if(route){clearTrain();removePlayer()}
+ if(train){clearTrain();removePlayer()}
  trip=day[slot]=choices[i];leg=0;choices=[];
- if(route&&!trip.platformTask){
-  startTask('K2');
-  completed('K2')
- }
+ if(scheduled())trip.wait=questionWait();
  sound([[587,0,.17],[784,.13,.28]]);
  if(mat){
   // 游戏垫没有逐帧行迹，回顾图按实际选择的停靠点连线。
@@ -5661,6 +5606,7 @@ function choosePlan(i){
  }
  else if(trip.segments)launchTrain();
  else drive()
+ if(!mat)atStop('start')
 }
 function title(){
  // 出发后的音量开关只在当天生效。
@@ -5811,6 +5757,7 @@ const turnDelta=(from,to)=>Math.atan2(sin(to-from),cos(to-from));
 function resize(){
  ratio=innerWidth/innerHeight;
  renderer.setDrawingBufferSize(innerWidth,innerHeight,Math.min(devicePixelRatio,lite||lowRes?Math.min(1,Math.sqrt((lite&&lowRes?768*576:960*720)/(innerWidth*innerHeight))):2));
+ if(quiz)quiz.redraw=true;
  if(mode==='book')showBook(enlarged);
  if(mode==='title'||mode==='parent'){
   let s=clamp(ratio/.85,.75,1.18);
@@ -6110,7 +6057,7 @@ function busSeats(){
   cell.innerHTML=r?seatFace(r.id)+stopIcon(outing.bus.route.places[r.dest],23):''
  })
 }
-// 同一动作只有一个按钮身份。题目只改变提示和次数，不替孩子触发点击。
+// 题卡只暂时隐藏动作栏，保留原按钮和它的按下、松开处理。
 const actionLabels={
  platformDoor:['platform','ホームドア','站台门'],
  closeDoor:['closeDoor','しめる','关门'],chime:['bell','チン','摇铃'],
@@ -6205,12 +6152,11 @@ function dockBus(index){
  $('#routeStrip').outerHTML=routeStrip(index);
  $('#bubbles').innerHTML=queue.map(r=>'<span>'+stopIcon(outing.bus.route.places[r.dest])+'</span>').join('');
  $('#request').textContent=index===4?tr('しゅうてん','终点站'):'';
- rideAction('openDoor',(index===4?busWords.last:!index&&network==='road'?busWords.line[outing.job==='tour'?3:outing.line-1]:'')+busWords.open);
- if(queue.length)atStop('board',outing.bus.route.places[index])
+ rideAction('openDoor',(index===4?busWords.last:!index&&network==='road'?busWords.line[outing.job==='tour'?3:outing.line-1]:'')+busWords.open)
 }
 function boardBus(){
  const p=ride.platform;
- p.count=!p.index&&startTask('N1');
+ p.count=!p.index;
  rideAction('board',p.count?busWords.count:busWords.board,p.count&&p.moved+1)
 }
 function moveRider(t){
@@ -6266,7 +6212,7 @@ function tickBus(t){
   list[list.indexOf(null)]=p.queue.shift();p.moved++;busSeats();$('#bubbles span').remove();
   if(!p.queue.length){
    if(p.count){
-    completed('N1');bonus++;ticketCount++;save('tickets',ticketCount);
+    bonus++;ticketCount++;save('tickets',ticketCount);
     $('#thanks').innerHTML='<div>'+icon('star',55)+' +1</div>'
    }
    rideAction('busFull')
@@ -6441,15 +6387,9 @@ function pauseRide(action){
 function openRide(){
  const action=ride.transfer;
  ride.action=action;
- if(action==='board'){
-  const transfer=network==='air'&&trip.from!==trip.end&&prefs.age>=4&&prefs.enabled.K&&!outing.played.includes('K4');
-  const count=network==='road'?!trip.steps.some(s=>s.action==='fuel'):!homePier()&&!outing.played.includes('N1');
-  if(transfer&&scheduled()&&!trip.asked)atStop('board',trip.end,'K4');
-  else if(count&&startTask('N1')){
-   ride.board={from:ride.seated,taps:[]};seats()
-  }else atStop('board',trip.from)
- }else{takeRiders('drop');return}
- rideAction(action,ride.board?busWords.count:rideLine(),ride.board&&1)
+ if(action!=='board'){takeRiders('drop');return}
+ ride.board={from:ride.seated,taps:[]};seats();
+ rideAction(action,busWords.count,1)
 }
 function takeRiders(action){
  if(mode!=='drive'||action!==ride.action)return;
@@ -6473,14 +6413,12 @@ function takeRiders(action){
    ride.since=now();ride.reminded=false;
    $('#board').setAttribute('aria-disabled','true');ride.nextBoard=ride.since+.68;return
   }
-  completed('N1')
  }
  rideAction(null);ride.animation=action;
  if(action===ride.job)jobEffect();
  if(action==='moor'){
   ride.animate=moor();
-  if(ride.moorTask)completed('moor');
-  else if(outing.bus||fixedRoute())return
+  if((outing.bus||fixedRoute())&&!homePier())return
  }
  if(action==='drop')speak(rideLine('drop'));
  if(action==='board')ride.waveUntil=now()+2.35;
@@ -6770,7 +6708,9 @@ function bindHold(b,r){
  b.onpointerdown=e=>{
   if(r.held!==null||!e.isPrimary||e.button!==0)return;
   e.preventDefault();unlock();b.setPointerCapture(e.pointerId);
-  r.held=e.pointerId;r.pressAt=now();r.pressStart=r.progress;r.until=r.progress
+  r.held=e.pointerId;r.pressAt=now();
+  // 短按可以比水柱动画快，保留还没喷完的目标。
+  r.pressStart=r.until=r.phase==='douse'?Math.max(r.progress,r.until):r.progress
  };
  b.onpointerup=e=>{
   if(r.held!==e.pointerId)return;
@@ -7563,11 +7503,18 @@ function activityMotion(a,v,drum,p,piece){
   v.position.x=.89;
   soft(p,red,-3,.97,0,1.23,1.94,.88);soft(p,white,-3,1.73,0,1.37,1.24,1);box(p,navy,-3,1.8,.54,1.15,.75,.09);
   const fill=box(p,mint,-3,1.79,.606,.01,.47,.07);
-  const hose=Array.from({length:23},(_,i)=>oval(p,i>19?red:navy,0,0,0,i>19?.18:.102,i>19?.18:.102));
+  const hose=new T.InstancedMesh(ball,material(navy),20),nozzle=new T.InstancedMesh(ball,material(red),3);
+  const matrix=new T.Matrix4();
+  hose.frustumCulled=nozzle.frustumCulled=false;p.add(hose,nozzle);
   return (t,u)=>{
    const f=Math.max(a.fuel,u),reach=clamp(f*5,0,1);
    fill.scale.x=.99*f+.005;fill.position.x=-3.49+.495*f;
-   hose.forEach((m,i)=>{let k=i/22;m.position.set(-2.59+k*(.49+1.8*reach),1.25-.89*sin(PI*k),.45+k*(.29+.36*reach))})
+   for(let i=0;i<23;i++){
+    const k=i/22,r=i<20?.102:.18;
+    matrix.makeScale(r,r,r).setPosition(-2.59+k*(.49+1.8*reach),1.25-.89*sin(PI*k),.45+k*(.29+.36*reach));
+    if(i<20)hose.setMatrixAt(i,matrix);else nozzle.setMatrixAt(i-20,matrix)
+   }
+   hose.instanceMatrix.needsUpdate=nozzle.instanceMatrix.needsUpdate=true
   }
  }
  if(kind==='wash'){
@@ -7587,13 +7534,14 @@ function activityMotion(a,v,drum,p,piece){
  if(kind==='park'){
   for(let j=0;j<6;j++){
    const stall=group(p,(j%3-1)*2.12+.46,.014,j<3?-2.07:2.07);
-   box(stall,a.spot===j?0x18c396:0x6b90a8,0,0,0,2,.024,2.35);
+   box(stall,0x6b90a8,0,0,0,2,.024,2.35);
    for(let k of [-1,1])box(stall,white,k*1.02,.035,0,.069,.03,2.35);
    const pattern=['bc','abged','abgcd','fgbc','afgcd','afgecd'][j];
    for(const [i,[x,z]] of [[0,-1],[1,-.5],[1,.5],[0,1],[-1,.5],[-1,-.5],[0,0]].entries())
     if(pattern.includes('abcdefg'[i]))box(stall,white,x*.31,.044,z*.54,x?.144:.69,.025,x?.6:.14)
   }
   if(lite)batch(p);
+  a.highlight=box(p,0x18c396,(a.spot%3-1)*2.12+.46,.03,a.spot<3?-2.07:2.07,2,.006,2.35);
   if(v.userData.bend){
    const x=(a.spot%3-1)*2.12+.46,side=a.spot<3?-1:1;
    v.scale.setScalar(.26);
@@ -7887,13 +7835,7 @@ function cargoStage(a){
  ui.classList.add('operating');
  ui.insertAdjacentHTML('beforeend','<section id="service" class="cargoWork"><header></header></section>');
  cargoPrompt(a);
- if(outing.job==='delivery'&&!load&&onboard().length===2&&scheduled()&&prefs.enabled.C&&prefs.age>=3&&!trip.asked){
-  const target=a.queue[0];
-  pendingQuiz={key:'C1',signature:'C1:'+target.mark,place:stopName(step().place),answers:[target.mark],
-   cards:mix(onboard()).map(item=>({value:item.mark,html:cargoArt(item,72)})),art:cargoArt(target,80),
-   prompt:freightWords.match,hint:'ここを みてね',won:'できたね！',
-   label:t=>tr(t,t===freightWords.match?'哪个图案一样？':t==='ここを みてね'?'看看这里':'做到了！')}
- }
+ if(!load)atStop('deliver')
 }
 function cargoPrompt(a){
  const item=a.queue[0],load=a.kind==='load';
@@ -7946,6 +7888,7 @@ function tickCargo(a,t){
   a.phase='closed';cargoPrompt(a);return
  }
  if(a.phase==='ring'){a.phase='give';cargoPrompt(a);return}
+ if(a.phase==='give'){bonus++;ticketCount++;save('tickets',ticketCount)}
  if(a.kind==='catch')item.mark='fish';
  else item.at=a.kind==='load'?'aboard':item.dest;
  if(train){
@@ -7994,16 +7937,14 @@ function beginActivity(t,origin=false){
   ui.insertAdjacentHTML('beforeend','<section id="service" class="cargoWork"><header>'+stopName(step().place)+patientFace(a.patient,52)+'</header></section>');
   carePrompt(a,slot===2?'blanket':kind);return
  }
- const label=jobs[kind][lang],num=a.spot+1,fishJob=trip.steps[0].cargo==='fish';
- const chooseSpot=kind==='park'&&prefs.age>=3&&startTask('park','N');
+ const label=jobs[kind][lang],fishJob=trip.steps[0].cargo==='fish';
  const transfer=kind==='kids'||kind==='doors';
- const title=chooseSpot?tr(num+'ばんに とめよう','停到 '+num+' 号车位'):label;
- const manual=transfer||kind==='deliver'||kind==='fuel'||kind==='park'&&!chooseSpot;
- const buttons=manual?'':chooseSpot||kind==='bags'?Array.from({length:kind==='park'?6:3},(_,i)=>button('do'+i,kind==='park'?i+1:svg('<path d="M20 13 15 5H33L28 13Q44 25 41 37Q40 43 24 43Q7 43 7 37Q4 25 20 13Z" fill="'+['#11b894','#278be6','#995ad9'][i]+'" stroke="white" stroke-width="2"/><path d="M17 14H31" stroke="#ffcb1c"/>',55),'',kind==='bags'?tr('ふくろ','垃圾袋')+(i+1):'')).join(''):
+ const manual=transfer||kind==='deliver'||kind==='fuel'||kind==='park';
+ const buttons=manual?'':kind==='bags'?Array.from({length:3},(_,i)=>button('do'+i,svg('<path d="M20 13 15 5H33L28 13Q44 25 41 37Q40 43 24 43Q7 43 7 37Q4 25 20 13Z" fill="'+['#11b894','#278be6','#995ad9'][i]+'" stroke="white" stroke-width="2"/><path d="M17 14H31" stroke="#ffcb1c"/>',55),'',tr('ふくろ','垃圾袋')+(i+1))).join(''):
   button('do0',icon(fishJob?'fish':jobs[kind][2],39)+label);
- const prompt=chooseSpot?lines.park(a.spot):jobs[kind][0]+'！';
+ const prompt=jobs[kind][0]+'！';
  ui.classList.add('operating');
- ui.insertAdjacentHTML('beforeend','<section id="service"><header><small>'+placeName(step().place)+'</small>'+title+'</header><footer><div class="inputs '+kind+'">'+buttons+'</div><div class="meter"><div></div></div></footer></section>');
+ ui.insertAdjacentHTML('beforeend','<section id="service"><header><small>'+placeName(step().place)+'</small>'+label+'</header><footer><div class="inputs '+kind+'">'+buttons+'</div><div class="meter"><div></div></div></footer></section>');
  a.prompt=prompt;
  if(manual){
   $('#service').classList.add('manual');
@@ -8011,7 +7952,8 @@ function beginActivity(t,origin=false){
   if(transfer){a.prompt=busWords.open;speak(a.prompt);return}
  }else showAction(null);
  const controls=kind==='fuel'?$('#fuel'):$('.inputs');
- if(kind==='fuel'&&startTask('N4')){
+ if(kind==='park'){atStop('park');a.highlight.visible=pendingQuiz?.key!=='N3'}
+ if(kind==='fuel'){
   a.count=0;a.progress=0;
   $('.meter').insertAdjacentHTML('beforeend','<span id="fuelMarks"><i>1</i><i>2</i><i>3</i></span>');
   $('.meter').classList.add('counting')
@@ -8020,11 +7962,6 @@ function beginActivity(t,origin=false){
   const b=e.target.closest('button');if(!b||a.start!==null||b.disabled)return;
   unlock();const i=Number(b.id.slice(2));
   if(kind==='fuel'){b.setPointerCapture(e.pointerId);a.hold=e.pointerId;a.before=a.fuel;sound([[295,0,.26,'triangle',.11,525]]);return}
-  if(kind==='park'){
-   if(i!==a.spot){tryAgain(b);return}
-   $('#service').classList.add('manual');
-   showAction('park');a.since=now();a.prompt='とめよう！';speak(a.prompt);return
-  }
   if(kind==='bags'){
    b.disabled=true;a.toss[i]=now();sound([[470+i*120,0,.38,'sine',.15,960]]);
    if(a.toss.filter(Number.isFinite).length<3)return
@@ -8033,10 +7970,10 @@ function beginActivity(t,origin=false){
  };
  controls.onpointerup=controls.onpointercancel=controls.onlostpointercapture=e=>{
   if(a.hold!==e.pointerId)return;
-  if(e.type==='pointerup')a.fuel=Math.max(a.fuel,a.count==null?1:(Math.floor(a.before*3)+1)/3);
+  if(e.type==='pointerup')a.fuel=Math.max(a.fuel,(Math.floor(a.before*3)+1)/3);
   a.hold=null
  };
- if(a.count!=null)speak('みっつまで いれよう！');else speak(prompt)
+ if(kind==='fuel')speak('みっつまで いれよう！');else speak(prompt)
 }
 function serviceInput(id){
  const a=activity;
@@ -8095,7 +8032,6 @@ function tickActivity(t,dt){
     a.count=n;
     $('#fuelMarks').children[n-1].classList.add('full');
     countAloud(fuelWords,n);
-    if(n===3)completed('N4')
    }
   }
   if(a.fuel===1)animateJob(t);
@@ -8130,7 +8066,6 @@ function finishActivity(next){
  if(site){if(next==='stamp')arrive();else startLeg(true);return}
  if(transfer||care||work){if(train)arrive();else finishVisit(next);return}
  bonus++;ticketCount++;save('tickets',ticketCount);
- if(['load','catch','fill'].includes(kind))completed(kind)
  if(ride.cargo)ride.cargo.visible=false;
  ride.serviced=true;
  if(kind==='park'&&(outing.bus||ride.seated)){
@@ -8736,8 +8671,7 @@ function junction(t){
  if(state.at.lights?.get(state.prev).red)beginSignal()
 }
 function beginSignal(){
- const matching=outing.job==='delivery'&&slot%2===0&&prefs.age>=3&&prefs.enabled.C;
- if(ride.signal||matching||trip.steps.some(s=>s.action==='fuel')||!startTask('O4'))return;
+ if(ride.signal)return;
  ride.signal={};
  $('.turns').classList.add('stopLight');
  ui.insertAdjacentHTML('beforeend','<div id="crossLight">'+icon('red',27)+tr('まってね','等一等')+'</div>');
@@ -8791,15 +8725,12 @@ function choose(key){
  const stopped=state.at.lights?.get(state.prev).red;
  if(stopped){
   beginSignal();
-  if(ride.signal){
-   ride.signal.key=key;
-   for(const b of document.querySelectorAll('.turn'))b.classList.toggle('reserved',b.dataset.dir===key);
-   if(voice!==ride.signal.prompt)speak('まだ あかだよ');
-   return
-  }
+  ride.signal.key=key;
+  for(const b of document.querySelectorAll('.turn'))b.classList.toggle('reserved',b.dataset.dir===key);
+  if(voice!==ride.signal.prompt)speak('まだ あかだよ');
+  return
  }
  if(ride.signal){
-  completed('O4');
   ride.signal=null;$('#crossLight').remove();$('.turns').classList.remove('stopLight','goLight')
  }
  for(let gate of Object.values(buoyGates))gate.visible=false;
@@ -8809,25 +8740,25 @@ function choose(key){
   $('#detour')?.remove();ride.detour=now()+2.6;
   ui.insertAdjacentHTML('beforeend','<div id="detour">'+tr(text,'没关系，从这边也能到！')+'</div>');speak(text)
  }
- if(stopped)ride.turn=move.to;else enterEdge(move.to);
+ enterEdge(move.to);
  sound([[554,0,.14],[740,.065,.16]])
 }
 function directionWords(){return lines.sign(displayPlace())}
-// 所有等待动作共用家长选择的提示时间。路口指向目标，选择题指向当前答案。
+// 所有等待动作共用家长选择的提示时间。路口指向目标，选择题只在孩子主动要求示范时标出答案。
 const guideHand=document.createElement('div');
 guideHand.id='guideHand';guideHand.setAttribute('aria-hidden','true');
 guideHand.innerHTML='<svg viewBox="0 0 56 62"><path fill="#ffdd75" stroke="#173957" stroke-width="3" stroke-linejoin="round" d="M14 4h27v6q10 4 9 15v9q-2 7-9 4-5 6-11 1v15a5 5 0 0 1-10 0V30l-7 7Q5 43 3 35q-1-3 2-7l9-13Z"/><path d="M14 11h27M30 39v-9m11 8v-8" fill="none" stroke="#173957" stroke-width="3" stroke-linecap="round"/></svg>';
 let guideTarget,guideAt;
 function nextButton(){
  if(exitAt!==null)return $('#stay');
- if(quiz)return quiz.buttons.find((b,i)=>!b.disabled&&quiz.cards[i].value===quiz.answers[quiz.index]);
+ if(quiz||pendingQuiz)return;
  if(mode==='drive'&&waiting){
   if(ride.signal?.key!=null)return;
   return $('.turn[data-dir="'+state.hint.key+'"]')
  }
  const action=$('#doors button:not(:disabled):not([aria-disabled="true"])');
  if(action)return action;
- if(mode==='activity'&&!doorMotion&&activity.start===null)return activity.kind==='park'?$('#do'+activity.spot):$('.inputs button:not(:disabled)');
+ if(mode==='activity'&&!doorMotion&&activity.start===null)return $('.inputs button:not(:disabled)');
  return $('.port,.cakeCard,.jobCard,.choice,#option0,#matDone,#again')
 }
 function guide(){
@@ -8877,7 +8808,6 @@ function requestStamp(){
  mode='claim';
  ui.innerHTML='<div id="doors"></div>';
  offerStamp();
- if(!train&&network==='water'&&ride.open)atStop('pier',step().place)
 }
 function offerStamp(words){
  stopEngine();showAction('stamp');speak((words||'')+busWords.stamp)
@@ -9027,13 +8957,11 @@ function updateDrive(t,dt){
   }else if(outing.bus&&ride.action)tickBus(t);
   else if(ride.action||ride.animation)waitForRiders(t);
   else if(waiting){
-   if(!ride.signal&&!trip.asked&&state.at.lights?.get(state.prev).red)beginSignal();
+   if(!ride.signal&&state.at.lights?.get(state.prev).red)beginSignal();
    if(ride.signal)tickSignal(t);else hint(t);
    if(network==='water')for(let gate of Object.values(buoyGates))gate.position.y=sea+.092*sin(t*2.51+gate.rotation.y)
   }
-  else if(ride.turn){
-   if(!quiz&&!state.at.lights.get(state.prev).red){enterEdge(ride.turn);ride.turn=null}
-  }else if(t>=ride.dwell){
+  else if(t>=ride.dwell){
    if(!ride.approach&&travel>=ride.nextPickup&&state.hint&&roadEdge(state.prev,state.at)!==bridgeEdge&&Math.hypot(base.position.x-state.prev.x,base.position.z-state.prev.z)<.01)planStop();
    const road=network==='road'?roadEdge(state.prev,state.at):null;
    let n=ride.approach?ride:state.at,dx=n.x-base.position.x,dz=n.z-base.position.z,d=Math.hypot(dx,dz);
@@ -9112,7 +9040,7 @@ function updateDrive(t,dt){
      else if(homePier()||outing.job==='waterBus'||fixedRoute()&&network==='water'){
       if(fixedRoute())$('#routeStrip').outerHTML=routeStrip((outing.freight?freightIndex():slot)+1);
       if(outing.bus||fixedRoute()){marker.visible=false;brake()}
-      ride.moorTask=homePier()&&prefs.age>=4&&startTask('moor','O');
+      atStop('moor');
       rideAction('moor',fixedRoute()?freightWords.pier+'ふねを つなごう！':rideLine('work'))
      }else if(outing.bus)dockBus(slot+1);
      else if(ride.seated&&step().action!=='doors')pauseRide('drop');
@@ -9199,13 +9127,13 @@ function railInput(id){
  }
  if(id==='park'&&r.phase==='parking'){brake();lightPlatform();railState('stopped')}
  if(id==='openDoor'&&(r.phase==='stopped'||r.phase==='platformOpen')){
-  r.count=!r.index&&trip.platformTask==='N1'&&startTask('N1');
+  r.count=!r.index&&!r.local;
   railState(r.out?'alighting':r.local?'boarding':'board')
  }
  if(id==='board'&&r.phase==='board'){
   if(r.count){
    countAloud(passengers,r.moved+1);
-   if(r.in===1){completed('N1');lightPlatform()}
+   if(r.in===1)lightPlatform()
   }
   railState('boarding')
  }
@@ -9400,9 +9328,9 @@ function stickerName(s){
  const {code,name}=stickerSign(s);
  return code+' '+name
 }
-function stickerPic(s,size,cls=''){
+function stickerPic(s,size,cls='',pictureKey=s.key){
  const {key}=s,id=key.slice(1),station=key[0]==='s';
- let art=s.stage==null?stickerArt.art[id]:parkArt(s.stage);
+ let art=pictureKey!==key?stickerArt.art[pictureKey.slice(1)]:s.stage==null?stickerArt.art[id]:parkArt(s.stage);
  if(station){
   const {color,code}=stickerSign(s);
   const stripe=stickerLines[s.band-5]==='north'
@@ -9411,7 +9339,7 @@ function stickerPic(s,size,cls=''){
   art='<path d="M8 35V44M40 35V44"/><rect x="0" y="5" width="48" height="32" rx="5" fill="white"/>'+
    stripe+
    '<text x="15" y="21" text-anchor="middle" font-family="Arial,sans-serif" font-weight="900" font-size="12" fill="#183c60" stroke="none">'+code+'</text>'+
-   '<g transform="translate(27 8) scale(.38)">'+stickerArt.stations[id]+'</g>'
+   '<g transform="translate(27 8) scale(.38)">'+(pictureKey===key?stickerArt.stations[id]:art)+'</g>'
  }
  if(!station&&s.band>=1&&s.band<=3){
   art='<g transform="translate(6 0) scale(.75)">'+art+'</g><image href="'+pictureUrl(10,false,'bus'+s.band)+'" x="3" y="23" width="42" height="31"/>'
@@ -9847,7 +9775,6 @@ function launchTrain(preview=false){
  if(preview){r.phase='preview';trainPose(.1);return}
  ui.innerHTML='<div class="railStatus"></div><div class="tools">'+replay()+musicButton()+mute()+'</div><div id="doors"></div><div class="railExtra"></div>' +button('railExit',icon('back'),'railExit circle',tr('もどる','返回'));
  railState(slot?'ready':'stopped');trainPose(.1);
- if(trip.marks?.includes('K2'))lightPlatform()
 }
 function lightPlatform(){
  const r=train;
@@ -9886,7 +9813,6 @@ function railState(phase){
   action='park';words='とめよう！'
  }else if(phase==='stopped'){
   r.out=i?(r.local?2:1+i%2):0;r.in=last&&slot===3?0:r.local?2:1+(i+1)%2;r.moved=0;
-  if(!r.local&&(i||!trip.platformTask))atStop('station',placeOf(r.stations[i]));
   action='openDoor';words=lines.station(r.stations[i].id,i);
   if(outing.job==='bayline'){
    action='platformDoor';words=speechParts(words).slice(0,-1).join('')+railWords.platform
@@ -9897,7 +9823,6 @@ function railState(phase){
   action='board';
   if(!r.moved)words=r.count?busWords.count:busWords.board
  }else if(phase==='ready'){
-  if(!r.local&&slot&&i===0)atStop('station',placeOf(r.stations[i]),trip.platformTask);
   action=tram?'chime':'depart';words=lines.departure(target.id);
   if(tram)words=speechParts(words)[0]+railWords.bell
  }else if(phase==='close'){
@@ -9910,7 +9835,7 @@ function railState(phase){
  if(travel)r.words=speechParts(lines.departure(target.id))[0];
  if(!i&&r.car===28&&phase===(slot?'ready':'stopped'))words=lines.loop(r.line.key)+words;
  if(words){r.words=words;speak(words)}
- const clock=phase==='ready'&&trip.platformTask==='N5'&&!i?icon('clock',22)+outing.hour+(prefs.age===6?':30':':00'):'';
+ const clock=phase==='ready'&&slot===2&&prefs.age>=5&&!i?icon('clock',22)+outing.hour+(prefs.age===6?':30':':00'):'';
  const enRoute=travel||phase==='red'||phase==='green';
  const lead=enRoute?tr('つぎは','下一站'):'';
  const strip=trip.segments.map((segment,j)=>{
@@ -10180,6 +10105,7 @@ document.addEventListener('pointerdown',e=>{
  // 只挡刚才触点下立即换上的另一种按钮。空点、动画中误点都不延长保护。
  const replaced=b&&lastTap&&lastTap.id!==b.id&&performance.now()-lastTap.t<200&&
   Math.hypot(e.clientX-lastTap.x,e.clientY-lastTap.y)<28;
+ if(b?.closest('#doors'))clearExtra();
  pressed=replaced||b?.matches(':disabled,[aria-disabled="true"]')?null:b;
  if(b&&!pressed)e.stopPropagation()
 },true);
@@ -10213,7 +10139,7 @@ ui.addEventListener('click',e=>{
   if(id!=='stay'&&id!=='leave')return;
   hiddenDuration+=(now()-exitAt)*1000;last=now();exitAt=null;
   $('#exitPrompt').remove();
-  if(id==='leave'){doorMotion=null;clearTrain();removePlayer();title()}
+  if(id==='leave'){pendingQuiz=null;doorMotion=null;clearTrain();removePlayer();title()}
   return
  }
  if(id==='railExit'||id==='cancel'&&mode==='planning'&&slot>0){
@@ -10309,7 +10235,16 @@ function frame(){
  if(document.hidden||exitAt!==null){requestAnimationFrame(frame);return}
  let t=now(),dt=Math.min(.105,t-last);last=t;
  if(quiz){
-  tickQuiz(t);
+  // 改画布尺寸会清空颜色缓冲。只调整投影并补画，不推进动作和计时。
+  if(quiz.redraw){
+   quiz.redraw=false;
+   if(mode==='activity')renderActivity();
+   else{
+    driveCam.aspect=ratio;driveCam.updateProjectionMatrix();
+    cull(driveCam);renderActors();renderer.render(world,driveCam)
+   }
+  }
+  if(quiz.until&&t>=quiz.until)endQuiz();
   requestAnimationFrame(frame);return
  }
  if(mode==='matStamp'&&t-arrivedAt>2.4)advanceDay();
@@ -10353,12 +10288,13 @@ function frame(){
    renderer.clear();renderer.info.reset()
   }
  }
- if(pendingQuiz){startQuiz(pendingQuiz);pendingQuiz=null}
+ if(pendingQuiz&&sceneFade===1&&shownScene===scene){startQuiz(pendingQuiz);pendingQuiz=null}
  requestAnimationFrame(frame)
 }
 // 行驶场景有雾，停车作业无雾。按各自的场景预编译，样本网格不加入画面。
 renderer.compile(new T.Mesh(cube,[diecast.material,ghost,shade,material(white),warm,boardMaterial,glow]),driveCam,world);
 renderer.compile(new T.Mesh(cube,[shade,material(white),stopLight]),camera,cover);
+renderer.compile(new T.InstancedMesh(ball,material(navy),1),camera,cover);
 title();frame();window.__boot=1;$("#bootStatus").remove();
 </script>
 </body>
