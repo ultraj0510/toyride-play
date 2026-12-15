@@ -5082,29 +5082,22 @@ function jobCards(second=false){
  const {kind}=outing,list=workLists[kind],limit=kind==='road'?5:3;
  const paged=kind==='road'||kind==='rail';
  const ids=paged?(second?list.slice(limit):list.slice(0,limit)):list;
- const saved=read('dailyJobs')?.[kind];
- outing.draw=saved?.day===today()&&list.includes(saved.id)?saved:null;
- const draw=second?'':button('draw',drawFace(outing.draw?.id),'jobCard');
+ const draw=second?'':button('draw',drawFace(outing.draw),'jobCard');
  const cards=ids.map(id=>button(id,jobFace(id),'jobCard')).join('');
  const arrows=paged?'<div class="pager">'+button('jobsBack',icon('arrow',30),'',tr('まえ','上一页'))+'<small>'+(second?2:1)+'/2</small>'+button('jobsNext',icon('arrow',30),'',tr('つぎ','下一页'))+'</div>':'';
- storyLine=second?busWords.jobs:outing.draw?revealLine(kind,outing.draw.id):busWords.today;
+ storyLine=second?busWords.jobs:outing.draw?revealLine(kind,outing.draw):busWords.today;
  ui.innerHTML=sheet('<h1>'+tr('おしごと','工作')+replay()+'</h1><div class="jobShelf">'+draw+cards+'</div><div class="actions">'+homeButton()+arrows+'</div>','fleet');
  if(paged)$(second?'#jobsNext':'#jobsBack').disabled=true;
  speak(storyLine)
 }
 const flipTime=680;
 function drawJob(b){
- const day=today();
- if(outing.draw){
-  if(outing.draw.day===day)chooseJob(outing.draw.id);
-  else jobCards();
-  return
- }
+ if(outing.draw){chooseJob(outing.draw);return}
  const {kind}=outing,list=workLists[kind],saved=read('dailyJobs'),previous=saved?.[kind];
  const choices=list.filter(job=>job!==previous?.id);
- const id=previous?.day===day&&list.includes(previous.id)?previous.id:pick(choices.length?choices:list);
- outing.draw={day,id};
- save('dailyJobs',{...saved,[kind]:outing.draw});
+ const id=pick(choices.length?choices:list);
+ outing.draw=id;
+ save('dailyJobs',{...saved,[kind]:{id}});
  b.disabled=true;
  b.style.setProperty('--flip-time',flipTime+'ms');
  setTimeout(()=>{b.disabled=false},flipTime);
