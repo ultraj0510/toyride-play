@@ -4684,6 +4684,7 @@ const busWords={
 const loopNames={outer:['そとまわり','外环'],inner:['うちまわり','内环']};
 const airSigns={plane:['ひこうき','飞机'],balloon:['ききゅう','热气球']};
 const lines={
+ goodnight:'シールは、ぜんぶで ４まい だよ！よくできたね！おやすみ。',
  fork:(left,right)=>'ひだりは '+airSigns[left][0]+'。みぎは '+airSigns[right][0]+'。',
  openBook:'どこに いったかな？',firstSticker:'はじめての シールだね！',againSticker:'また きたね！',
  stickerName:key=>(key[0]==='s'?stationReading(key.slice(1)):stopReading(Number(key.slice(1))))+'！',
@@ -4713,6 +4714,7 @@ async function fetchAsset(url){
  if(!res.ok)throw new Error(url+' '+res.status);
  return res
 }
+// 清单用显示文本查找文件名。引擎和音色由构建脚本写入文件名摘要。
 const manifest=fetchAsset('voice/manifest.json').then(res=>res.json());
 function clip(cache,key,load){
  if(cache.has(key)){
@@ -5765,7 +5767,7 @@ function done(){
   (outing.job==='construction'?'<aside class="tool">'+picture(v.car)+'</aside>':outing.freight?'<aside>'+(outing.job==='garbage'?bagArt(Math.min(i,2),22):icon('box',22))+' × '+v.onboard+'</aside>':'')+
   (outing.bus?'<aside>'+seatFace(0)+' × '+v.onboard+'</aside>':'')+'<small class="achieved">'+(v.marks||[]).map(k=>icon(badges[k],25)).join(' ')+'</small></article>').join('');
  ui.innerHTML=sheet('<h1>'+(outing.bus?routeBadge()+picture(outing.car,false,outing.job==='bus'?'bus'+outing.line:''):'')+tr('きょうの おでかけ','今天的旅程')+'</h1>'+routeMap()+'<div class="stamps">'+stamps+'</div><div class="actions">'+(bonus?'<span>'+icon('star',32)+' +'+bonus+'</span>':'')+button('again',tr('おやすみ','晚安')+timeIcon(3),'primary')+'</div>','recap');
- speak('シールが よっつ！よくできたね！おやすみ。')
+ speak(lines.goodnight)
 }
 const themes=[
  [0xfff5e6,0xffefd7,2.08,1.84,'#9edaf3','#ffe8bf'],
