@@ -392,7 +392,12 @@ summary{line-height:64px;color:#056698;cursor:pointer;touch-action:pan-y}
 #ui.operating>#patientSeat{display:grid!important;left:50%;bottom:calc(var(--bottom) + 108px);transform:translateX(-50%)}
 #jobsNext,#jobsBack{width:98px;min-height:80px;background:#ffe472;font-size:18px;gap:3px}
 #jobsBack svg{transform:rotate(180deg)}
-.jobShelf.singleJob{display:flex}.singleJob .jobCard{width:min(285px,90%)}
+#service #routeStrip{position:static;transform:none;padding:0;box-shadow:none}
+#construction{background:#fff2c6;border-color:#ffbc32;box-shadow:0 7px #e59328}
+#doors #swapTool img,#doors #loadSoil img{width:85px;height:66px;object-fit:contain}
+#doors #levelSoil{touch-action:none;-webkit-touch-callout:none;user-select:none}
+.stamps .tool img{width:66px;height:37px}
+#garbage{background:#d9fae6;border-color:#7adaab;box-shadow:0 7px #42b38c}
 #cargoSlots{position:absolute;left:var(--gap);bottom:var(--bottom);display:flex;gap:5px;padding:7px;background:#183c60;border-radius:19px;pointer-events:none}
 #cargoSlots i{width:51px;height:51px;display:grid;place-items:center;border-radius:13px;background:#54758a}
 #cargoSlots .full{background:white}
@@ -1245,8 +1250,10 @@ cars.push(['かもつれっしゃ','货运列车',[63,64,65,66]]);
 cars[32].network='freight';
 cars.push(['ヘリコプター','救援直升机',[35,4,36,26]]);
 cars[33].network='heli';
+cars.push(['ダンプカー','自卸车',[3]]);
+cars[34].network='road';
 ['yamanote','shinkansen','bayrail'].forEach((n,i)=>cars[i+28].network=n);
-const duties=['police','police','fire','patient','pour','dig','dig','parcel','bags','riders','riders','riders','riders','riders','tow','friends','parcel','parcel','friends','fuel','riders','riders','catch','unload','push','fire','police','parcel','riders','riders','riders','riders','freight','patient'];
+const duties=['police','police','fire','patient','pour','dig','dig','parcel','bags','riders','riders','riders','riders','riders','tow','friends','parcel','parcel','friends','fuel','riders','riders','catch','unload','push','fire','police','parcel','riders','riders','riders','riders','freight','patient','unload'];
 cars.forEach((car,id)=>car.job=duties[id]);
 const taskLabels={
  push:['arrow','おす','推船'],unload:['box','おろす','卸货'],
@@ -1479,6 +1486,69 @@ function rescuePad(){
  }
  batch(pad);return pad
 }
+function earthMover(g,id){
+ for(const s of [-1,1]){
+  box(g,navy,0,.47,s*.77,2.98,.86,.24);
+  box(g,gold,.04,.91,s*.91,3.04,.14,.33);
+  box(g,white,-.73,2.39,s*.75,.47,.08,.06)
+ }
+ box(g,navy,-1.19,2.67,0,.25,.13,.41);
+ box(g,0xff7900,-1.19,2.79,0,.22,.17,.31);
+ if(id===5){
+  const blade=group(g,.04,.73,0);blade.name='blade';
+  box(blade,gold,1.85,.06,0,.29,1.28,2.58).rotation.z=.13;
+  box(blade,silver,2,-.54,0,.2,.22,2.62);
+  for(const s of [-1,1]){
+   box(blade,gold,1.98,.05,1.23*s,.45,1.26,.12);
+   bar(blade,navy,[0,0,s*.96],[1.82,-.26,s*.96],.1);
+   bar(blade,silver,[.61,.43,s*.8],[1.78,.2,s*.8],.072)
+  }
+  return
+ }
+ const boom=group(g,.18,1.24,0);boom.name='boom';
+ bar(boom,gold,[0,0,0],[1.36,1.97,0],.24);
+ bar(boom,silver,[.08,.32,.24],[1.26,1.81,.24],.085);
+ const stick=group(boom,1.36,1.97,0);stick.name='stick';
+ bar(stick,gold,[0,0,0],[1.08,-2.36,0],.2);
+ bar(stick,navy,[.36,-.08,0],[1.1,-1.77,0],.087);
+ for(const joint of [boom,stick])tube(joint,navy,0,0,0,.16,.56).rotation.x=PI/2;
+ const scoop=group(stick,1.08,-2.36,0);scoop.name='scoop';
+ box(scoop,navy,0,-.24,0,.16,.75,1.1);
+ box(scoop,navy,-.42,-.57,0,.93,.16,1.1);
+ for(const s of [-1,1])box(scoop,navy,-.29,-.3,.49*s,.66,.59,.12);
+ for(let i=-1;i<=1;i++)box(scoop,silver,-.92,-.58,i*.38,.29,.11,.16)
+}
+function dumpBed(g){
+ const bed=group(g,-2.07,.95,0);bed.name='bed';
+ const paint=0x1b5fa8;
+ box(bed,navy,1.46,0,0,3.04,.17,1.99);
+ box(bed,paint,2.87,.63,0,.16,1.4,2.01);
+ box(bed,paint,3.15,1.36,0,.79,.13,2.04);
+ for(const s of [-1,1]){
+  box(bed,paint,1.48,.56,.94*s,2.94,1.13,.13);
+  box(bed,0x328ad7,1.48,1.13,.95*s,3,.13,.19);
+  for(let j=0;j<3;j++)box(bed,0x328ad7,.47+j,.55,s*1.04,.15,1.04,.1);
+  tube(g,silver,-2.07,.95,s,.11,.18).rotation.x=PI/2
+ }
+ const flap=group(bed,0,1.12,0);flap.name='flap';
+ box(flap,paint,0,-.54,0,.13,1.11,1.95);
+ for(const s of [-1,1])box(flap,gold,-.08,-.89,s*.67,.06,.14,.41)
+}
+function splitPart(parent,name){
+ const piece=parent.getObjectByName(name);
+ parent.remove(piece);batch(parent);return piece
+}
+function tipper(v){
+ const bed=splitPart(v,'bed'),flap=splitPart(bed,'flap');
+ batch(flap);bed.add(flap);v.add(bed);
+ const rod=group(v,-.26,.65,0);
+ box(rod,silver,0,.5,0,.21,1,.32);batch(rod);
+ return f=>{
+  bed.rotation.z=f*.87;flap.rotation.z=-1.52*f;
+  const x=2.17*cos(bed.rotation.z)-1.81,y=.3+2.17*sin(bed.rotation.z);
+  rod.rotation.z=-Math.atan2(x,y);rod.scale.y=Math.hypot(x,y);rod.visible=f>0
+ }
+}
 function vehicle(id,hero=false,cargo=false){
  if(id>=28&&id<=30||id===12)return displayTrain(id);
  if(cars[id].network==='water')return vessel(id);
@@ -1573,25 +1643,30 @@ function vehicle(id,hero=false,cargo=false){
   l=3;body=id===7?0xff8920:gold;axles=[-.93,0,.93];R=.42;
   b(navy,0,.61,0,2.99,.52,1.75);b(body,-.23,1.13,0,2.37,.71,1.78);b(glass,-.57,1.94,0,1.4,1.07,1.48);b(body,-.58,2.53,0,1.59,.18,1.68);
   for(let s of [-1,1])q(body,-1.14,1.96,.748*s,.14,1.01,.07);
-  if(id===5){b(gold,1.89,.73,0,.36,1.39,2.47);q(silver,2.09,.18,0,.14,.22,2.53);for(let s of [-1,1])bar(g,gold,[0,.67,s*.85],[1.89,.63,s*.85],.15)}
-  if(id===6){bar(g,gold,[.12,1.1,0],[1.45,3.14,0],.24);bar(g,gold,[1.45,3.14,0],[2.55,1,0],.19);bar(g,silver,[.31,1.41,.21],[1.52,2.86,.21],.085);b(navy,2.37,.75,0,.9,.72,1.04).rotation.z=-.35}
+  if(id!==7)earthMover(g,id);
   if(id===7)for(let s of [-1,1]){q(navy,1.38,1.39,.58*s,.19,2.71,.18);q(silver,2.07,.21,s*.58,1.56,.13,.21)}
  }else{
-  body=({2:red,3:white,4:0x417aba,8:0x26b86b,14:blue,16:0xffb628,17:pink,18:mint,19:0xff6714,27:0x14b3df})[id];
+  body=({34:gold,2:red,3:white,4:0x417aba,8:0x26b86b,14:blue,16:0xffb628,17:pink,18:mint,19:0xff6714,27:0x14b3df})[id];
   l=4.44;axles=[-1.48,-.53,1.55];q(navy,0,.5,0,4.38,.36,1.53);cab(1.59,body);
-  if(id===2){
+  if(id===34)dumpBed(g);
+  else if(id===2){
    b(red,-.61,1.28,0,3.03,1.5,1.77);siren(2.04,1.62);
    for(let s of [-1,1]){for(let i=0;i<3;i++)q(silver,-1.58+i*.97,1.36,s*.899,.81,.89,.05);q(white,-.4,2.28,s*.43,4.1,.16,.12)}
    for(let i=-6;i<6;i++)q(silver,-.4+i*.31,2.28,0,.096,.14,.87)
   }else if(id===4||id===19){
    let tank=group(g,-.61,1.53,0);tank.rotation.z=id===4?-.25:0;
-   if(id===4){tank.name='drum';oval(tank,white,0,0,0,1.48,1,1);for(let x of [-.4,.4])tube(tank,blue,x,0,0,.99,.21).rotation.z=PI/2}
+   if(id===4){
+    box(g,navy,-1.93,1.12,0,.19,.94,1.37);
+    box(g,silver,-2.28,1.35,0,.93,.13,.58).rotation.z=.56;
+    box(g,silver,-1.97,1.92,0,.22,.71,.62);
+    box(g,blue,-1.98,2.36,0,.57,.34,.96);
+    tank.name='drum';oval(tank,white,0,0,0,1.48,1,1);for(let x of [-.4,.4])tube(tank,blue,x,0,0,1.042,.21).rotation.z=PI/2}
    else{tube(tank,white,0,0,0,.93,2.91).rotation.z=PI/2;for(let x of [-1,.98])tube(tank,body,x,0,0,.95,.23).rotation.z=PI/2}
   }else if(id===14){
    b(blue,-.68,.88,0,3.06,.28,1.78);bar(g,red,[.33,1,0],[-2.18,2.15,0],.15);bar(g,navy,[-2.18,2.15,0],[-2.18,1.41,0],.043);b(gold,-2.18,1.33,0,.31,.31,.31)
   }else{
    b(id===8?body:white,-.63,1.53,0,3.07,1.95,1.84,.19);
-   if(id===8){b(mint,-2.12,1.49,0,.59,1.88,1.93).rotation.z=-.19;q(navy,-2.49,1.58,0,.08,.61,1.55)}
+   if(id===8)compactor(g);
    if(id===3)siren(2.51,.3);
    if(id===27){
     b(blue,1.08,2.31,0,.49,.63,1.4);
@@ -4238,7 +4313,7 @@ function duck(active){
  if(vehicleBus)level(vehicleBus.gain,active?.33:1,active?.025:.2);
  if(musicBus)level(musicBus.gain,musicOff?0:active?.095:.49,active?.025:.22)
 }
-const readCar=['パトカー','しろバイ','しょうぼうしゃ','きゅうきゅうしゃ','ミキサーしゃ','ブルドーザー','ショベルカー','フォークリフト','ごみしゅうしゅうしゃ','にかいだてバス','ろせんバス','れんせつバス','ろめんでんしゃ','ひこうき','レッカーしゃ','きんいろのくるま','はいたつのくるま','キッチンカー','キャンピングカー','タンクローリー','すいじょうバス','かんこうせん','ぎょせん','コンテナせん','タグボート','しょうぼうてい','けいびてい','れいぞうしゃ','やまのてせん','しんかんせん','うみの でんしゃ','かんこうバス','かもつれっしゃ','ヘリコプター'];
+const readCar=['パトカー','しろバイ','しょうぼうしゃ','きゅうきゅうしゃ','ミキサーしゃ','ブルドーザー','ショベルカー','フォークリフト','ごみしゅうしゅうしゃ','にかいだてバス','ろせんバス','れんせつバス','ろめんでんしゃ','ひこうき','レッカーしゃ','きんいろのくるま','はいたつのくるま','キッチンカー','キャンピングカー','タンクローリー','すいじょうバス','かんこうせん','ぎょせん','コンテナせん','タグボート','しょうぼうてい','けいびてい','れいぞうしゃ','やまのてせん','しんかんせん','うみの でんしゃ','かんこうバス','かもつれっしゃ','ヘリコプター','ダンプカー'];
 const readPlace=['うえのどうぶつえん','おだいば','ようちえん','タワーこうじ','びょういん','しょうぼうしょ','けいしちょう','ぎんざ','とよすしじょう','とうきょうえき','ガソリンスタンド','リサイクルこうじょう','とうきょうこう','なりたくうこう','ちゅうしゃじょう','コンビニ','いけのこうえん','せたがや','うみべ','しょうてんがい','しんじゅく','あさくさ','スカイツリー','しぶや','こうきょ','とうきょうタワー','はねだくうこう','わせだ','おうじ','バラのひろば','あさくささんばし','ひのでさんばし','おだいばさんばし','とよすの きしべ','とうきょうこうの ふとう','とうだいのしま','つりば','あさくさの ラーメンや','コンクリートこうじょう','ゆうびんきょく','せんしゃじょう'];
 readPlace.push(...morePlaces.map(r=>r[2]));
 const readTime=['あさ','おひる','ゆうがた','よる'];
@@ -4249,6 +4324,13 @@ const stationReading=id=>stationNames[id]?.[0]||readPlace[stationPlaces[id]];
 const stopReading=(id,rail=false)=>rail?stationReading(stationId(id)):id===14?'おうちの しゃこ':readPlace[id];
 const heliWords={
  rise:'あがろう！',steady:'ここで とまろう！',lower:'かごを おろそう！',raise:'かごを あげよう！',descend:'ゆっくり おりよう！',finish:'おしまい！'
+};
+const siteCars=[6,34,5,4];
+const workWords={
+ construction:'こうえんを つくろう！',digPit:'つちを ほろう！',loadSoil:'ダンプカーに のせよう！',
+ tipSoil:'つちを おろそう！',levelSoil:'たいらに しよう！',pave:'みちを つくろう！',parkReady:'こうえんが できたよ！',
+ garbage:'ごみを あつめよう！',bagLift:'ふくろを いれよう！',compact:'ぎゅっと おそう！',
+ full:'いっぱいだね！',empty:'こうじょうで おろそう！',clear:'からっぽだね！'
 };
 const careWords={
  meet:'むかえに いこう！',pickup:'たんかを のせよう！',blanket:'もうふを かけよう！',
@@ -4601,10 +4683,12 @@ function startOuting(){
  if(mat)chooseJob('free');else jobCards()
 }
 const freightJobs={
+ construction:{kind:'road',card:[siteCars[0],'こうじ','建公园'],route:[[3],[3],[3],[3,14]],capacity:1,actions:['digPit','tipSoil','levelSoil','pave']},
  freight:{kind:'rail',card:[32,'かもつれっしゃ','货运列车'],route:[[64],[65],[66],[63]],capacity:2,actions:['load','unload','unload','park']},
  aircargo:{kind:'air',card:[13,'にもつの ひこうき','货机'],route:[[13],[26],[13],[26]],capacity:2,actions:['unload','unload','unload','unload']},
  container:{kind:'water',card:[23,'にもつの ふね','集装箱船'],route:[[34],[33],[32],[31]],capacity:2,actions:['load','unload','unload',null]},
  fishing:{kind:'water',card:[22,'さかなつり','钓鱼'],route:[[35],[36],[33],[31]],capacity:1,actions:['load','catch','unload',null]},
+ garbage:{kind:'road',card:[8,'ごみあつめ','收垃圾'],route:[[17],[39],[15],[11,14]],capacity:3,actions:['bagLift','bagLift','bagLift','empty']},
  delivery:{kind:'road',card:[16,'はいたつ','配送'],route:[[39,17],[15],[39,19],[17,14]],capacity:2}
 };
 function jobCards(second=false){
@@ -4614,6 +4698,8 @@ function jobCards(second=false){
  const work={water:[20,'すいじょうバス','水上巴士'],road:[10,'ろせんバス','公交司机'],rail:[28,'まちのでんしゃ','市内电车'],air:[13,'おきゃくさんを のせる','客运航班']};
  function card(id,[car,ja,zh]){
   if(id==='heli')return button(id,'<span class="jobScene">'+picture(car,false,'',true)+'</span>'+tr(ja,zh),'jobCard');
+  if(id==='construction')return button(id,'<span class="jobScene">'+picture(car)+'<i>'+svg(parkArt(3),48)+'</i></span>'+tr(ja,zh),'jobCard');
+  if(id==='garbage')return button(id,'<span class="jobScene">'+picture(car)+'<i>'+bagArt(0,43)+'</i></span>'+tr(ja,zh),'jobCard');
   if(id==='ambulance')return button(id,'<span class="jobScene">'+picture(car)+'<i>'+icon('heart',42)+'</i></span>'+tr(ja,zh),'jobCard');
   if(freightJobs[id])return button(id,'<span class="jobScene'+(kind==='water'?' harbor':'')+'">'+(id==='aircargo'?picture(13,false,id):id==='container'?picture(23,false,'freightShip:01'):vehicleCardPicture(car))+'<i>'+icon(id==='fishing'?'fish':'box',42)+'</i></span>'+tr(ja,zh),'jobCard');
   if(kind==='air'){
@@ -4626,12 +4712,12 @@ function jobCards(second=false){
   return button(id,'<span class="jobScene'+(kind==='water'?' harbor':'')+'">'+scene+vehicleCardPicture(car)+'<i>'+riders+'</i></span>'+tr(ja,zh),'jobCard')
  }
  const road=kind==='road';
- const freight=Object.entries(freightJobs).filter(([,j])=>j.kind===kind).map(([id,j])=>card(id,j.card)).join('');
- const cards=second?card('ambulance',[3,'きゅうきゅう','救护车']):card('job',work[kind])+
+ const freight=Object.entries(freightJobs).filter(([id,j])=>j.kind===kind&&id!=='garbage'&&id!=='construction').map(([id,j])=>card(id,j.card)).join('');
+ const cards=second?card('construction',freightJobs.construction.card)+card('garbage',freightJobs.garbage.card)+card('ambulance',[3,'きゅうきゅう','救护车']):card('job',work[kind])+
   (road?card('tour',[31,'かんこうバス','观光巴士'])+button('linePick',routeBadge(),'',tr('ろせんを かえる','切换线路')):'')+
   (kind==='air'?card('heli',[33,'ヘリで たすける','直升机救援']):'')+freight+card('free',free[kind]);
  const flip=second?button('jobsBack',icon('arrow',28)+tr('まえ','上页')):road?button('jobsNext',tr('つぎ','下页')+icon('arrow',28)):'';
- ui.innerHTML=sheet('<h1>'+tr('きょうの おしごと','今天做什么')+'</h1><div class="jobShelf '+(second?'singleJob':'cargoJobs')+'">'+
+ ui.innerHTML=sheet('<h1>'+tr('きょうの おしごと','今天做什么')+'</h1><div class="jobShelf cargoJobs">'+
   cards+'</div><div class="actions">'+button('cancel',icon('back'),'circle',tr('もどる','返回'))+replay()+flip+'</div>');
  speak(storyLine)
 }
@@ -5147,8 +5233,8 @@ function planSlot(){
   choices=[{from:here,car,place:outing.job==='heli'?end:place,end,steps,path:[]}]
  }else if(outing.freight){
   const {route:legs,actions}=freightJobs[outing.job],route=legs[slot];
-  const steps=route.map(id=>stop(id,actions?actions[slot]:id===14?'park':id===39?'load':'deliver'));
-  const choice={from:here,car,place:route.find(id=>id!==39),end:route[route.length-1],steps,path:[]};
+  const steps=route.map(id=>stop(id,id===14?'park':actions?actions[slot]:id===39?'load':'deliver'));
+  const choice={from:here,car,place:outing.job==='delivery'?route.find(id=>id!==39):route[0],end:route[route.length-1],steps,path:[]};
   if(kind==='rail'){
    const line=railLines.freight;
    choice.segments=[{line,part:line.parts[slot],st:line.stations[slot],to:line.stations[slot+1],sign:1}]
@@ -5214,6 +5300,11 @@ function choosePlan(i){
   ui.innerHTML=sheet(progress()+'<h1>'+instruction+'</h1><div class="flow"><figure><span class="toyPic">'+picture(trip.car,false,trip.car===29?trip.segments[0].line.key:'')+'</span></figure>'+icon('arrow',36)+'<figure>'+placeArt(trip,true)+'</figure></div>'+button('matDone',stickerPic(trip.sticker,60)+tr('シール','贴贴纸'),'primary'));
   speak(storyLine)
  }else if(outing.job==='heli')launchHeli();
+ else if(outing.job==='construction'&&slot){
+  ride={open:0};
+  ui.innerHTML='<div id="doors"></div><div id="cargoSlots"></div>';
+  cargoSlots();beginActivity(now())
+ }
  else if(trip.segments)launchTrain();
  else drive()
 }
@@ -5307,7 +5398,7 @@ function done(){
  if(outing.job==='bus')save('busLine',outing.line%3+1);
  const stamps=day.map((v,i)=>'<article>'+timeIcon(i,25)+'<div>'+stickerPic(v.sticker,108)+'</div>'+stickerName(v.sticker)+(v.view?tr(' の そら','上空'):'')+
   (outing.rescue?'<aside>'+patientFace(v.patient||day[i-1].patient,26)+icon(v.patient?'heart':'wave',24)+(outing.job==='heli'&&!v.patient?stickerPic({key:'p4'},26):'')+'</aside>':'')+
-  (outing.freight?'<aside>'+icon('box',22)+' × '+v.onboard+'</aside>':'')+
+  (outing.job==='construction'?'<aside class="tool">'+picture(v.car)+'</aside>':outing.freight?'<aside>'+(outing.job==='garbage'?bagArt(Math.min(i,2),22):icon('box',22))+' × '+v.onboard+'</aside>':'')+
   (outing.bus?'<aside>'+seatFace(0)+' × '+v.onboard+'</aside>':'')+'<small class="achieved">'+(v.marks||[]).map(k=>icon(badges[k],25)).join(' ')+'</small></article>').join('');
  ui.innerHTML=sheet('<h1>'+(outing.bus?routeBadge()+picture(outing.car):'')+tr('きょうの おでかけ','今天的旅程')+'</h1>'+routeMap()+'<div class="stamps">'+stamps+'</div><div class="actions">'+(bonus?'<span>'+icon('star',32)+' +'+bonus+'</span>':'')+button('again',tr('おやすみ','晚安')+timeIcon(3),'primary')+'</div>','recap');
  speak('シールが よっつ！よくできたね！おやすみ。')
@@ -5545,7 +5636,7 @@ function routeStrip(index){
  return '<div id="routeStrip" class="'+(places.length>5?'longRoute':'')+'">'+(fixed?'':routeBadge())+places.map((id,i)=>{
   const state=i===index?'here':i<index?'past':i===index+1?'next':'';
   const photo=tour&&i?(i<=index?' collected':' unseen'):'';
-  const symbol=outing.job==='freight'?stickerPic({key:'s'+stationId(id)},36):fixed?stickerPic({key:'p'+id},36):stopIcon(id);
+  const symbol=outing.job==='construction'&&id===3?stickerPic({key:'p3',stage:i-1},36):outing.job==='freight'?stickerPic({key:'s'+stationId(id)},36):fixed?stickerPic({key:'p'+id},36):stopIcon(id);
   const site=outing.job==='heli'?(id===35||id===36?' hoverSite':' landingSite'):'';
   return '<span class="'+state+photo+site+'">'+symbol+(i===index?coach:'<i></i>')+'</span>'
  }).join('')+'</div>'
@@ -5564,6 +5655,9 @@ function busSeats(){
 }
 // 同一动作只有一个按钮身份。题目只改变提示和次数，不替孩子触发点击。
 const actionLabels={
+ siteGo:['play','しゅっぱつ','出发'],digPit:['bucket','ほる','挖土'],tipSoil:['bucket','おろす','卸土'],
+ levelSoil:['arrow','おす','推土'],pave:['bucket','ながす','铺路'],
+ compact:['bin','ぎゅっ','压一压'],empty:['bin','からに する','清空'],
  rise:['arrow','あがる','升空'],riseAgain:['arrow','あがる','再起飞'],steady:['waves','とまる','悬停'],
  lower:['arrow','おろす','放吊篮'],raise:['arrow','あげる','收吊篮'],descend:['arrow','おりる','降落'],
  landHome:['arrow','おりる','降落'],finish:['yes','おしまい','结束'],
@@ -6182,6 +6276,9 @@ function heliAction(id){
  if(!heliHolds[id])return;
  const b=$('#doors button');
  b.classList.add('holdFlight');
+ bindHold(b,r)
+}
+function bindHold(b,r){
  b.oncontextmenu=e=>e.preventDefault();
  b.onpointerdown=e=>{
   if(r.held!==null||!e.isPrimary||e.button!==0)return;
@@ -6195,11 +6292,12 @@ function heliAction(id){
  };
  b.onpointercancel=b.onlostpointercapture=e=>{if(r.held===e.pointerId)r.held=null}
 }
-function releaseHeli(){
- if(mode==='heli')ride.held=null
+function releaseHold(){
+ if(mode==='heli')ride.held=null;
+ if(mode==='activity'&&activity.phase==='levelSoil')activity.held=null
 }
-window.addEventListener('blur',releaseHeli);
-document.addEventListener('visibilitychange',releaseHeli);
+window.addEventListener('blur',releaseHold);
+document.addEventListener('visibilitychange',releaseHold);
 function heliInput(id){
  if(id!==ride.action)return;
  if(id==='depart'){
@@ -6350,29 +6448,308 @@ function tickCare(a,t){
  seatPatient(a.kind==='pickup'?a.patient:null);
  carePrompt(a,leg+1<trip.steps.length?'depart':'stamp')
 }
+function parkArt(i){
+ const pit='<ellipse cx="13" cy="34" rx="10" ry="5" fill="#f8cf79"/><path d="M6 34Q13 29 20 34" stroke="#b76b30"/>';
+ const hill=['','M22 36Q31 6 44 36Z','M22 36Q31 22 44 36Z','M22 36Q31 22 44 36Z'][i];
+ return (i===0?'<g transform="translate(2 -30) scale(1.7)">'+pit+'</g>':pit)+(hill?'<path d="'+hill+'" fill="'+(i===3?'#65ce62':'#da9247')+'"/>':'')+
+  (i===3?'<path d="M6 41H43" stroke="white" stroke-width="5"/><path d="M12 28V10H24V26M12 16H23M12 22H23"/><path d="M23 11Q28 29 41 28" stroke="#ef5547" stroke-width="6" fill="none"/>':'')
+}
+function parkSite(scene){
+ const land=group(scene),gate=group(scene,-1.8,0,3.52),park=group(scene);
+ box(land,0x199c92,0,-.42,0,12.3,.52,8.1);
+ box(land,white,0,-.19,0,12.17,.21,7.97);
+ box(land,0xf7da92,0,-.08,0,12,.16,7.8);
+ box(land,0x94ce63,0,.01,-2.6,11.6,.06,2);
+ fence(land,-5.5,-3.53,12);
+ for(const s of [-1,1]){
+  const side=group(land,5.69*s,0,3.5);side.rotation.y=PI/2;fence(side,0,0,8);
+  fence(land,s===1?2.2:-5.2,3.52,4);
+  tree(land,s*4.96,-2.81,.76)
+ }
+ fence(gate,0,0,5);
+ box(land,blue,-3.37,.89,-2.98,2.45,1.83,1.13);
+ box(land,navy,-3.37,.83,-2.39,1.92,1.6,.1);
+ box(land,0xff7859,-3.37,1.91,-2.93,2.83,.23,1.57);
+ for(let i=-2;i<=2;i++)box(land,white,i*1.95,.039,2.82,.97,.04,.12);
+ // 滑梯和灯只在步道铺好后露出。
+ for(const z of [-2.25,-1.42]){
+  box(park,blue,-.52,1.06,z,.13,2.12,.13);
+  box(park,red,.89,1.18,z,3.02,.29,.13).rotation.z=-.55
+ }
+ for(let i=0;i<5;i++)box(park,white,-.52,.38+i*.4,-1.84,.18,.11,.94);
+ box(park,gold,.89,1.06,-1.83,3.14,.23,.86).rotation.z=-.55;
+ box(park,gold,2.53,.25,-1.83,.84,.2,.94);
+ for(const s of [-1,1]){
+  tube(park,navy,s*4.31,1.18,-1.39,.08,2.36);
+  oval(park,lamp,s*4.31,2.45,-1.39,.32,.42);
+  tip(park,red,s*4.31,2.87,-1.39,.41,.31)
+ }
+ batch(land);batch(park);batch(gate);
+ return f=>{
+  park.visible=f>0;park.scale.y=f;
+  gate.scale.x=1-.99*f;gate.visible=f<1
+ }
+}
+function constructionStage(a,v,p){
+ a.angle=-.13;a.elevation=.56;a.width=13.6;a.center=.55;
+ const reveal=parkSite(p),pit=group(p,-.68,.05,.17),hill=group(p),dirt=group(p);
+ tube(pit,0xb27640,0,0,0,1.02,.09);
+ tube(pit,0x76482f,0,.05,0,.81,.05);
+ for(let j=0;j<7;j++)lump(pit,0xffbf54,.91*cos(j*.9),.12,.91*sin(j*.9),.2,.16);
+ lump(hill,0xbe783a,0,0,0,1.19,1.35,.95);
+ lump(hill,0xe09b46,.12,.45,.02,.85,1,.75);
+ lump(dirt,0xd28b3b,0,0,0,.72,.59,.63);
+ batch(pit);batch(hill);batch(dirt);
+ const from=slot===1?[1.39,.15]:[-3.77,-.95];
+ const target=[[-2.57,.15],[4.02,.15],[.36,.15],[-.68,2.11]][slot];
+ const path=new T.QuadraticBezierCurve3(new V(from[0],0,from[1]),new V(from[0]+.53,0,target[1]),new V(target[0],0,target[1]));
+ const origin=lots[3].dest.curb.point;
+ if(!slot)trip.path.push([base.position.x,base.position.z]);
+ function record(){
+  const x=origin.x+v.position.x,z=origin.z+v.position.z,last=trip.path[trip.path.length-1];
+  if(!last||Math.hypot(x-last[0],z-last[1])>.14)trip.path.push([x,z])
+ }
+ // 记录场内车道的实际位置。地图上的工地仍只有一个进出口。
+ const travel=u=>{
+  v.position.copy(path.getPoint(u));
+  const d=path.getTangent(u);
+  v.rotation.y=-Math.atan2(d.z,d.x)*(1-u);
+  if(a.phase==='siteGo'&&u>0)record()
+ };
+ v.scale.setScalar(.75);
+ let work;
+ if(slot===0){
+  const boom=splitPart(v,'boom'),stick=splitPart(boom,'stick'),scoop=splitPart(stick,'scoop');
+  batch(scoop);stick.add(scoop);boom.add(stick);v.add(boom);
+  const truck=vehicle(34);truck.scale.copy(v.scale);truck.position.set(1.39,0,.15);p.add(truck);batch(truck);
+  shadow(truck,0,.06,0,2.64,1.37);
+  a.item=freightItem('soil',3,0);
+  work=(phase,u)=>{
+   const load=phase==='loadSoil',dig=load?1:phase==='digPit'?u:0;
+   const lift=T.MathUtils.smoothstep(dig,.38,1),swing=load?T.MathUtils.smoothstep(u,0,.53):0;
+   boom.rotation.z=-.21*sin(dig*PI)+.45*lift-.21*swing;
+   stick.rotation.z=.42*lift+.51*swing;
+   scoop.rotation.z=-boom.rotation.z-stick.rotation.z+(load?1.34*T.MathUtils.smoothstep(u,.47,.69):0);
+   pit.visible=dig>.26;pit.scale.setScalar(T.MathUtils.smoothstep(dig,.26,.63));
+   dirt.visible=dig>.37;
+   if(dirt.visible){
+    scoop.updateWorldMatrix(true,false);
+    dirt.position.set(-.42,-.1,0).applyMatrix4(scoop.matrixWorld);
+    dirt.scale.setScalar(.64);
+    if(load){
+     const f=T.MathUtils.smoothstep(u,.46,.9);
+     dirt.position.lerp(new V(.92,1.56,.15),f);dirt.scale.setScalar(.64+.37*f)
+    }
+   }
+  }
+ }else if(slot===1){
+  const tilt=tipper(v);
+  const mark=group(p,2.37,.06,.15);
+  tube(mark,white,0,0,0,.93,.06);tube(mark,gold,0,.05,0,.76,.07);batch(mark);
+  work=(phase,u)=>{
+   const f=phase==='tipSoil'?u:0;
+   const angle=T.MathUtils.smoothstep(f,0,.45)-T.MathUtils.smoothstep(f,.69,1),drop=T.MathUtils.smoothstep(f,.31,.72);
+   tilt(angle);mark.visible=drop<.3;
+   dirt.position.set(v.position.x-.47-1.25*drop,1.56+angle*.6-1.52*drop,.15);
+   dirt.visible=drop<.98;hill.visible=drop>0;hill.scale.setScalar(drop)
+  }
+ }else if(slot===2){
+  const blade=splitPart(v,'blade');batch(blade);v.add(blade);
+  work=(phase,u)=>{
+   const f=phase==='levelSoil'?u:0;
+   blade.rotation.z=.23*(1-Math.min(1,f*6));
+   v.position.x+=f*1.16;
+   hill.position.x+=.82*f;hill.scale.set(1+.4*f,1-.62*f,1+.35*f);
+   if(f>0)record()
+  }
+ }else{
+  const drum=splitPart(v,'drum');
+  for(let i=0;i<3;i++)box(drum,gold,.08,cos(i*2.094)*.99,sin(i*2.094)*.99,.46,.09,.19).rotation.x=i*2.094;
+  batch(drum);v.add(drum);
+  const road=group(p,-2.69,.07,2.11),flow=group(v,-2.38,.64,0);
+  box(road,silver,2.38,0,0,4.76,.11,1.25);
+  for(let j=0;j<8;j++)box(road,white,.31+j*.59,.064,0,.56,.04,1.15);
+  batch(road);tube(flow,silver,0,0,0,.14,.96);batch(flow);
+  work=(phase,u)=>{
+   const f=phase==='pave'?u:0,pour=T.MathUtils.smoothstep(f,0,.71);
+   drum.rotation.order='ZXY';drum.rotation.x=pour*TAU*3;
+   flow.visible=pour>0&&pour<1;
+   v.position.x+=4.76*pour;road.visible=pour>0;road.scale.x=pour;
+   if(pour>0)record();
+   reveal(T.MathUtils.smoothstep(f,.72,1))
+  }
+ }
+ shadow(v,0,.064,0,v.userData.l*.6,v.userData.w*.78);
+ reveal(0);travel(0);record();
+ if(slot){
+  const previous=vehicle(siteCars[slot-1]);p.add(previous);batch(previous);
+  previous.scale.copy(v.scale);previous.position.set([-2.57,4.02,1.52][slot-1],0,.15);
+  shadow(previous,0,.064,0,previous.userData.l*.6,previous.userData.w*.78);
+  v.visible=slot===1;
+  a.takeOver=()=>{previous.visible=false;v.visible=true}
+ }
+ return u=>{
+  travel(a.phase==='swapTool'?0:a.phase==='siteGo'?u:1);
+  dirt.visible=false;hill.position.set(2.37,.04,.15);hill.visible=slot>=2;
+  if(slot===3){hill.position.x+=.82;hill.scale.set(1.4,.38,1.35)}
+  work(a.phase,u)
+ }
+}
+function compactor(g){
+ const hatch=group(g,-2.13,2.51,0);hatch.name='tail';
+ box(g,navy,-2.18,1.55,0,.09,1.62,1.68);
+ box(hatch,mint,-.18,-.13,0,.63,.29,2.03);
+ box(hatch,navy,-.34,-1.79,0,.86,.18,2.03);
+ box(hatch,silver,-.76,-1.68,0,.12,.16,1.91);
+ for(const s of [-1,1]){
+  box(hatch,mint,-.27,-.91,.91*s,.57,1.77,.21).rotation.z=-.16;
+  box(hatch,red,-.48,-.35,.88*s,.14,.22,.21);
+  box(g,white,-1.92,1.79,.93*s,.09,1.26,.04);
+  box(g,0x138856,-.66,2.52,.81*s,2.86,.1,.12)
+ }
+ const plate=group(hatch,-.48,-.35,0);plate.name='press';
+ box(plate,gold,0,0,0,.23,.34,1.64);
+ for(let j=-2;j<=2;j++)box(plate,navy,-.12,0,j*.31,.03,.3,.13).rotation.x=.48
+}
+function recyclingBay(p){
+ const g=group(p,-4.43,0,0);
+ box(g,navy,0,1.28,0,.32,2.56,3.19);
+ box(g,blue,0,2.59,0,1.45,.29,3.77);
+ box(g,gold,1.37,.17,0,2.96,.28,1.84);
+ box(g,glass,1.41,.32,0,2.81,.05,1.52);
+ for(const s of [-1,1]){
+  box(g,white,.14,1.29,s*1.5,.61,2.58,.35);
+  box(g,blue,1.43,.44,s*.91,2.94,.46,.15);
+  box(g,gold,.2,1.22,s*.22,.11,.19,.73).rotation.x=-s*.78
+ }
+ box(g,gold,.2,1.69,0,.12,.97,.21);
+ return g
+}
+function bagArt(index,n){
+ return svg(index===1?'<path d="M8 15H40V43H8Z" fill="#f6bb63"/><path d="M16 19V11A8 8 0 0 1 32 11V19M9 33H39" fill="none"/>':
+  '<path d="M20 13 15 5H33L28 13Q44 25 41 37Q40 43 24 43Q7 43 7 37Q4 25 20 13Z" fill="'+(index?'#ac86f5':'#41beff')+'"/><path d="M17 14H31" stroke="#ffcb1c"/>',n)
+}
+function garbageStage(a,v,p){
+ const empty=a.kind==='empty',tail=splitPart(v,'tail'),press=splitPart(tail,'press');
+ batch(press);tail.add(press);v.add(tail);
+ v.position.x=1.17;
+ a.angle=empty?.61:-.93;a.width=empty?10.8:8.5;
+ const colors=[0x41beff,0xf6bb63,0xac86f5];
+ if(empty){
+  batch(recyclingBay(p));
+  const blocks=onboard().map(item=>{
+   const g=group(p);box(g,colors[item.index],0,0,0,.74,.52,1.07);box(g,white,0,0,0,.17,.56,1.1);batch(g);
+   return {item,g}
+  });
+  return u=>{
+   const open=a.phase==='openHatch'?u:a.phase==='empty'?1-T.MathUtils.smoothstep(u,.84,1):0;
+   tail.rotation.z=-1.64*open;
+   for(const {item,g} of blocks){
+    const f=clamp((u-item.index*.25)/.33,0,1);
+    g.visible=a.phase==='empty'&&f>0&&f<1;
+    g.position.set(-.61-f*3.62,1.47-.83*T.MathUtils.smoothstep(f,0,.59),0);
+    if(a.phase==='empty'&&f===1&&item.at==='aboard'){item.at=item.dest;cargoSlots()}
+   }
+  }
+ }
+ a.item=freightItem('bag',11,slot);
+ const bag=group(p),edge=group(p);
+ box(edge,silver,-2.8,.09,1.67,3.23,.2,1.49);
+ for(let j=-1;j<=1;j++)box(edge,white,-2.8+j*1.07,.18,.98,1.02,.23,.15);
+ batch(edge);
+ if(slot===1){
+  box(bag,colors[slot],0,.49,0,.77,.98,.87);
+  box(bag,white,0,.33,0,.81,.12,.9);
+  for(const s of [-1,1])box(bag,navy,0,1.07,.19*s,.08,.31,.06);
+  box(bag,navy,0,1.21,0,.08,.08,.43)
+ }else{
+  lump(bag,colors[slot],0,.48,0,.56,.55,.55);
+  tip(bag,colors[slot],0,1.07,0,.24,.31).rotation.z=PI;
+  tube(bag,gold,0,.96,0,.15,.1)
+ }
+ batch(bag);
+ return u=>{
+  const lift=a.phase==='bagLift'?u:1,crush=a.phase==='compact'?T.MathUtils.smoothstep(u,0,.63):0;
+  press.position.y=-.35-1.13*crush*(1-T.MathUtils.smoothstep(u,.67,1));
+  bag.visible=a.phase==='bagLift'||a.phase==='compact'&&crush<1;
+  bag.position.set(-3.02+1.29*lift+.34*crush,.2+.62*lift+.67*sin(PI*lift),1.69*(1-lift));
+  bag.scale.set(1-.36*crush,1-.94*crush,1)
+ }
+}
+function workPrompt(a,phase,words){
+ a.phase=phase;a.start=null;a.since=now();
+ a.prompt=words;
+ if(phase==='stamp'){offerStamp(words);return}
+ if(phase==='swapTool'||phase==='loadSoil'){
+  const swap=phase==='swapTool';
+  $('#doors').innerHTML=button(phase,picture(swap?trip.car:34)+(swap?tr('こうたい','交班'):tr('のせる','装土')),'coreAction')
+ }else if(phase==='bagLift')$('#doors').innerHTML=button(phase,bagArt(slot,55)+tr('いれる','装入'),'coreAction');
+ else showAction(phase);
+ if(phase==='levelSoil'){
+  a.held=null;a.progress=a.until=0;
+  bindHold($('#levelSoil'),a)
+ }
+ if(words)speak(words)
+}
+function tickWork(a,t,dt){
+ if(a.phase==='levelSoil'&&(a.held!==null||a.progress<a.until)){
+  a.progress=Math.min(a.held!==null?1:a.until,a.progress+dt*.53);
+  a.since=t;a.paint(a.progress);
+  if(a.progress===1)workPrompt(a,'stamp');
+  return
+ }
+ if(a.start===null){
+  if(t-a.since>=8&&a.phase!=='stamp'){speak(a.prompt);a.since=Infinity}
+  return
+ }
+ const u=clamp((t-a.start)/a.duration,0,1);
+ a.paint(u);
+ if(u<1)return;
+ if(a.phase==='siteGo')workPrompt(a,a.kind,workWords[a.kind]);
+ else if(a.phase==='digPit')workPrompt(a,'loadSoil',workWords.loadSoil);
+ else if(a.phase==='pave')workPrompt(a,'depart',workWords.parkReady);
+ else if(a.phase==='tipSoil'){
+  onboard()[0].at=3;cargoSlots();workPrompt(a,'stamp')
+ }else if(a.phase==='bagLift')workPrompt(a,'compact',workWords.compact);
+ else if(a.phase==='openHatch')workPrompt(a,'empty',workWords.empty);
+ else if(a.phase==='empty')workPrompt(a,'depart',workWords.clear);
+ else{
+  a.item.at='aboard';cargoSlots();
+  workPrompt(a,'stamp',a.phase==='compact'&&slot===2?workWords.full:null)
+ }
+}
 function serviceStage(a){
  const {scene,kind}=a,seaJob=network==='water',park=kind==='park';
  lighting(scene);
+ if(a.site){
+  const v=vehicle(trip.car);scene.add(v);
+  a.paint=constructionStage(a,v,scene);return
+ }
  const island=group(scene);
  const color=park?0x55758d:seaJob?0x31bce3:0xffe2a4;
  for(let j=0;j<3;j++){
   const pad=tube(island,[0x1ca7a2,white,color][j],0,-.58+j*.23,0,5.54-j*.12,.24);pad.scale.z*=park?.94:.74
  }
  for(let j of [-1,1]){
-  if(!park&&!seaJob){
+  if(!park&&!seaJob&&a.kind!=='empty'){
    tree(island,3.56*j,-2.08,.76);
    for(let k=0;k<3;k++)lump(island,k%2?lime:mint,j*(3.14+.37*k),.3,-1.72,.43,.42)
   }
   for(let k=0;k<3;k++){
    const x=j*(2.76+.37*k);
    if(seaJob)oval(island,white,x,.063,1.53+sin(k)*.29,.34,.024,.11);
-   else if(!park){lump(island,0x7ac645,x,.17,2.29-.28*k,.31,.19);oval(island,k%2?white:pink,x,.36,2.29-.28*k,.13,.13)}
+   else if(!park&&!a.work){lump(island,0x7ac645,x,.17,2.29-.28*k,.31,.19);oval(island,k%2?white:pink,x,.36,2.29-.28*k,.13,.13)}
   }
  }
  batch(island);
  // 作业车与水管、吊钩、乘客共用局部坐标。停车位和道路一样保留原尺寸。
  const work=park?scene:group(scene,0,0,0,toyScale);
  const v=vehicle(trip.car);work.add(v);
+ if(a.work){
+  a.paint=garbageStage(a,v,work);
+  shadow(v,0,.051,0,v.userData.l*.63,v.userData.w*.86);
+  return
+ }
  const drum=v.getObjectByName('drum');if(drum)v.remove(drum);
  batch(v);if(drum){batch(drum);v.add(drum)}
  v.scale.setScalar(Math.min(1,6.81/v.userData.l));
@@ -6565,6 +6942,8 @@ function freightItem(mark,dest,index){
  outing.freight.items.push(item);return item
 }
 function cargoArt(item,n){
+ if(item.mark==='soil')return svg('<path d="M5 28Q14 5 24 13Q37 9 43 28Z" fill="#c47732"/><path d="M5 27H43L38 41H10Z" fill="#367dc2"/>',n);
+ if(item.mark==='bag')return bagArt(item.index,n);
  if(item.mark==='case')return icon('box',n);
  if(item.mark==='post')return stopIcon(39,n);
  if(item.mark==='empty')return svg('<path d="M6 16 24 9 42 16V36L24 43 6 36Z" fill="#ffd488"/><path d="M6 16 24 23 42 16M24 23V43M6 16 3 7 20 2 24 9 28 2 45 7 42 16"/>',n);
@@ -6579,6 +6958,7 @@ function cargoArt(item,n){
  return svg('<rect x="2" y="2" width="44" height="44" rx="9" stroke-width="3" fill="'+({basket:'#ffe7a5',apple:'#ffc4b3',fish:'#b2eaff',star:'#fff1a3',heart:'#ffc7e6'})[item.mark]+'"/><g transform="translate(4 4) scale(.83)">'+art[item.mark]+'</g>',n)
 }
 function cargoSlots(){
+ if(outing.job==='construction'&&slot>=2){$('#cargoSlots').remove();return}
  const load=onboard();
  $('#cargoSlots').innerHTML=Array.from({length:outing.freight.capacity},(_,i)=>{
   const item=load.find(v=>v.index===i);
@@ -6713,7 +7093,7 @@ function fishingStage(a,work,v){
  }
 }
 function carryFreight(){
- if(!onboard().length||outing.job==='container'||outing.job==='aircargo')return;
+ if(!onboard().length||outing.job==='garbage'||outing.job==='container'||outing.job==='aircargo')return;
  const load=group(player);
  if(outing.job==='fishing')fishBasket(load,onboard()[0]).position.set(-.96,1.02,0);
  else for(const item of onboard())packageModel(load,item).position.copy(truckPoint(item));
@@ -6895,9 +7275,22 @@ function beginActivity(t,origin=false){
  const kind=origin?'load':step().action;
  mode='activity';brake();stopEngine();sirenOn=false;marker.visible=false;
  const a=activity={kind,origin,scene:new T.Scene(),since:t,start:null,toss:[],fuel:0,spot:Math.floor(Math.random()*6)};
+ a.site=outing.job==='construction'&&kind!=='park';
+ if(a.site||outing.job==='garbage'&&kind!=='park'){
+  a.work=true;serviceStage(a);
+  ui.classList.add('operating');
+  if(a.site)$('#routeStrip')?.remove();
+  const titleArt=a.site?routeStrip(slot+1):stopName(step().place)+stickerPic(trip.sticker,56);
+  ui.insertAdjacentHTML('beforeend','<section id="service" class="cargoWork"><header>'+titleArt+'</header></section>');
+  if(a.site){
+   workPrompt(a,slot?'swapTool':'siteGo',slot?readCar[trip.car]+'！':busWords.go)
+  }else workPrompt(a,kind==='empty'?'openHatch':kind,kind==='empty'?busWords.open:workWords.bagLift);
+  a.paint(0);return
+ }
  if(outing.freight&&kind!=='park'){cargoStage(a);return}
  a.care=kind==='pickup'||kind==='handoff';
  if(outing.rescue&&kind==='park')$('#patientSeat').remove();
+ if(outing.job==='garbage'&&kind==='park')$('#cargoSlots').remove();
  serviceStage(a);
  if(a.care){
   ui.classList.add('operating');
@@ -6950,6 +7343,17 @@ function beginActivity(t,origin=false){
 }
 function serviceInput(id){
  const a=activity;
+ if(a.work){
+  if(id!==a.phase||a.start!==null)return;
+  if(id==='depart'){finishActivity(id);return}
+  if(id==='swapTool'){a.takeOver();workPrompt(a,'siteGo',busWords.go);return}
+  if(id==='levelSoil')return;
+  a.start=now();a.duration={siteGo:2.12,digPit:1.9,loadSoil:1.85,tipSoil:2.93,pave:4.28,bagLift:1.45,compact:1.64,openHatch:1.25,empty:3.9}[id];
+  showAction(null);
+  if(id==='openHatch')recording('airdoor',.68);
+  else sound([[id==='compact'?280:490,0,.27],[659,.28,.38]]);
+  return
+ }
  if(a.care){
   if(id==='depart'){finishActivity(id);return}
   a.start=now();showAction(null);
@@ -6975,6 +7379,7 @@ function animateJob(t){
 }
 function tickActivity(t,dt){
  const a=activity;
+ if(a.work){if(a.site)tint(t);tickWork(a,t,dt);return}
  if(a.care){tickCare(a,t);return}
  if(a.transfer){tickCargo(a,t);return}
  if(a.start===null){
@@ -7008,7 +7413,7 @@ function tickActivity(t,dt){
  a.paint(t,u)
 }
 function finishActivity(next){
- const {scene,kind,transfer,origin,care}=activity;
+ const {scene,kind,transfer,origin,care,work,site}=activity;
  scene.traverse(disposeBatch);
  $('#service').remove();ui.classList.remove('operating');activity=null;
  if(incident){world.remove(incident.g);incident.g.traverse(disposeBatch);incident=null}
@@ -7018,7 +7423,8 @@ function finishActivity(next){
   else{step().action=null;rideAction('park','とめよう！')}
   return
  }
- if(transfer||care){if(train)arrive();else finishVisit(next);return}
+ if(site){if(next==='stamp')arrive();else startLeg(true);return}
+ if(transfer||care||work){if(train)arrive();else finishVisit(next);return}
  bonus++;ticketCount++;save('tickets',ticketCount);
  if(['load','catch','fill'].includes(kind))completed(kind)
  if(ride.cargo)ride.cargo.visible=false;
@@ -7048,8 +7454,8 @@ function startLeg(departing){
  speak(nextStopLine())
 }
 function renderActivity(){
- if(activity.transfer||activity.care){
-  view(Math.max(8.8,(activity.width||9.45)/ratio),new V(0,activity.center||1.1,0),.36,-.18);
+ if(activity.transfer||activity.care||activity.work){
+  view(Math.max(activity.site?11.7:8.8,(activity.width||9.45)/ratio),new V(0,activity.center||1.1,0),activity.elevation||.36,activity.angle||-.18);
   renderer.render(activity.scene,camera);return
  }
  const parking=activity.kind==='park',h=Math.max(parking?16.8:activity.kind==='fill'?13.15:11.67,11.8/ratio,innerHeight<510?18:0);
@@ -7189,7 +7595,7 @@ function drive(departing=false){
  if(!outing.bus&&!(network==='air'&&slot===3&&trip.from===trip.end&&!trip.view)&&!trip.event&&!step().cargo&&!(leg&&trip.steps[leg-1].cargo)&&ride.capacity>0&&ride.job==='riders'&&soloStops){
   setStop(base.position.x,base.position.z,heading,Math.min(3,ride.capacity),true);
   pauseRide('board')
- }else if(!outing.bus&&!departing&&outing.job!=='aircargo')rideAction('depart',outing.rescue?(outing.rescue.patient?careWords.hospital:careWords.meet):outing.job==='delivery'&&!slot&&!leg?freightWords.delivery:busWords.go)
+ }else if(!outing.bus&&!departing&&outing.job!=='aircargo')rideAction('depart',!slot&&workWords[outing.job]?workWords[outing.job]:outing.rescue?(outing.rescue.patient?careWords.hospital:careWords.meet):outing.job==='delivery'&&!slot&&!leg?freightWords.delivery:busWords.go)
  // 公交下一程仍在同一个站位，沿用领贴纸时的机位。
  if(outing.bus?.camera)base.userData.camera=outing.bus.camera;
  railWait=false;startEngine();follow(0);sound([[523,0,.19],[784,.11,.25]]);
@@ -7695,6 +8101,7 @@ function advanceDay(){
  if(train)clearTrain();removePlayer();
  outing.here=trip.end;slot++;
  if(slot===day.length)done();
+ else if(outing.job==='construction')pickToy(siteCars[slot]);
  else if(slot===2&&outing.kind==='road'&&!outing.bus&&!outing.freight&&!outing.rescue)garage(0);
  else planSlot()
 }
@@ -7705,8 +8112,8 @@ function requestStamp(){
  offerStamp();
  if(!train&&network==='water'&&ride.open)atStop('pier',step().place)
 }
-function offerStamp(){
- stopEngine();showAction('stamp');speak(busWords.stamp)
+function offerStamp(words){
+ stopEngine();showAction('stamp');speak((words||'')+busWords.stamp)
 }
 // 按下即锁定领取。关门使用场景时钟，纸角和声音不控制翻页。
 function peelSticker(b){
@@ -7735,7 +8142,7 @@ function arrive(){
  busPole.visible=false;
  for(let g of guests)g.obj.visible=false;
  stopSign.visible=false;
- stopEngine();sirenOn=false;mode=mat||train?'matStamp':'arrive';arrivedAt=now();marker.visible=false;stickers++;save('count',stickers);
+ stopEngine();sirenOn=false;mode=mat||train||outing.job==='construction'&&slot<3?'matStamp':'arrive';arrivedAt=now();marker.visible=false;stickers++;save('count',stickers);
  const badge=train||!mat&&slot===3?' docked':!mat&&network==='water'&&goal.id==='pierO'?' pier':'';
  ui.innerHTML='<div class="arrived'+badge+'">'+stickerPic(trip.sticker,142,'medal')+'<h1>'+(slot===3?tr(({water:'ふねを とめたよ！',air:'かくのうこに ついたよ！',rail:'しゃこに ついたよ！',road:'ただいま！'})[outing.kind],'回家啦！'):tr('ついたよ！','到啦！'))+'</h1></div>';
  const pic=$('.medal'),a=trip.paper,b=pic.getBoundingClientRect();
@@ -8116,7 +8523,7 @@ const stickerArt=(()=>{
 })();
 // 版本 1 的枚举顺序固定。环线两个方向共用一个色带号，换乘站用当程的到达线。
 track('freight',32,[['yard',6.02,7.6,0,false],['loading',7.6,8.82,0,true],['warehouse',9.12,7.5,0,false],['fishmarket',7.96,6.19,0,true],['yard',6.02,7.6,0]]);
-const stickerJobs=['free','bus','tour','commuter','passenger','waterBus','delivery','fishing','container','aircargo','freight','ambulance','heli'];
+const stickerJobs=['free','bus','tour','commuter','passenger','waterBus','delivery','fishing','container','aircargo','freight','ambulance','heli','garbage','construction'];
 const stickerLines=['inner','north','south','bay','tram','freight'];
 const stickerTabs=[
  [...new Set([...routes.flatMap(r=>r.places.slice(1)),...cityStops.map(row=>row[0])])].map(i=>'p'+i),
@@ -8168,6 +8575,7 @@ function tripSticker(c){
   const id=stationId(place),{line}=c.segments.find(s=>s.to.id===id);
   return {key:'s'+id,band:5+stickerLines.indexOf(line.car===28?'inner':line.key)}
  }
+ if(outing.job==='construction')return {key:'p3',stage:slot,band:0};
  return {key:'p'+place,band:outing.job==='tour'?4:outing.job==='bus'?outing.line:0}
 }
 function collectSticker(){
@@ -8198,7 +8606,7 @@ function stickerName(s){
 }
 function stickerPic(s,size,cls=''){
  const {key}=s,id=key.slice(1),station=key[0]==='s';
- let art=stickerArt.art[id];
+ let art=s.stage==null?stickerArt.art[id]:parkArt(s.stage);
  if(station){
   const {color,code}=stickerSign(s);
   art='<path d="M8 35V44M40 35V44"/><rect x="0" y="5" width="48" height="32" rx="5" fill="white"/>'+
@@ -8877,7 +9285,7 @@ ui.addEventListener('click',e=>{
   return
  }
  if(id==='railExit'||id==='cancel'&&mode==='planning'&&slot>0){
-  releaseHeli();exitAt=now();guideHand.remove();
+  releaseHold();exitAt=now();guideHand.remove();
   const actions=button('stay',tr('つづける','继续'),'primary')+button('leave',tr('おしまい','结束'),'circlewide');
   ui.insertAdjacentHTML('beforeend','<div id="exitPrompt" role="dialog" aria-modal="true">'+sheet('<h1>'+tr('おしまいに する？','结束今天的游戏？')+'</h1><div class="actions">'+actions+'</div>')+'</div>');
   return
