@@ -123,7 +123,10 @@ const legs=route.junctions.map(([x,z],i)=>{
  return {from,to,a,corner,end,park,approach,main,out,back,before,after,
   off:before.filter(id=>!after.includes(id)),on:after.filter(id=>!before.includes(id))}
 });
-const canvas=$('canvas'), renderer=new T.WebGLRenderer({canvas,alpha:true,antialias:false});
+// iOS 把 hardwareConcurrency 固定为很小的值，只能按系统版本判断旧设备。
+const ios=/iP(hone|ad|od)/.test(navigator.userAgent)||navigator.maxTouchPoints>1&&/Macintosh/.test(navigator.userAgent);
+const lite=ios?/OS 1[0-5]_|Version\/1[0-5]\./.test(navigator.userAgent):navigator.hardwareConcurrency<=4;
+const canvas=$('canvas'), renderer=new T.WebGLRenderer({canvas,alpha:true,antialias:!lite});
 const world=new T.Scene(),cam=new T.OrthographicCamera(-1,1,1,-1,.1,100);
 const PI=Math.PI, clamp=x=>Math.max(0,Math.min(1,x)), smooth=x=>clamp(x)**2*(3-2*clamp(x));
 const ink=0x203f54,glass=0x29566a,white=0xfffefd;
@@ -381,14 +384,12 @@ for(const {street} of legs){
  sign.position.set(5.95,0,-kerb-.48);sign.rotation.y=PI;street.add(sign)
 }
 town.remove(pole);
-const lite=navigator.hardwareConcurrency<=4||navigator.maxTouchPoints>1&&/OS 1[0-5]_|Version\/1[0-5]\./.test(navigator.userAgent)||
- innerWidth*innerHeight*devicePixelRatio**2>3000000;
 let quality=0,frameMs=0,samples=0,fastWindows=0;
 function resize(){
  const ratio=innerWidth/innerHeight,w=Math.max(10.7,10.4*ratio);
  cam.left=-w/2;cam.right=w/2;cam.top=w/ratio/2;cam.bottom=-cam.top;
  cam.updateProjectionMatrix();
- const base=Math.min(devicePixelRatio,lite?1:2,Math.sqrt(960*720/(innerWidth*innerHeight)));
+ const base=lite?1:Math.min(devicePixelRatio,2,Math.sqrt(2048*2048/(innerWidth*innerHeight)));
  renderer.setDrawingBufferSize(innerWidth,innerHeight,base*[1,.8,.65,.65][quality]);
  skyline.visible=quality<3;
  frameMs=samples=fastWindows=0
