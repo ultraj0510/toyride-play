@@ -8,8 +8,8 @@
 :root{--ink:#173e54;--paper:#fffdf4;--reef:#017e93}
 html,body{width:100%;height:100%}
 body{margin:0;overflow:hidden;position:fixed;inset:0;color:var(--ink);background:linear-gradient(#64c9f2,#d7f7ff 46%,#fff6cd);font:bold 22px 'Hiragino Maru Gothic ProN','Hiragino Sans',sans-serif}
-canvas{background:linear-gradient(#68cdf8 0%,#d2f4fc 42%,#a0d877 57%,#73bf84 100%)}
-canvas,#game{position:absolute;inset:0;width:100%;height:100%}
+#world{background:linear-gradient(#68cdf8 0%,#d2f4fc 42%,#a0d877 57%,#73bf84 100%)}
+#world,#game{position:absolute;inset:0;width:100%;height:100%}
 #game{display:flex;flex-direction:column;align-items:center;justify-content:space-between;pointer-events:none;padding:max(16px,env(safe-area-inset-top)) 14px max(24px,env(safe-area-inset-bottom))}
 button,.route,.note{background:var(--paper);border:0;color:inherit;display:flex;align-items:center;justify-content:center;box-shadow:0 5px 0 #b6d0d1,0 10px 14px #1a485026}
 button{cursor:pointer;pointer-events:auto;border-radius:48px;font:inherit;min-width:80px;min-height:80px;padding:0 16px;gap:9px}
@@ -54,6 +54,13 @@ body.asleep #game{visibility:hidden}body.asleep #mute{visibility:visible;positio
 @media(max-width:600px){footer{gap:13px}.route{gap:6px}.track svg{width:39px}#main,#again{padding:0 9px;gap:4px}#main svg,#again svg{width:41px}#prompt{top:21%}}
 @media(max-height:550px){#game{padding:6px 10px 12px}#prompt{top:10px;right:102px}.route{transform:scale(.84);transform-origin:top left}footer{justify-content:space-between;margin:0;min-height:80px}#main,#again,.pick{min-height:80px;height:80px}#prize{width:94px;height:94px}}
 @media(prefers-reduced-motion:reduce){*{animation-duration:.01s!important}}
+#lines{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(12px,2.5vh,24px);background:radial-gradient(ellipse 130px 29px at 8% 88%,#fff8 99%,transparent),radial-gradient(ellipse 107px 24px at 93% 8%,#fff7 99%,transparent),linear-gradient(#65ccf5,#c2f3fa 69%,#a7e1ad)}
+#lines[hidden],body.choosing #game,body.choosing #world{display:none}
+#lines h1{margin:0 0 1vh;font-size:clamp(28px,4.8vh,44px);letter-spacing:.06em;text-shadow:0 3px 0 #fff9}
+.line{position:relative;width:min(89vw,460px);height:clamp(90px,20vh,172px);border:4px solid white;border-radius:32px;gap:2px;flex-direction:column;overflow:hidden;font-size:clamp(20px,3.3vh,29px)}
+.line b{position:absolute;top:12px;left:10px;color:white;background:var(--color);width:clamp(38px,6vh,56px);aspect-ratio:1;display:grid;place-items:center;border-radius:50%;font:900 clamp(26px,4vh,38px) Arial}
+.line canvas{width:min(78%,36vh);margin-left:17%;height:auto;max-height:65%;object-fit:contain}
+@media(max-height:600px){#lines{gap:10px}#lines h1{font-size:23px;margin:0}.line{height:21vh;min-height:80px;flex-direction:row;gap:6px;padding:0 6px;font-size:17px}.line b{position:static;flex-shrink:0}.line canvas{width:42%;margin:0;max-height:88%}}
 </style>
 <canvas id="world"></canvas>
 <div id="loading">うんてんごっこ</div>
@@ -62,6 +69,7 @@ body.asleep #game{visibility:hidden}body.asleep #mute{visibility:visible;positio
  <div id="prompt" aria-live="polite"></div>
  <footer></footer>
 </div>
+<div id="lines" hidden><h1>どれに のる？</h1></div>
 <script>
 function retryLoad(){
  const loading=document.querySelector('#loading');
@@ -87,10 +95,337 @@ loadRegion().catch(err=>{
  retryLoad()
 });
 function play(region){
-const job=region.jobs[region.entry],route=region.routes[job.route],vehicle=region.vehicles[job.vehicle];
+// iOS 把 hardwareConcurrency 固定为很小的值，只能按系统版本判断旧设备。
+const ios=/iP(hone|ad|od)/.test(navigator.userAgent)||navigator.maxTouchPoints>1&&/Macintosh/.test(navigator.userAgent);
+const lite=ios?/OS 1[0-5]_|Version\/1[0-5]\./.test(navigator.userAgent):navigator.hardwareConcurrency<=4;
+const canvas=$('canvas'), renderer=new T.WebGLRenderer({canvas,alpha:true,antialias:!lite});
+const cam=new T.OrthographicCamera(-1,1,1,-1,.1,100);
+const PI=Math.PI, clamp=x=>Math.max(0,Math.min(1,x)), smooth=x=>clamp(x)**2*(3-2*clamp(x));
+const ink=0x203f54,glass=0x29566a,white=0xfffefd;
+const cream=0xfff9df,lime=0x98cf36,green=0x007e56;
+const coral=0xff694e,teal=0x00abac,blue=0x399de4,lemon=0xffbb35;
+const paint=new T.MeshBasicMaterial({vertexColors:true});
+const sun=new T.Vector3(-.35,.81,.46).normalize();
+const cube=new T.BoxGeometry(),ball=new T.SphereGeometry(1,12,8),disc=new T.CylinderGeometry(1,1,1,20);
+const smallBall=new T.SphereGeometry(1,8,5),dot=new T.CylinderGeometry(1,1,1,8);
+disc.rotateX(PI/2);dot.rotateX(PI/2);
+const rounded=new T.BoxGeometry(1,1,1,3,3,3);
+// 把倒角、明暗与颜色烘入顶点。每个可动部件只提交一次。
+function part(parent,build){
+ const pos=[],rgb=[],index=[];
+ function shape(geo,color,x,y,z,w,h,d,bevel=0,angle=0,shift=0,bottom){
+  const offset=pos.length/3,v=new T.Vector3(),n=new T.Vector3(),q=new T.Vector3(),c=new T.Color(color);
+  const top=bottom?c.clone():null,end=bottom?new T.Color(bottom):null;
+  const r=Math.min(bevel,w/2,h/2,d/2),cs=Math.cos(angle),sn=Math.sin(angle);
+  for(let i=0;i<geo.attributes.position.count;i++){
+   v.fromBufferAttribute(geo.attributes.position,i);
+   n.fromBufferAttribute(geo.attributes.normal,i);
+   v.set(v.x*w,v.y*h,v.z*d);
+   if(r){
+    q.set(Math.sign(v.x)*(w/2-r),Math.sign(v.y)*(h/2-r),Math.sign(v.z)*(d/2-r));
+    n.set(Math.abs(v.x)>w*.4?Math.sign(v.x):0,Math.abs(v.y)>h*.4?Math.sign(v.y):0,Math.abs(v.z)>d*.4?Math.sign(v.z):0);
+    if(n.lengthSq()===0)n.fromBufferAttribute(geo.attributes.normal,i);
+    n.normalize();v.copy(q).addScaledVector(n,r)
+   }
+   if(bottom)c.lerpColors(top,end,.5-v.y/h);
+   pos.push(x-shift*v.y/h+v.x*cs-v.y*sn,y+v.y*cs+v.x*sn,z+v.z);
+   const l=.69+.36*n.dot(sun);
+   rgb.push(c.r*l,c.g*(.09+.91*l),c.b*(.2+.8*l))
+  }
+  for(const i of geo.index.array)index.push(offset+i)
+ }
+ build((c,x,y,z,w,h,d,r,a,shift,end)=>shape(r?rounded:cube,c,x,y,z,w,h,d,r,a,shift,end),
+       (c,x,y,z,w,h=w,d=w)=>shape(parent.userData.scenery||w<.16||h<.02?smallBall:ball,c,x,y,z,w,h,d),
+       (c,x,y,z,r,d)=>shape(r<.1?dot:disc,c,x,y,z,r,r,d));
+ const g=new T.BufferGeometry();
+ g.setAttribute('position',new T.Float32BufferAttribute(pos,3));
+ g.setAttribute('color',new T.Float32BufferAttribute(rgb,3));g.setIndex(index);
+ const mesh=new T.Mesh(g,paint);parent.add(mesh);return mesh
+}
+function group(parent,x=0,y=0,z=0){
+ const g=new T.Group();g.position.set(x,y,z);parent.add(g);return g
+}
+function makeBus(parent,vehicle){
+ const bus=group(parent),long=vehicle.model==='articulatedBus',stripe=vehicle.pattern==='stripe';
+ // 展示面为局部 +z，车组整体翻转，司机在右，所有门和乘客都在左。
+ bus.scale.z=-1;
+ const front=group(bus),rear=long?group(bus):front,body=group(front);
+ const [base,belt,trim]=vehicle.livery.map(c=>new T.Color(c).getHex());
+ const nose=long?5.55:3.56,fold=.84;
+ const seatX=long?[-4.82,-3.72,1.54,2.54]:[-2.9,-1.95,.15,1.04];
+ const doors=long?[3.69,-2.03]:[1.99,-.89];
+ const section=x=>x<0?rear:front;
+ const wheels=[];
+ function axle(x){
+  for(const z of [-1.06,1.12]){
+   const tyre=part(section(x),(box,orb,round)=>{
+    round(ink,0,0,0,.526,.42);
+    if(z<0)return;
+    round(0x476070,0,0,.21,.398,.05);
+    round(0xe9eddf,0,0,.25,.32,.06);round(0x91a9ae,0,0,.29,.14,.05);
+    for(let j=0;j<5;j++)round(ink,Math.cos(j*1.257)*.221,Math.sin(j*1.257)*.221,.29,.037,.03)
+   });
+   tyre.position.set(x,.53,z);wheels.push(tyre)
+  }
+ }
+ for(const x of long?[-4.27,1.62,4.85]:[-2.17,2.82])axle(x);
+ for(const [left,right] of long?[[-nose,-fold],[fold,nose]]:[[-nose,nose]]){
+  const len=right-left,mid=(left+right)/2,head=right===nose,tail=left===-nose;
+  const shell=head?body:rear;
+  part(section(mid),(box,orb)=>orb(0x526f7a,mid,.053,.13,len/2+.37,.012,1.44));
+  part(shell,(box,orb)=>{
+   box(ink,mid,.59,0,len-.19,.52,2.22,.14);
+   box(long||stripe?base:belt,mid,1,0,len,1.11,2.35,.19);
+   const cab=head ? .98:0;
+   box(base,mid-cab/2,1.96,0,len-cab,1.66,2.31,.19);
+   box(ink,mid-cab/2,2,0,len-cab+.06,1.25,2.35,.17);
+   box(long?belt:base,mid,2.73,0,len,.34,2.4,.16);
+   box(long?ink:0xe2ebde,mid,2.92,0,len*.55,.31,1.61,.14);
+   for(let i=-2;i<=2;i++)box(0xb3c9c0,mid+i*.24,3.08,0,.09,.03,1.14);
+   if(long){
+    // 两条斜纹带使用顶点渐变，和车身共用一个材质。
+    for(const side of [-1,1])for(const [y,h] of [[.94,.86],[2.56,.18]]){
+     box(base,mid,y,side*1.187,len-.05,h,.029);
+     const colors=vehicle.ribbon,step=(len-.2)/colors.length;
+     colors.forEach((color,i)=>{
+      const x=left+.1+(i+.5)*step,shift=(i%2?1:-1)*step*.32;
+      box(color,x,y,side*1.21,step*.62,h,.02,0,0,shift,colors[(i+1)%colors.length])
+     })
+    }
+   }else if(stripe){
+    box(belt,0,1.1,0,len+.05,.39,2.38);
+    for(const y of [.57,2.59])box(trim,0,y,0,len+.03,.09,2.39)
+   }else box(trim,0,1.2,0,len+.05,.13,2.38,.043);
+   for(const x of seatX.filter(x=>x>left&&x<right)){
+    box(glass,x,2,1.179,.83,1.04,.076,.036);
+    box(0x6597ae,x,2.37,1.222,.76,.13,.018);
+    box(0xb0dfea,x-.36,2.37,1.24,.09,.13,.02,0,-.5);
+    box(0x177b78,x,1.59,1.25,.83,.22,.1,.05);
+    box(base,x,1.492,1.565,.86,.163,.062,.023)
+   }
+   for(const x of doors.filter(x=>x>left&&x<right)){
+    box(ink,x,1.49,1.24,1.15,2.34,.11);
+    for(let j=0;j<3;j++)box(0xa3b8b2,x,.46+j*.19,1.32-j*.02,1.04,.11,.16)
+   }
+   if(tail){
+    box(ink,left,.48,0,.22,.21,2.25,.083);
+    for(let i=0;i<4;i++)box(ink,left+.5,.68+i*.105,1.23,.51,.05,.03);
+    for(const s of [-1,1])box(coral,left-.02,.97,s*.91,.08,.44,.18)
+   }
+   if(!head)return;
+   for(const s of [-1,1]){
+    box(ink,nose-.05,2,s*1.09,.12,1.16,.11);
+    box(ink,nose-.014,.87,s*.78,.16,.44,.55,.08);
+    box(0xfff4b1,nose+.075,.93,s*.78,.085,.23,.42,.04);
+    box(coral,nose+.076,.74,s*.78,.08,.09,.38);
+    box(ink,nose+.08,1.76,s*.45,.04,.053,.71);
+    if(long)box(s<0?0x9383db:trim,nose+.04,.91,s*.28,.06,.21,.48)
+   }
+   box(glass,nose-.02,2,.65,.14,1.03,.84,.063);
+   box(0x58849a,nose+.058,2.43,0,.015,.11,2.12);
+   box(glass,nose-.59,2,1.18,.63,.93,.088,.04);
+   box(base,nose-.84,1.6,1.24,.06,1.55,.065);
+   box(ink,nose-.11,2.49,1.52,.12,.115,.82,.045);
+   box(ink,nose-.11,2.27,1.9,.21,.51,.21,.07);
+   box(0xa5d7de,nose-.11,2.27,2.01,.14,.36,.03);
+   box(0x38505c,nose,.48,0,.22,.21,2.25,.083);
+   if(!long)box(trim,nose+.03,.94,0,.09,.35,.62);
+   for(let j=0;j<3;j++)box(ink,nose+.09,(long?1.11:.85)+j*.08,0,.03,.04,.52)
+  })
+ }
+ const leaves=doors.flatMap(x=>[-1,1].map(s=>{
+  const leaf=part(x>0?body:rear,box=>{
+   box(long?belt:base,0,1.64,0,.58,1.9,.1,.04);
+   box(glass,0,1.69,.067,.46,1.54,.07,.034);
+   box(stripe?belt:trim,0,stripe?1.1:1.02,.11,.46,stripe ? .39:.07,.02)
+  });
+  leaf.position.set(x+s*.29,0,1.36);return leaf
+ }));
+ let bend;
+ if(long){
+  const joint=part(bus,box=>{
+   for(let i=-6;i<=6;i++){
+    const rib=i%2===0;
+    box(rib?0x92a4af:0x344456,i*fold/6,1.61,0,fold/6+.01,rib?2.49:2.36,rib?2.31:2.17)
+   }
+  });
+  const pos=joint.geometry.attributes.position,rest=pos.array.slice();
+  // 以铰接盘为原点，折棚两端随前后车厢旋转。内侧收拢，外侧拉开。
+  bend=a=>{
+   if(Math.abs(a-front.rotation.y)<.00001)return;
+   front.rotation.y=a;rear.rotation.y=-a;
+   const c=Math.cos(a),s=Math.sin(a);
+   for(let j=0;j<rest.length;j+=3){
+    pos.array[j]=rest[j]*(c+rest[j+2]*s/fold);
+    pos.array[j+2]=rest[j+2]*c-fold*s
+   }
+   pos.needsUpdate=true
+  }
+ }
+ return {bus,body,section,nose,seatX,doors,leaves,wheels,bend}
+}
+const art={
+ clinic:'<rect x="6" y="6" width="52" height="52" rx="10" fill="white"/><path stroke="#ec5774" stroke-width="11" d="M32 18v28M18 32h28"/>',
+ school:'<path fill="#ffd472" d="M7 25h50v31H7Z"/><path fill="#ff7d5c" d="M3 26 32 6l29 20Z"/><path fill="white" d="M25 56V37h14v19M15 37v7m34-7v7"/>',
+ panda:'<g fill="currentColor"><circle cx="13" cy="14" r="10"/><circle cx="51" cy="14" r="10"/><ellipse cx="32" cy="35" rx="28" ry="23" fill="white"/><ellipse cx="20" cy="32" rx="6" ry="8"/><ellipse cx="44" cy="32" rx="6" ry="8"/><path d="M28 44h8l-4 4Z"/></g>',
+ pond:'<ellipse cx="32" cy="47" rx="28" ry="12" fill="#6cdaf7"/><path d="M31 47V31" stroke-width="6"/><path fill="#88d676" d="M18 36Q0 26 16 17Q32-7 45 14Q65 34 44 36Z"/>',
+ tent:'<path fill="#ffcb66" d="M9 27h46v28H9Z"/><path fill="#ff757e" d="M3 27 32 6l29 21Z"/><path d="M20 28v17m24-17v17M6 55h52"/><path stroke="white" d="M15 45h10m14 0h10"/>',
+ wheel:'<path d="m13 59 19-33 19 33"/><circle fill="#fff2bc" cx="32" cy="26" r="22"/><path stroke="#ef6078" d="M32 6v40M12 26h40M18 12l28 28M18 40l28-28"/>',
+ fish:'<path fill="#5bd0f6" d="M4 32Q20 9 43 24l16-9v34l-16-9Q20 55 4 32Z"/><circle cx="19" cy="29" r="2"/>',
+ beach:'<path d="m22 54 15-39"/><path fill="#ff8054" d="M6 22Q35-9 58 39Z"/><path stroke="#21b8dd" stroke-width="7" d="M6 56h52"/>',
+
+ market:'<path fill="#ffdcc3" d="M8 24h48v33H8Z"/><path fill="white" d="M21 57V39h22v18"/><path fill="#ff7567" d="M11 9h42l8 17q-6 14-15 3-7 11-14 0-7 11-14 0Q8 40 3 26Z"/><path stroke="white" d="M23 13 20 26m21-13 3 13"/>',
+ straight:'<path stroke-width="7" d="M32 55V10M14 28 32 9l18 19"/>',
+ right:'<path stroke-width="7" d="M12 54V32q0-9 10-9h32M38 8l16 15-16 16"/>',
+ moon:'<path fill="#fff3c7" d="M46 45A27 27 0 0 1 20 6a27 27 0 1 0 36 37Z"/><path d="M43 8v16M35 16h16"/>',
+ garage:'<path fill="#ff9a65" d="M5 22 32 5l27 17v35H5Z"/><path fill="white" d="M15 27h34v30H15Z"/><path d="M17 37h30M17 46h30"/>',
+ shop:'<path fill="white" d="M9 25h46v32H9Z"/><path fill="#99da64" d="M9 9h46l6 17H3Z"/><path fill="#69ceea" d="M15 36h13v21H15Zm21 0h12v11H36Z"/>',
+ mail:'<rect fill="white" x="4" y="13" width="56" height="39" rx="5"/><path stroke="#e65643" d="M6 17 32 36 58 17"/>',
+ tree:'<path d="M32 37v20"/><path fill="#7ed077" d="M31 7C14 7 14 23 14 23-5 49 23 51 31 43c12 10 39 2 20-20C51 23 48 7 31 7Z"/>',
+ sound:'<path fill="#66dbce" d="M7 25h10L32 13v38L17 39H7Z"/><path d="M42 22q10 10 0 20m8-28q18 18 0 36"/>',
+ quiet:'<path d="M7 25h10L32 13v38L17 39H7Zm34-2 17 18m0-18L41 41"/>',
+ horn:'<path fill="#ff8360" d="M20 24 45 12v40L20 40Z"/><circle cx="15" cy="32" r="10" fill="#fa6553"/><path d="M54 20l4-4m-4 16h6m-6 12 4 4"/>',
+ board:'<path d="M32 57h24V35H43V8"/><circle fill="#ff805c" cx="19" cy="13" r="8"/><path d="m12 52 10-15 9 8v9M9 35l10-10 11 7 6-7m-17 0 3 12" stroke-width="6"/>',
+ go:'<circle cx="32" cy="32" r="25" fill="white"/><path d="M8 27q24 5 24 29 0-24 24-29"/><circle fill="#50cebb" cx="32" cy="32" r="8"/>',
+ stop:'<circle cx="32" cy="32" r="25" fill="white"/><rect x="19" y="19" width="26" height="26" rx="5" fill="#ff7256"/>',
+ open:'<path fill="#96dfed" d="M5 8h19v48H5Zm35 0h19v48H40Z"/><path d="M30 32H10l6-6m-6 6 6 6m18-6h20l-6-6m6 6-6 6"/>',
+ stamp:'<path fill="white" d="M55 37 36 56A25 25 0 1 1 55 37Z"/><path d="M36 56Q32 32 55 37"/><path fill="#ff8163" d="M28 35Q7 19 28 19Q47 19 28 35Z"/>',
+ again:'<path stroke-width="7" d="M11 29a22 22 0 1 1 5 19M9 10v20h19"/>'
+};
+const icon=(name,w=48)=>'<svg aria-hidden="true" width="'+w+'" height="'+w+'" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="4">'+art[name]+'</svg>';
+let audio,mix,motor,engineGain,voice,pendingLine,muted=false;
+const clips=new Map(),voiceRoot='./voice/';
+const manifest=fetch(voiceRoot+'manifest.json').then(res=>res.json()).catch(()=>null);
+async function prepare(keys){
+ const names=await manifest;
+ if(!names)return;
+ for(const line of keys){
+  try{
+   if(!names[line]||clips.has(line))continue;
+   const bytes=await (await fetch(voiceRoot+names[line])).arrayBuffer();
+   clips.set(line,await audio.decodeAudioData(bytes))
+  }catch{ /* 单个录音不可用时保留图示与合成音。 */ }
+ }
+}
+function prepareAudio(){
+  audio=new (window.AudioContext||window.webkitAudioContext)();
+  mix=audio.createGain();mix.connect(audio.destination);engineGain=audio.createGain();
+  engineGain.gain.value=0;engineGain.connect(mix);
+  motor=audio.createOscillator();motor.type='triangle';motor.frequency.value=65;
+  motor.connect(engineGain);prepare(region.lines.map(id=>region.clips[region.jobs[id].voice.line].key))
+}
+let running=false;
+function unlock(){
+ if(!running){motor.start();running=true}
+ if(audio.state!=='running')audio.resume()
+}
+function tone(hz,duration=.13,delay=0,end=hz,volume=.13){
+ if(!audio||muted)return;
+ const a=audio.createOscillator(),g=audio.createGain(),t=audio.currentTime+delay;
+ a.frequency.setValueAtTime(hz,t);a.frequency.exponentialRampToValueAtTime(end,t+duration);
+ g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(volume,t+.007);
+ g.gain.exponentialRampToValueAtTime(.0001,t+duration);
+ a.connect(g).connect(mix);a.start(t);a.stop(t+duration+.01)
+}
+function narrate(line){
+ // 切换阶段只丢弃还没起播的旧提示。正在播放的句子自然结束。
+ pendingLine=null;
+ if(muted||!clips.has(line))return;
+ if(voice){pendingLine=line;return}
+ const src=voice=audio.createBufferSource();
+ src.buffer=clips.get(line);src.connect(mix);
+ src.onended=()=>{
+  if(voice!==src)return;
+  voice=null;
+  if(pendingLine)narrate(pendingLine)
+ };
+ src.start(audio.currentTime+.09)
+}
+const menu=$('#lines'),activeKey='toyride.v3.'+region.id+'.active';
+let game,pressed,boardingLine;
+function dispose(scene){
+ scene.traverse(o=>{if(o.geometry)o.geometry.dispose()})
+}
+// 线路卡只画游戏内的车。首次选线前用同一个渲染器预热材质。
+const signFaces=new Map();
+renderer.setDrawingBufferSize(640,210,1);
+for(const id of region.lines){
+ const job=region.jobs[id],vehicle=region.vehicles[job.vehicle],route=region.routes[job.route];
+ const card=document.createElement('button'),badge=document.createElement('b'),picture=document.createElement('canvas');
+ card.className='line';card.dataset.line=id;card.setAttribute('aria-label',vehicle.kana);
+ badge.textContent=route.number;card.style.setProperty('--color',route.color);
+ picture.width=640;picture.height=210;
+ const scene=new T.Scene(),{bend}=makeBus(scene,vehicle);
+ const w=bend?12.6:11;
+ const lens=new T.OrthographicCamera(-w/2,w/2,w*105/640,-w*105/640,.1,100);
+ lens.position.set(5,4,-16);lens.lookAt(0,1.54,0);
+ renderer.render(scene,lens);
+ picture.getContext('2d').drawImage(canvas,0,0);
+ const face=document.createElement('canvas');
+ face.width=face.height=128;
+ const ctx=face.getContext('2d');
+ ctx.fillStyle=route.color;ctx.fillRect(0,0,128,128);
+ ctx.font='900 94px Arial';ctx.textAlign='center';ctx.fillStyle='white';
+ const metrics=ctx.measureText(route.number);
+ ctx.fillText(route.number,64,64+(metrics.actualBoundingBoxAscent-metrics.actualBoundingBoxDescent)/2);
+ const map=new T.CanvasTexture(face);map.colorSpace=T.SRGBColorSpace;
+ const material=new T.MeshBasicMaterial({map});
+ signFaces.set(id,material);
+ scene.add(new T.Mesh(new T.CircleGeometry(.565,20),material));
+ renderer.compile(scene,lens);
+ dispose(scene);
+ card.append(badge,picture,vehicle.kana);menu.append(card)
+}
+function choose(){
+ game=null;menu.hidden=false;document.body.classList.add('choosing');
+ try{localStorage.removeItem(activeKey)}catch{}
+}
+function begin(id){
+ game=startLine(id);boardingLine=null;
+ menu.hidden=true;document.body.classList.remove('choosing');
+ try{localStorage.setItem(activeKey,id)}catch{}
+}
+function target(e){
+ return e.target.closest('button')||game?.target(e)
+}
+function action(b){
+ if(!game){
+  if(b.dataset.line&&!boardingLine){
+   // 让按下的画面和声音先到达，再构建街区。
+   boardingLine=b.dataset.line;
+   requestAnimationFrame(()=>setTimeout(()=>begin(boardingLine),45))
+  }
+  return
+ }
+ if(!b.dataset.line)game.action(b)
+}
+$('#mute').innerHTML=icon('sound');
+document.addEventListener('pointerdown',e=>{
+ if(!e.isPrimary)return;
+ pressed=target(e);
+ // 刚撤掉的右侧答案下方会出现开门键。连点仍给触感，但不替孩子开门。
+ if(game?.locked()&&pressed?.id==='main')pressed=null;
+ const echo=document.createElement('i');echo.className='touchEcho';
+ echo.style.cssText='left:'+(e.clientX-28)+'px;top:'+(e.clientY-28)+'px';
+ document.body.append(echo);setTimeout(()=>echo.remove(),400);
+ unlock();tone(680,.096,0,410)
+});
+document.addEventListener('pointercancel',()=>{pressed=null});
+document.addEventListener('pointerup',e=>{
+ if(!e.isPrimary)return;
+ const b=target(e);
+ if(b&&pressed===b&&b.isConnected){unlock();action(b)}
+ pressed=null
+});
+document.addEventListener('click',e=>{
+ const b=e.target.closest('button');
+ if(!e.detail&&b){unlock();tone(680);action(b)}
+});
+function startLine(id){
+const job=region.jobs[id],route=region.routes[job.route],vehicle=region.vehicles[job.vehicle];
 const stops=route.stops.map(id=>region.stops[id]),tile=region.tiles[stops[0].tile],spur=route.sideRoad;
 const tower=tile.landmarks.find(l=>l.model==='tower');
-if(job.type!=='bus'||job.puzzle.type!=='matchStop'||vehicle.model!=='cityBus'||route.mode!=='road'||
+if(job.type!=='bus'||job.puzzle.type!=='matchStop'||!['cityBus','articulatedBus'].includes(vehicle.model)||route.mode!=='road'||
    route.stops[0]!==route.stops[route.stops.length-1]||route.junctions.length!==stops.length-1||
    stops.some(s=>s.tile!==stops[0].tile)||tile.kit!=='shoppingStreet'||!tower||!(spur.length>=22)||
    job.seats.length!==stops.length||job.seats.some(row=>row.length>4||new Set(row).size!==row.length||
@@ -123,57 +458,11 @@ const legs=route.junctions.map(([x,z],i)=>{
  return {from,to,a,corner,end,park,approach,main,out,back,before,after,
   off:before.filter(id=>!after.includes(id)),on:after.filter(id=>!before.includes(id))}
 });
-// iOS 把 hardwareConcurrency 固定为很小的值，只能按系统版本判断旧设备。
-const ios=/iP(hone|ad|od)/.test(navigator.userAgent)||navigator.maxTouchPoints>1&&/Macintosh/.test(navigator.userAgent);
-const lite=ios?/OS 1[0-5]_|Version\/1[0-5]\./.test(navigator.userAgent):navigator.hardwareConcurrency<=4;
-const canvas=$('canvas'), renderer=new T.WebGLRenderer({canvas,alpha:true,antialias:!lite});
-const world=new T.Scene(),cam=new T.OrthographicCamera(-1,1,1,-1,.1,100);
-const PI=Math.PI, clamp=x=>Math.max(0,Math.min(1,x)), smooth=x=>clamp(x)**2*(3-2*clamp(x));
-const ink=0x203f54,glass=0x29566a,white=0xfffefd;
-const [cream,lime,green]=vehicle.livery.map(c=>new T.Color(c).getHex());
-const coral=0xff694e,teal=0x00abac,blue=0x399de4,lemon=0xffbb35;
-const paint=new T.MeshBasicMaterial({vertexColors:true});
-const sun=new T.Vector3(-.35,.81,.46).normalize();
-const cube=new T.BoxGeometry(),ball=new T.SphereGeometry(1,12,8),disc=new T.CylinderGeometry(1,1,1,20);
-const smallBall=new T.SphereGeometry(1,8,5),dot=new T.CylinderGeometry(1,1,1,8);
-disc.rotateX(PI/2);dot.rotateX(PI/2);
-const rounded=new T.BoxGeometry(1,1,1,3,3,3);
-// 把倒角、明暗与颜色烘入顶点。每个可动部件只提交一次。
-function part(parent,build){
- const pos=[],rgb=[],index=[];
- function shape(geo,color,x,y,z,w,h,d,bevel=0,angle=0){
-  const offset=pos.length/3,v=new T.Vector3(),n=new T.Vector3(),q=new T.Vector3(),c=new T.Color(color);
-  const r=Math.min(bevel,w/2,h/2,d/2),cs=Math.cos(angle),sn=Math.sin(angle);
-  for(let i=0;i<geo.attributes.position.count;i++){
-   v.fromBufferAttribute(geo.attributes.position,i);
-   n.fromBufferAttribute(geo.attributes.normal,i);
-   v.set(v.x*w,v.y*h,v.z*d);
-   if(r){
-    q.set(Math.sign(v.x)*(w/2-r),Math.sign(v.y)*(h/2-r),Math.sign(v.z)*(d/2-r));
-    n.set(Math.abs(v.x)>w*.4?Math.sign(v.x):0,Math.abs(v.y)>h*.4?Math.sign(v.y):0,Math.abs(v.z)>d*.4?Math.sign(v.z):0);
-    if(n.lengthSq()===0)n.fromBufferAttribute(geo.attributes.normal,i);
-    n.normalize();v.copy(q).addScaledVector(n,r)
-   }
-   pos.push(x+v.x*cs-v.y*sn,y+v.y*cs+v.x*sn,z+v.z);
-   const l=.69+.36*n.dot(sun);
-   rgb.push(c.r*l,c.g*(.09+.91*l),c.b*(.2+.8*l))
-  }
-  for(const i of geo.index.array)index.push(offset+i)
- }
- build((c,x,y,z,w,h,d,r,a)=>shape(r?rounded:cube,c,x,y,z,w,h,d,r,a),
-       (c,x,y,z,w,h=w,d=w)=>shape(parent.parent===town||parent===skyline||w<.16||h<.02?smallBall:ball,c,x,y,z,w,h,d),
-       (c,x,y,z,r,d)=>shape(r<.1?dot:disc,c,x,y,z,r,r,d));
- const g=new T.BufferGeometry();
- g.setAttribute('position',new T.Float32BufferAttribute(pos,3));
- g.setAttribute('color',new T.Float32BufferAttribute(rgb,3));g.setIndex(index);
- const mesh=new T.Mesh(g,paint);parent.add(mesh);return mesh
-}
-function group(parent,x=0,y=0,z=0){
- const g=new T.Group();g.position.set(x,y,z);parent.add(g);return g
-}
-const town=group(world),skyline=group(world),bus=group(world),body=group(bus);
-// 模型原稿的展示面为局部 +z。整个车组（含人、门和投影点击范围）朝左侧路缘。
-bus.scale.z=-1;skyline.scale.z=-1;
+const lines=Object.fromEntries(Object.entries(job.voice).map(([cue,id])=>[cue,region.clips[id].key]));
+prepare(Object.entries(lines).filter(([cue])=>cue!=='line').map(([,line])=>line));
+const world=new T.Scene(),town=group(world),skyline=group(world);
+skyline.userData.scenery=true;
+skyline.scale.z=-1;
 const clouds=part(skyline,(box,orb)=>{
  for(const [x,y,s] of [[-9,5,1.3],[3,6,.9],[12,5,1.2],[-1,8,1.2]]){
   orb(white,x,y,-13,1.9*s,.52*s,.6);orb(white,x-.5,y+.42*s,-13,.78*s,.78*s,.72)
@@ -197,7 +486,7 @@ for(const [i,leg] of legs.entries()){
  const {from,a,corner,park}=leg;
  const start=-legs[(i+legs.length-1)%legs.length].end;
  const street=group(town,from.x,0,from.z);
- street.rotation.y=-a;leg.street=street;
+ street.userData.scenery=true;street.rotation.y=-a;leg.street=street;
  part(street,(box,orb,round)=>{
   const road=0x7796a2;
   box(road,(start+park)/2,-.1,0,park-start,.22,kerb*2);
@@ -258,6 +547,31 @@ for(const [i,leg] of legs.entries()){
    }
    for(let k=0;k<11;k++)box(sign!=='shop'&&k%2?cream:awning,x-2.5+k*.5,2.45,-3.44,.5,.43,.94);
    if(sign==='shop')box(lime,x,2.78,-3.44,5.55,.22,.95);
+   if(sign&&['school','tent','clinic','panda','pond','wheel','fish','beach'].includes(sign)){
+    // 门楣上的图与题卡一致，进站时能从车顶上方看见。
+    box(white,x,3.58,-3.55,2.54,1.75,.16,.08);
+    const mark=(color,dx,dy,w,h,angle=0)=>box(color,x+dx,3.58+dy,-3.42,w,h,.08,0,angle);
+    const spot=(color,dx,dy,w,h=w,z=-3.37)=>orb(color,x+dx,3.58+dy,z,w,h,.08);
+    if(sign==='clinic'){mark(coral,0,0,.36,1.3);mark(coral,0,0,1.3,.36)}
+    if(sign==='panda'){
+     for(const s of [-1,1])spot(ink,s*.57,.43,.28);
+     spot(cream,0,-.03,.77,.61,-3.29);
+     for(const s of [-1,1])spot(ink,s*.35,.01,.16,.22,-3.2);
+     spot(ink,0,-.26,.1,.08,-3.2)
+    }
+    if(sign==='school'||sign==='tent'){
+     mark(lemon,0,-.23,1.34,.75);
+     for(const s of [-1,1])mark(coral,s*.39,.37,1,.22,-s*.55);
+     box(cream,x,3.21,-3.31,.34,.5,.08)
+    }
+    if(sign==='pond'){spot(blue,0,-.49,.89,.19);mark(ink,0,-.2,.11,.62);spot(0x62cb72,0,.27,.56,.42)}
+    if(sign==='fish'){spot(blue,-.25,0,.7,.45);mark(blue,.59,0,.43,.58);spot(ink,-.54,.08,.091,.091,-3.27)}
+    if(sign==='wheel'){
+     spot(lemon,0,.09,.69);
+     for(let j=0;j<4;j++)box(coral,x,3.67,-3.26,1.31,.077,.05,0,j*PI/4)
+    }
+    if(sign==='beach'){mark(blue,0,-.53,1.69,.13);mark(ink,0,0,.09,1.12,-.38);spot(coral,.09,.34,.75,.25)}
+   }
    if(sign==='mail'){
     box(white,x,3.52,-3.56,2.15,1.18,.16);
     for(const d of [-1,1])box(coral,x+d*.5,3.71,-3.45,1.21,.11,.1,0,d*.54)
@@ -273,69 +587,7 @@ for(const [i,leg] of legs.entries()){
  });
  shops.scale.z=-1;shops.position.z=2.1
 }
-part(bus,(box,orb)=>orb(0x526f7a,-.12,.053,.13,3.94,.012,1.44));
-const seatX=[-2.9,-1.95,.15,1.04],doors=[1.99,-.89];
-part(body,(box,orb,round)=>{
- box(ink,0,.59,0,6.93,.52,2.22,.14);
- box(lime,0,1,0,7.13,1.11,2.35,.21);
- box(cream,-.49,1.96,0,6.1,1.66,2.31,.19);
- box(green,0,1.2,0,7.17,.13,2.38,.043);
- box(ink,-.49,2,0,6.16,1.25,2.35,.17);
- box(ink,3.51,2,-1.09,.12,1.16,.11);
- box(ink,3.51,2,1.09,.12,1.16,.11);
- box(glass,3.54,2,.65,.14,1.03,.84,.063);
- box(0x58849a,3.618,2.43,0,.015,.11,2.12);
- box(cream,0,2.73,0,7.14,.34,2.4,.16);
- box(0xe2ebde,-.37,2.92,0,3.9,.31,1.61,.14);
- for(let i=0;i<6;i++)box(0xb3c9c0,-1.85+i*.24,3.08,0,.09,.03,1.14);
- for(let i=0;i<4;i++){
-  const x=seatX[i];
-  box(glass,x,2,1.179,.83,1.04,.076,.036);
-  box(0x6597ae,x,2.37,1.222,.76,.13,.018);
-  box(0xb0dfea,x-.36,2.37,1.24,.09,.13,.02,0,-.5);
-  box(0x177b78,x,1.59,1.25,.83,.22,.1,.05);
-  box(cream,x,1.492,1.565,.86,.163,.062,.023)
- }
- for(const x of doors){
-  box(ink,x,1.49,1.2,1.15,2.34,.11);
-  for(let j=0;j<3;j++)box(0xa3b8b2,x,.46+j*.19,1.29-j*.02,1.04,.11,.16)
- }
- box(glass,2.97,2,1.18,.63,.93,.088,.04);
- box(cream,2.72,1.6,1.24,.06,1.55,.065);
- box(ink,3.45,2.49,1.52,.12,.115,.82,.045);
- box(ink,3.45,2.27,1.9,.21,.51,.21,.07);
- box(0xa5d7de,3.45,2.27,2.01,.14,.36,.03);
- for(let s of [-1,1]){
-  box(ink,3.546,.87,s*.78,.16,.44,.55,.08);
-  box(0xfff4b1,3.635,.93,s*.78,.085,.23,.42,.04);
-  box(coral,3.636,.74,s*.78,.08,.09,.38);
-  box(ink,3.64,1.76,s*.45,.04,.053,.71);
-  box(coral,s*3.29,1.06,1.19,.21,.18,.05);
-  box(0x38505c,s*3.52,.48,0,.22,.21,2.25,.083)
- }
- box(green,3.59,.94,0,.09,.35,.62);
- for(let j=0;j<3;j++)box(ink,3.65,.85+j*.08,0,.03,.04,.52);
- for(let i=0;i<4;i++)box(green,-3.09,.68+i*.105,1.18,.51,.05,.03)
-});
-const wheels=[];
-for(const x of [-2.17,2.82])for(const z of [-1.06,1.12]){
- const tyre=part(bus,(box,orb,round)=>{
-  round(ink,0,0,0,.526,.42);
-  if(z<0)return;
-  round(0x476070,0,0,.21,.398,.05);
-  round(0xe9eddf,0,0,.25,.32,.06);round(0x91a9ae,0,0,.29,.14,.05);
-  for(let j=0;j<5;j++)round(ink,Math.cos(j*1.257)*.221,Math.sin(j*1.257)*.221,.29,.037,.03)
- });
- tyre.position.set(x,.53,z);wheels.push(tyre)
-}
-const leaves=doors.flatMap(()=>[-1,1].map(()=>{
- const leaf=part(body,box=>{
-  box(cream,0,1.64,0,.58,1.9,.1,.04);
-  box(glass,0,1.69,.067,.46,1.54,.07,.034);
-  box(teal,0,1.02,.11,.46,.07,.02)
- });
- leaf.position.z=1.36;return leaf
-}));
+const {bus,body,section,nose,seatX,doors,leaves,wheels,bend}=makeBus(world,vehicle);
 function friend(parent,color,skin,hat){
  const person=group(parent);
  part(person,(box,orb,round)=>{
@@ -370,27 +622,28 @@ function friend(parent,color,skin,hat){
 }
 const friends=[coral,0xffbf31,blue,0xca78df,teal,0xf2739d,0x8574df].map((c,i)=>friend(bus,c,i%2?0xde9e70:0xffd6a5,i!==3));
 const driver=friend(body,0x2675af,0xffd6a5,true);
-driver.shadow.visible=false;driver.position.set(3.23,1.39,-.58);driver.scale.setScalar(.78);driver.rotation.y=PI/2;
+driver.shadow.visible=false;driver.position.set(nose-.33,1.39,-.58);driver.scale.setScalar(.78);driver.rotation.y=PI/2;
 const pole=part(town,(box,orb,round)=>{
  box(ink,0,1.24,0,.12,2.45,.13);
  box(ink,0,.211,0,.69,.21,.53,.08);
- round(cream,0,2.56,0,.66,.18);round(0x0a7dcd,0,2.56,.104,.565,.07);
- box(white,.02,2.566,.15,.134,.678,.04);box(white,-.087,2.801,.15,.26,.134,.04,0,.51);
+ round(cream,0,2.56,0,.66,.18);round(route.color,0,2.56,.104,.565,.07);
  box(cream,0,1.56,0,.72,.725,.173,.079);
  for(let j=0;j<3;j++)box(teal,0,1.71-j*.15,.09,.49,.063,.053)
 });
+const face=new T.Mesh(new T.CircleGeometry(.565,20),signFaces.get(id));
+face.position.set(0,2.56,.14);pole.add(face);
 for(const {street} of legs){
  const sign=pole.clone();
- sign.position.set(5.95,0,-kerb-.48);sign.rotation.y=PI;street.add(sign)
+ sign.position.set(nose+2.39,0,-kerb-.48);sign.rotation.y=PI;street.add(sign)
 }
 town.remove(pole);
 let quality=0,frameMs=0,samples=0,fastWindows=0;
 function resize(){
- const ratio=innerWidth/innerHeight,w=Math.max(10.7,10.4*ratio);
+ const ratio=innerWidth/innerHeight,w=Math.max(bend?15:10.7,10.4*ratio);
  cam.left=-w/2;cam.right=w/2;cam.top=w/ratio/2;cam.bottom=-cam.top;
  cam.updateProjectionMatrix();
  const base=lite?1:Math.min(devicePixelRatio,2,Math.sqrt(2048*2048/(innerWidth*innerHeight)));
- renderer.setDrawingBufferSize(innerWidth,innerHeight,base*[1,.8,.65,.65][quality]);
+ renderer.setDrawingBufferSize(innerWidth,innerHeight,base*(lite?[1,.8,.65,.65][quality]:1));
  skyline.visible=quality<3;
  frameMs=samples=fastWindows=0
 }
@@ -403,91 +656,22 @@ function sampleSpeed(ms){
  if(mean>24&&quality<3){quality++;resize()}
  else if(fastWindows>=4&&quality>0){quality--;resize()}
 }
-addEventListener('resize',resize);resize();
+resize();
 
-const art={
- market:'<path fill="#ffdcc3" d="M8 24h48v33H8Z"/><path fill="white" d="M21 57V39h22v18"/><path fill="#ff7567" d="M11 9h42l8 17q-6 14-15 3-7 11-14 0-7 11-14 0Q8 40 3 26Z"/><path stroke="white" d="M23 13 20 26m21-13 3 13"/>',
- straight:'<path stroke-width="7" d="M32 55V10M14 28 32 9l18 19"/>',
- right:'<path stroke-width="7" d="M12 54V32q0-9 10-9h32M38 8l16 15-16 16"/>',
- moon:'<path fill="#fff3c7" d="M46 45A27 27 0 0 1 20 6a27 27 0 1 0 36 37Z"/><path d="M43 8v16M35 16h16"/>',
- garage:'<path fill="#ff9a65" d="M5 22 32 5l27 17v35H5Z"/><path fill="white" d="M15 27h34v30H15Z"/><path d="M17 37h30M17 46h30"/>',
- shop:'<path fill="white" d="M9 25h46v32H9Z"/><path fill="#99da64" d="M9 9h46l6 17H3Z"/><path fill="#69ceea" d="M15 36h13v21H15Zm21 0h12v11H36Z"/>',
- mail:'<rect fill="white" x="4" y="13" width="56" height="39" rx="5"/><path stroke="#e65643" d="M6 17 32 36 58 17"/>',
- tree:'<path d="M32 37v20"/><path fill="#7ed077" d="M31 7C14 7 14 23 14 23-5 49 23 51 31 43c12 10 39 2 20-20C51 23 48 7 31 7Z"/>',
- sound:'<path fill="#66dbce" d="M7 25h10L32 13v38L17 39H7Z"/><path d="M42 22q10 10 0 20m8-28q18 18 0 36"/>',
- quiet:'<path d="M7 25h10L32 13v38L17 39H7Zm34-2 17 18m0-18L41 41"/>',
- horn:'<path fill="#ff8360" d="M20 24 45 12v40L20 40Z"/><circle cx="15" cy="32" r="10" fill="#fa6553"/><path d="M54 20l4-4m-4 16h6m-6 12 4 4"/>',
- board:'<path d="M32 57h24V35H43V8"/><circle fill="#ff805c" cx="19" cy="13" r="8"/><path d="m12 52 10-15 9 8v9M9 35l10-10 11 7 6-7m-17 0 3 12" stroke-width="6"/>',
- go:'<circle cx="32" cy="32" r="25" fill="white"/><path d="M8 27q24 5 24 29 0-24 24-29"/><circle fill="#50cebb" cx="32" cy="32" r="8"/>',
- stop:'<circle cx="32" cy="32" r="25" fill="white"/><rect x="19" y="19" width="26" height="26" rx="5" fill="#ff7256"/>',
- open:'<path fill="#96dfed" d="M5 8h19v48H5Zm35 0h19v48H40Z"/><path d="M30 32H10l6-6m-6 6 6 6m18-6h20l-6-6m6 6-6 6"/>',
- stamp:'<path fill="white" d="M55 37 36 56A25 25 0 1 1 55 37Z"/><path d="M36 56Q32 32 55 37"/><path fill="#ff8163" d="M28 35Q7 19 28 19Q47 19 28 35Z"/>',
- again:'<path stroke-width="7" d="M11 29a22 22 0 1 1 5 19M9 10v20h19"/>'
-};
 const places=[...stops,spur];
 if(places.some(p=>!Object.prototype.hasOwnProperty.call(art,p.icon)||!/^[ぁ-ゖァ-ヺー 　]+$/.test(p.kana))||
    job.puzzle.alternatives.some(k=>!places.some(p=>p.icon===k))||
    stops.some(p=>p.icon===spur.icon||!job.puzzle.alternatives.some(k=>k!==p.icon)))throw Error('Invalid picture question');
-const icon=(name,w=48)=>'<svg aria-hidden="true" width="'+w+'" height="'+w+'" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="4">'+art[name]+'</svg>';
-$('.route b').textContent=route.number;
+$('.route b').textContent=route.number;$('.route b').style.background=route.color;
 $('.route').setAttribute('aria-label',vehicle.kana);
 const footer=$('footer'),prompt=$('#prompt');
-let audio,mix,motor,engineGain,voice,pendingLine,muted=false;
-const clips=new Map(),voiceRoot='./voice/';
-const lines=Object.fromEntries(Object.entries(job.voice).map(([cue,id])=>[cue,region.clips[id].key]));
-const manifest=fetch(voiceRoot+'manifest.json').then(res=>res.json()).catch(()=>null);
-async function prepare(){
- const names=await manifest;
- if(!names)return;
- for(const line of Object.values(lines)){
-  try{
-   if(!names[line])continue;
-   const bytes=await (await fetch(voiceRoot+names[line])).arrayBuffer();
-   clips.set(line,await audio.decodeAudioData(bytes))
-  }catch{ /* 单个录音不可用时保留图示与合成音。 */ }
- }
-}
-function prepareAudio(){
-  audio=new (window.AudioContext||window.webkitAudioContext)();
-  mix=audio.createGain();mix.connect(audio.destination);engineGain=audio.createGain();
-  engineGain.gain.value=0;engineGain.connect(mix);
-  motor=audio.createOscillator();motor.type='triangle';motor.frequency.value=65;
-  motor.connect(engineGain);prepare()
-}
-let running=false;
-function unlock(){
- if(!running){motor.start();running=true}
- if(audio.state!=='running')audio.resume()
-}
-function tone(hz,duration=.13,delay=0,end=hz,volume=.13){
- if(!audio||muted)return;
- const a=audio.createOscillator(),g=audio.createGain(),t=audio.currentTime+delay;
- a.frequency.setValueAtTime(hz,t);a.frequency.exponentialRampToValueAtTime(end,t+duration);
- g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(volume,t+.007);
- g.gain.exponentialRampToValueAtTime(.0001,t+duration);
- a.connect(g).connect(mix);a.start(t);a.stop(t+duration+.01)
-}
-function narrate(line){
- // 切换阶段只丢弃还没起播的旧提示。正在播放的句子自然结束。
- pendingLine=null;
- if(muted||!clips.has(line))return;
- if(voice){pendingLine=line;return}
- const src=voice=audio.createBufferSource();
- src.buffer=clips.get(line);src.connect(mix);
- src.onended=()=>{
-  if(voice!==src)return;
-  voice=null;
-  if(pendingLine)narrate(pendingLine)
- };
- src.start(audio.currentTime+.09)
-}
 const actions={
  start:['board','のる'],ready:['go','しゅっぱつ'],request:['stop','とまる'],return:['again','もどる'],
  dock:['open','あける'],pickup:['board','のる'],claim:['stamp','シール'],done:['go','しゅっぱつ']
 };
-let brakeAt,brakeGap,speed=0,phase,elapsed=0,time=0,distance=0,pressed,waveEnd=0,answer=0;
+let brakeAt,brakeGap,speed=0,phase,elapsed=0,time=0,distance=0,waveEnd=0,answer=0;
 let slot,leg,track,stickers,detours,replays;
-const saveKey='toyride.v3.'+region.id+'.'+region.entry+'.'+job.route;
+const saveKey='toyride.v3.'+region.id+'.'+id+'.'+job.route;
 // 保存等待触摸的节点。途中刷新回到最近一次可操作处，座位、贴纸和轨迹由同一程号恢复。
 function resume(){
  try{
@@ -625,14 +809,13 @@ function action(b){
    setLeg(slot+1);tone(165,.35,0,320);enter('drive');break;
   case 'night':
    $('#night').remove();document.body.classList.remove('asleep');
-   replays++;narrate(null);detours.fill(false);setLeg(0);
-   friends.push(friends.shift());enter('start');break
+   replays++;narrate(null);detours.fill(false);setLeg(0);enter('start');
+   for(const [cue,line] of Object.entries(lines))if(cue!=='line')clips.delete(line);
+   dispose(world);choose();break
  }
 }
 // 入场人物与门扇使用同一镜头投影。落点归属在按下和松开时必须一致。
 function target(e){
- const b=e.target.closest('button');
- if(b)return b;
  // 使用最近一帧的模型变换。按下和松开各投影一次，空闲帧不重复计算。
  if(phase==='start'||phase==='pickup'||phase==='dock'){
   const objects=phase==='dock'?leaves:(phase==='start'?leg.before:leg.on).map(i=>friends[i]);
@@ -647,28 +830,6 @@ function target(e){
  }
  return canvas
 }
-$('#mute').innerHTML=icon('sound');
-document.addEventListener('pointerdown',e=>{
- if(!e.isPrimary)return;
- pressed=target(e);
- // 刚撤掉的右侧答案下方会出现开门键。连点仍给触感，但不替孩子开门。
- if(phase==='dock'&&elapsed<.2&&pressed?.id==='main')pressed=null;
- const echo=document.createElement('i');echo.className='touchEcho';
- echo.style.cssText='left:'+(e.clientX-28)+'px;top:'+(e.clientY-28)+'px';
- document.body.append(echo);setTimeout(()=>echo.remove(),400);
- unlock();tone(680,.096,0,410)
-});
-document.addEventListener('pointercancel',()=>{pressed=null});
-document.addEventListener('pointerup',e=>{
- if(!e.isPrimary)return;
- const b=target(e);
- if(b&&pressed===b&&b.isConnected){unlock();action(b)}
- pressed=null
-});
-document.addEventListener('click',e=>{
- const b=e.target.closest('button');
- if(!e.detail&&b){unlock();tone(680);action(b)}
-});
 const sequence={board:[1.18,'ready'],drive:[1.85,'junction'],detour:[3.2,'return'],
  turn:[3.65,'request'],back:[5.3,'request'],brake:[.8,'quiz'],close:[.34,'done']};
 function animate(dt){
@@ -706,7 +867,19 @@ function animate(dt){
    1-(path===back ? .6:.7)*(1-d/path.getLength());
  track.style.setProperty('--travel',progress);
  const t=d/path.getLength(),pos=path.getPoint(t),tangent=path.getTangent(t);
- const heading=Math.atan2(tangent.y,tangent.x);
+ let heading=Math.atan2(tangent.y,tangent.x);
+ if(bend){
+  // 两侧各取一段弦。路径端点沿切线延长，暂停和恢复时也能还原车身。
+  const sample=offset=>{
+   if(path===out&&d+offset>out.getLength())return back.getPoint((d+offset-out.getLength())/back.getLength());
+   if(path===back&&d+offset<0)return out.getPoint(1+(d+offset)/out.getLength());
+   const u=clamp((d+offset)/path.getLength()),p=path.getPoint(u);
+   return p.addScaledVector(path.getTangent(u),d+offset-u*path.getLength())
+  };
+  const a=sample(3.6).sub(pos).angle(),b=pos.clone().sub(sample(-3.6)).angle();
+  const half=Math.atan2(Math.sin(a-b),Math.cos(a-b))/2;
+  heading=b+half;bend(half)
+ }
  bus.position.set(pos.x,0,pos.y);bus.rotation.y=-heading;
  const approaching=path===approach||path===out;
  const block=approaching?slot:(slot+1)%legs.length;
@@ -746,6 +919,8 @@ function animate(dt){
   else if(queue>=0&&['board','load'].includes(phase))u=smooth((elapsed-.235*queue)/.67);
   else if(queue>=0&&['start','exit','pickup'].includes(phase))u=0;
   const seat=seatX[settled||first<0?after.indexOf(i):first],door=doors[leaving?1:0];
+  const car=section(seat);
+  if(f.parent!==car)car.add(f);
   const walk=smooth(u/.57),sit=smooth((u-.57)/.43),bounce=Math.sin(PI*u);
   const x=leaving?-2.18+departing*1.09:(phase==='start'||phase==='board'?-.89:.33)+queue*1.17;
   f.position.set(x+(door-x)*walk+(seat-door)*sit,
@@ -767,26 +942,37 @@ function animate(dt){
  const cz=pos.y+.04*Math.sin(heading)+overhead*lead*Math.sin(leg.a);
  cam.position.set(cx+radius*Math.cos(azimuth),6.6+speed*.72+overhead*16,cz+radius*Math.sin(azimuth));
  cam.lookAt(cx,1.25*(1-overhead),cz);
- const zoom=1/(1+overhead*(innerWidth<innerHeight?1.22:2.64));
+ const zoom=1/(1+overhead*(innerWidth<innerHeight?(bend ? .66:1.22):2.64));
  if(cam.zoom!==zoom){cam.zoom=zoom;cam.updateProjectionMatrix()}
  renderer.render(world,cam)
 }
+const saved=resume();
+({detours,replays,answer}=saved);
+friends.push(...friends.splice(0,replays%friends.length));
+setLeg(saved.slot);enter(saved.phase,true);animate(0);
+if(saved.phase==='start')narrate(lines.line);
+return {target,action,resize,locked:()=>phase==='dock'&&elapsed<.2,
+ tick(ms){sampleSpeed(ms);animate(Math.min(.1,ms/1000))}}
+}
+prepareAudio();
+let active;
+try{active=localStorage.getItem(activeKey)}catch{}
+if(region.lines.includes(active))begin(active);else choose();
+$('#loading').remove();
+addEventListener('resize',()=>game?.resize());
 let last=performance.now();
 function frame(t){
  if(!document.hidden){
   const ms=Math.max(0,t-last);
-  sampleSpeed(ms);animate(Math.min(.1,ms/1000))
+  game?.tick(ms)
  }
  last=t;requestAnimationFrame(frame)
 }
 document.addEventListener('visibilitychange',()=>{
- pressed=null;last=performance.now();frameMs=samples=fastWindows=0;
+ pressed=null;last=performance.now();game?.resize();
  if(running){if(document.hidden)audio.suspend();else audio.resume()}
 });
-const saved=resume();
-({detours,replays,answer}=saved);
-friends.push(...friends.splice(0,replays%friends.length));
-setLeg(saved.slot);prepareAudio();enter(saved.phase,true);animate(0);$('#loading').remove();
+
 window.__boot=1;
 requestAnimationFrame(frame);
 }

@@ -3,6 +3,7 @@
   "id": "tokyo",
   "locale": "ja-JP",
   "entry": "morning",
+  "lines": ["morning", "neighborhood", "bayside"],
   "tiles": {
     "southwest": {
       "kit": "shoppingStreet",
@@ -18,17 +19,37 @@
     "depot": {"tile": "southwest", "x": 0, "z": 0, "icon": "garage", "kana": "しゃこ", "kanji": "車庫", "tts": "しゃこ"},
     "store": {"tile": "southwest", "x": 27, "z": 27, "icon": "shop", "kana": "コンビニ", "kanji": "コンビニ", "tts": "こんびに"},
     "market": {"tile": "southwest", "x": 0, "z": 54, "icon": "market", "kana": "しょうてんがい", "kanji": "商店街", "tts": "しょうてんがい"},
-    "post": {"tile": "southwest", "x": -27, "z": 27, "icon": "mail", "kana": "ゆうびんきょく", "kanji": "郵便局", "tts": "ゆうびんきょく"}
+    "post": {"tile": "southwest", "x": -27, "z": 27, "icon": "mail", "kana": "ゆうびんきょく", "kanji": "郵便局", "tts": "ゆうびんきょく"},
+    "hospital": {"tile": "southwest", "x": 0, "z": 0, "icon": "clinic", "kana": "びょういん", "kanji": "病院", "tts": "びょういん"},
+    "school": {"tile": "southwest", "x": 29, "z": 27, "icon": "school", "kana": "ようちえん", "kanji": "幼稚園", "tts": "ようちえん"},
+    "zoo": {"tile": "southwest", "x": 0, "z": 54, "icon": "panda", "kana": "うえのどうぶつえん", "kanji": "上野動物園", "tts": "うえのどうぶつえん"},
+    "pond": {"tile": "southwest", "x": -29, "z": 27, "icon": "pond", "kana": "いけのこうえん", "kanji": "池の公園", "tts": "いけのこうえん"},
+    "pier": {"tile": "southwest", "x": 0, "z": 0, "icon": "tent", "kana": "うみべの ゆうえんち", "kanji": "海辺の遊園地", "tts": "うみべの ゆうえんち"},
+    "kasai": {"tile": "southwest", "x": 27, "z": 29, "icon": "wheel", "kana": "かさいりんかいこうえん", "kanji": "葛西臨海公園", "tts": "かさいりんかいこうえん"},
+    "fish": {"tile": "southwest", "x": 0, "z": 58, "icon": "fish", "kana": "とよすしじょう", "kanji": "豊洲市場", "tts": "とよすしじょう"},
+    "beach": {"tile": "southwest", "x": -27, "z": 29, "icon": "beach", "kana": "おだいば", "kanji": "お台場", "tts": "おだいば"}
   },
   "routes": {
     "blue1": {
-      "mode": "road", "number": 1, "stops": ["depot", "store", "market", "post", "depot"],
+      "mode": "road", "number": 1, "color": "#0a74bf", "stops": ["depot", "store", "market", "post", "depot"],
       "junctions": [[27, 0], [27, 54], [-27, 54], [-27, 0]],
+      "sideRoad": {"length": 25, "icon": "tree", "kana": "こうえん"}
+    },
+    "green2": {
+      "mode": "road", "number": 2, "color": "#007757", "stops": ["hospital", "school", "zoo", "pond", "hospital"],
+      "junctions": [[29, 0], [29, 54], [-29, 54], [-29, 0]],
+      "sideRoad": {"length": 25, "icon": "tree", "kana": "こうえん"}
+    },
+    "purple3": {
+      "mode": "road", "number": 3, "color": "#813fb5", "stops": ["pier", "kasai", "fish", "beach", "pier"],
+      "junctions": [[27, 0], [27, 58], [-27, 58], [-27, 0]],
       "sideRoad": {"length": 25, "icon": "tree", "kana": "こうえん"}
     }
   },
   "vehicles": {
-    "limeBus": {"model": "cityBus", "kana": "とえいバス", "livery": ["#fff9df", "#98cf36", "#007e56"]}
+    "limeBus": {"model": "cityBus", "kana": "とえいバス", "livery": ["#fff9df", "#98cf36", "#007e56"], "pattern": "panel"},
+    "redBus": {"model": "cityBus", "kana": "とうきゅうバス", "livery": ["#fafcff", "#e51938", "#2889c7"], "pattern": "stripe"},
+    "longBus": {"model": "articulatedBus", "kana": "とうきょうBRT", "livery": ["#fffbed", "#152336", "#ffbf55"], "pattern": "ribbon", "ribbon": ["#f57491", "#ffac49", "#f7d64d", "#a4da56", "#38cdba", "#51b9f4", "#a485e5"]}
   },
   "jobs": {
     "morning": {
@@ -37,10 +58,37 @@
       "route": "blue1",
       "seats": [[0, 1, 2], [3, 1, 2, 4], [3, 5, 2, 4], [3, 5, 6, 4], []],
       "puzzle": {"type": "matchStop", "alternatives": ["mail", "tree", "shop", "garage"]},
-      "voice": {"store": "nextStore", "market": "nextMarket", "post": "nextPost", "depot": "nextDepot", "match": "samePicture", "bye": "thanks", "detour": "return", "night": "sleep"}
+      "voice": {"line": "limeName", "store": "nextStore", "market": "nextMarket", "post": "nextPost", "depot": "nextDepot", "match": "samePicture", "bye": "thanks", "detour": "return", "night": "sleep"}
+    },
+    "neighborhood": {
+      "type": "bus",
+      "vehicle": "redBus",
+      "route": "green2",
+      "seats": [[4, 2, 1], [4, 0, 1, 3], [5, 0, 1, 3], [5, 0, 6, 3], []],
+      "puzzle": {"type": "matchStop", "alternatives": ["pond", "clinic", "school", "panda"]},
+      "voice": {"line": "redBusName", "hospital": "nextHospital", "school": "nextSchool", "zoo": "nextZoo", "pond": "nextPond", "match": "samePicture", "bye": "thanks", "detour": "return", "night": "sleep"}
+    },
+    "bayside": {
+      "type": "bus",
+      "vehicle": "longBus",
+      "route": "purple3",
+      "seats": [[6, 3, 4], [6, 3, 0, 5], [6, 1, 0, 5], [2, 1, 0, 5], []],
+      "puzzle": {"type": "matchStop", "alternatives": ["beach", "tent", "wheel", "fish"]},
+      "voice": {"line": "longBusName", "pier": "nextPier", "kasai": "nextKasai", "fish": "nextFish", "beach": "nextBeach", "match": "samePicture", "bye": "thanks", "detour": "return", "night": "sleep"}
     }
   },
   "clips": {
+    "limeName": {"lang": "ja-JP", "key": "とえいバス！"},
+    "redBusName": {"lang": "ja-JP", "key": "とうきゅうバス！"},
+    "longBusName": {"lang": "ja-JP", "key": "とうきょうBRT！"},
+    "nextBeach": {"lang": "ja-JP", "key": "つぎは おだいばです。"},
+    "nextFish": {"lang": "ja-JP", "key": "つぎは とよすしじょうです。"},
+    "nextKasai": {"lang": "ja-JP", "key": "つぎは かさいりんかいこうえんです。"},
+    "nextPier": {"lang": "ja-JP", "key": "つぎは うみべの ゆうえんちです。"},
+    "nextPond": {"lang": "ja-JP", "key": "つぎは いけのこうえんです。"},
+    "nextZoo": {"lang": "ja-JP", "key": "つぎは うえのどうぶつえんです。"},
+    "nextSchool": {"lang": "ja-JP", "key": "つぎは ようちえんです。"},
+    "nextHospital": {"lang": "ja-JP", "key": "つぎは びょういんです。"},
     "nextStore": {"lang": "ja-JP", "key": "つぎは コンビニです。"},
     "nextMarket": {"lang": "ja-JP", "key": "つぎは しょうてんがいです。"},
     "nextPost": {"lang": "ja-JP", "key": "つぎは ゆうびんきょくです。"},
