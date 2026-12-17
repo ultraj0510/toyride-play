@@ -10316,7 +10316,11 @@ function pagodaArt(floors){
 function portPic(id,n,cls=''){
  const wheel='<circle cx="24" cy="20" r="16" fill="#c6f5ff"/><path d="M14 44L24 20 34 44M8 20H40M24 4V20M13 9L35 31M35 9L13 31"/>'+
   Array.from({length:8},(_,i)=>'<circle cx="'+(24+16*cos(i*PI/4))+'" cy="'+(20+16*sin(i*PI/4))+'" r="3.6" fill="'+['#ff785e','#ffc843','#57d6ae','#86a7ff'][i%4]+'"/>').join('');
- const art={bookHouse:stickerArt.stations.waseda,bigWheel:wheel,gates:'<path d="M10 43V16H38V43M4 17H44L35 9H13Z" fill="#42c6ab"/><path d="M8 26H40" stroke="#eb493a"/>',
+ const bookHouse='<path d="M4 25C0 14 10 3 24 3S48 14 44 25L41 42H7Z" fill="#ffac39" stroke="#aa531d"/>'+
+  '<path d="M11 18L15 11M21 16L25 8M31 17L35 11" stroke="#fff1bf" stroke-width="4"/>'+
+  '<path d="M16 42V33A8 8 0 0 1 32 33V42Z" fill="#2984a3"/>'+
+  '<path d="M5 21Q14 19 24 24Q34 19 43 21V27Q34 25 24 30Q14 25 5 27Z" fill="#fff8dc" stroke-width="2.6"/>';
+ const art={bookHouse,bigWheel:wheel,gates:'<path d="M10 43V16H38V43M4 17H44L35 9H13Z" fill="#42c6ab"/><path d="M8 26H40" stroke="#eb493a"/>',
   bricks:'<path d="M3 41V18L13 8 23 18V41ZM26 41V18L36 8 46 18V41Z" fill="#eb8365"/><path d="M10 23H16M33 23H39M10 33H16M33 33H39"/>',
   shinYokohama:'<path d="M1 38L18 8 30 21 36 15 47 38Z" fill="#82cf82"/><path d="M14 39V31A10 10 0 0 1 34 31V39Z" fill="#5194ce"/>',
   yokohama:iconArt.bridge,tokyo:stickerArt.stations.tokyo};
@@ -10800,7 +10804,9 @@ function harborRoad(p,c,[a,b,type]){
  const h=x=>harborHeight(a,b,u.clone().lerp(v,x/len));
  for(let i=1;i<cuts.length;i++){
   const x=cuts[i-1],y=cuts[i],l=Math.max(x,2.52),r=Math.min(y,len-2.52);
-  drawSpan(g,asphalt,[x,0,h(x)],[y,0,h(y)],4.5,.18,-.09);
+  // 路面止于路口方砖内缘，斜桥的接头藏在方砖下面。
+  const diagonal=bay||type==='sail',start=diagonal?x:l,end=diagonal?y:r;
+  drawSpan(g,asphalt,[start,0,h(start)],[end,0,h(end)],4.5,.18,diagonal?-.096:-.09);
   for(const k of [-1,1]){
    drawSpan(g,white,[l,0,h(l)],[r,0,h(r)],.065,.014,.012,k*2.09);
    drawSpan(g,0xe8d6bb,[l,0,h(l)],[r,0,h(r)],1.19,.19,.005,k*2.85);
@@ -10850,7 +10856,7 @@ function harborBeam(p,color,a,b,w,h=w){
  return m
 }
 function harborWheel(p){
- const radius=6.4,y=7.25,frame=0xf3f9f7,axle=0x34696c;
+ const radius=6.4,y=7.63,frame=0xf3f9f7,axle=0x34696c;
  const rim=new T.TorusGeometry(radius,.101,4,lite?40:64);
  box(p,0xe8e0cf,0,.23,0,8.3,.46,4.3);
  box(p,0x80b8ac,0,.65,0,4.5,.39,3.4);
@@ -10859,30 +10865,153 @@ function harborWheel(p){
   mesh(p,rim,frame,0,y,k*.3)
  }
  const count=28;
+ for(const k of [-1,1]){
+  box(p,0x336975,0,.79,k*1.73,4.28,.58,.097);
+  for(let j=-3;j<=3;j++)box(p,white,j*.59,.74,k*1.8,.055,.59,.064);
+  box(p,0xf4cb6a,0,1.14,k*1.82,4.63,.16,.69);
+  for(const x of [-2.15,2.15])box(p,0xb5c9bc,x,.59,k*1.25,.69,.32,.74)
+ }
  for(let i=0;i<count;i++){
   const a=i*TAU/count,x=radius*cos(a),h=y+radius*sin(a),color=palette[Math.floor(i/4)%6];
-  if(i%2===0)harborBeam(p,frame,[0,y,0],[x,h,0],.083);
+  if(i%2===0)harborBeam(p,0x688c99,[0,y,0],[x,h,0],.109);
   harborBeam(p,frame,[x,h,-.3],[x,h,.3],.075);
-  box(p,color,x,h-.25,0,.63,.63,.7);
-  box(p,gleam(0x57839c,color),x,h-.19,0,.62,.25,.72)
+  box(p,color,x,h-.29,0,.68,.61,.72);
+  box(p,gleam(0x315d79,color),x,h-.22,0,.59,.31,.75);
+  box(p,color,x,h+.03,0,.77,.13,.82);
+  if(!lite)for(const k of [-1,1])box(p,white,x,h-.22,k*.381,.044,.32,.024)
  }
- tube(p,0xebf0e4,0,y,0,.74,1.75).rotation.x=PI/2;
+ tube(p,0xebf0e4,0,y,0,.86,1.75).rotation.x=PI/2;
+ for(const k of [-1,1])tube(p,gold,0,y,k*.934,.28,.088).rotation.x=PI/2;
  for(const k of [-1,1])tube(p,axle,0,y,k*.89,.5,.05).rotation.x=PI/2
 }
-function harborBook(p){
- const g=group(p);
- box(g,0xffdf98,0,1.84,0,7.8,3.66,4.2);
- for(let k of [-1,1])for(let j=0;j<3;j++){
-  box(g,j?0xfff7db:0x267e9f,k*2.15,3.93+j*.19,0,4.53-j*.17,.22,5.32-j*.13).rotation.z=.27*k
+function harborBook(g){
+ const cream=0xfff4d9,cover=0x18699f,frame=0xeaf3ef,glass=gleam(0x35759a,0xffdb98);
+ // 新馆的三层楼板向入口伸出，最上方的大檐由外廊白柱支撑。
+ box(g,0xe4e2d9,0,2.86,-1.85,9.88,5.72,4.18);
+ for(let j=0;j<3;j++){
+  const y=j*1.83+.19;
+  box(g,glass,0,y+.84,.28,9.64,1.68,.14);
+  for(let i=-6;i<=6;i++)box(g,frame,i*.79,y+.84,.393,.05,1.68,.09);
+  box(g,frame,0,y+1.34,.4,9.7,.052,.08);
+  box(g,white,0,y,-1.32,9.99,.18,5.54);
+  for(const k of [-1,1]){
+   box(g,glass,4.95*k,y+.88,-1.82,.088,1.58,3.83);
+   for(let i=-2;i<=2;i++)box(g,frame,k*5,y+.88,-1.82+i*.94,.042,1.59,.054)
+  }
  }
- box(g,gold,0,3.55,0,.45,.95,5.6);
+ for(const k of [-1,1]){
+  box(g,white,k*4.66,2.84,.68,.6,5.67,1.18);
+  for(const x of [2.31,4.58])tube(g,white,k*x,2.87,1.66,.113,5.74);
+  box(g,0xedf3ef,k*3.35,2.02,.97,3.42,.22,1.94);
+  box(g,0x83b7c3,k*3.35,2.38,1.83,3.35,.55,.055);
+  box(g,white,k*3.35,2.7,1.84,3.45,.078,.1);
+  for(let i=0;i<5;i++)box(g,frame,k*(1.72+i*.814),2.38,1.89,.045,.62,.066);
+  // 一楼的玻璃后排着彩色绘本。
+  for(let i=0;i<6;i++){
+   const h=.58+.126*(i%3),x=k*(2.47+.302*i);
+   box(g,[0x30b69a,0xffb331,0xf87850,0x88bbdf,0xea9762,0x52bfbe][i],x,.34+h/2,.57,.266,h,.22);
+   box(g,cream,x,.53,.69,.244,.06,.04)
+  }
+  box(g,white,3.22*k,.3,.57,2.03,.13,.45);
+  for(let i=-3;i<=3;i++)box(g,i%2?0x279e9b:cream,k*3.22+i*.29,1.5,.96,.29,.147,1.17).rotation.x=.176
+ }
+ box(g,0x869fa4,0,5.64,-1.19,10.35,.17,5.95);
+ box(g,white,0,5.84,-1.18,10.56,.28,6.2);
+ box(g,0xe2e9e7,0,6,-1.18,10.32,.07,5.96);
+ // 彩虹台阶从广场通到二层。阶梯顶面与入口平台齐平。
+ box(g,white,0,1.12,.82,3.65,2,1.02);
+ for(let i=0;i<10;i++){
+  const h=(2.12-.165)*(i+1)/10;
+  box(g,[0xf15e53,0xff8339,0xffaf33,0xffd34a,0xcddd49,0x60cb87,0x3dced2,0x539deb,0x7c83d9,0xb284d8][i],0,.165+h/2,3.65-i*.244,3.46,h,.244)
+ }
+ for(const k of [-1,1]){
+  const x=k*1.68;
+  for(let i=0;i<=4;i++)tube(g,frame,x,.47+i*.488,3.77-i*.61,.036,.64);
+  harborBeam(g,white,[x,.79,3.77],[x,2.742,1.33],.079);
+  box(g,0x194e70,k*.56,2.98,.48,1.09,1.7,.11);
+  box(g,gold,k*.14,2.87,.56,.061,.42,.068)
+ }
+ // 摊开的绘本兼作二楼雨棚，书页和封面共用曲线。
+ function pages(color,w,y,h,depth){
+  const s=new T.Shape();
+  s.moveTo(-w,y+.29);s.quadraticCurveTo(-w*.46,y+.5,0,y);
+  s.quadraticCurveTo(w*.46,y+.5,w,y+.29);s.lineTo(w,y+.29+h);
+  s.quadraticCurveTo(w*.46,y+.5+h,0,y+h);s.quadraticCurveTo(-w*.46,y+.5+h,-w,y+.29+h);
+  mesh(g,new T.ExtrudeGeometry(s,{depth,curveSegments:7,bevelEnabled:false}),color,0,0,.21)
+ }
+ pages(cover,2.67,3.69,.163,3.52);
+ pages(0xffbc46,2.49,3.853,.13,3.43);
+ pages(cream,2.48,3.983,.38,3.42);
+ box(g,0x1686a6,0,3.86,3.71,.25,.38,.14);
+ box(g,0xe85a45,1.65,4.24,3.78,.245,.63,.07);
+ box(g,0xe85a45,1.65,4.55,3.684,.245,.061,.23);
+ // 烤面包的切口沿椭球表面收尖，外圈保留一层深色的烤边。
+ const loaf=group(g,0,4.976,2.92),segments=lite?24:36;
+ loaf.scale.set(1.92,1.65,1.01);
+ mesh(loaf,new T.SphereGeometry(1,segments,10,0,TAU,0,PI/2),0xe99132,0,0,0);
+ mesh(loaf,new T.LatheGeometry([[.6,-.38],[.89,-.24],[.98,-.13],[1,0]].map(v=>new T.Vector2(...v)),segments),0xc66c22,0,0,0);
+ for(const [width,lift,color] of [[.131,1.01,0xc56421],[.097,1.022,0xffe6a2]]){
+  const points=[],indices=[];
+  for(let i=-1;i<=1;i++)for(let j=0;j<=12;j++){
+   const t=j/12,a=.15+1.63*t,n=points.length/3;
+   for(const k of [-1,1]){
+    const x=i*.46+.39*(t-.5)+k*width*sin(PI*t),r=Math.sqrt(1-x*x);
+    points.push(x,r*sin(a),r*cos(a))
+   }
+   if(j)indices.push(n-2,n-1,n,n,n-1,n+1)
+  }
+  const cut=new T.BufferGeometry();
+  cut.setAttribute('position',new T.Float32BufferAttribute(points,3));
+  cut.setIndex(indices);cut.computeVertexNormals();
+  mesh(loaf,cut,color,0,0,0,lift,lift,lift)
+ }
+ // 面包师沿用街上行人的比例，侧身向台阶递出面包盘。
+ const cook=group(g,2.52,.165,3.36),skin=0xffc795;
+ cook.rotation.y=-2.38;cook.scale.setScalar(1.22);
+ for(const k of [-1,1]){
+  box(cook,navy,k*.13,.28,0,.16,.4,.17);
+  box(cook,0x73462d,k*.13,.074,.04,.19,.14,.27);
+  bar(cook,white,[k*.235,.8,0],[k*.38,.68,.33],.109);
+  lump(cook,skin,k*.38,.69,.36,.108,.099)
+ }
+ lump(cook,white,0,.64,0,.36,.4,.27);
+ box(cook,0x129889,0,.572,.13,.543,.51,.294);
+ box(cook,0x129889,0,.605,0,.644,.097,.521);
+ for(const k of [-1,1]){
+  bar(cook,0x129889,[k*.188,.788,.239],[k*.188,.957,-.126],.041);
+  bar(cook,0x129889,[k*.188,.957,-.126],[-k*.108,.61,-.295],.036)
+ }
+ box(cook,0xffcf5c,0,.52,.296,.29,.16,.03);
+ oval(cook,skin,0,1.18,0,.36,.38,.35);
+ oval(cook,0x6e3c23,0,1.241,-.125,.382,.336,.299);
+ oval(cook,skin,.348,1.172,.056,.065,.09,.066);
+ tube(cook,white,0,1.503,0,.369,.29);
+ for(const x of [-1,0,1])oval(cook,white,x*.248,1.694+(x?0:.095),0,.255,.234,.389);
+ box(cook,0x884121,0,.784,.51,1.18,.084,.56);
  for(let i=-1;i<=1;i++){
-  box(g,white,i*2.42,2.69,2.16,1.54,1.13,.2);
-  box(g,gleam([0x24aada,0xf76b5b,0x36b68a][i+1]),i*2.42,2.69,2.29,1.26,.9,.1)
+  oval(cook,0xf79728,i*.36,.931,.52,.171,.136,.224);
+  oval(cook,cream,i*.36,1.05,.53,.041,.031,.122).rotation.y=.46
  }
- tube(g,0x197797,0,1.04,2.23,.91,.38).rotation.x=PI/2;
- box(g,0x197797,0,.54,2.23,1.82,1.12,.42);
- box(g,gold,0,.84,2.46,.1,1.68,.08)
+ // 入口广场的法棍长椅。
+ for(const x of [-3.94,-2.85])box(g,cover,x,.386,2.85,.18,.46,.48);
+ oval(g,0xcd641a,-3.4,.64,2.85,1.12,.29,.415);
+ oval(g,0xf9a331,-3.4,.704,2.85,1.09,.303,.4);
+ for(let j=-1;j<=1;j++)oval(g,cream,-3.4+j*.425,.919-.022*j*j,3.006,.063,.064,.227).rotation.y=-.47;
+ for(let j=0;j<4;j++)for(let i=-6;i<=6;i++){
+  box(g,[0xffdb83,0x73cddd,cream,0x95d8a3][(i+6+j)%4],i*.774,.09,1.46+j*.685,.759,.15,.67)
+ }
+ const slide=group(g,3.5,.165,3.06);
+ slide.scale.set(.76,.86,.9);
+ for(const k of [-1,1]){
+  box(slide,cover,0,.91,k*.43,.11,1.82,.1);
+  lump(slide,gold,0,1.83,k*.43,.125,.125);
+  harborBeam(slide,0xffad25,[0,1.42,k*.42],[1.62,.18,k*.42],.14,.13);
+  lump(slide,0xffad25,1.62,.18,k*.42,.106,.09,.079);
+  box(slide,0xffad25,1.85,.18,k*.42,.51,.14,.13)
+ }
+ for(let i=1;i<=4;i++)box(slide,0x2aa9bd,0,.32*i,0,.21,.1,.86);
+ harborBeam(slide,0xf45641,[0,1.32,0],[1.62,.08,0],.15,.82);
+ box(slide,0xf45641,1.85,.08,0,.54,.15,.82)
 }
 function harborRoof(p,w,d,y){
  const positions=[],indices=[],xs=[-w/2,-w*.37,0,w*.37,w/2];
@@ -10907,6 +11036,17 @@ function harborRoof(p,w,d,y){
 }
 function harborGate(p){
  const g=group(p,0,0,8);
+ for(const k of [-1,1]){
+  for(const d of [2.37,4.58]){
+   box(g,0x227c77,k*d,.71,0,.53,.21,.56);
+   box(g,gold,k*d,.88,0,.52,.11,.53)
+  }
+  for(const x of [1.77,3.47]){
+   box(g,gold,k*x,3.08,0,.08,.61,.08);
+   lump(g,gleam(0xe53628,0xff8043),k*x,2.74,0,.37,.5,.37);
+   tube(g,gold,k*x,2.31,0,.18,.13)
+  }
+ }
  for(const k of [-1,1])for(const d of [2.37,4.58]){
   const h=d<3?4.5:3.58;
   box(g,0xbf3028,k*d,h/2,0,.47,h,.49);
@@ -10915,6 +11055,9 @@ function harborGate(p){
  }
  box(g,0xc53029,0,3.51,0,9.5,.49,.63);
  box(g,0x236d77,0,3.83,0,9.5,.17,.66);
+ box(g,gold,0,3.96,.54,2.72,1.22,.19);
+ box(g,0x185770,0,3.96,.65,2.51,1.02,.09);
+ for(let i=-1;i<=1;i++)box(g,gold,i*.67,3.96,.72,.36,.36,.06).rotation.z=PI/4;
  for(let i=-1;i<=1;i++){
   const w=i?2.75:5.6,y=i?3.96:4.63,gable=group(g,i*3.56,y);
   box(gable,0xbd352a,0,-.32,0,w-.42,.62,1.11);
@@ -10927,10 +11070,20 @@ function harborGate(p){
  }
 }
 function harborTower(g){
- const tower=group(g,0,0,-2.35),stone=0xbdc0bb,rib=0xe2dfd2,windows=gleam(0x677e8b,0xe4b787);
+ const tower=group(g,0,0,-2.35),stone=0xb5b7ad,rib=0xe7e4da,windows=gleam(0x466379,0xe4b787);
+ for(const k of [-1,1]){
+  const wing=group(tower,k*3.41,0,.52);
+  box(wing,stone,0,1.16,0,1.47,2.32,4.55);
+  for(const y of [.72,1.81]){
+   box(wing,windows,0,y,2.29,1.36,.8,.066);
+   box(wing,windows,k*.747,y,0,.078,.8,4.24);
+   box(wing,rib,0,y+.45,0,1.67,.12,4.71)
+  }
+ }
  for(const [bottom,top,w] of [[0,5.2,5.6],[5.2,15.4,5.05],[15.4,19.6,4.48],[19.6,21.8,3.83],[21.8,23.6,3.18]]){
   const h=top-bottom;
   box(tower,stone,0,bottom+h/2,0,w,h,w);
+  box(tower,rib,0,top-.056,0,w+.12,.14,w+.12);
   for(const k of [-1,1]){
    for(const d of [-1,0,1]){
     const x=d*w*.35;
@@ -10945,6 +11098,11 @@ function harborTower(g){
   }
  }
  box(tower,0xd2d1c7,0,23.61,0,3.44,.24,3.44);
+ box(tower,0x546d77,0,23.78,0,2.65,.15,2.74);
+ for(const x of [-1.47,1.47])for(const z of [-1.47,1.47]){
+  box(tower,rib,x,23.69,z,.55,.94,.55);
+  tube(tower,gleam(0xed7847,0xff422d),x,24.21,z,.085,.13)
+ }
  for(const k of [-1,1])box(tower,rib,k*1.53,23.79,0,.34,.23,3.37);
  // 旧石船坞的地坪低于两侧，半圆端的石阶通到开口。
  const dock=group(g,0,.02,2.42);
@@ -11019,7 +11177,21 @@ function harborBricks(p){
    const a=new V(0,0,-2.03),b=new V(0,0,2.03),c=new V(0,.79,0);
    triangle(end,brick,a,k===1?b:c,k===1?c:b)
   }
-  box(g,roof,0,4.23,0,length+.43,.14,.21)
+  box(g,roof,0,4.23,0,length+.43,.14,.21);
+  for(const k of [-1,1]){
+   const face=group(g,k*(length/2+.087),0,0);face.rotation.y=k*PI/2;
+   box(face,trim,0,1.38,0,4.1,.105,.15);
+   box(face,trim,0,3.28,0,4.19,.105,.18);
+   box(face,iron,0,.69,.01,1.42,1.38,.18);
+   for(const j of [-1,1]){
+    box(face,0x87412c,j*.33,.68,.12,.59,1.21,.07);
+    box(face,trim,j*1.52,.79,.04,.16,1.48,.17);
+    box(face,iron,j*1.08,.68,.063,.51,.74,.09);
+    box(face,trim,j*1.08,1.11,.09,.62,.095,.17)
+   }
+   tube(face,trim,0,3.64,.014,.28,.11).rotation.x=PI/2;
+   tube(face,iron,0,3.64,.082,.19,.06).rotation.x=PI/2
+  }
  }
 }
 function harborShip(p,sailing){
@@ -11078,6 +11250,8 @@ function harborShip(p,sailing){
 }
 function harborPier(p){
  const q=group(p,141,0,104);
+ box(q,0xb28b63,-1,.148,.86,7.96,.32,1.83);
+ box(q,0xd1a874,-1,.324,.87,7.9,.056,1.79);
  const outline=(z,y,w)=>[[-w,y,z],[w,y,z]];
  const rows=[
   [0,.4,3.05,.46,0],[-4,.52,3.55,.82,.42],[-8,.69,3.76,1.59,.96],
@@ -11092,13 +11266,25 @@ function harborPier(p){
   for(let j=0;j<3;j++){
    const [u,v,w,x]=[topA[j],topA[j+1],topB[j+1],topB[j]].map(a=>new V(...a));
    const color=j===1&&(i===2||i===5)?0x82ae58:j===0&&i===3?0x92b960:0xb88554;
-   triangle(q,color,u,w,v);triangle(q,color,u,x,w)
+   triangle(q,color,u,w,v);triangle(q,color,u,x,w);
+   // 斜向拼板沿原来的三角面展开，不穿过甲板折线。
+   if(j===1){
+    for(let n=1;n<=5;n++){
+     const t=n/6;
+     const left=u.clone().lerp(x,t),mid=u.clone().lerp(w,t),right=v.clone().lerp(w,t);
+     const seam=i===2||i===5?0x6c9953:0xd6a96c;
+     harborBeam(q,seam,left.toArray(),mid.toArray(),.039);
+     harborBeam(q,seam,mid.toArray(),right.toArray(),.039)
+    }
+   }
   }
   for(const k of [-1,1]){
    drawSpan(q,0xb7865e,[k*aw,az,ay-.34],[k*bw,bz,by-.34],.18,.72);
-   drawSpan(q,0xd1ba95,[k*aw,az,ay+.18],[k*bw,bz,by+.18],.06,.06)
+   drawSpan(q,0xf2ead8,[k*aw,az,ay+.37],[k*bw,bz,by+.37],.075,.073);
+   drawSpan(q,0x375b6e,[k*aw,az,ay-.29],[k*bw,bz,by-.29],.22,.35);
+   for(const t of [0,.33,.66])box(q,white,k*(aw+(bw-aw)*t),ay+(by-ay)*t+.17,az+(bz-az)*t,.062,.42,.062)
   }
-  for(const k of [-1,1])box(q,0xe1d4ba,bw*k,by+.13,bz,.085,.37,.088);
+  if(i===rows.length-1)for(const k of [-1,1])box(q,white,bw*k,by+.17,bz,.062,.42,.062);
   for(const k of [-1,1])box(q,0x807c73,k*(bw-.42),-.72,bz,.47,1.96,.57)
  }
  box(q,0xb5855a,0,.17,-21.98,4.12,.65,.14)
@@ -11155,13 +11341,16 @@ function harborCabin(g){
  }
  shell(0xd5e0e7,[[.02,0],[.02,.71],[.09,.79],[.27,.865],[.32,.882]]);
  shell(gleam(0x7e9daf,0x86ddff),[[.32,.882],[.39,.915]]);
- shell(0x193147,[[.39,.915],[.65,.976],[1,.997],[1.35,.984],[1.66,.93],[1.83,.865]]);
- shell(0x517b98,[[1,.999],[1.35,.986],[1.66,.932],[1.78,.89]]);
- shell(0xa6c1d0,[[.94,1],[1,1.001]]);
+ shell(0x193147,[[.39,.915],[.65,.976],[.94,.997]]);
+ shell(0xa6c1d0,[[.94,.997],[1,1]]);
+ shell(0x375e7a,[[1,1],[1.35,.986]]);
+ shell(0x5386a2,[[1.35,.986],[1.66,.932],[1.78,.89]]);
+ shell(0x183d57,[[1.78,.89],[1.83,.865]]);
  shell(0xecf2f4,[[1.83,.865],[1.97,.77],[2.02,.61],[2.02,0]]);
  for(const k of [-1,1]){
   for(const j of [-1,1]){
    const x=j*.68;
+   bar(g,0xb9d1df,[x,.31,k*.61],[j*.93,.36,k*.46],.034);
    bar(g,silver,[x,.24,k*.62],[x,1,k*.78],.039);
    bar(g,silver,[x,1,k*.78],[x,1.85,k*.62],.039)
   }
@@ -11221,7 +11410,6 @@ function harborBus(kind,live=false){
     if(!deck||i<3)b(glass,x,1.7,k*.984,width-.058,.9,.036)
    }
    if(deck){
-    for(let j=0;j<4;j++)b(0x475462,-half+.51,1.35+.135*j,k*.984,.79,.055,.026);
     b(white,0,1.11,k*.975,2*half-.14,.039,.03)
    }else{
     b(belt,0,1.02,k*.972,2*half,.157,.037);
@@ -11245,7 +11433,16 @@ function harborBus(kind,live=false){
    b(body,half-.094,3.16,0,.114,.066,1.92)
   }else{
    b(body,0,2.34,0,2*half,.23,1.96);
-   b(0xd2d6d4,-.6,2.53,0,3,.16,1.33);
+   b(0x81909b,-.6,2.48,0,3.17,.11,1.4);
+   b(0xeff0e7,-.6,2.56,0,3,.14,1.33);
+   for(const x of [-1.39,-.56]){
+    tube(bus,0x788a96,x,2.64,0,.35,.035);
+    tube(bus,silver,x,2.67,0,.15,.045);
+    for(let i=-2;i<=2;i++)b(0xbed0d4,x+i*.117,2.669,0,.039,.031,.63-Math.abs(i)*.063)
+   }
+   for(let i=0;i<5;i++)b(0x8496a3,.16+i*.128,2.635,0,.056,.031,.85);
+   b(0xe8dbbe,1.91,2.477,0,.71,.085,.94);
+   b(silver,1.91,2.53,0,.57,.045,.79);
    b(ink,half+.025,2.29,0,.052,.235,1.64);
    for(const k of [-1,1]){
     b(belt,half+.024,1.02,k*.693,.04,.155,.56);
@@ -11268,8 +11465,43 @@ function harborBus(kind,live=false){
   const x=swim?2.28:half-.27;
   b(ink,x,2.08,k*1.075,.075,.065,.39);
   b(ink,x,1.94,k*1.23,.15,.32,.095);
-  b(0xff5544,-half-.036,.78,k*.78,.08,.29,.17);
   if(swim)b(headlight,2.947,1.07,k*.81,.2,.15,.14)
+ }
+ // 追车镜头主要看到尾窗、检修盖和车顶。
+ const rear=-half;
+ b(ink,rear-.038,.41,0,.115,.18,1.83);
+ b(silver,rear-.093,.454,0,.053,.076,1.72);
+ b(ink,rear-.036,.65,0,.07,.21,.55);
+ b(0xfff5ce,rear-.079,.65,0,.028,.15,.43);
+ for(const k of [-1,1]){
+  b(ink,rear-.05,.795,k*.762,.089,.56,.245);
+  for(let j=0;j<3;j++)b([red,white,0xff9833][j],rear-.105,.63+j*.17,k*.762,.034,.134,.175);
+  b(0x324555,0,.37,k*.931,half*2-.1,.11,.081);
+  for(const x of [-.92,.92])b(gold,x,.47,k*.974,.17,.066,.035)
+ }
+ if(swim){
+  const ring=new T.TorusGeometry(.39,.099,6,20);
+  mesh(bus,ring,0xff7432,rear-.135,1.28,0).rotation.y=PI/2;
+  for(const k of [-1,1]){
+   b(white,rear-.143,1.28+.39*k,0,.21,.19,.145);
+   b(white,rear-.143,1.28,.39*k,.21,.145,.19);
+   b(white,-.45,2.49,k*.995,5.68,.054,.034);
+  }
+  for(let i=0;i<6;i++)b(0xc82a39,-2.8+i*.93,2.594,0,.044,.041,1.94)
+ }else{
+  b(deck?white:belt,rear-.03,1.07,0,.067,deck?.06:.156,1.89);
+  b(ink,rear-.055,2.25,0,.077,.23,1.78);
+  for(let i=0;i<4;i++)b(0x435466,rear-.054,.81+i*.049,0,.049,.026,1.09);
+  for(const k of [-1,1]){
+   b(red,rear-.109,2.25,k*.737,.04,.087,.22);
+   b(silver,0,1.26,k*1.003,half*2-.18,.043,.032);
+   if(deck){
+    b(body,-1.69,1.77,k*.977,3.44,1.03,.039);
+    for(let j=0;j<6;j++)b(0x1b4360,-half+.62,1.4+.124*j,k*1.009,.85,.059,.031);
+    b(white,-1.69,2.17,k*1.006,3.4,.06,.029);
+    for(let j=0;j<4;j++)b(0x72c8eb,-2.15+j*.46,1.67,k*1.009,.27,.38,.035).rotation.z=-.42
+   }else for(let j=0;j<6;j++)b(ink,-2.49+j*.17,.72,k*.967,.076,.319,.035)
+  }
  }
  if(live)batch(bus);
  const door=group(bus,doorX,.44,-1.046);door.rotation.y=PI;
@@ -11296,16 +11528,28 @@ function harborStation(g,hill){
   box(g,frame,0,2.96,3.35,13.89,.13,.09)
  }
  box(g,window,0,1.51,1.49,12.01,2.9,.19);
+ const accent=hill?0x28729d:0x138881;
+ box(g,accent,0,3.19,3.31,12.89,.21,.21);
+ for(let k=-3;k<=3;k++){
+  box(g,white,k*1.48,1.52,1.65,.079,2.92,.14);
+  box(g,0xd7f1ef,k*1.48+.74,2.91,2.59,.93,.081,.28);
+  box(g,0x2d5269,k*1.48+.74,1.24,1.62,1.31,1.91,.045)
+ }
+ box(g,white,0,2.23,1.68,11.95,.097,.11);
+ tube(g,accent,0,3.53,3.48,.71,.21).rotation.x=PI/2;
+ tube(g,white,0,3.53,3.61,.59,.1).rotation.x=PI/2;
+ box(g,navy,0,3.73,3.68,.074,.43,.07);
+ box(g,navy,.13,3.53,3.69,.31,.076,.06);
  for(let k=-4;k<=4;k++)box(g,frame,k*1.48,1.55,2.64,.16,3.1,.19);
  for(let i=0;i<3;i++)box(g,concrete,0,.055+i*.072,2.91-i*.33,13.45,.11+i*.149,1.65-i*.36)
 }
 function harborCableStation(q,index){
  const rim=0xe5eae4,metal=0x789598,glass=gleam(0x507b89,0xc0cbaa);
  for(const k of [-1,1]){
-  box(q,0xe5cfab,0,-.43,3.01*k,6.68,.91,2.16);
-  box(q,0xd9c0a0,0,.08,3.18*k,6.58,.16,1.73);
-  box(q,0xffc44a,0,.18,2.11*k,6.35,.037,.116);
-  box(q,glass,0,1.39,3.88*k,6.34,2.64,.085);
+  box(q,glass,0,1.39,3.88*k,6.34,2.84,.085);
+  box(q,rim,0,2.87,3.08*k,6.77,.23,2.26);
+  box(q,metal,0,3.04,3.1*k,6.54,.19,2.1);
+  box(q,0xfef0cf,0,2.73,2.72*k,5.86,.084,.19);
   for(let j=-2;j<=2;j++){
    box(q,rim,1.58*j,1.43,3.95*k,.105,2.77,.13);
    box(q,metal,1.58*j,1.48,2.24*k,.095,2.82,.133)
@@ -11344,12 +11588,16 @@ function harborWalkway(p){
  for(const x of [1,12.6,27.6,41])box(q,0x8b8275,x,-1.69,0,.92,3.32,2.43)
 }
 function harborBallpark(g){
- const seats=0x446d8b,rim=0xdbe0d6,bowl=group(g,0,.06,0);bowl.rotation.y=-PI/12;
+ const seats=0x1975ab,rim=0xdbe0d6,bowl=group(g,0,.06,0);bowl.rotation.y=-PI/12;
  mesh(bowl,new T.CylinderGeometry(1,1,1,20),0x417257,0,.15,0,5.76,.3,5.6);
  mesh(bowl,new T.CylinderGeometry(1,1,1,20),0x75ad64,0,.32,0,4.79,.08,4.65);
  const dirt=box(bowl,0xc5815c,0,.37,1.09,2.72,.032,2.72);dirt.rotation.y=PI/4;
  box(bowl,0x7aaa60,0,.397,1.09,1.99,.032,1.99).rotation.y=PI/4;
  tube(bowl,0xc5815c,0,.43,1.09,.29,.032);
+ for(let i=0;i<4;i++)box(bowl,white,1.67*cos(i*PI/2),.46,1.09+1.67*sin(i*PI/2),.29,.066,.29).rotation.y=PI/4;
+ box(bowl,navy,0,1.54,-4.21,3.78,2.37,.39);
+ box(bowl,0x235c51,0,1.64,-3.99,3.45,1.61,.12);
+ for(let i=-3;i<=3;i++)box(bowl,gleam(0xffd975),i*.43,1.82,-3.89,.21,.26,.08);
  for(let i=0;i<16;i++){
   const a=.23+i*.331,x=cos(a),z=sin(a);
   for(let j=0;j<3;j++){
@@ -11362,18 +11610,25 @@ function harborBallpark(g){
   box(q,0xe3e4dc,0,1.48,0,1.63,.61,2.4).rotation.z=k*.1;
   box(q,seats,k*.24,1.92,0,1.68,.26,2.61).rotation.z=k*.23;
   box(q,0x67747c,0,2.47,0,.17,4.78,.18);
-  box(q,gleam(0xf7f4d9),0,4.83,0,1.35,.57,.19)
+  box(q,navy,0,4.83,0,1.74,.91,.26).rotation.x=-.38;
+  for(let i=-1;i<=1;i++)for(const j of [-1,1])box(q,gleam(0xf7f4d9),i*.5,4.88+j*.18,.17-j*.073,.413,.283,.14).rotation.x=-.38
  }
 }
 function harborGarden(g){
  tube(g,0x54bfd5,-1,.12,1.3,3.8,.23).scale.z*=.61;
+ const bridge=group(g,-1.38,0,1.34);bridge.rotation.y=.98;
  for(let i=-4;i<=4;i++){
   const h=.81-.034*i*i;
-  box(g,0xa94332,-2,h,1.24+i*.52,1.52,.16,.59).rotation.x=i*.13;
+  box(bridge,0xa94332,0,h,i*.55,1.39,.16,.61).rotation.x=i*.123;
   for(const k of [-1,1]){
-   box(g,red,-2+k*.72,h+.28,1.24+i*.52,.076,.58,.076);
-   box(g,red,-2+k*.72,h+.55,1.24+i*.52,.093,.095,.61).rotation.x=i*.13
+   box(bridge,0xda4734,k*.64,h+.28,i*.55,.087,.58,.087);
+   box(bridge,red,k*.64,h+.55,i*.55,.097,.095,.61).rotation.x=i*.123;
+   if(i%2===0)tube(bridge,gold,k*.64,h+.63,i*.55,.081,.11)
   }
+ }
+ for(let i=0;i<12;i++){
+  const a=i*TAU/12;
+  lump(g,i%3?0x81ad54:0x819481,-1+3.75*cos(a),.17,1.3+2.24*sin(a),.49,.34,.37)
  }
  const hill=group(g,1.53,0,-1.56);
  mesh(hill,rock,0x609947,0,0,0,3.43,1.85,2.42);
@@ -11386,7 +11641,9 @@ function harborGarden(g){
   }
   const square=(r,h)=>[[-r,h,-r],[r,h,-r],[r,h,r],[-r,h,r]];
   box(hill,0xb5412e,0,y+1.08,0,w*1.71,.14,w*1.71);
-  harborShell(hill,0x254e52,square(w,y+1.18),square(w*.39,y+1.89),true)
+  harborShell(hill,0x224750,square(w,y+1.18),square(w*.39,y+1.89),true);
+  harborShell(hill,0x44736a,square(w,y+1.06),square(w,y+1.18),true);
+  for(const k of [-1,1])for(const j of [-1,1])harborBeam(hill,0x558378,[k*w,y+1.21,j*w],[k*w*.39,y+1.92,j*w*.39],.079)
  }
  tube(hill,0x453f37,0,7.22,0,.081,1.38);
  for(let i=0;i<4;i++)tube(hill,gold,0,6.86+i*.24,0,.23-.035*i,.09)
@@ -11394,14 +11651,13 @@ function harborGarden(g){
 function harborSite(p,id){
  const s=city.stops[id];
  const g=group(p,...localEye(s.p,s.yaw,0,0,-6));g.rotation.y=s.yaw;
- const treeAt=(x,z,flower=false)=>{
-  box(g,0x945937,x,.9,z,.22,1.8,.22);
-  mesh(g,rock,flower?0xff9cb9:0x269564,x,2.1,z,1.1,1.3,1.1)
- };
+ const treeAt=(x,z,flower)=>harborTree(g,x,z,flower);
  const model={motomachi:19,clinic:4,fireHall:5,policeBox:6,post:39,houses:17,school:2,worksite:3,recycle:11,harborYard:12,fishHall:8}[id];
  if(id==='hillZoo'){
   zoo(group(g,0,.53,0),false,true);
   box(g,0x79af56,0,.22,0,9.6,.62,6.66);
+  for(let j=-3;j<=3;j++)lump(g,j%2?0x5b984e:0x8db948,j*1.36,.58,-2.49,.99,.74,.75);
+  for(const k of [-1,1])for(let j=0;j<3;j++)lump(g,j===1?gold:white,k*(3.26+j*.38),.65,2.46,.19,.2);
   treeAt(-4.32,-1.4);treeAt(4.34,-1.5)
  }
  if(model!=null){
@@ -11417,7 +11673,16 @@ function harborSite(p,id){
    }
   }else{
    treeAt(-4.65,-1.52);treeAt(4.64,1);
-   if(id==='post'||id==='houses')site.scale.setScalar(1.24)
+   if(id==='post'||id==='houses')site.scale.setScalar(1.24);
+   if(id==='post'){
+    for(const k of [-1,1]){
+     box(site,glass,k*.85,1,-.876,1.28,1.24,.078);
+     box(site,white,k*.85,1,-.93,.079,1.29,.061);
+     box(site,0xba6147,k*.85,.34,-.95,1.46,.081,.22)
+    }
+    box(site,white,0,2.86,-.16,1.72,.96,.05);
+    for(const k of [-1,1])bar(site,red,[k*.84,3.3,-.2],[0,2.72,-.2],.059)
+   }
   }
  }
  if(id==='garden'){harborGarden(g);treeAt(-3.44,-1.8);treeAt(4,1.46)}
@@ -11429,7 +11694,17 @@ function harborSite(p,id){
    tube(g,gold,k*2.62,-.41,-1.47,.21,.13);
    for(const z of [-1,1])tube(g,white,k*2.06,.48,z,.11,2.78)
   }
+  for(const k of [-1,1]){
+   for(let j=-2;j<=2;j++)box(g,0x798990,j,-.96,k*1.81,.45,.42,.19);
+   box(g,0xd69e5b,k*1.57,-.57,0,1.13,.16,.61);
+   for(const x of [-.42,.42])box(g,navy,k*1.57+x,-.73,0,.1,.27,.46);
+   harborBeam(g,white,[k,.41,4.09],[k,-.5,1.58],.071);
+   for(const z of [1.58,4.09])box(g,navy,k,z===1.58?-.71:.19,z,.075,.52,.075)
+  }
   box(g,blue,0,1.95,0,5.19,.32,3.07);
+  for(let i=-3;i<=3;i++)box(g,0x51b6da,i*.76,2.1,0,.057,.08,3.01);
+  box(g,0x4f829a,0,.58,-1.07,4.22,2.87,.113);
+  for(let i=-1;i<=1;i++)box(g,white,i,.6,-.99,.078,2.8,.09)
   box(g,white,0,1.77,0,5.04,.12,3.02)
  }
  if(id==='kannai'){
@@ -11452,7 +11727,7 @@ function harborSite(p,id){
  }
  if(id==='storehouse'){
   for(let k=-1;k<=1;k++){
-   const q=group(g,k*3.11,0,0);
+   const q=group(g,k*3.11,0,-.82);
    box(q,0xdde2da,0,1.76,0,3.06,3.52,5.24);
    for(let j of [-1,1])box(q,0x3d7796,j*.8,3.85,0,1.85,.19,5.72).rotation.z=-j*.45;
    box(q,navy,0,1.34,2.66,2.47,2.68,.15);
@@ -11462,28 +11737,53 @@ function harborSite(p,id){
  }
  if(id==='bookHouse')harborBook(g);
  if(id==='bigWheel')harborWheel(g);
- if(id==='bricks')harborBricks(g);
+ if(id==='bricks')harborBricks(group(g,0,0,-1.91));
  if(id==='portTower')harborTower(g);
  if(id==='shinYokohama'||id==='yokohama'){
   const hill=id==='shinYokohama';
-  const rail=group(p,...city.rails[id]);stationTrack(rail,hill?43:26);
+  const rail=group(p,...city.rails[id]),length=hill?43:26;
+  stationTrack(rail,length);
+  box(rail,0x76939e,0,-.41,0,length,.33,2.48);
+  for(const k of [-1,1]){
+   box(rail,0xe8e4d8,0,-.23,k*1.2,length,.19,.15);
+   for(let i=-1;i<=1;i++){
+    const x=k*(length/2-2.1)+i*.9;
+    box(rail,0x56727d,x,-.02,-1.18,.056,.53,.055)
+   }
+   box(rail,0x56727d,k*(length/2-2.1),.22,-1.18,1.88,.046,.054)
+  }
+  for(let j=-2;j<=2;j++){
+   const x=j*(hill?9:2.68);
+   box(rail,0x95a5a3,x,-2.46,0,.68,3.78,.89);
+   box(rail,0xd9dfdb,x,-.8,0,.95,.48,2.13)
+  }
   harborStation(g,hill);
   if(hill){
-   for(let i=-4;i<=4;i++)mesh(g,rock,i%2?0x529960:0x91c859,i*6,-.1,-10,7,6+i%3,5);
+   for(let i=-4;i<=4;i++){
+    lump(g,i%2?0x529960:0x91c859,i*6,-.1,-12,7,6+i%3,5);
+    for(let j=0;j<3;j++){
+     const h=2.9+((i+4)*5+j*3)%4*.63;
+     const x=i*6+j*1.86-2;
+     tip(g,j===1?0x347f65:0x4e9c62,x,h*.5,-7.1,h*.35,h);
+     tip(g,j===1?0x4aa379:0x73bc67,x,h*.83,-7.1,h*.31,h*.82)
+    }
+   }
    for(const k of [-1,1])box(p,0x687d88,18+k*2.69,1.9,9,.4,3.8,5);
    box(p,0x90ae82,18,4,9,6,.52,5)
   }else{
-   box(g,0x52b7d3,-10,.036,0,5,.1,10);
-   box(g,white,-10,.6,0,6,.23,2);
+   // 小桥安放在站后水渠上，避开西面的南北车道。
+   box(g,0x52b7d3,-1,.023,-5.11,5,.081,3.1);
+   box(g,white,-1,.6,-5.11,6,.23,2);
+   for(const k of [-1,1])box(g,0xe8e2d5,-1+k*2.75,.24,-5.11,.5,.56,2.18);
    for(let k of [-1,1])for(let j=-5;j<=5;j++){
     const a=j*.24;
-    box(g,0x52c9f5,-10+3*sin(a),.6+1.55*cos(a),k,.79,.15,.16).rotation.z=-a*.61
+    box(g,0x52c9f5,-1+3*sin(a),.6+1.55*cos(a),-5.11+k,.79,.15,.16).rotation.z=-a*.61
    }
   }
  }
  if(id==='sail')harborSail(g);
  if(id==='sakura'||id==='canal'){
-  const index=Number(id==='canal'),q=group(p,...cableEnd[index]);
+  const index=Number(id==='canal'),q=group(p,...cableEnd[index]);q.rotation.y=facing(...cableEnd);
   harborCableStation(q,index);
   if(!index){
    const station=group(g,-1.5,0,-.57);
@@ -11491,6 +11791,12 @@ function harborSite(p,id){
    box(station,gleam(0x548399),0,1.35,1.85,6.91,2.38,.085);
    for(let i=-3;i<=3;i++)box(station,0xd4d8cd,i*.96,1.29,1.94,.091,2.53,.12);
    for(const k of [-1,1])box(station,0x728281,0,2.67,k*.87,7.83,.18,2.08).rotation.x=.14*k;
+   box(station,0x478c84,0,2.49,2.31,7.64,.24,1.06);
+   box(station,white,0,2.34,2.78,7.52,.098,.15);
+   for(const x of [-2.88,0,2.88]){
+    box(station,0x2b4c61,x,.99,1.93,1.56,1.98,.12);
+    box(station,silver,x,.95,2.02,.077,1.94,.07)
+   }
    for(const k of [-1,1])treeAt(k*5.2,1,true)
   }
  }
@@ -11525,7 +11831,12 @@ function harborSite(p,id){
    box(q,0x4d5360,0,2.83,0,2.78,.24,2.65);
    box(q,gleam(0x354441),0,.93,1.17,2.05,1.86,.086);
    box(q,k===j?0xb33830:0x387767,0,1.92,1.38,2.71,.21,.59).rotation.x=.17;
-   for(const x of [-.88,0,.88])box(q,0xf2c995,x,2.37,1.177,.53,.34,.065)
+   for(const x of [-.88,0,.88]){
+    box(q,gleam(0xf2c995),x,2.37,1.177,.53,.34,.065);
+    box(q,0x944d37,x,.93,1.25,.081,1.84,.12);
+    lump(q,gleam(0xe84428),x,1.68,1.59,.16,.22,.16)
+   }
+   box(q,0xd69647,0,.64,1.27,2.1,.08,.09)
   }
   for(let i=0;i<4;i++){
    const q=group(g);q.rotation.y=i*PI/2;q.scale.setScalar(.56);
@@ -11540,7 +11851,9 @@ function harborSite(p,id){
   box(g,0xc5a180,0,.04,0,10,.084,2.52);
   box(g,0xc5a180,0,.04,0,2.52,.084,10)
  }
- if(id==='ballpark')harborBallpark(g);
+ if(id==='ballpark'){
+  const bowl=group(g,0,0,-1.43);bowl.scale.setScalar(.89);harborBallpark(bowl)
+ }
  if(id==='slip'){
   const ramp=group(p,90,0,58);
   for(let k=-2;k<=2;k++){
@@ -11552,14 +11865,67 @@ function harborSite(p,id){
   for(const k of [-1,1]){
    for(const z of [.56,2.33,4.1,5.87])box(ramp,0xeaece2,k*2.41,.28-.24*z,z,.089,.66,.089);
    harborBeam(ramp,0xeaece2,[k*2.41,.55,.56],[k*2.41,.55-5.31*.24,5.87],.093);
-   mesh(ramp,rock,0xff6b32,k*2.81,-1.14,7,.54,.64,.54)
+   tube(ramp,0xef642d,k*2.81,-1.39,7,.51,.41);
+   tube(ramp,white,k*2.81,-1.13,7,.46,.15);
+   lump(ramp,0xff713b,k*2.81,-1.03,7,.47,.46,.47);
+   tube(ramp,navy,k*2.81,-.59,7,.071,.25)
   }
   box(ramp,white,0,-1.39,5.95,4.6,.13,.42)
  }
  if(id==='harborDepot'){
   box(g,0xffc660,0,2,0,11,4,5);
-  for(let i=-1;i<=1;i++)box(g,navy,3.4*i,1.62,2.54,3,3.24,.2);
-  box(g,0xdd4839,0,4.13,0,11.5,.44,5.5)
+  for(let i=-1;i<=1;i++){
+   const x=3.4*i;
+   box(g,navy,x,1.62,2.54,3,3.24,.2);
+   for(let j=0;j<6;j++)box(g,0x83a8b1,x,3-j*.397,2.68,2.87,.37,.098);
+   for(let j=-1;j<=1;j++)box(g,glass,x+j*.86,2.21,2.745,.71,.23,.055);
+   box(g,gleam(0xffe9b5),x,3.57,2.63,1.18,.12,.27);
+   for(const k of [-1,1])box(g,white,x+k*1.52,1.64,2.68,.12,3.28,.24)
+  }
+  box(g,0xdd4839,0,4.13,0,11.5,.44,5.5);
+  box(g,0xf6e3c9,0,4.37,0,11.11,.12,5.07);
+  for(const k of [-1,1])box(g,0x729199,k*2.8,4.59,0,2.83,.35,1.58)
+ }
+}
+function harborTree(g,x,z,flower=false){
+ box(g,0x87583c,x,.81,z,.23,1.7,.23);
+ lump(g,flower?0xe78197:0x33835d,x,1.97,z,1.03,1.17,.94);
+ lump(g,flower?0xffb9c9:0x76bd55,x-.27,2.66,z-.12,.87,.86,.81);
+ if(!lite)lump(g,flower?0xff9db7:0x53a659,x+.61,2.19,z+.19,.64,.72,.63)
+}
+function harborBlock(g,t){
+ const cream=0xfff1d6,slate=0x3e6176,win=gleam(0x46768b,0xffd598);
+ box(g,0x8eaf75,0,-.015,0,10.72,.077,6.1);
+ for(let j=-1;j<=1;j++){
+  const x=j*3.34,i=(t+j+3)%3,h=2.91+1.03*((t+j*2+3)%4);
+  const paint=[0xf6daaa,0xf39b77,0xa4d4d1][i],awning=[0x1f9488,0xbc5342,0x3474ac][i];
+  box(g,paint,x,h/2,0,3.24,h,4.64);
+  box(g,cream,x,.18,0,3.3,.31,4.78);
+  box(g,slate,x,h,0,3.33,.18,4.84);
+  box(g,0xbccbc6,x,h+.11,0,3.07,.1,4.57);
+  if(i!==1){
+   box(g,0x8a9da0,x+.51,h+.39,-.86,1.03,.49,1.12);
+   box(g,cream,x+.51,h+.64,-.86,1.17,.09,1.24)
+  }
+  for(const k of [-1,1]){
+   box(g,win,x,.88,2.34*k,2.68,1.49,.083);
+   for(const a of [-1,1])box(g,cream,x+a*.53,.85,2.4*k,.073,1.65,.059);
+   box(g,awning,x,1.65,2.58*k,3.04,.15,.81).rotation.x=k*.26;
+   box(g,cream,x,1.91,2.35*k,3.24,.1,.18);
+   for(let y=2.43;y<h-.28;y+=1.03){
+    box(g,win,x,y,2.33*k,2.53,.6,.073);
+    box(g,cream,x,y-.32,2.39*k,2.72,.08,.23);
+    if(!lite)for(const a of [-1,1])box(g,paint,x+.42*a,y,2.39*k,.086,.63,.068);
+    if(j)box(g,win,x+j*1.63,y,k*1.04,.08,.64,1.43)
+   }
+  }
+ }
+ for(const k of [-1,1]){
+  harborTree(g,1.66*k,4*k,t%5===0);
+  box(g,0x65914e,1.66*k,.12,4*k,2.18,.32,1.04);
+  box(g,0x446274,-3.98*k,1.57,4.21*k,.12,3.2,.12);
+  box(g,0x446274,-3.98*k,3.12,4.54*k,.13,.11,.75);
+  box(g,gleam(0xffe7a3),-3.98*k,3.04,4.88*k,.32,.17,.53)
  }
 }
 function* buildHarbor(c){
@@ -11584,18 +11950,32 @@ function* buildHarbor(c){
   box(land,white,p.x,p.y+2.44,p.z-.9,.59,.36,5.21);
   for(const k of [-1,1])box(land,0x556472,p.x,p.y+2.7,p.z+1.08*k,1.47,.22,.28)
  }
- for(let i=0;i<9;i++){
-  const a=i*.79;
-  mesh(land,rock,i%2?white:0xff642f,88+6*cos(a),-1.25,90+4*sin(a),.47,.62,.47)
+ for(let i=0;i<8;i++){
+  const a=i*PI/4,x=88+6*cos(a),z=90+4*sin(a);
+  tube(land,0xfb5e2a,x,-1.4,z,.41,.42);
+  tube(land,white,x,-1.18,z,.38,.16);
+  lump(land,i%2?gold:0xff642f,x,-1.09,z,.39,.34,.39)
  }
  batch(land);yield;
  const parts=[];
- function add(p,site){
+ function add(p,site,platform=false){
   p.updateMatrixWorld(true);
   const bounds=new T.Box3().setFromObject(p);
-  const block={box:bounds,site,hero:!!site};
-  if(site)c.occluders.push(block);
+  const block={box:bounds,site,platform,hero:site!==undefined};
+  if(site!==undefined)c.occluders.push(block);
   p.traverse(o=>{if(o.isMesh)parts.push({o,matrix:o.matrixWorld,block})})
+ }
+ // 缆车近景保留地板，路边开门时允许整座高架站让出视线。
+ for(const [index,end] of cableEnd.entries()){
+  const dock=new T.Group();dock.position.copy(end);dock.rotation.y=facing(...cableEnd);
+  for(const k of [-1,1]){
+   box(dock,0x7797a2,0,-.21,3.51*k,6.84,.34,3.36);
+   box(dock,0xe9d3ad,0,-.045,3.51*k,6.8,.05,3.32);
+   box(dock,0xfbb526,0,-.009,2.27*k,6.72,.024,.19);
+   for(let j=-4;j<=4;j++)box(dock,0xc3a780,j*.72,-.015,3.73*k,.025,.014,2.69);
+   for(const x of [-2.84,2.84])box(dock,0x718594,x,-1.49,3.53*k,.46,2.28,.5)
+  }
+  add(dock,index?'canal':'sakura',true)
  }
  // 南岸住宅和林带留出园林与码头的轮廓。
  for(let i=0;i<20;i++){
@@ -11605,7 +11985,7 @@ function* buildHarbor(c){
   mesh(q,rock,i%2?0x359675:0x609947,x,2.86,159,2.56,2.61+i%3,2.18);add(q)
  }
  for(const {p} of c.roads.values()){
-  const tile=new T.Group();box(tile,asphalt,p.x,-.07,p.z,5.06,.14,5.06);add(tile)
+  const tile=new T.Group();box(tile,asphalt,p.x,-.068,p.z,5.06,.14,5.06);add(tile)
  }
  for(const edge of c.edges){
   const p=new T.Group();harborRoad(p,c,edge);add(p);yield
@@ -11615,30 +11995,56 @@ function* buildHarbor(c){
   // 近景会隐藏车门背后的建筑，路牌必须单独保留。
   const s=c.stops[id],sign=new T.Group();
   sign.position.copy(localEye(s.p,s.yaw,-1.84,0,-1.52));sign.rotation.y=s.yaw;
-  box(sign,navy,0,1,0,.11,2,.11);
+  // 站台独立于背后的建筑。近景隐藏建筑时保留候车区和路缘。
+  box(sign,0xcdac8b,1.84,-.006,-.83,8.6,.17,2.41);
+  if(['canal','riverPier','bayBridge','pier','slip','walkway'].includes(id)){
+   box(sign,0x748992,1.84,-.19,-1.61,8.52,.28,.63);
+   for(const x of [-1.74,1.84,5.42])box(sign,0x849b9c,x,-.96,-1.61,.48,1.44,.53)
+  }
+  box(sign,0xf1dfc3,1.84,.087,-.83,8.48,.036,2.34);
+  box(sign,0xffc75a,1.84,.114,.24,8.36,.018,.108);
+  for(let j=-2;j<=2;j++)box(sign,0xd8bc9e,1.84+j*1.44,.108,-.88,.022,.012,2.04);
+  tube(sign,navy,0,.28,0,.18,.31);
+  tube(sign,silver,0,.44,0,.115,.09);
+  tube(sign,navy,0,1.18,0,.061,1.57);
+  box(sign,navy,0,1.27,0,.54,.6,.11);
   for(const k of [-1,1]){
-   tube(sign,0x10a492,0,2,k*.076,.4,.051).rotation.x=PI/2;
-   box(sign,white,0,2,k*.119,.59,.14,.05)
+   box(sign,white,0,1.27,k*.063,.47,.52,.027);
+   for(let j=0;j<3;j++)box(sign,j?0x74a0ad:0x008a79,0,1.43-j*.136,k*.084,j?.32:.44,j?.042:.12,.02)
+  }
+  for(const k of [-1,1]){
+   if(id==='bookHouse'){
+    const badge=group(sign,0,2,k*.066);badge.rotation.y=k<0?PI:0;
+    tube(badge,0xf79b27,0,.078,.038,.337,.064).rotation.x=PI/2;
+    box(badge,0xe88028,0,-.124,.075,.595,.35,.056);
+    for(let j=-1;j<=1;j++)box(badge,0xffefbe,j*.147,.221,.082,.051,.151,.033).rotation.z=-.42;
+    box(badge,0x155b85,0,-.19,.127,.229,.23,.05);
+    for(const side of [-1,1]){
+     box(badge,0x156697,.165*side,-.025,.165,.355,.133,.042).rotation.z=side*.2;
+     box(badge,white,.158*side,.002,.201,.307,.073,.036).rotation.z=side*.2
+    }
+   }else{
+    tube(sign,0x10a492,0,2,k*.076,.4,.051).rotation.x=PI/2;
+    box(sign,white,0,2,k*.119,.59,.14,.05)
+   }
   }
   tube(sign,white,0,2,0,.52,.13).rotation.x=PI/2;
+  if(!['bayBridge','slip','worksite','bricks','bookHouse'].includes(id)){
+   for(const x of [-1.74,5.42]){
+    box(sign,0xb77554,x,.31,-1.42,1.12,.36,.65);
+    box(sign,0xe6a77a,x,.49,-1.42,1.21,.11,.71);
+    lump(sign,0x378157,x,.59,-1.42,.68,.31,.42);
+    for(let i=-1;i<=1;i++)lump(sign,i?0xff8259:gold,x+i*.32,.83,-1.42,.154,.16)
+   }
+  }
   add(sign);yield
  }
  for(const [id,{p}] of c.roads){
   const col=id.charCodeAt(0),row=Number(id[1]);
   if(!c.roads.has(id[0]+(row+1))||!c.roads.has(String.fromCharCode(col+1)+(row+1))||
    !c.roads.has(String.fromCharCode(col+1)+row)||['A0','C1','K1','B2','A4','B4','C4','B5','D6','F6','C7','A2','C3','D1','E1','E2','G4','G7','H7','G6','H6','I7','D4'].includes(id))continue;
-  const q=new T.Group();
-  for(let j=0;j<3;j++){
-   const x=p.x+5.8+j*3.29,z=p.z+9,h=1.9+(x+z*3)%4;
-   box(q,[0xffe6b9,0xffae90,0xafd7e0][j],x,h/2,z,3.08,h,4.6);
-   box(q,0x4e6c81,x,h,z,3.23,.28,4.8);
-   for(let k=1;k<h;k++)box(q,gleam(0x387893),x,k,z+2.31,2.5,.41,.08)
-  }
-  for(const k of [-1,1]){
-   box(q,0x7f5534,p.x+9,.7,p.z+9+k*4,.23,1.4,.23);
-   mesh(q,rock,0x4caa66,p.x+9,1.78,p.z+9+k*4,.9,1.2,.9)
-  }
-  add(q);yield
+  const q=new T.Group();q.position.set(p.x+9,0,p.z+9);
+  harborBlock(q,col+row*3);add(q,null);yield
  }
  const blocks=new Map();
  for(const item of parts){
@@ -11651,12 +12057,19 @@ function* buildHarbor(c){
 function harborCull(c,cam){
  frustum.setFromProjectionMatrix(clipMatrix.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse));
  const focus=base.position,eye=cam.position;
+ const arriving=train.shuttle&&train.stage==='road'&&train.phase==='approach'?train.stations[1].id:null;
+ const distance=eye.distanceTo(focus);
  sight.set(eye,focus.clone().sub(eye).normalize());
  for(const b of c.occluders){
-  const between=sight.intersectBox(b.box,hit)&&hit.distanceTo(eye)<eye.distanceTo(focus)-1.3;
+  const between=sight.intersectBox(b.box,hit)&&hit.distanceTo(eye)<distance-1.3;
   // 从对街看地标时保留站房。开门近景从人行道看车，隐藏身后的站房。
+  if(b.site===null){
+   b.hide=between||b.box.distanceToPoint(eye)<3.5;
+   continue
+  }
   const atCurb=train.shuttle&&!train.cable&&train.phase!=='approach'&&focus.distanceToSquared(c.stops[b.site].p)<1;
-  b.hide=atCurb||b.box.containsPoint(eye)||!b.box.containsPoint(focus)&&between
+  const atCabin=train.cable&&(b.site==='sakura'||b.site==='canal')&&b.box.distanceToPoint(focus)<1.5;
+  b.hide=!(train.cable&&b.platform)&&arriving!==b.site&&(atCurb||atCabin||b.box.containsPoint(eye)||!b.box.containsPoint(focus)&&between)
  }
  for(const {m,vertices,indices,cells} of c.partitions){
   let count=0;
@@ -11885,15 +12298,27 @@ function harborVehicle(r){
   if(r.swim){
    const cabin=group(r.effects,...cablePoint(.54,1));
    cabin.rotation.y=facing(...cableEnd);harborCabin(cabin);batch(cabin);
-   const friend=r.friend=group(r.effects,100,1,85);
-   box(friend,red,0,.55,0,.47,.74,.42);
+   const plinth=group(r.effects,100,1,85),friend=r.friend=group(r.effects,100,1,85);
+   box(plinth,0xab7550,0,-.47,0,1.72,1.15,1.54);
+   box(plinth,0xffce84,0,.09,0,1.84,.14,1.69);
+   for(const k of [-1,1]){
+    box(friend,navy,k*.13,.35,0,.18,.4,.23);
+    box(friend,white,k*.13,.23,.038,.21,.14,.31);
+    lump(friend,navy,k*.113,1.14,.32,.037,.049,.038)
+   }
+   lump(friend,gold,0,1.42,0,.37,.16,.37);
+   box(friend,red,0,.68,0,.47,.54,.42);
    mesh(friend,rock,0xffcf89,0,1.15,0,.34,.37,.34);
    for(const k of [-1,1])bar(friend,0xffcf89,[.2*k,.8,0],[k*.62,1.32,0],.1);
-   batch(friend);
+   batch(plinth);batch(friend);
    r.splash=group(base);r.wake=group(base);
    for(const k of [-1,1]){
     for(let j=0;j<12;j++)mesh(r.splash,rock,j%3?white:0x72e0ff,1.3-j*.18,.36+sin(j*1.9)*.29,k*(1.19+j*.071),.19,.17+j%3*.086,.19);
-    box(r.wake,white,-2.1,.43,k*.91,2.8,.045,.23).rotation.y=k*.21
+    for(let i=0;i<9;i++){
+     const x=-1.52-i*.26,z=k*(.56+i*.089);
+     lump(r.wake,i%3?0xa1edf0:white,x,.41,z,.36-i*.018,.087,.19-i*.009);
+     lump(r.wake,white,x+.09,.426,z+k*(.18+.08*sin(i*3)),.115,.064,.079)
+    }
    }
    batch(r.splash);batch(r.wake)
   }
@@ -12004,6 +12429,13 @@ function tickShuttle(r,dt){
  }
  shuttlePose(r,dt)
 }
+const harborViews={
+ bookHouse:[2.61,6.99,12.98,-2.74,-.22],
+ portTower:[12,13,25,-3],seaTower:[6,8,15,-3],bigWheel:[6,8,17,-4],sail:[7,10,17,-6],
+ pier:[1,14,13,-7,2.8],ballpark:[1,14,11,-3],roses:[1,11,12,-4],bricks:[2,8,15,-7],
+ shinYokohama:[3,8,15,-4],yokohama:[2,7,15,-5],liner:[2,7,16,-5],tallShip:[3,8,15,-7],
+ crane:[3,7,13,-5],canal:[2,7,12,-5],slip:[1,11,14,6,-5],walkway:[2,8,12,-6]
+};
 function shuttlePose(r,dt){
  const u=r.d/r.length,p=r.route.getPoint(u),d=r.route.getTangent(u);
  const yaw=r.cable?facing(...cableEnd):-Math.atan2(d.z,d.x);
@@ -12046,13 +12478,13 @@ function shuttlePose(r,dt){
  }
  // 车头进站时转向街对面，让孩子在按停车前看清门、屋顶或塔身。
  const dest=r.stations[1].id;
- if(r.stage==='road'&&!r.swim&&(r.phase==='running'||r.phase==='approach')&&r.length-r.d<7&&
-  ['bookHouse','gates','portTower','seaTower','garden','motomachi','hillZoo','riverPier'].includes(dest)){
-  const stop=city.stops[dest],high=dest==='portTower',tower=dest==='seaTower';
-  const f=T.MathUtils.smoothstep(r.d,r.length-7,r.length-1);
-  target.lerp(localEye(stop.p,stop.yaw,0,high?12:tower?6:2,-4),f);
-  eye.lerp(localEye(stop.p,stop.yaw,-3,high?13:tower?8:6,high?25:tower?15:11),f);
-  fov+=((portrait?high?78:72:high?65:58)-fov)*f
+ if(r.stage==='road'&&!r.swim&&(r.phase==='running'||r.phase==='approach')&&r.length-r.d<7&&dest!=='bayBridge'){
+  const stop=city.stops[dest],f=T.MathUtils.smoothstep(r.d,r.length-7,r.length-1);
+  // 沿用进站转镜的距离。低矮的大场地要俯看，塔和轮子要留出顶部。
+  const [aim,height,back,side,offset=0]=harborViews[dest]||[2,6,11,-3];
+  target.lerp(localEye(stop.p,stop.yaw,offset,aim,-4),f);
+  eye.lerp(localEye(stop.p,stop.yaw,side,height,back),f);
+  fov+=((portrait?dest==='portTower'?78:72:dest==='portTower'?65:58)-fov)*f
  }
  if(!base.userData.camera)base.userData.camera={target,eye,fov};
  const camera=base.userData.camera,f=1-Math.exp(-dt*5.3);
