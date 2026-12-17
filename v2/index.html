@@ -697,6 +697,28 @@ summary{line-height:64px;color:#056698;cursor:pointer;touch-action:pan-y}
 .harborTurn{width:82px;height:86px;font-size:42px;background:white;padding:2px}
 .harborTurn.guide{background:#ffdf40}
 @media(max-height:700px){.portDay .jobCard{height:90px}.portDay .jobShelf{margin:4px 0 10px}}
+#worldMap{width:100%;background:#ffdf71;border:4px solid #ffc143;box-shadow:0 6px #e29b38;font-size:clamp(19px,5vw,26px);margin:4px 0 10px}
+.atlas{width:min(96vw,456px);padding:0 0 8px;background:#fff9e7}
+.atlas header{display:flex;align-items:center;gap:12px;padding:6px 8px}
+.atlas h1{margin:0;font-size:clamp(20px,5vw,27px)}
+.atlas header button{background:#def4ff;box-shadow:0 4px #98cddd}
+.chart{position:relative;min-width:340px;height:600px;overflow:hidden;border-radius:20px;background:#8ed8eb}
+.chart>svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.chart text{paint-order:stroke;stroke:#bfe9ed;stroke-width:4px;stroke-linejoin:round;fill:#235d77;font-size:14px;font-weight:800}
+.chart button{position:absolute;transform:translate(-50%,-50%);background:none;box-shadow:none;flex-direction:column;padding:0;gap:2px;width:86px;height:86px;border-radius:12px;font-size:17px}
+.chart .place b{background:#fff8dd;padding:1px 5px;border-radius:5px;white-space:nowrap;box-shadow:0 2px #25475848}
+#place-kamakura{width:168px}
+.chart button svg{border:2px solid #fff;border-radius:10px;background:#fffdf6;box-shadow:0 3px #25475858;padding:4px}
+.chart .place:not(.closed) svg{border:3px solid #ec9f29}
+.chart .place:not(.closed) b{background:#ffe085}
+.chart .closed{color:#526372}
+.chart .closed svg{filter:grayscale(1);background:#e6eaec}
+.chart .closed b{background:#f0f2f2}
+.chart .closed:after{content:"";position:absolute;left:calc(50% + 12px);top:5px;width:21px;height:10px;border-radius:2px;border:2px solid white;background:repeating-linear-gradient(-60deg,#374e63 0 4px,#ffcb42 4px 8px);box-shadow:0 2px #526372}
+.chart .building{background:#ffe981;animation:roadworks .4s ease}
+@keyframes roadworks{25%{transform:translate(-50%,-50%) rotate(-10deg)}65%{transform:translate(-50%,-50%) rotate(9deg)}}
+@media(prefers-reduced-motion:reduce){.chart .building{animation:none}}
+.chart output{pointer-events:none;position:absolute;transform:translate(-50%,-50%);white-space:nowrap;font-size:18px;border-radius:20px;padding:6px 12px;background:#ffdf71;box-shadow:0 4px #99622055}
 </style>
 <meta name="theme-color" content="#66d1ff">
 <meta name="apple-mobile-web-app-title" content="うんてんごっこ">
@@ -5405,15 +5427,19 @@ function jobInfo(kind,id){
 function revealLine(kind,id){
  return busWords.today+(id.startsWith('line')?busWords.line[Number(id.slice(4))-1]:jobInfo(kind,id)[1]+'！')
 }
-function dayCards(){
+function dayCards(tokyoOnly=false){
  if(narration.mode!=='ja'&&voiceReady&&!muted)wordClip('G01');
  mode='jobs';
  storyLine=busWords.work+busWords.browse;
  const work=button('work',icon('case',96)+tr('おしごと','工作'),'jobCard');
  const play=button('free',icon('wheel',96)+tr(busWords.browse,'自由玩'),'jobCard');
  const rail=outing.kind==='rail';
- ui.innerHTML=sheet('<div class="jobShelf">'+work+play+'</div>'+(rail?portCards():'')+(rail||outing.kind==='road'?harborMenu():'')+
-  '<div class="actions">'+homeButton()+(outing.kind==='road'?button('harborWork',portPic('bigWheel',38)+tr('<span>よこはま<br>おしごと</span>','横滨工作'),'harborWork'):'')+replay()+'</div>',rail||outing.kind==='road'?'daily portDay':'daily');
+ if(tokyoOnly)mapChoices('tokyo',work+play);
+ else{
+  const map=rail?button('worldMap',icon('map',50)+tr('おでかけちず','出游地图')+icon('more',26)):'';
+  ui.innerHTML=sheet('<div class="jobShelf">'+work+play+'</div>'+map+(rail||outing.kind==='road'?harborMenu():'')+
+  '<div class="actions">'+homeButton()+(outing.kind==='road'?button('harborWork',portPic('bigWheel',38)+tr('<span>よこはま<br>おしごと</span>','横滨工作'),'harborWork'):'')+replay()+'</div>',rail||outing.kind==='road'?'daily portDay':'daily')
+ }
  speak(storyLine)
 }
 function jobFace(id){
@@ -10301,14 +10327,120 @@ function portPic(id,n,cls=''){
  const image=pictures[id]||art[id]||stickerArt.art[id.slice(1)];
  return svg('<circle cx="24" cy="24" r="30" fill="#fff3c7" stroke="white"/><g class="ink">'+image+'</g>',n,'-9 -9 66 66','sticker '+cls)
 }
-function portCards(){
- const card=(id,car,line,text)=>button(id,'<span class="jobScene harbor">'+portPic('bigWheel',42)+picture(car,false,line)+'</span>'+text,'jobCard portTrain');
- return '<h2>'+tr('よこはまへ いこう！','去横滨！')+'</h2><div class="jobShelf">'+
-  card('express',29,'south',tr('しんかんせん','新干线'))+card('tokaido',28,'tokaido',tr('とうかいどうせん','东海道线'))+'</div>'
+// 地图位置用 360 × 600 的图纸坐标。机场和市区共用东京场景。
+const tripCities={
+ tokyo:{name:['とうきょう','东京'],x:145,y:55,art:25,home:9},
+ yokohama:{name:['よこはま','横滨'],x:136,y:300,art:42},
+ hakone:{name:['はこね','箱根'],x:49,y:342,art:'mountain'},
+ kamakura:{name:['かまくら・えのしま','镰仓・江之岛'],x:130,y:430,
+  mapArt:'<path d="M5 40H12V36H18V33H33V37H39V40H44V44H5Z" fill="#82bc78"/><path d="M18 34 21 18H28L31 34Z" fill="white"/>'+
+   '<path d="M24 3V7M7 10H12M37 10H42" stroke="#ffb23e"/><path d="M18 13V7H31V13" fill="#ffdc73"/>'+
+   '<path d="M13 13H36L31 20H18Z" fill="#7ed7e8"/>'},
+ chiba:{name:['ちば','千叶'],x:309,y:132,art:35},
+ airport:{name:['くうこう','机场'],x:210,y:211,art:26,scene:'tokyo'},
+ okinawa:{name:['おきなわ','冲绳'],x:296,y:552,
+  mapArt:'<path d="M4 42H44L39 36H9Z" fill="#c47452"/><path d="M13 39V42M24 39V42M35 39V42"/>'+
+   '<path d="M10 15 7 7 17 9 21 5H27L31 9 41 7 38 15Q45 22 39 28L40 33 32 35Q24 40 16 35L8 33 9 28Q3 22 10 15Z" fill="#ffd084"/>'+
+   '<path d="M12 19Q15 15 19 19M29 19Q33 15 36 19M21 23H27L24 26Z" fill="#314151"/>'+
+   '<path d="M16 27Q24 31 32 27Q30 34 24 34T16 27Z" fill="white"/>'},
+ shanghai:{name:['シャンハイ','上海'],x:64,y:552,
+  mapArt:'<path d="M24 2V8M21 13H27V33L34 44H14L21 33Z" fill="#dbe5ed"/>'+
+   '<circle cx="24" cy="13" r="5" fill="#ffa6ae"/><circle cx="24" cy="29" r="9" fill="#dd7b91"/>'+
+   '<path d="M17 28H31M8 44H40"/>'}
+};
+const tripModes={
+ rail:{name:['でんしゃ','电车'],art:iconArt.train},
+ expressway:{name:['こうそく','高速'],art:'<path d="M4 43L16 5H32L44 43Z" fill="#93aec1"/><path d="M24 11V17M24 27V36" stroke="white"/>'},
+ bay:{name:['うみの はし','跨湾大桥'],art:iconArt.bridge},
+ bus:{name:['くうこうバス','机场巴士'],art:'<rect x="6" y="6" width="36" height="34" rx="7" fill="white"/><path d="M7 14H41V27H7ZM13 33H16M32 33H35M13 40V44M35 40V44"/>'},
+ flight:{name:['ひこうき','飞机'],art:iconArt.plane}
+};
+// 只有原路折返的铁路按相反顺序读片段。
+const tripLinks={
+ express:{from:'tokyo',to:'yokohama',mode:'rail',open:true,color:'#1689db',
+  name:['しんかんせん','新干线'],car:29,line:'south',segments:[{to:'shinagawa'},{to:'shinYokohama',window:'hills'}]},
+ tokaido:{from:'tokyo',to:'yokohama',mode:'rail',open:true,color:'#f67b38',
+  name:['とうかいどうせん','东海道线'],car:28,line:'tokaido',segments:[{to:'shinagawa'},{to:'kawasaki',window:'river'},{to:'yokohama',window:'sea'}]},
+ highway:{from:'tokyo',to:'yokohama',mode:'expressway',open:false},
+ mountainTrain:{from:'tokyo',to:'hakone',mode:'rail',open:false},
+ mountainRoad:{from:'tokyo',to:'hakone',mode:'expressway',open:false},
+ harborTrain:{from:'yokohama',to:'hakone',mode:'rail',open:false},
+ harborRoad:{from:'yokohama',to:'hakone',mode:'expressway',open:false},
+ crossBay:{from:'tokyo',to:'chiba',mode:'bay',open:false},
+ tokyoBus:{from:'tokyo',to:'airport',mode:'bus',open:false},
+ harborBus:{from:'yokohama',to:'airport',mode:'bus',open:false},
+ islandFlight:{from:'airport',to:'okinawa',mode:'flight',open:false},
+ overseasFlight:{from:'airport',to:'shanghai',mode:'flight',open:false}
+};
+function mapBackground(){
+ // 岸线、填海区、跑道和半岛都沿方格画。
+ const west='M0 0H360V75H292V86H242V94H205V105H190V152H182V185H202V201H235V225H222V236H194V264H182V286H202V313H170V321H153V344H160V367H181V404H166V422H141V435H112V429H73V437H50V450H28V465H0Z';
+ const east='M360 75V422H323V430H297V418H280V394H268V360H280V330H294V300H284V269H277V246H290V223H303V188H316V150H321V119H307V101H292V75Z';
+ const blocks=(tiles,fill)=>'<path fill="'+fill+'" d="'+tiles.map(([x,y,w,h])=>'M'+x+' '+y+'h'+w+'v'+h+'h-'+w+'Z').join('')+'"/>';
+ const grid='<defs><pattern id="atlasGrid" width="12" height="12" patternUnits="userSpaceOnUse"><path d="M0 12V0H12" stroke="#527f70" opacity=".18"/></pattern></defs>';
+ const island='M79 449H87V444H92V439H97V434H100V441H96V448H91V455H79Z';
+ const terrain='<path d="'+west+east+island+'" fill="#bde199" stroke="#b4e8e8" stroke-width="9"/><path d="'+west+east+'" fill="url(#atlasGrid)"/>';
+ const parks=blocks([[0,16,56,49],[3,161,22,66],[69,156,27,120],[0,247,24,100],[71,325,36,46],[59,411,27,18],[326,163,34,110],[306,329,54,67]],'#a7d184');
+ const city=blocks([[75,21,99,43],[102,70,82,28],[99,104,80,44],[103,171,72,54],[95,237,80,52],[91,297,62,47],[309,92,51,60],[315,188,45,26],[287,271,73,20]],'#e8dfb6');
+ const streets='<path d="M83 31H182M95 54H181M152 10V152M171 105H110V206H179M98 180H176M104 250H176M107 278H173M109 316H155M126 229V346M322 112H360M335 79V159M304 279H360M332 271V309" stroke="#fff6cf" stroke-width="3"/>';
+ const buildings=blocks([[78,34,14,13],[162,11,15,14],[163,69,12,11],[155,116,17,17],[118,190,20,12],[94,260,18,11],[154,263,13,8],[106,324,16,13],[331,92,18,15],[338,119,16,15],[325,145,13,16],[321,274,8,8]],'#cb9f84');
+ const mountains='<path d="M6 282H12V269H18V257H25V245H37V257H43V269H50V282H58V291H6Z" fill="#739590"/><path d="M18 257H25V245H37V257H43V264H32V260H18Z" fill="#f5fbf1"/>'+
+  '<path d="M0 358H7V343H16V328H25V315H37V330H52V346H62V336H73V323H85V338H98V356H106V381H0Z" fill="#81b685"/>'+
+  '<path d="M67 363H76V354H91V363H99V375H86V383H72V377H67Z" fill="#62b9c9" stroke="#d6eee0" stroke-width="3"/>'+
+  '<text x="32" y="229" text-anchor="middle">'+tr('ふじさん','富士山')+'</text>';
+ const airport='<path d="M185 193H220V199H238V226H226V237H189Z" fill="#d8e0d8" stroke="#fbf2cf" stroke-width="3"/>'+
+  '<path d="M192 203H231M225 201V230" stroke="#89989a" stroke-width="5"/><path d="M193 203H229M225 204V227" stroke="white" stroke-width="1" stroke-dasharray="3 3"/>';
+ const trees=blocks([[8,19,9,9],[23,33,12,12],[16,48,10,10],[10,195,12,12],[76,220,12,12],[77,239,10,10],[82,254,12,12],[103,362,11,11],[111,371,10,10],[10,416,12,12],[30,421,9,9],[337,231,11,11],[328,247,9,9],[310,354,12,12],[326,365,11,11]],'#589b76');
+ const water=blocks([[223,108,13,2],[264,156,18,2],[245,217,13,2],[261,320,12,2],[211,343,13,2],[194,384,13,2],[237,417,11,2],[90,454,14,2],[141,472,20,2],[262,490,15,2],[319,455,18,2],[114,572,20,2]],'#c3edf0');
+ const insets='<path d="M5 501H123V594H5ZM237 501H355V594H237Z" fill="#b2e2e8" stroke="#568998" stroke-width="2"/>'+
+  '<path d="M7 503H103V520H91V543H83V560H66V592H7ZM259 558H273V549H282V536H291V529H306V521H322V512H340V528H325V537H314V544H304V556H293V566H278V576H259Z" fill="#bde199"/>'+
+  blocks([[13,514,11,11],[24,522,13,15],[92,518,8,7],[94,566,16,2],[245,526,15,2],[323,567,18,2]],'#dff5e8');
+ const labels='<text x="235" y="132" text-anchor="middle">'+tr('とうきょうわん','东京湾')+'</text>'+
+  '<text x="83" y="490">'+tr('さがみわん','相模湾')+'</text>'+
+  '<text x="233" y="488" text-anchor="middle">'+tr('たいへいよう','太平洋')+'</text>';
+ return grid+terrain+parks+city+streets+buildings+mountains+airport+trees+water+insets+labels
 }
-function portDay(fast){
- const port=fast?'shinYokohama':'yokohama';
- Object.assign(outing,{port,job:'port',home:9,here:9,car:fast?29:28});
+function worldMap(){
+ cancelSpeech();
+ const links=Object.values(tripLinks);
+ const pins=Object.entries(tripCities).map(([id,place])=>{
+  const open=id==='tokyo'||links.some(link=>link.to===id&&link.open);
+  const art=place.mapArt||stickerArt.art[place.art]||stickerArt.stations[place.art];
+  const position='left:'+place.x/360*100+'%;top:'+place.y/600*100+'%';
+  return '<button style="'+position+'" id="place-'+id+'" data-place="'+id+'" class="place'+(open?'':' closed')+'">'+svg(art,open?60:54)+'<b>'+tr(...place.name)+'</b></button>'
+ }).join('');
+ ui.innerHTML=sheet('<header>'+button('harborBack',icon('prev'),'circle',tr('もどる','返回'))+'<h1>'+tr('おでかけちず','出游地图')+'</h1></header>'+
+  '<div class="chart"><svg viewBox="0 0 360 600" preserveAspectRatio="none" fill="none" aria-hidden="true">'+mapBackground()+'</svg>'+pins+'</div>','atlas');
+}
+function construction(b){
+ const chart=b.parentElement;
+ chart.querySelector('.building')?.classList.remove('building');
+ chart.querySelector('output')?.remove();
+ const note=document.createElement('output');
+ note.textContent=tr('こうじちゅう','施工中');
+ note.style.left='clamp(78px,'+b.style.left+',100% - 78px)';
+ note.style.top='calc('+b.style.top+(b.offsetTop<80?' + 64px':' - 60px')+')';
+ chart.appendChild(note);b.classList.add('building');
+ if(jaFiles?.['こうじちゅう'])speak('こうじちゅう');
+ setTimeout(()=>{if(note.isConnected){note.remove();b.classList.remove('building')}},1200)
+}
+function destination(to,mode){
+ if(to==='tokyo'){dayCards(true);return}
+ const routes=Object.entries(tripLinks).filter(([,link])=>link.open&&link.to===to&&(!mode||link.mode===mode));
+ if(routes.length===1){portDay(routes[0][1]);return}
+ const modes=[...new Set(routes.map(([,link])=>link.mode))];
+ const cards=modes.length>1?modes.map(key=>button('via-'+key,svg(tripModes[key].art,64)+tr(...tripModes[key].name),'jobCard tripMode')).join(''):
+  routes.map(([id,link])=>button(id,'<span class="jobScene harbor">'+portPic('bigWheel',42)+picture(link.car,false,link.line)+'</span>'+tr(...link.name),'jobCard portTrain')).join('');
+ mapChoices(to,cards)
+}
+function mapChoices(to,cards){
+ const [ja,zh]=tripCities[to].name;
+ ui.innerHTML=sheet('<h2>'+tr(ja+'へ いこう！','去'+zh+'！')+'</h2><div class="jobShelf" data-to="'+to+'">'+cards+'</div>'+
+  '<div class="actions">'+button('backToMap',icon('prev'),'circle',tr('もどる','返回'))+'</div>','daily portDay')
+}
+function portDay(link){
+ const {segments,car,from}=link,port=segments[segments.length-1].to,home=tripCities[from].home;
+ Object.assign(outing,{link,port,job:'port',home,here:home,car});
  portTrip(port)
 }
 function portPlan(){
@@ -10333,9 +10465,9 @@ function portTrip(id){
  atStop('start')
 }
 function portRail(){
- const {port,car}=outing,fast=car===29;
+ const {port,car,link}=outing;
  const south=railLines.south,stations=south.stations.slice(0,2),parts=[south.parts[0]];
- for(const id of fast?[port]:['kawasaki',port]){
+ for(const {to:id} of link.segments.slice(1)){
   const last=stations[stations.length-1],v=last.v.clone();v.z+=100;
   parts.push(railPart(last.v,v,last.d,false));
   stations.push({id,v,d:last.d+100,platformSide:1})
@@ -10345,13 +10477,12 @@ function portRail(){
   const anchor=city?.rails[port];
   if(anchor)return new V(anchor.x/U+d-stations[stations.length-1].d,anchor.y/U,anchor.z/U);
   return south.sample(d,part)
- },port:true,key:fast?'south':'tokaido',stations,parts,car};
+ },port:true,key:link.line,stations,parts,car};
  const sign=slot?-1:1,ordered=slot?stations.slice().reverse():stations;
  trip.stops=ordered.map(s=>s.id);
  trip.segments=ordered.slice(1).map((to,i)=>{
   const j=slot?parts.length-1-i:i;
-  const window=j===0?null:fast?'hills':j===1?'river':'sea';
-  return {line,sign,part:parts[j],st:ordered[i],to,window}
+  return {line,sign,part:parts[j],st:ordered[i],to,window:link.segments[j].window}
  });
  launchTrain()
 }
@@ -12449,7 +12580,15 @@ ui.addEventListener('click',e=>{
  if(mode==='jobs'&&id==='harborBack'){dayCards();return}
  if(mode==='jobs'&&b.classList.contains('harborCard')){harborDay(id);return}
  if(mode==='planning'&&b.classList.contains('harborDest')){harborTrip('roam',id);return}
- if(mode==='jobs'&&b.classList.contains('portTrain')){portDay(id==='express');return}
+ if(mode==='jobs'&&(id==='worldMap'||id==='backToMap')){worldMap();return}
+ if(mode==='jobs'&&b.closest('.chart')){
+  if(b.classList.contains('closed'))construction(b);
+  else if(b.dataset.place)destination(b.dataset.place);
+  else{const link=tripLinks[b.dataset.link];destination(link.to,link.mode)}
+  return
+ }
+ if(mode==='jobs'&&b.classList.contains('tripMode')){destination(b.parentElement.dataset.to,id.slice(4));return}
+ if(mode==='jobs'&&b.classList.contains('portTrain')){portDay(tripLinks[id]);return}
  if(mode==='planning'&&b.classList.contains('portChoice')){portTrip(id);return}
  if(mode==='jobs'&&b.classList.contains('jobCard')){
   if(id==='work')jobCards();
