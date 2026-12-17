@@ -251,8 +251,9 @@ summary{line-height:64px;color:#056698;cursor:pointer;touch-action:pan-y}
 .roadPin span{background:white;display:grid;place-items:center}
 .roadPin img{width:100%;height:100%;object-fit:contain}
 .go{display:flex;flex-direction:column;gap:clamp(12px,2.4vh,24px);bottom:max(var(--bottom),4vh)}
-.ports{display:grid;grid-template-columns:repeat(4,1fr);gap:clamp(10px,1.6vw,20px);width:min(94vw,1050px)}
+.ports{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:clamp(10px,1.6vw,20px);width:min(94vw,1050px)}
 .go .port{flex-direction:column;min-width:80px;min-height:80px;padding:5px 4px 10px;gap:0;background:#dff5ff;border:5px solid white;box-shadow:0 7px #5eafdb,0 11px 14px #12385e38;border-radius:30px;font-size:clamp(19px,2.8vw,30px)}
+.go #worldMap{background:#ffdf71;box-shadow:0 7px #e29b38,0 11px 14px #12385e38}
 .port img{width:100%;height:clamp(76px,15vh,151px);object-fit:contain}
 .shelf{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin:20px 0 24px}
 .shelf .choice{min-width:80px;min-height:80px;width:100%;flex-direction:column;gap:1px;padding:6px;font-size:clamp(16px,2.5vw,23px)}
@@ -277,6 +278,7 @@ summary{line-height:64px;color:#056698;cursor:pointer;touch-action:pan-y}
 .roadPin svg{width:36px;height:36px;padding:2px;margin-top:-3px}
 .status img{display:block;width:75px;object-fit:contain}
 @media(max-width:680px){
+ .go #worldMap{flex-direction:row;gap:8px;padding:4px}
  .ports{grid-template-columns:repeat(2,1fr);gap:14px}.port img{height:clamp(62px,11vh,137px)}
  .go{bottom:var(--bottom);gap:14px}.brand{top:14%}
  .sheet .actions{gap:6px}.shelf{gap:12px}.chooser .either{gap:10px}.chooser .planOption{padding:5px 4px 12px}.planOption div{height:16vh}
@@ -418,7 +420,7 @@ summary{line-height:64px;color:#056698;cursor:pointer;touch-action:pan-y}
 .pager{display:flex;align-items:center;gap:10px}
 .pager button{background:#d9f3ff}
 .pager button:disabled,.toyshop .circle:disabled{opacity:.35;box-shadow:none}
-#jobsBack svg{transform:rotate(180deg)}
+.pager button:first-child svg{transform:rotate(180deg)}
 #draw{position:relative;perspective:600px;padding:0}
 .drawFace{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;backface-visibility:hidden;border-radius:inherit}
 .drawFace small{font-size:.88em}
@@ -662,6 +664,12 @@ summary{line-height:64px;color:#056698;cursor:pointer;touch-action:pan-y}
  .stamps article>svg{width:20px;height:20px}.stamps article{font-size:13px}
  .album .large{padding:8px}
 }
+@media(max-width:680px) and (min-height:541px){
+ .go{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));width:94vw;margin:auto}
+ .ports{display:contents}
+ #album{order:1;padding:4px;gap:4px;font-size:clamp(14px,4vw,18px)}
+ #album svg,.go #worldMap svg{width:clamp(38px,12vw,54px)}
+}
 @media(max-height:540px){
  .album{padding:4px 5px 8px;gap:7px}.album .large{padding:2px}
  .album .tile{font-size:14px;gap:3px;padding:3px}
@@ -685,11 +693,14 @@ summary{line-height:64px;color:#056698;cursor:pointer;touch-action:pan-y}
 #portMessage{position:absolute;bottom:20%;left:50%;transform:translateX(-50%);background:white;padding:10px 16px;border-radius:18px;width:max-content;max-width:92vw;font-size:20px;z-index:3}
 .portSeats{display:flex;align-items:center;justify-content:center;gap:5px}
 .portSeats i{width:30px;height:30px;border:2px dashed #9ab8bf;border-radius:50%}
-.harborWork{padding:3px;gap:3px;font-size:16px;min-height:80px;background:#ffdb54}
+.busBoard{position:absolute;display:flex;align-items:center;justify-content:center;gap:3px;transform:translate(-50%,-100%);border:3px solid white;border-radius:10px;padding:4px 6px;white-space:nowrap;font-size:clamp(12px,3.35vw,20px);background:#162c42;color:#ffda69;box-shadow:0 3px #16395b55}
+.busBoard.stop{background:#fffdf4;color:var(--ink);border-color:#10a492}
+.switching .busBoard,.busBoard[hidden]{display:none}
 .harborTools{bottom:calc(var(--bottom) + 108px);flex-direction:column;gap:8px}
 .harborTools #siren{position:static}
 .harborMenu{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:12px 0}
 .harborMenu .jobCard{width:100%;height:clamp(90px,15vh,132px);padding:4px;font-size:clamp(14px,4vw,21px)}
+.harborMenu .busRoute{font-size:clamp(12px,3.5vw,21px)}
 .harborPair,.harborTurns{display:flex;align-items:center;justify-content:center;gap:4px}
 .harborPair{position:relative}.harborPair i{position:absolute;bottom:-4px;left:50%;transform:translateX(-50%);height:22px;border-radius:12px;background:#8de1ff}.harborPair i svg{height:22px;max-width:none}
 .harborPair img{width:40%;height:58px;object-fit:contain}
@@ -697,7 +708,10 @@ summary{line-height:64px;color:#056698;cursor:pointer;touch-action:pan-y}
 .harborTurn{width:82px;height:86px;font-size:42px;background:white;padding:2px}
 .harborTurn.guide{background:#ffdf40}
 @media(max-height:700px){.portDay .jobCard{height:90px}.portDay .jobShelf{margin:4px 0 10px}}
-#worldMap{width:100%;background:#ffdf71;border:4px solid #ffc143;box-shadow:0 6px #e29b38;font-size:clamp(19px,5vw,26px);margin:4px 0 10px}
+.cityPage .harborMenu{grid-template-rows:repeat(2,clamp(90px,15vh,132px));margin-bottom:22px}
+.cityPage .harborCard{height:100%;background:#fff0bd;border-color:#ffcf65;box-shadow:0 7px #eca945}
+.cityPage .actions{justify-content:space-between}
+#place-tokyo svg+svg{position:absolute;top:-4px;right:0;padding:1px;border-radius:50%}
 .atlas{width:min(96vw,456px);padding:0 0 8px;background:#fff9e7}
 .atlas header{display:flex;align-items:center;gap:12px;padding:6px 8px}
 .atlas h1{margin:0;font-size:clamp(20px,5vw,27px)}
@@ -5377,6 +5391,12 @@ function ageInput(id){
  if(id!=='ageYes')speak(lines.birthday(age)+storyLine)
 }
 function startOuting(){
+ if(outing.kind==='worldMap'){worldMap();return}
+ prepareDay(outing.kind);
+ if(mat)chooseJob('free');else dayCards()
+}
+function prepareDay(kind){
+ outing.kind=kind;
  if(outing.kind==='rail'){
   const previous=read('clockHour');
   const i=(trainHours.indexOf(previous)+1)%trainHours.length;
@@ -5390,7 +5410,6 @@ function startOuting(){
   const line=read('busLine');
   outing.line=line===2||line===3?line:1
  }
- if(mat)chooseJob('free');else dayCards()
 }
 const serviceJobs={
  patrol:{card:[0,'パトロール','巡逻'],places:[14,6,19,2,6,14],actions:['lightOn','halt','halt','lightOff'],mark:'siren'},
@@ -5427,19 +5446,13 @@ function jobInfo(kind,id){
 function revealLine(kind,id){
  return busWords.today+(id.startsWith('line')?busWords.line[Number(id.slice(4))-1]:jobInfo(kind,id)[1]+'！')
 }
-function dayCards(tokyoOnly=false){
+function dayCards(){
  if(narration.mode!=='ja'&&voiceReady&&!muted)wordClip('G01');
  mode='jobs';
  storyLine=busWords.work+busWords.browse;
  const work=button('work',icon('case',96)+tr('おしごと','工作'),'jobCard');
  const play=button('free',icon('wheel',96)+tr(busWords.browse,'自由玩'),'jobCard');
- const rail=outing.kind==='rail';
- if(tokyoOnly)mapChoices('tokyo',work+play);
- else{
-  const map=rail?button('worldMap',icon('map',50)+tr('おでかけちず','出游地图')+icon('more',26)):'';
-  ui.innerHTML=sheet('<div class="jobShelf">'+work+play+'</div>'+map+(rail||outing.kind==='road'?harborMenu():'')+
-  '<div class="actions">'+homeButton()+(outing.kind==='road'?button('harborWork',portPic('bigWheel',38)+tr('<span>よこはま<br>おしごと</span>','横滨工作'),'harborWork'):'')+replay()+'</div>',rail||outing.kind==='road'?'daily portDay':'daily')
- }
+ ui.innerHTML=sheet('<div class="jobShelf">'+work+play+'</div><div class="actions">'+homeButton()+replay()+'</div>','daily');
  speak(storyLine)
 }
 function jobFace(id){
@@ -5455,13 +5468,16 @@ function drawFace(id){
  const back='<span class="mystery">?<i>✦</i></span>';
  return '<span class="drawFace"><small>'+tr('きょうの おしごと','今日工作')+'</small>'+(id?jobFace(id):back)+'</span>'
 }
+function pager(prefix,index,count){
+ return '<div class="pager">'+button(prefix+'Back',icon('arrow',30),'',tr('まえ','上一页'))+'<small>'+(index+1)+'/'+count+'</small>'+button(prefix+'Next',icon('arrow',30),'',tr('つぎ','下一页'))+'</div>'
+}
 function jobCards(second=false){
  const {kind}=outing,list=workLists[kind],limit=kind==='road'?5:3;
  const paged=kind==='road'||kind==='rail';
  const ids=paged?(second?list.slice(limit):list.slice(0,limit)):list;
  const draw=second?'':button('draw',drawFace(outing.draw),'jobCard');
  const cards=ids.map(id=>button(id,jobFace(id),'jobCard')).join('');
- const arrows=paged?'<div class="pager">'+button('jobsBack',icon('arrow',30),'',tr('まえ','上一页'))+'<small>'+(second?2:1)+'/2</small>'+button('jobsNext',icon('arrow',30),'',tr('つぎ','下一页'))+'</div>':'';
+ const arrows=paged?pager('jobs',Number(second),2):'';
  storyLine=second?busWords.jobs:outing.draw?revealLine(kind,outing.draw):busWords.today;
  ui.innerHTML=sheet('<h1>'+tr('おしごと','工作')+replay()+'</h1><div class="jobShelf">'+draw+cards+'</div><div class="actions">'+homeButton()+arrows+'</div>','fleet');
  if(paged)$(second?'#jobsNext':'#jobsBack').disabled=true;
@@ -6080,7 +6096,8 @@ function title(){
  cancelSpeech();stopEngine();stopEffects();mode='title';slot=0;sky.innerHTML=skyArt();sky.style.background='linear-gradient(#47b9ff,#98e6ff 30%,#fff5ce 58%)';
  document.documentElement.lang=tr('ja','zh-CN');document.title=tr('うんてんごっこ','开车去兜风');
  ui.innerHTML='<div class="tools left">'+button('lang',icon('globe',28)+tr('日本語','中文'),'lang')+'</div><div class="tools">'+musicButton()+mute()+button('gear',icon('gear',30)+'<span>'+tr('2びょう','2秒')+'</span>','circle gear',tr('保護者設定、2秒長押し','长按两秒进入家长设置'))+'</div>'+brand()+'<div class="go">'+bookCover()+'<div class="ports">'+
-  [['road',15,'くるま','汽车'],['rail',28,'でんしゃ','火车'],['air',13,'ひこうき','飞机'],['water',20,'ふね','船']].map(([id,car,ja,zh])=>button(id,vehicleCardPicture(car)+'<span>'+tr(ja,zh)+'</span>','port')).join('')+'</div></div>';
+  [['road',15,'くるま','汽车'],['rail',28,'でんしゃ','火车'],['air',13,'ひこうき','飞机'],['water',20,'ふね','船']].map(([id,car,ja,zh])=>button(id,vehicleCardPicture(car)+'<span>'+tr(ja,zh)+'</span>','port')).join('')+
+  button('worldMap',icon('map',60)+tr('おでかけ','出游'),'port')+'</div></div>';
  const gear=$('#gear');
  let hintTimer;
  gear.oncontextmenu=e=>e.preventDefault();
@@ -10401,15 +10418,15 @@ function mapBackground(){
  return grid+terrain+parks+city+streets+buildings+mountains+airport+trees+water+insets+labels
 }
 function worldMap(){
- cancelSpeech();
+ mode='jobs';storyLine='';cancelSpeech();
  const links=Object.values(tripLinks);
  const pins=Object.entries(tripCities).map(([id,place])=>{
   const open=id==='tokyo'||links.some(link=>link.to===id&&link.open);
   const art=place.mapArt||stickerArt.art[place.art]||stickerArt.stations[place.art];
   const position='left:'+place.x/360*100+'%;top:'+place.y/600*100+'%';
-  return '<button style="'+position+'" id="place-'+id+'" data-place="'+id+'" class="place'+(open?'':' closed')+'">'+svg(art,open?60:54)+'<b>'+tr(...place.name)+'</b></button>'
+  return '<button style="'+position+'" id="place-'+id+'" data-place="'+id+'" class="place'+(open?'':' closed')+'">'+svg(art,open?60:54)+(id==='tokyo'?icon('house',32):'')+'<b>'+tr(...place.name)+'</b></button>'
  }).join('');
- ui.innerHTML=sheet('<header>'+button('harborBack',icon('prev'),'circle',tr('もどる','返回'))+'<h1>'+tr('おでかけちず','出游地图')+'</h1></header>'+
+ ui.innerHTML=sheet('<header>'+button('cancel',icon('prev'),'circle',tr('もどる','返回'))+'<h1>'+tr('おでかけちず','出游地图')+'</h1></header>'+
   '<div class="chart"><svg viewBox="0 0 360 600" preserveAspectRatio="none" fill="none" aria-hidden="true">'+mapBackground()+'</svg>'+pins+'</div>','atlas');
 }
 function construction(b){
@@ -10425,20 +10442,19 @@ function construction(b){
  setTimeout(()=>{if(note.isConnected){note.remove();b.classList.remove('building')}},1200)
 }
 function destination(to,mode){
- if(to==='tokyo'){dayCards(true);return}
+ if(to==='tokyo'){title();return}
  const routes=Object.entries(tripLinks).filter(([,link])=>link.open&&link.to===to&&(!mode||link.mode===mode));
- if(routes.length===1){portDay(routes[0][1]);return}
  const modes=[...new Set(routes.map(([,link])=>link.mode))];
  const cards=modes.length>1?modes.map(key=>button('via-'+key,svg(tripModes[key].art,64)+tr(...tripModes[key].name),'jobCard tripMode')).join(''):
   routes.map(([id,link])=>button(id,'<span class="jobScene harbor">'+portPic('bigWheel',42)+picture(link.car,false,link.line)+'</span>'+tr(...link.name),'jobCard portTrain')).join('');
- mapChoices(to,cards)
-}
-function mapChoices(to,cards){
  const [ja,zh]=tripCities[to].name;
- ui.innerHTML=sheet('<h2>'+tr(ja+'へ いこう！','去'+zh+'！')+'</h2><div class="jobShelf" data-to="'+to+'">'+cards+'</div>'+
-  '<div class="actions">'+button('backToMap',icon('prev'),'circle',tr('もどる','返回'))+'</div>','daily portDay')
+ const local=to==='yokohama'?'<h2>'+tr(ja+'で あそぶ','在'+zh+'玩')+'</h2><div class="harborMenu"></div>':'';
+ ui.innerHTML=sheet('<h2>'+tr('いく','出发')+'</h2><div class="jobShelf" data-to="'+to+'">'+cards+'</div>'+local+
+  '<div class="actions">'+button('backToMap',icon('map',44),'circle',tr('ちずに もどる','返回地图'))+'</div>','daily portDay cityPage');
+ if(local)harborMenu(0)
 }
 function portDay(link){
+ prepareDay(link.mode);
  const {segments,car,from}=link,port=segments[segments.length-1].to,home=tripCities[from].home;
  Object.assign(outing,{link,port,job:'port',home,here:home,car});
  portTrip(port)
@@ -11663,23 +11679,23 @@ const harborDays={
  bothDay:['sakura',['cable','canal'],['swim','canal'],['cable','sakura'],['deck','sakura','E3','E2']],
  roam:['harborDepot']
 };
+const harborGoals={hillBus:'portTower',zooBus:'hillZoo',coastBus:'pier'};
+function harborBound(stop){
+ const name=stationName(stop);
+ return tr(name+' ゆき','开往'+name)
+}
 const harborNames={
- zooBus:['にばん バス','公交 2'],coastBus:['さんばん バス','公交 3'],
- hillBus:['いちばん バス','公交 1'],deckBus:['にかいだてバス','双层观光巴士'],cableDay:['ロープウェイ','缆车'],
+ deckBus:['にかいだてバス','双层观光巴士'],cableDay:['ロープウェイ','缆车'],
  swimDay:['すいりくバス','水陆巴士'],bothDay:['ふたつ のろう','缆车和水陆巴士'],roam:['じゆうに はしる','自由驾驶']
 };
 function cabinIcon(shape,n){
  return svg('<path d="M1 4H47M24 4L27 11" stroke="#1a4264" stroke-width="3"/><rect x="4" y="10" width="40" height="35" rx="16" fill="#e3edf4" stroke="#214373" stroke-width="2"/><rect x="7" y="14" width="34" height="25" rx="11" fill="#144779"/>'+(shape?'<path d="M24 16L34 33H14Z" fill="white"/>':'<circle cx="24" cy="25" r="8" fill="white"/>'),n)
 }
 function harborCard(id){
- const first=harborDays[id][0],last=harborDays[id][1]?.[1];
+ const goal=harborGoals[id],first=harborDays[id][0],last=goal||harborDays[id][1]?.[1];
  const pic=id==='cableDay'||id==='bothDay'?picture(10,false,'harbor:cable'):id==='roam'?picture(15):picture(id==='deckBus'?9:10,false,'harbor:'+(id==='deckBus'?'deck':id==='swimDay'?'swim':'bus'));
  const badge=id==='bothDay'||id==='swimDay'?'<i>'+icon('waves',32)+'</i>':'';
- return button(id,'<span class="harborPair">'+portPic(first,43)+pic+badge+(last?portPic(last,43):'')+'</span>'+tr(...harborNames[id]),'jobCard harborCard')
-}
-function harborMenu(){
- const ids=outing.kind==='rail'?['cableDay','bothDay']:['hillBus','deckBus','swimDay','roam','zooBus','coastBus'];
- return '<div class="harborMenu">'+ids.map(harborCard).join('')+'</div>'
+ return button(id,'<span class="harborPair">'+portPic(first,43)+pic+badge+(last?portPic(last,43):'')+'</span>'+(goal?harborBound(goal):tr(...harborNames[id])),'jobCard harborCard'+(goal?' busRoute':''))
 }
 const harborJobs={
  delivery:['post','bookHouse','houses','motomachi','post'],
@@ -11689,15 +11705,22 @@ const harborJobs={
  ambulance:['clinic','hillZoo','clinic','ballpark','clinic'],
  patrol:['policeBox','school','gates','motomachi','policeBox']
 };
-function harborWorkMenu(){
- const cards=Object.entries(harborJobs).map(([id,[home,end]])=>{
-  const [car,ja,zh]=jobInfo('road',id);
-  return button(id,'<span class="harborPair">'+portPic(home,43)+picture(car)+portPic(end,43)+'</span>'+tr(ja,zh),'jobCard harborCard')
- });
- ui.innerHTML=sheet('<h2>'+tr('よこはま','横滨')+'</h2><div class="harborMenu">'+cards.join('')+'</div>'+
-  '<div class="actions">'+button('harborBack',icon('prev'),'circle',tr('もどる','返回'))+'</div>','daily portDay')
+function harborWorkCard(id){
+ const [home,end]=harborJobs[id],[car,ja,zh]=jobInfo('road',id);
+ return button(id,'<span class="harborPair">'+portPic(home,43)+picture(car)+portPic(end,43)+'</span>'+tr(ja,zh),'jobCard harborCard')
+}
+function harborMenu(index){
+ const ids=[...Object.keys(harborDays),...Object.keys(harborJobs)],count=Math.ceil(ids.length/4);
+ const menu=$('.cityPage .harborMenu');
+ menu.dataset.page=index;
+ menu.innerHTML=ids.slice(index*4,index*4+4).map(id=>harborJobs[id]?harborWorkCard(id):harborCard(id)).join('');
+ $('.cityPage .pager')?.remove();
+ $('.cityPage .actions').insertAdjacentHTML('beforeend',pager('local',index,count));
+ $('#localBack').disabled=index===0;
+ $('#localNext').disabled=index===count-1
 }
 function harborDay(id){
+ prepareDay(harborDays[id]?.[1]?.[0]==='cable'?'rail':'road');
  const work=harborJobs[id],home=(work||harborDays[id])[0];
  Object.assign(outing,{port:'yokohama',localDay:id,home,here:home,job:work?id:'port'});
  if(work){
@@ -11899,6 +11922,14 @@ function launchShuttle(id){
   harborRoute(r,start,via,end)
  }
  ui.innerHTML='<div class="railStatus"></div><div class="tools">'+replay()+musicButton()+mute()+'</div><div id="doors"></div>'+exitButton();
+ const goal=harborGoals[outing.localDay];
+ if(goal){
+  // 到过主景后，回程车头和站牌改挂起点。
+  const stop=day.slice(0,slot).some(t=>t.end===goal)?outing.home:goal;
+  const label=harborBound(stop);
+  ui.insertAdjacentHTML('beforeend','<div class="busBoard">'+label+'</div><div class="busBoard stop">'+portPic(stop,26)+label+'</div>');
+  r.boards=ui.querySelectorAll('.busBoard')
+ }
  railState(r.free||r.work?'ready':'stopped');shuttlePose(r,.1)
 }
 function harborTurn(r,t){
@@ -12028,7 +12059,17 @@ function shuttlePose(r,dt){
  camera.target.lerp(target,f);camera.eye.lerp(eye,f);
  driveCam.position.copy(camera.eye);driveCam.lookAt(camera.target);
  camera.fov+=(fov-camera.fov)*f;
- driveCam.aspect=ratio;driveCam.fov=camera.fov;driveCam.updateProjectionMatrix();driveCam.updateMatrixWorld()
+ driveCam.aspect=ratio;driveCam.fov=camera.fov;driveCam.updateProjectionMatrix();driveCam.updateMatrixWorld();
+ if(r.boards){
+  r.boards.forEach((board,i)=>{
+   if(board.hidden!==moving)board.hidden=moving;
+   if(moving)return;
+   const v=(i?localEye(p,yaw,-1.84,2.22,-1.52):localEye(p,yaw,1.52,1.46,-.54)).project(driveCam);
+   const margin=Math.min(innerWidth*.24,132);
+   board.style.left=clamp((1+v.x)*innerWidth/2,margin,innerWidth-margin)+'px';
+   board.style.top=Math.max(156,(1-v.y)*innerHeight/2)+'px'
+  })
+ }
 }
 function portMap(){
  const car=outing.car,stops=day[0].stops,loop=day[3].via==='lights';
@@ -12576,15 +12617,15 @@ ui.addEventListener('click',e=>{
  if(id==='again')title();
  if(b.classList.contains('port'))beginDay(id);
  if(mode==='age'&&id.startsWith('age'))ageInput(id);
- if(mode==='jobs'&&id==='harborWork'){harborWorkMenu();return}
- if(mode==='jobs'&&id==='harborBack'){dayCards();return}
+ if(mode==='jobs'&&(id==='localBack'||id==='localNext')){
+  harborMenu(Number($('.cityPage .harborMenu').dataset.page)+(id==='localNext'?1:-1));return
+ }
  if(mode==='jobs'&&b.classList.contains('harborCard')){harborDay(id);return}
  if(mode==='planning'&&b.classList.contains('harborDest')){harborTrip('roam',id);return}
- if(mode==='jobs'&&(id==='worldMap'||id==='backToMap')){worldMap();return}
+ if(mode==='jobs'&&id==='backToMap'){worldMap();return}
  if(mode==='jobs'&&b.closest('.chart')){
   if(b.classList.contains('closed'))construction(b);
-  else if(b.dataset.place)destination(b.dataset.place);
-  else{const link=tripLinks[b.dataset.link];destination(link.to,link.mode)}
+  else destination(b.dataset.place);
   return
  }
  if(mode==='jobs'&&b.classList.contains('tripMode')){destination(b.parentElement.dataset.to,id.slice(4));return}
