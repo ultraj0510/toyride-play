@@ -1051,6 +1051,16 @@ const diecast=(()=>{
   for(let i=16;i<247;i+=18){fill('#91a2ad',8,i,240,5);fill('#fff',8,i+5,240,4)}
   frame('#596e7c',7,7);fill('#526779',100,213,56,10)
  })
+ // 两种车头点阵共用一格贴图，与车身一起合批。
+ tile(10,()=>{
+  for(const [y,base,dot] of [[0,'#8cd32b','#101a22'],[128,'#f7dba4','#17396c']]){
+   fill(base,0,y,256,128);
+   for(let row=0;row<14;row++){
+    const size=8*(y?row:13-row)/13;
+    for(let x=-8;x<256;x+=8)fill(dot,x+(row%2)*4-size/2,y+4+row*9-size/2,size,size)
+   }
+  }
+ })
  tile(11,()=>{
   fill('#ffffff');frame('#d8dee4',6,5)
   for(let x of [23,212])fill('#c4cbd5',x,24,21,205)
@@ -1158,7 +1168,7 @@ const diecast=(()=>{
    else if(!human&&wide>.35&&thin>.05&&h>.14)t=3;
    if((rail&&d<.14&&Math.abs(matrix.elements[14])>.2)||(style==='house'&&thin<.12)||((t===1||t===7)&&Math.min(w,d)<.09))axis=w<d?0:2;
    else if(h<.04&&w>h*2&&d>h*2)axis=1;
-   else if((car&&thin>.145&&wide>1.1&&h>.18&&t!==1&&t!==11)||(rail&&c===0x122636&&d>.4&&w>2))g=bevel(w,h,d)
+   else if(o.userData.cabShell||(car&&thin>.145&&wide>1.1&&h>.18&&t!==1&&t!==11)||(rail&&c===0x122636&&d>.4&&w>2))g=bevel(w,h,d)
   }else if(g===cyl||g===liveWheel){
    if(o.userData.rim){g=rims;cap=2}
    else if(human||style==='tree'||style==='stop'&&w<.2)g=openStem;
@@ -1168,7 +1178,8 @@ const diecast=(()=>{
    if(human&&c===navy&&w<.05)g=spot;
    else if(car)g=style===20||style===13&&w>1?ball:w>.32?head:smallBall;
    else g=liveBall
-  }else if(g===lifeRing)g=ring;
+  }else if(o.userData.cabDots)t=10;
+  else if(g===lifeRing)g=ring;
   else if(g===disk)g=footprint
   const {position,normal,uv}=g.attributes,base=data.vertices.length/stride;
   const dark=o.material.color.night||(o.material===pane?houseLight:t===1||t===12?litWindow:o.material.isMeshBasicMaterial?o.material.color:bare);
@@ -1190,6 +1201,7 @@ const diecast=(()=>{
     color.addScalar(.21*Math.pow(dot,20)+.025*Math.pow(Math.max(0,n.y),6)).multiplyScalar(grad)
    }
    let u=tile&&uv?uv.getX(i):.5,y=tile&&uv?uv.getY(i):.5;
+   if(tile===10)y=y*.48+(o.userData.cabDots==='loop'?.51:.01);
    data.vertices.push(v.x,v.y,v.z,color.r,color.g,color.b,(tile%4*256+3+u*250)/1024,
     1-(Math.floor(tile/4)*256+253-y*250)/1024,dark.r,dark.g,dark.b)
   }
@@ -3352,10 +3364,10 @@ const commuterLiveries={
  seaside:[0x17396c,0xf7dba4],
  coastal:[0xa12244]
 };
-const commuterSteel=0xd5e0e4,commuterBeltY=1.95;
+const commuterSteel=0xd5e0e4,loopGreen=0x8cd32b,commuterBeltY=1.95;
 function commuterBelt(p,[upper,lower],width,y,z,scale=1,depth=.04){
- box(p,upper,0,y,z,width,(lower ? .31 : .48)*scale,depth);
- if(lower)box(p,lower,0,y-.275*scale,z,width,.24*scale,depth)
+ box(p,upper,0,y,z,width,(lower ? .19 : .48)*scale,depth);
+ if(lower)box(p,lower,0,y-.25*scale,z,width,.31*scale,depth)
 }
 const models=(()=>{
  const tau=TAU;
@@ -3657,27 +3669,77 @@ function odaiba(p,buildingOnly=false){
  cyl(g,0x243141,j*.62,.831,k*.85,.34,.237).rotation.x=PI/2;cyl(g,steel,j*.62,.831,k*.984,.158,.088).rotation.x=PI/2;
  box(g,dark,0,1.02,k*1.04,1.54,.163,.133)}
 }
+function commuterCab(p,role,color,seaside){
+ const frame=0x111b24,tail=role==='tail';
+ box(p,color,0,2.6,.055,3.06,3,.56).userData.cabShell=true;
+ box(p,frame,0,2.69,.245,2.85,2.65,.39).userData.cabShell=true;
+ box(p,0x285574,0,2.78,.453,2.68,1.31,.028);
+ box(p,0x424e59,0,3.481,.455,2.72,.05,.03);
+ mesh(p,doorPaintFace,W,0,1.754,.451,2.72,.66).userData.cabDots=seaside?'seaside':'loop';
+ const led=light(0xdff2df,0xe9ffe5);
+ box(p,led,0,3.766,.455,.94,.072,.02);
+ box(p,led,.13,3.663,.455,.68,.032,.02);
+ for(const k of [-1,1]){
+  box(p,0x242f3b,k*1.058,3.76,.455,.34,.225,.024);
+  box(p,tail?frame:light(W,W),k*1.058,3.766,.473,.185,.163,.018);
+  box(p,tail?light(0xff3844,0xff3844):frame,k*.743,3.756,.464,.13,.105,.02);
+  box(p,frame,k*.66,2.151,.477,.55,.03,.022).rotation.z=.32
+ }
+}
 function commuter(p,role,car,openSide,livery){
  const bay=car===30,tram=car===12;
- const accent=livery?.[0]??(bay?0x00a7d6:tram?0x168764:0x8cd32b),black=0x122636;
+ const loop=car===28&&!livery,seaside=livery===commuterLiveries.seaside,modern=loop||seaside;
+ const accent=livery?.[0]??(bay?0x00a7d6:tram?0x168764:loopGreen),black=0x122636;
+ const doors=[-5.33,-1.86,1.61,5.08];
  round(p,steel,0,1.21,0,15.92,.43,2.72,.18);round(p,tram?0xffebbe:bay?0xf4fcff:commuterSteel,0,2.57,0,16.13,2.99,2.98,.34);
+ if(modern){
+  box(p,steel,0,4.13,0,5.7,.38,1.95);
+  if(role==='middle'){
+   box(p,steel,-5.15,4.14,0,1.3,.34,1.24);
+   box(p,road,-5.2,4.51,0,.98,.076,.1).rotation.z=.67;
+   box(p,road,-5.05,4.86,0,.78,.076,.1).rotation.z=-.52;
+   box(p,dark,-5.4,5.04,0,.16,.06,1.28)
+  }else{
+   for(const z of [-.63,.63])box(p,steel,7,4.19,z,.26,.25,.13)
+  }
+ }
  for(let j of [-1,1]){bogies(p,j*5.9);box(p,road,j*1.84,.86,0,3.26,.54,2.08);
- round(p,steel,2.9*j,4.12,0,3.76,.37,1.92,.16);
- if(!tram)for(let i=0;i<12;i++)box(p,dark,j*2.9-1.32+i*.239,4.311,0,.093,.034,1.37);
- box(p,accent,0,3.54,j*1.495,15.63,livery?.16:.102,.024);
- if(livery)commuterBelt(p,livery,15.63,commuterBeltY,j*1.495);
- else box(p,accent,0,1.64,j*1.495,15.63,.285,.024);
- for(let x of [-5.33,-1.86,1.61,5.08]){
+ if(!modern){
+  round(p,steel,2.9*j,4.12,0,3.76,.37,1.92,.16);
+  if(!tram)for(let i=0;i<12;i++)box(p,dark,j*2.9-1.32+i*.239,4.311,0,.093,.034,1.37)
+ }
+ if(seaside){
+  const cream=livery[1],end=role==='middle'?7.95:6.12;
+  box(p,accent,(end-7.95)/2,3.91,j*1.495,end+7.95,.24,.024);
+  box(p,cream,(end-7.95)/2,3.693,j*1.495,end+7.95,.19,.024);
+  const edges=[-7.95,...doors.flatMap(x=>[x-.8,x+.8]),end];
+  for(let i=0;i<edges.length;i+=2){
+   const x=(edges[i]+edges[i+1])/2,w=edges[i+1]-edges[i];
+   box(p,cream,x,1.99,j*1.495,w,.2,.025);
+   box(p,accent,x,1.77,j*1.495,w,.24,.025)
+  }
+ }else if(!loop){
+  box(p,livery?.[1]??accent,0,3.54,j*1.495,15.63,livery?.16:.102,.024);
+  if(livery)commuterBelt(p,livery,15.63,commuterBeltY,j*1.495);
+  else box(p,accent,0,1.64,j*1.495,15.63,.285,.024);
+ }
+ for(let x of doors){
+ if(loop)box(p,accent,x,3.695,j*1.495,1.54,.445,.028);
  if(openSide===j&&x===1.61)continue;
  let q=group(p,x,1.25,j*1.511);
  box(q,steel,0,1,0,1.59,2.16,.043);box(q,livery?commuterSteel:accent,0,1.07,0,1.387,2.11,.061);
- if(livery)commuterBelt(q,livery,1.56,commuterBeltY-1.25,j*.039,1,.016);
+ if(livery&&!seaside)commuterBelt(q,livery,1.56,commuterBeltY-1.25,j*.039,1,.016);
  for(let k of [-1,1])round(q,light(black,0xffd993),k*.35,1.52,0,.51,.95,.099,.046);
  box(q,dark,0,1.06,0,.032,2.13,.112);box(q,gold,0,.036,0,1.42,.072,.13)
  }
  for(let i=0;i<3;i++){let x=-3.61+3.47*i;
  round(p,black,x,2.79,1.504*j,1.62,1.16,.13,.059);round(p,light(glass,0xffdf8b),x,2.79,1.532*j,1.47,1.043,.13,.061);box(p,black,x,2.79,1.603*j,.04,1.06,.022)}
- round(p,glass,-6.98,2.846,j*1.492,1.12,1.18,.088,.04);round(p,glass,6.79,2.79,j*1.492,1.43,1.157,.088,.04);
+ round(p,glass,-6.98,2.846,j*1.492,1.12,1.18,.088,.04);
+ if(modern&&role!=='middle'){
+  box(p,steel,6.16,2.33,j*1.498,.49,2.17,.032);
+  box(p,glass,6.16,2.91,j*1.52,.31,.84,.035);
+  box(p,glass,7.18,3.02,j*1.492,1.02,.92,.088)
+ }else round(p,glass,6.79,2.79,j*1.492,1.43,1.157,.088,.04);
  }
  if(tram){
   for(let k of [-1,1]){
@@ -3695,14 +3757,19 @@ function commuter(p,role,car,openSide,livery){
   for(let k of [-1,1])ball(g,light(role==='tail'?red:W),k*.97,1.69,.46,.18,.15,.09);
   continue
  }
- round(g,livery?commuterSteel:accent,0,2.57,0,3.063,3.09,.56,.255);round(g,black,0,2.9,.173,2.77,2.128,.469,.225);
- round(g,0x285574,0,2.79,.366,2.39,1.277,.17,.084);box(g,black,0,2.79,.452,.064,1.325,.026);
- if(livery)commuterBelt(g,livery,2.93,1.9,.31,1,.06);
- round(g,light(0xffb42a),0,3.679,.409,.83,.125,.098,.047);
- for(let k of [-1,1]){
- box(g,light(role==='tail'?red:W),k*1.018,3.66,.394,.355,.188,.074);
- rod(g,black,[k*.35,2.21,.489],[k*.87,2.49,.489],.034);
- box(g,light(red,0xff4635),k*1.06,1.65,.276,.266,.106,.054)}
+ if(modern)commuterCab(g,role,accent,seaside);
+ else{
+  round(g,livery?commuterSteel:accent,0,2.57,0,3.063,3.09,.56,.255);round(g,black,0,2.9,.173,2.77,2.128,.469,.225);
+  round(g,0x285574,0,2.79,.366,2.39,1.277,.17,.084);
+  if(tram)box(g,black,0,2.79,.452,.064,1.325,.026);
+  if(livery)commuterBelt(g,livery,2.64,1.9,.42,1,.024);
+  round(g,light(0xffb42a),0,3.679,.409,.83,.125,.098,.047);
+  for(let k of [-1,1]){
+   box(g,light(role==='tail'?red:W),k*(!tram&&role==='tail'?.71:1.018),3.66,.394,tram?.355:.21,tram?.188:.18,.074);
+   rod(g,black,[k*.35,2.21,.489],[k*.87,2.49,.489],.034);
+   if(tram)box(g,light(red,0xff4635),k*1.06,1.65,.276,.266,.106,.054)
+  }
+ }
  round(g,road,0,.986,.01,2.76,.54,.55,.16);box(g,black,0,.973,.29,.92,.45,.44)
  }
 }
@@ -18527,11 +18594,11 @@ function railCars(r){
  r.door.scale.set(s,h,w);
  const north=bullet&&r.line.key==='north';
  const livery=car===28&&commuterLiveries[r.line.key];
- const color=bullet?(north?bulletBands.north.upper:white):livery?commuterSteel:car===28?0x95d52d:car===12?0x168764:0x00a7d6;
+ const color=bullet?(north?bulletBands.north.upper:white):livery?commuterSteel:car===28?loopGreen:car===12?0x168764:0x00a7d6;
  // 门叶原点高于车壳原点 1.12 + .45，开合时色带要与固定侧壁对齐。
  const band=bulletBands[r.line.key];
  r.slide=bullet?slidingLeaves(r.door,.99,2.22,color,1.41,.95,band.color,band.y-1.57,band.h,north)
-  :slidingLeaves(r.door,1.42,2.14,color,1.51,.95,livery,commuterBeltY-1.25);
+  :slidingLeaves(r.door,1.42,2.14,color,1.51,.95,livery===commuterLiveries.seaside?null:livery,commuterBeltY-1.25);
 }
 function launchTrain(preview=false){
  ui.classList.add('switching');
