@@ -698,6 +698,15 @@ summary{line-height:64px;color:#056698;cursor:pointer;touch-action:pan-y}
  .recap .stamps article div{height:calc(var(--visible-height)*.085)}
  .recap .actions{margin-top:6px}
 }
+/* 浏览器工具栏收起前也要留出完整的晚安按钮。时间和答题图标放在贴纸上方。 */
+.shortRecap .recap .travelRow img{height:calc(var(--visible-height)*.05)}
+.shortRecap .recap .stamps article{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:calc(var(--visible-height)*.14);padding:4px 3px 4px 58px}
+.shortRecap .recap .stamps article div{position:absolute;left:5px;top:26px;bottom:5px;width:48px;height:auto}
+.shortRecap .recap .sticker{max-width:100%}
+.shortRecap .recap .achieved{position:absolute;left:31px;top:3px;line-height:1}
+.shortRecap .recap .achieved svg{width:20px;height:20px}
+.shortRecap .recap .tool{display:flex;align-items:center}
+.shortRecap .recap .tool img{width:51px;height:27px}
 #portHorn{position:absolute;bottom:18px;left:16px;z-index:4;width:88px;height:88px}
 #portMessage{position:absolute;bottom:20%;left:50%;transform:translateX(-50%);background:white;padding:10px 16px;border-radius:18px;width:max-content;max-width:92vw;font-size:20px;z-index:3}
 .portSeats{display:flex;align-items:center;justify-content:center;gap:5px}
@@ -6495,6 +6504,7 @@ function layoutSheets(){
  const style=document.documentElement.style;
  const height=viewport?.height||innerHeight,width=viewport?.width||innerWidth;
  const bookSizeChanged=style.getPropertyValue('--visible-height')!==height+'px'||style.getPropertyValue('--visible-width')!==width+'px';
+ document.documentElement.classList.toggle('shortRecap',width<=680&&height<820);
  style.setProperty('--visible-height',height+'px');
  style.setProperty('--visible-width',width+'px');
  style.setProperty('--visible-top',(viewport?.offsetTop||0)+'px');
@@ -7233,6 +7243,7 @@ function riderMotion(t){
  const boarding=approach||action==='openDoor'&&ride.transfer==='board'||action==='board'||animation==='board';
  const dropping=action==='openDoor'&&ride.transfer==='drop'||action==='drop'||animation==='drop';
  const waving=t<ride.waveUntil;
+ const arrival=boarding&&ride.meet?1-approachQueue(ride):0;
  const signPoint=new V();
  for(let i=0;i<guests.length;i++){
   let {obj,arm,stride}=guests[i];
@@ -7251,6 +7262,8 @@ function riderMotion(t){
    continue
   }
   obj.visible=curb||windowWave;
+  const bag=ride.bags?.[i];
+  if(bag)bag.visible=curb&&boarding;
   if(!obj.visible)continue;
   if(windowWave&&network==='water'){
    waveFromBoat(obj,arm,i,t,ride.side);continue
@@ -7268,15 +7281,21 @@ function riderMotion(t){
   let walk=ride.board?(tap==null?0:clamp((t-tap)/.66,0,1)):animation?clamp((t-ride.since-.21-index*.085)/.76,0,1):0;
   let out=boarding?1-walk:walk;
   const air=network==='air';
-  let offset=ride.door+(index-(party-1)/2)*.74*toyScale*(air?T.MathUtils.smoothstep(out,.72,1):out*out);
+  let offset=ride.door-arrival*out+(index-(party-1)/2)*.74*toyScale*(air?T.MathUtils.smoothstep(out,.72,1):out*out);
   const threshold=air?ride.threshold:player.userData.w*player.scale.x*(network==='water'?.48:.5);
   let lateral=side*(threshold+(ride.curb-threshold)*out)+player.position.z*(1-out);
   const level=air?base.position.y+ride.sill*(1-out):network==='water'?sea+.39:.16;
   obj.position.set(ride.x+offset*cos(a)+lateral*sin(a),level+(air?.035:.16)*Math.abs(sin(t*14))*Number(!!animation),ride.z-offset*sin(a)+lateral*cos(a));
   obj.rotation.y=a-PI/2+(side<0?-.53:.53);
   obj.scale.setScalar(toyScale*Math.min(air?.46:1,out*3));
+  if(bag&&bag.visible){
+   const pos=base.worldToLocal(obj.position.clone());
+   bag.scale.setScalar(obj.scale.x*1.68);
+   bag.position.set(pos.x-.75*obj.scale.x,pos.y+.33*obj.scale.x,pos.z+side*.19*obj.scale.x)
+  }
+  if(arrival>.05&&tap==null)obj.rotation.y=a+PI/2;
   arm.rotation.z=2.3+.59*sin(t*9+i);
-  stride[0].rotation.x=animation||tap!=null?.55*sin(t*15+i):0;stride[1].rotation.x=-stride[0].rotation.x
+  stride[0].rotation.x=animation||tap!=null||arrival>.01?.55*sin(t*15+i):0;stride[1].rotation.x=-stride[0].rotation.x
  }
  const bubbles=$('#bubbles');
  if(bubbles.childElementCount){
@@ -9093,6 +9112,9 @@ function drive(departing=false){
   pierShip.position.copy(ride.shipStart);pierShip.rotation.y=yaw
  }
  if(!outing.bus&&!(network==='air'&&slot===3&&trip.from===trip.end&&!trip.view)&&!trip.event&&!step().cargo&&!(leg&&trip.steps[leg-1].cargo)&&ride.capacity>0&&ride.job==='riders'&&soloStops){
+  if(!slot&&network==='air'&&outing.link){
+   ride.meet=true;ride.bags=travelBags()
+  }
   setStop(base.position.x,base.position.z,heading,Math.min(3,ride.capacity),true);
   pauseRide('board')
  }else if(!outing.bus&&!departing&&outing.job!=='aircargo')rideAction('depart',!slot&&workWords[outing.job]?workWords[outing.job]:outing.rescue?(outing.rescue.patient?careWords.hospital:careWords.meet):outing.job==='delivery'&&!slot&&!leg?freightWords.delivery:busWords.go)
@@ -9947,7 +9969,10 @@ function railInput(id){
  if(id==='closeDoor'&&r.phase==='close'){
   const closed=()=>{
    if(r.index!==r.stations.length-1)railState('ready');
-   else if(trip.travel)finishTravel();
+   else if(trip.travel){
+    if(r.stations[r.index].id==='odawara')finishTravel();
+    else r.exitToMenu=true
+   }
    else requestStamp()
   };
   moveDoors(false,()=>r.screenSlide?moveDoors(false,closed,true):closed())
@@ -10848,12 +10873,15 @@ function portState(r,phase){
  const moving=['departing','running','braking','journey','red','turn','look','approach'].includes(phase)||r.highway&&phase==='cue'&&r.cue!=='walkCar';
  let action='',words='';
  if(phase==='stopped'||phase==='loadBag'&&!r.loaded){
+  if(!i&&r.shuttle&&!r.highway&&(!slot||r.cable))r.meet=true;
   if(r.lineBus){
    r.exchange=busExchange(r.lineBus,slot+i);
    r.out=r.exchange.out.length;r.in=r.exchange.queue.length
   }else{
    // 城际列车的三位家人一直同行，中途另有一名短程乘客换乘。
    r.out=last?r.people:i>1?1:0;r.in=last?0:i?1:id==='odawara'?trip.transferring:3
+   // 同站有人下车和上车时，座位会前移，排队乘客的帽色不能跟着换。
+   if(r.in&&r.out&&!r.riders)r.riders=guests.map((_,j)=>j)
   }
   r.moved=0;r.leaving=false;
   if(phase==='stopped'){action='openDoor';words=(!r.highway&&stationPlaces[id]!=null?stationReading(id)+' です！':'')+busWords.open}
@@ -10882,7 +10910,7 @@ function portState(r,phase){
  const badge=r.shuttle?portPic(moving?next:id,39)+stationName(moving?next:id):
   stationBoard(r,moving?next:id,true);
  const seats=r.lineBus?r.lineBus.seats.map(v=>v?seatFace(v.id,28):'<i></i>').join(''):
-  Array.from({length:r.free||r.work?0:Math.max(r.people,r.people+r.in-r.out,3)},(_,j)=>j<r.people?seatFace(j,28):'<i></i>').join('');
+  Array.from({length:r.free||r.work?0:Math.max(r.people,r.people+r.in-r.out,3)},(_,j)=>j<r.people?seatFace(r.riders?r.riders[j]:j,28):'<i></i>').join('');
  $('.railStatus').innerHTML='<div class="railHead">'+(moving?tr('つぎは','下一站'):'')+badge+'</div><div class="portSeats">'+seats+portPic(r.shuttle?next:r.stations[r.stations.length-1].id,34)+'</div>';
  if(phase==='boarding'&&r.count)$('#board').setAttribute('aria-disabled','true');
  else showAction(action,action==='board'&&r.count&&r.moved+1);
@@ -10891,14 +10919,50 @@ function portState(r,phase){
  if(phase==='buoys')$('#doors').innerHTML='<div class="harborTurns">'+button('buoyL',turnArrow(-PI/4),'turn harborTurn',tr('ひだり','左'))+button('buoyR',turnArrow(PI/4),'turn harborTurn',tr('みぎ','右'))+'</div>';
 
 }
+// 下车后沿站台走向出口。使用站台上的世界坐标，列车再出发也不会带走行人。
+function leaveDoor(r,id){
+ const {obj}=guests[id];
+ const spacing=r.airport?1.02:.63;
+ const distance=(r.shuttle&&!r.highway?.69:1.52)+(r.airport?r.people:r.out-1)*spacing;
+ // 有候车队列时走外侧，留出上车通道。
+ const side=r.shuttle?r.side:r.stations[r.index].platformSide;
+ const across=r.in?side*.58:0;
+ if(!r.walks)r.walks=[];
+ r.walks.push({id,start:now(),from:obj.position.clone(),yaw:base.rotation.y,distance,across})
+}
+function walkPlatform(r){
+ const t=now();
+ for(const {id,start,from,yaw,distance,across} of r.walks){
+  const {obj,arm,stride}=guests[id],age=t-start,d=Math.min(distance,age*1.52);
+  obj.visible=true;
+  const z=across*T.MathUtils.smoothstep(d,0,.59);
+  obj.position.set(from.x-d*cos(yaw)+z*sin(yaw),from.y,from.z+d*sin(yaw)+z*cos(yaw));
+  obj.rotation.y=yaw-PI/2;
+  arm.rotation.z=r.airport?-.25:.2;
+  stride.forEach((leg,k)=>leg.rotation.x=d<distance?.61*sin(age*13+k*PI):0);
+  if(r.airport){
+   const bag=r.bags[id];
+   bag.visible=true;bag.position.set(1.32-d,.257,-1.52)
+  }
+ }
+}
+// 在新场景淡入、问答结束后，由同行的三位家人走到候车队列。
+function approachQueue(r){
+ if(quiz||pendingQuiz||sceneFade<.8)return 0;
+ if(!r.meetAt)r.meetAt=now();
+ return T.MathUtils.smoothstep(now()-r.meetAt,0,1.2)
+}
 function portRiders(r,st){
  const side=r.shuttle?r.side:st.platformSide,boarding=r.phase==='boarding',leaving=r.phase==='alighting';
  const f=clamp(r.age/.67,0,1);
  const toCar=r.cue==='walkCar'||r.phase==='toCar';
+ const arrival=r.meet&&!r.index?1-approachQueue(r):0;
+ const strideTime=now()*13;
  for(let j=0;j<guests.length;j++){
   const {obj,arm,stride}=guests[j];
-  const out=leaving&&(r.exchange?r.exchange.out[0]?.id===j:j===r.people-1);
-  const n=r.exchange?r.exchange.queue.findIndex(v=>v.id===j):j-r.people;
+  const seat=r.riders?r.riders.indexOf(j):j;
+  const out=leaving&&(r.exchange?r.exchange.out[0]?.id===j:seat===r.people-1);
+  const n=r.exchange?r.exchange.queue.findIndex(v=>v.id===j):seat-r.people;
   if(r.car===9&&!out&&(r.lineBus?r.lineBus.seats.some(v=>v?.id===j):j<r.people)){
    obj.visible=true;obj.scale.setScalar(.39);obj.rotation.y=base.rotation.y;
    obj.position.copy(base.localToWorld(new V((j%3-1)*.71,1.53,j<3?-.3:.3)));
@@ -10913,7 +10977,7 @@ function portRiders(r,st){
   // 第一位离开队列后，后面的孩子再往前挪。
   const advance=r.highway?T.MathUtils.smoothstep(f,.36,1):f;
   const ahead=n-(boarding&&n?advance:0);
-  const x=r.highway?(out||collecting?-.36:.31-ahead*.55):out?.59:(r.shuttle&&!r.exchange ? .53 : -.48)-ahead*.53;
+  const x=r.highway?(out||collecting?-.36:.31-ahead*.55):out?.59:(r.shuttle&&!r.exchange ? .53 : -.48)-ahead*.53-arrival*1.32;
   const door=r.localDoor||(r.shuttle?new V(r.cable?0:player.userData.entry.x*player.scale.x,r.stage==='lake'?.56:r.cable?(r.mountain?.22:.15):r.mountain?.28:.26,r.side*(r.stage==='lake'?.82:r.cable?.92:.61)):r.door.position);
   if(r.highway){
    const wait=T.MathUtils.smoothstep(q,.42,1);
@@ -10923,11 +10987,11 @@ function portRiders(r,st){
    obj.position.copy(base.localToWorld(new V(door.x-.014+x*wait-along,.081+.277*step+.032*sin(PI*q),-.44-1.1*q)))
   }else obj.position.copy(base.localToWorld(new V(door.x+x*q,door.y+(r.shuttle?(r.mountain?-.13:-.17)*q:0)+.05*sin(PI*f),door.z+side*q*1.05)));
   if(collecting)obj.rotation.y=base.rotation.y-PI/2;
-  else if(toCar)obj.rotation.y=base.rotation.y+PI/2;
+  else if(toCar||arrival>.06&&!walk)obj.rotation.y=base.rotation.y+PI/2;
   else obj.rotation.y=base.rotation.y+(side<0?PI:0)+(out?0:PI);
   obj.scale.setScalar(r.highway?.426:.48);
   arm.rotation.z=r.highway?-.25:walk?1.4+.45*sin(f*10):.2;
-  stride.forEach((o,k)=>o.rotation.x=r.phase==='toCar'?sin(r.age*13+k*PI)*.61:walk?sin(f*12+k*PI)*.61:0)
+  stride.forEach((o,k)=>o.rotation.x=r.phase==='toCar'||arrival>.01&&!walk?sin(strideTime+k*PI)*.61:walk?sin(f*12+k*PI)*.61:0)
  }
 }
 // 城市切换只带走列车。东京保留未绑定的顶点数据，回程重新生成索引和绘制对象。
@@ -10986,6 +11050,7 @@ function enterCity(id){
  return city
 }
 function renderDrive(){
+ if(train?.walks)walkPlatform(train);
  const scene=train?.scene;
  if(!scene){cull(driveCam);renderActors();renderer.render(world,driveCam);return}
  if(city.id==='yokohama')harborCull(city,driveCam);
@@ -11295,7 +11360,7 @@ function stationTrack(p,len){
  for(let j=-len/2;j<len/2;j+=.73)box(p,0x785950,j,-.101,0,.21,.06,1.48)
 }
 function portWindow(r){
- railState('journey');releasePort(r);clearPlatform(r);r.platformId=null;
+ r.walks=null;railState('journey');releasePort(r);clearPlatform(r);r.platformId=null;
  enterCity(null);cancelSpeech();pressed=null;r.skip=false;r.reply=null;r.event='';
  const {window,to}=trip.segments[r.index],sea=window==='sea',night=slot===3;
  r.duration=window==='hills'?49:window==='valley'?10:sea?24:18;
@@ -14800,16 +14865,19 @@ function bagIcon(i){
 // 乘客的帽色和箱带一一对应。上车按座号，交还按下车的逆序。
 function airportBags(r){
  r.loaded=0;r.bayOpen=0;
- r.bags=palette.slice(0,3).map((color,i)=>{
-  const g=group(base);
+ r.bags=travelBags();
+ tickBags(r,0)
+}
+function travelBags(){
+ return palette.slice(0,3).map((color,i)=>{
+  const g=group(base);g.visible=false;
   box(g,navy,0,.165,0,.116,.075,.044);
   box(g,color,0,0,0,.35,.26,.14);
   for(const x of i===1?[-.068,.068]:[0])box(g,white,x,0,-.072,.035,.244,.012);
   if(i===2)box(g,white,0,0,-.076,.26,.036,.012);
   for(const x of [-.12,.12])box(g,navy,x,-.144,0,.042,.046,.065);
   batch(g);return g
- });
- tickBags(r,0)
+ })
 }
 function tickBags(r,t,dt=0){
  if(!r.index&&r.loaded===3&&r.phase!=='shutting'&&r.phase!=='shutBay')return;
@@ -14829,7 +14897,7 @@ function tickBags(r,t,dt=0){
  }
  if(u===1){
   if(loading)railState(++r.loaded===3?'shutBay':'loadBag');
-  else if(giving){r.loaded--;railState(r.out?'offGuest':'close')}
+  else if(giving){leaveDoor(r,r.people);r.loaded--;railState(r.out?'offGuest':'close')}
   else if(closing)railState('stopped')
  }
 }
@@ -15942,6 +16010,13 @@ function tickTrain(dt){
   if(t>=.67){
    const boarding=r.phase==='boarding';
    if(r.port){
+    const st=r.stations[r.index];
+    if(!boarding&&!r.airport&&st.id!=='odawara'){
+     // 先计算完整的最后一步，再从队列中取出原来的乘客。
+     portRiders(r,st);
+     const id=r.exchange?r.exchange.out[0].id:r.riders?r.riders.splice(r.people-1,1)[0]:r.people-1;
+     leaveDoor(r,id)
+    }
     r.people+=boarding?1:-1;
     if(r.exchange){
      const seats=r.lineBus.seats;
@@ -16244,7 +16319,7 @@ function frame(){
  }
  // 更新可能交还车辆、进入作业或切换到下一程。只有更新后仍持有车辆的场景能使用驾驶镜头。
  // 生成下一页的车辆缩略图会复用画布。领贴纸的最后一段先淡出，公交续程仍在原站。
- const leaving=(mode==='arrive'&&(!outing.bus||slot===3)&&t-arrivedAt>2.55)||
+ const leaving=train?.exitToMenu||(mode==='arrive'&&(!outing.bus||slot===3)&&t-arrivedAt>2.55)||
   (mode==='matStamp'&&train&&t-arrivedAt>2.1);
  const driving=!leaving&&(mode==='heli'||mode==='drive'||mode==='arrive'||mode==='claim'||train&&mode!=='activity');
  const scene=driving?(train?.phase==='journey'?'window':base.userData.camera.front?'front':base.userData.camera):
@@ -16259,6 +16334,8 @@ function frame(){
   else if(scene===cover){
    view(20,new V(0,ratio<.83?.48:3.32,0),.302);plane.position.y=(ratio<.6?9.85:11.04)+.18*sin(t*1.53);renderer.render(cover,camera)
   }else{
+   // 菜单缩略图会重用画布，等站台完全淡出再释放乘客和车辆。
+   if(train?.exitToMenu)finishTravel();
    renderer.clear();renderer.info.reset()
   }
  }
