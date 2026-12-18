@@ -12850,6 +12850,13 @@ function portStation(r,st){
   box(p,gold,0,floor+.01,1.08,span,.021,.19);
   for(let j=1;j<span*2;j++)box(p,white,j*.5-span/2,floor+.024,1.08,.23,.009,.08);
   box(p,stopStyle[st.id][0],0,floor-.12,3.41,span,.12,.06);
+  // 新横滨保留本地换乘路线，站房、楼梯和雨棚与到发站台共用坐标。
+  if(st.id==='shinYokohama'){
+   stationAccess(p,.09-p.position.y,floor,1,stopStyle[st.id][0],false,span,.88);
+   const hall=group(p,-6,-.25,-9);
+   box(hall,0x9eaebb,0,-2,0,13.5,4,7.6);
+   harborStation(hall,true)
+  }
   batch(p);return
  }
  if(st.id==='makuhari'){
@@ -18839,7 +18846,8 @@ function trainPose(dt){
   r.door.scale.z=railWidth[r.car]*r.sign;r.door.position.z=Math.abs(r.door.position.z)*r.sign;
   portRiders(r,{platformSide:r.sign});
   const width=pitch*r.roots.length+2;
-  const target=p.clone().add(new V(0,.86,1)),eye=target.clone().add(new V(.4,width*.32,width*.87));
+  const target=p.clone().add(new V(0,.86,1));
+  const eye=target.clone().add(st.id==='shinYokohama'?new V(.4,width*.24,width*.61):new V(.4,width*.32,width*.87));
   world.fog.near=38;world.fog.far=105;
   const extra=r.pilot&&!r.pilot.steady&&r.phase==='braking'?7*r.speed/r.maxSpeed:0;
   projectView(eye,target,dt,2*Math.atan(width/(Math.min(ratio,1.12)*2*eye.distanceTo(target)))*180/PI+extra,false,false,false,true);
