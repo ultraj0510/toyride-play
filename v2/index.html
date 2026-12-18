@@ -866,7 +866,6 @@ summary{line-height:64px;color:#056698;cursor:pointer;touch-action:pan-y}
 #doors .highwayAction{width:min(68vw,270px);font-size:clamp(18px,5vw,23px)}
 #bridgeLook{position:absolute;bottom:var(--bottom);left:16px;width:96px;height:88px;flex-direction:column;font-size:18px;touch-action:none}
 #skipView[hidden]{display:none}
-#skipView.skipBags{left:12px;right:auto;bottom:calc(var(--bottom) + 108px);width:88px}
 #bridgeLook:active{background:#ffda46}
 #bridgeFrame{position:absolute;inset:25% 12% 36%;border:6px solid #ffe470;border-radius:28px;display:grid;place-items:center;background:#174e7890}
 </style>
@@ -3212,8 +3211,8 @@ const darkLamp=new T.MeshBasicMaterial({color:0x372e39});
 function brake(){sound([[395,0,.26,'sine',.064,154]])}
 const gates=[];
 const walkers=[];
-function walker(x,z,i,across,guest=false){
- let p=new T.Group(),skin=[0xffce98,0xf0a16e,0xffdfba][i%3],c=palette[i%6],stride=[];
+function walker(x,z,i,across,guest=false,driver=false){
+ let p=new T.Group(),skin=[0xffce98,0xf0a16e,0xffdfba][i%3],c=driver?0x245097:palette[i%6],stride=[];
  p.userData.style='person';
  for(let k of [-1,1]){
   let foot=group(p,k*.13,.48,0);stride.push(foot);box(foot,navy,0,-.2,0,.16,.4,.17);box(foot,white,0,-.38,.038,.19,.14,.27)
@@ -3221,7 +3220,16 @@ function walker(x,z,i,across,guest=false){
  lump(p,c,0,.64,0,.36,.4,.27);oval(p,skin,0,1.18,0,.36,.38,.35);
  for(let k of [-1,1])oval(p,navy,k*.14,1.19,.342,.036,.052,.033);
  const hat=!guest&&(x<-49||i%3===1)?gold:c;
- oval(p,hat,0,1.47,-.04,.397,.214,.385);box(p,hat,0,1.43,.31,.53,.06,.39);
+ if(driver){
+  tube(p,navy,0,1.49,0,.414,.23);
+  tube(p,gold,0,1.45,0,.42,.048);
+  oval(p,navy,0,1.63,0,.455,.092,.448);
+  box(p,navy,0,1.4,.36,.59,.055,.39);
+  box(p,white,0,.88,.23,.27,.11,.06);
+  box(p,gold,0,.73,.28,.083,.25,.055)
+ }else{
+  oval(p,hat,0,1.47,-.04,.397,.214,.385);box(p,hat,0,1.43,.31,.53,.06,.39)
+ }
  let arm=group(p,.235,.83,0);bar(arm,c,[0,0,0],[.17,-.24,0],.1);lump(arm,skin,.2,-.31,0,.113,.119);
  bar(p,c,[-.24,.8,0],[-.4,.57,.1],.102);
  if(!guest&&i%4===0){
@@ -3293,6 +3301,7 @@ function afloat(t,motion){
  }
 }
 
+const driverFigure=walker(0,0,0,true,true,true);
 const guests=Array.from({length:6},(_,i)=>walker(0,0,i,false,true));
 const stopSign=new T.Group();stopSign.userData.style='stop';
 box(stopSign,0xf7d48b,0,-.04,1.64,1.08,.14,5.1);
@@ -5034,7 +5043,6 @@ const iconArt={
   busLook:'<path fill="#fff" d="M4 14H14L18 8H30L34 14H44V40H4Z"/><circle cx="24" cy="26" r="9" fill="#79dcff"/><path d="M37 19H38"/>',
   platform:'<path d="M3 41H45M6 40V14H42V40" fill="#ffb629"/><path d="M10 20H38V31H10Z" fill="#bcf8ff"/><path d="M24 14V40M3 9H45"/>',
   busOpen:'<rect x="5" y="5" width="14" height="38" rx="4" fill="white"/><rect x="29" y="5" width="14" height="38" rx="4" fill="white"/><path d="M11 12H13V18H11ZM35 12H37V18H35Z" stroke="#5295d3"/><path d="M19 31H5L10 26M5 31L10 36M29 31H43L38 26M43 31L38 36"/>',
-  busBoard:'<circle cx="16" cy="9" r="6" fill="#ffcca1" stroke-width="3"/><path d="M7 42 17 28 26 30V37M5 26 11 18 21 22 29 16" stroke-width="5"/><path d="M15 20 17 28" stroke="#e74d52" stroke-width="9"/><path d="M21 43H33V30H44V6"/>',
   closeDoor:'<rect x="5" y="5" width="38" height="38" rx="4" fill="white"/><path d="M24 5V43M8 24H20L14 18M20 24L14 30M40 24H28L34 18M28 24L34 30"/>',
   drop:'<g transform="translate(48 0) scale(-1 1)"><path d="M4 42H16V30H28V6"/><circle cx="18" cy="10" r="6" fill="#ffcca1"/><path d="M6 42 15 29 24 33V40M5 24 15 17 24 23" stroke-width="5"/><path d="M16 19 14 28" stroke="#e74d52" stroke-width="9"/><path d="M31 26H45L39 20M45 26L39 32"/></g>',
   ticket:'<g transform="rotate(-15 24 24)"><path fill="#ffe48b" stroke-width="3" d="M3 10H45V19Q35 24 45 29V38H3V29Q13 24 3 19Z"/><path d="M33 13V35" stroke-dasharray="2 5" stroke-width="2"/><path fill="#f67845" stroke="none" d="M21 14 24 20 31 21 26 26 27 33 21 29 15 33 16 26 11 21 18 20Z"/></g>',
@@ -5134,7 +5142,7 @@ const busWords={
  ],
  look:'みて！',sights:['あさくさです。','おだいばです。','とうきょうタワーです。','とうきょうえきです。'],
  bell:'つぎ とまります。',last:'しゅうてんです。',empty:'みんな おりたね。',
- board:'おきゃくさんが まってるよ。のるを おしてね！',drop:'ついたよ。おりるを おしてね！',count:'ひとりずつ のせよう！',
+ count:'ひとりずつ のせよう！',
  open:'ドアを ひらこう！',close:'ドアを しめよう！',go:'しゅっぱつ しよう！',stamp:'シールを はろう！'
 };
 const loopNames={outer:['そとまわり','外环'],inner:['うちまわり','内环']};
@@ -5400,7 +5408,6 @@ function afterJapanese(line){
 }
 function actionWords(text){
  if(text.endsWith(busWords.go))return ['A02'];
- if(text===busWords.board&&network==='road')return ['A01'];
  if(text.endsWith(busWords.open))return ['A06'];
  if(text==='とめよう！'||text===patrolWords.halt)return ['A07'];
  if(text===careWords.handoff)return ['A03'];
@@ -5416,8 +5423,7 @@ function stationWords(r,phase,words){
   }
   return ids
  }
- if(r.shuttle||phase!=='board')return actionWords(words);
- return []
+ return actionWords(words)
 }
 // 开场只能使用已就绪的录音。孩子已经在操作、上一句未结束或没有录音时，直接读路线。
 function opening(instruction,id,ja,ids=[]){
@@ -6953,7 +6959,7 @@ const actionLabels={
  pickup:['heart','のせる','抬上车'],blanket:['blanket','もうふ','盖毯子'],handoff:['busOpen','あける','开门'],
  openHatch:['busOpen','あける','开舱'],closeHatch:['box','しめる','关舱'],
  ring:['bell','ピンポン','按门铃'],give:['box','どうぞ','请收下'],
- openDoor:['busOpen','あける','开门'],board:['busBoard','のる','上客'],
+ openDoor:['busOpen','あける','开门'],
  depart:['play','しゅっぱつ','出发'],stamp:[null,'シール','贴贴纸'],
  moor:['anchor','つなぐ','系船'],park:['park','とめよう','停车'],fuel:['fuel','おして いれよう','按下加油'],
  busLook:['busLook','みて！','快看！'],...taskLabels
@@ -6962,8 +6968,7 @@ function showAction(id,number){
  const bar=$('#doors');
  if(!id){bar.replaceChildren();return}
  const [mark,ja,zh]=actionLabels[id];
- const rider=id==='board'&&number&&outing.bus&&ride.platform.queue[0];
- bar.innerHTML=button(id,(id==='stamp'?stickerPic(trip.sticker,58):rider?seatFace(rider.id,40):icon(mark,40))+'<span>'+tr(ja,zh)+(number&&id!=='board'?' '+number:'')+'</span>','coreAction')
+ bar.innerHTML=button(id,(id==='stamp'?stickerPic(trip.sticker,58):icon(mark,40))+'<span>'+tr(ja,zh)+(number?' '+number:'')+'</span>','coreAction')
 }
 // 列车和站台已有可见门扇，动画期间清空操作栏，避免留下像按钮的空门框。
 let doorMotion;
@@ -6975,7 +6980,21 @@ function moveDoors(open,done,platform=false){
  else doorBell();
  const bar=$('#doors');
  bar.innerHTML=train?'':'<div class="doorMotion" aria-hidden="true"><i></i><i></i></div>';
- doorMotion={open,done,platform,start:now(),leaves:bar.querySelectorAll('.doorMotion i')}
+ doorMotion={open,done,platform,start:now(),leaves:bar.querySelectorAll('.doorMotion i')};
+ // 首站开门的半秒内，司机先上车。复用实际车门和站台，不延长等待。
+ if(open&&!platform&&!slot&&!activity){
+  if(train?.access&&!train.index&&train.stations[0].id==='tokyo'){
+   const a=train.access;
+   doorMotion.driver=mountainPath([a.at(a.wait),a.at(a.length)])
+  }else if(train?.highway&&!train.index){
+   const x=player.userData.entry.x*player.scale.x;
+   doorMotion.driver=mountainPath([new V(x,.081,-1.32),new V(x,.36,-.44)].map(p=>base.localToWorld(p)))
+  }else if(!train&&outing.bus&&ride.platform?.index===0){
+   const x=player.userData.entry?.x*player.scale.x||0;
+   const water=network==='water',door=water?.51:-player.position.z+1.013*player.scale.x;
+   doorMotion.driver=mountainPath([ride.curb,door].map(z=>localEye(base.position,ride.yaw,x,water?.29:.17,ride.side*z)))
+  }
+ }
 }
 function tickDoors(t){
  const {open,done,platform,start,leaves}=doorMotion;
@@ -6991,6 +7010,7 @@ function tickDoors(t){
  if(train)train.slide(train.open);
  else if(activity)activity.entry.slide(f);
  else player.userData.entry?.slide(f);
+ if(doorMotion.driver)enterCab(doorMotion.driver,u);
  if(u===1){doorMotion=null;showAction(null);done()}
 }
 function rideAction(action,words,number){
@@ -7042,24 +7062,18 @@ function dockBus(index){
  $('#request').textContent=index===4?tr('しゅうてん','终点站'):'';
  rideAction('openDoor',(index===4?busWords.last:!index&&network==='road'?busWords.line[outing.job==='tour'?3:outing.line-1]:'')+busWords.open)
 }
+const boardingTime=.56;
 function boardBus(){
  const p=ride.platform;
- p.count=!p.index;
- rideAction('board',p.count?busWords.count:busWords.board,p.count&&p.moved+1)
-}
-function moveRider(t){
- const p=ride.platform;
- if(p.count)countAloud(passengers,p.moved+1,p.queue.length===1);
- p.start=t;ride.action='busMoving';ride.reminded=true;
- $('#board').setAttribute('aria-disabled','true')
+ if(!p.index)countAloud(passengers,p.moved+1,p.queue.length===1);
+ rideAction('busMoving')
 }
 function busInput(id){
  if(mode!=='drive'||ride.action!==id)return;
- const t=now();
  if(id==='openDoor'){
   if(ride.platform.out.length)rideAction('busOut');else boardBus()
  }else if(id==='busLook')takePhoto();
- else if(id==='board')moveRider(t);
+ else if(id==='closeDoor')moveDoors(false,busReady);
  else if(id==='depart'){
   rideAction(null);ride.platform=null;busPole.visible=false;
   $('#busSign').replaceChildren();marker.visible=true;
@@ -7088,26 +7102,24 @@ function tickBus(t){
    if(slot===3)beginActivity(t);else finishVisit()
   }
  }else if(ride.action==='busOut'){
-  if(elapsed<.78)return;
+  if(elapsed<boardingTime)return;
   const r=p.out.shift();
   outing.bus.seats[outing.bus.seats.indexOf(r)]=null;p.waved.push(r);busSeats();ride.since=t;
   if(!p.out.length)rideAction('busWave',p.index===4?busWords.empty:null)
- }else if(ride.action==='busWave'&&elapsed>=(p.index===4?2:.86)){
+ }else if(ride.action==='busWave'&&elapsed>=(p.index===4?.88:.32)){
   p.waved=[];
-  if(p.queue.length)boardBus();else busReady()
- }else if(ride.action==='busMoving'&&t-p.start>=.68){
+  if(p.queue.length)boardBus();else rideAction('closeDoor',busWords.close)
+ }else if(ride.action==='busMoving'&&elapsed>=boardingTime){
   const list=outing.bus.seats;
   list[list.indexOf(null)]=p.queue.shift();p.moved++;busSeats();$('#bubbles span').remove();
   if(!p.queue.length){
-   if(p.count){
+   if(!p.index){
     ticketCount++;save('tickets',ticketCount);
     $('#thanks').innerHTML='<div>'+icon('star',55)+' +1</div>'
    }
-   rideAction('busFull')
-  }else if(p.count){
-   rideAction('board',null,p.moved+1);ride.words=busWords.count
-  }else moveRider(t)
- }else if(ride.action==='busFull'&&elapsed>=.4)busReady();
+   rideAction('closeDoor',busWords.close)
+  }else boardBus()
+ }
  remindAction(elapsed)
 }
 function remindAction(elapsed){
@@ -7170,10 +7182,10 @@ function busMotion(t){
  // 浮台北端是楼梯。按岸边的固定位置排队，船掉头时仍让出楼梯。
  const onPier=i=>(.35-.67*i)*Math.sign(sin(a));
  const queuePosition=i=>player.userData.bend?[1.3,-.84,-1.65][p.moved+i]:water?onPier(i):(tour?1.31-.91*i:-.34-.92*i)*toyScale;
- p.queue.forEach((r,i)=>pose(r,queuePosition(i),!i&&ride.action==='busMoving'?Math.max(0,1-(t-p.start)/.68):1));
+ p.queue.forEach((r,i)=>pose(r,queuePosition(i),!i&&ride.action==='busMoving'?Math.max(0,1-(t-ride.since)/boardingTime):1));
  const exit=i=>player.userData.bend?(p.index===4?[1.42,.53,-.44,-1.36][i]:[.54,-.23][i]):water?onPier(2-i):(p.index===4?1.42-i*.94:.66+i*.91)*toyScale;
  p.waved.forEach((r,i)=>pose(r,exit(i),1));
- if(ride.action==='busOut')pose(p.out[0],exit(p.waved.length),Math.min(1,(t-ride.since)/.78));
+ if(ride.action==='busOut')pose(p.out[0],exit(p.waved.length),Math.min(1,(t-ride.since)/boardingTime));
  function pin(el,v){
   v.project(driveCam);
   el.style.left=clamp((1+v.x)*innerWidth/2,34,innerWidth-34)+'px';
@@ -7233,7 +7245,7 @@ function rideLine(action=ride.action){
  if(action==='work'&&ride.job==='push')return 'おおきな ふねを、おそう！';
  if(action==='work')return 'おてつだい、おねがい！';
  if(ride.job==='patient'&&step().place===4)return action==='board'?'びょういんまで、のせてあげよう！':'びょういんに、ついたよ！';
- return action==='drop'?'ありがとう！':busWords.board
+ return action==='drop'?'ありがとう！':busWords.open
 }
 function slideCabin(f){
  const {side,yaw,door,threshold}=ride;
@@ -7285,13 +7297,21 @@ function openRide(){
  const action=ride.transfer;
  ride.action=action;
  if(action!=='board'){takeRiders('drop');return}
- ride.board={from:ride.seated,taps:[]};seats();
- rideAction(action,busWords.count,1)
+ ride.board={from:ride.seated,starts:[]};seats();
+ takeRiders(action)
 }
 function takeRiders(action){
  if(mode!=='drive'||action!==ride.action)return;
  clearExtra();
  if(action==='openDoor'){openRide();return}
+ if(action==='closeDoor'){
+  moveDoors(false,()=>{
+   stairs.visible=false;
+   if(ride.transfer==='board')rideAction('depart',busWords.go);
+   else finishRide()
+  });
+  return
+ }
  if(action==='park'){
   rideAction(null);enterEdge(state.moves[0].to);return
  }
@@ -7301,14 +7321,13 @@ function takeRiders(action){
  }
  if(action==='board'&&ride.board){
   const b=ride.board;
-  b.taps.push(now());$('#bubbles span').remove();
-  countAloud(passengers,b.taps.length,b.from===0&&b.taps.length===ride.party);
-  sound([[520+b.taps.length*90,0,.14]]);
-  ride.seated=b.from+b.taps.length;
+  b.starts.push(now());$('#bubbles span').remove();
+  countAloud(passengers,b.starts.length,b.from===0&&b.starts.length===ride.party);
+  sound([[520+b.starts.length*90,0,.14]]);
+  ride.seated=b.from+b.starts.length;
   ride.waveUntil=now()+1.8;seats();
-  if(b.taps.length<ride.party){
-   ride.since=now();ride.reminded=false;
-   $('#board').setAttribute('aria-disabled','true');ride.nextBoard=ride.since+.68;return
+  if(b.starts.length<ride.party){
+   ride.since=now();return
   }
  }
  rideAction(null);ride.animation=action;
@@ -7344,20 +7363,18 @@ function finishStop(action){
   ride.nextPickup=network==='road'&&ride.capacity>ride.seated?travel+7:Infinity
  }else ride.seated=0;
  ride.party=0;seats();
- if(action==='board')rideAction('depart',busWords.go);
+ if(action==='board'||action==='drop')rideAction('closeDoor',busWords.close);
  else finishRide()
 }
 function waitForRiders(t){
  const elapsed=t-ride.since;
  if(ride.animation&&ride.animate)ride.animate(Math.min(elapsed/1.55,1));
  if(ride.action){
-  if(ride.nextBoard&&t>=ride.nextBoard){
-   ride.nextBoard=0;showAction('board',ride.board.taps.length+1)
-  }
+  if(ride.action==='board'&&elapsed>=boardingTime){takeRiders('board');return}
   if(elapsed>=8&&!ride.reminded){
    ride.reminded=true;speak(ride.words)
   }
- }else if(ride.animation&&elapsed>=1.64)finishStop(ride.animation)
+ }else if(ride.animation&&elapsed>=(ride.animation==='board'?boardingTime:1.64))finishStop(ride.animation)
 }
 function waveFromBoat(obj,arm,i,t,side){
  // 下半身藏在窗沿内，座位随船一起起伏。
@@ -7377,8 +7394,8 @@ function riderMotion(t){
  for(let i=0;i<guests.length;i++){
   let {obj,arm,stride}=guests[i];
   const index=boarding?i-(ride.board?.from??seated):i;
-  const tap=ride.board?.taps[index];
-  const curb=boarding&&index>=0&&index<party&&(tap==null||t-tap<.67)||dropping&&i<seated;
+  const start=ride.board?.starts[index];
+  const curb=boarding&&index>=0&&index<party&&(start==null||t-start<boardingTime)||dropping&&i<seated;
   const windowWave=!curb&&i<seated&&network!=='air'&&(waving||network==='water'&&action==='depart');
   if(ride.job==='patient'&&i===0){
    obj.visible=false;stretcher.visible=curb;
@@ -7407,7 +7424,7 @@ function riderMotion(t){
    arm.rotation.z=2.4+.72*sin(t*13+i);continue
   }
   let a=ride.yaw,side=ride.side;
-  let walk=ride.board?(tap==null?0:clamp((t-tap)/.66,0,1)):animation?clamp((t-ride.since-.21-index*.085)/.76,0,1):0;
+  let walk=ride.board?(start==null?0:clamp((t-start)/boardingTime,0,1)):animation?clamp((t-ride.since-.08-index*.31)/.61,0,1):0;
   let out=boarding?1-walk:walk;
   const air=network==='air';
   let offset=ride.door-arrival*out+(index-(party-1)/2)*.74*toyScale*(air?T.MathUtils.smoothstep(out,.72,1):out*out);
@@ -7422,9 +7439,9 @@ function riderMotion(t){
    bag.scale.setScalar(obj.scale.x*1.68);
    bag.position.set(pos.x-.75*obj.scale.x,pos.y+.33*obj.scale.x,pos.z+side*.19*obj.scale.x)
   }
-  if(arrival>.05&&tap==null)obj.rotation.y=a+PI/2;
+  if(arrival>.05&&start==null)obj.rotation.y=a+PI/2;
   arm.rotation.z=2.3+.59*sin(t*9+i);
-  stride[0].rotation.x=animation||tap!=null||arrival>.01?.55*sin(t*15+i):0;stride[1].rotation.x=-stride[0].rotation.x
+  stride[0].rotation.x=animation||start!=null||arrival>.01?.55*sin(t*15+i):0;stride[1].rotation.x=-stride[0].rotation.x
  }
  const bubbles=$('#bubbles');
  if(bubbles.childElementCount){
@@ -8950,12 +8967,13 @@ function serviceInput(id){
   return
  }
  if(a.transfer){cargoInput(a,id);return}
- if(id==='openDoor'){
-  if(a.kind==='doors'){animateJob(now());return}
-  a.since=now();showAction('board');a.prompt=busWords.board;sayEvent(a.prompt,actionWords(a.prompt))
- }else if(id==='depart'){
-  finishActivity(id)
- }else if(id==='park'||id==='board'||id==='parcel')animateJob(now())
+ if(id==='closeDoor'){
+  moveDoors(false,()=>{
+   if(leg+1<trip.steps.length){showAction('depart');sayEvent(busWords.go,['A02'])}
+   else offerStamp()
+  })
+ }else if(id==='depart')finishActivity(id);
+ else if(id==='openDoor'||id==='park'||id==='parcel')animateJob(now())
 }
 function animateJob(t){
  const a=activity;a.start=t;a.hold=null;showAction(null);
@@ -8994,8 +9012,7 @@ function tickActivity(t,dt){
  if(u===1){
   if(!a.entry){finishActivity();return}
   if(!$('#doors button')){
-   if(leg+1<trip.steps.length){showAction('depart');sayEvent(busWords.go,['A02'])}
-   else offerStamp()
+   showAction('closeDoor');a.prompt=busWords.close;speak(a.prompt)
   }
  }
  a.paint(t,u)
@@ -9815,9 +9832,42 @@ function localChange(){
  if(id==='lawnDay')return slot===1;
  return (id==='skyBoat'||id==='tramBoat'||id==='monoDay')&&slot!==1
 }
+const driverLines={
+ bus:'つぎは バスを うんてんしよう。',train:'つぎは でんしゃを うんてんしよう。',
+ lake:'つぎは ふねを うんてんしよう。',cable:'つぎは ロープウェイを うんてんしよう。',
+ mono:'つぎは モノレールを うんてんしよう。',incline:'つぎは ケーブルカーを うんてんしよう。'
+};
+function driverCall(r){
+ const key=r.cable?'cable':r.stage==='skyRail'?'mono':driverLines[r.stage]?r.stage:r.car===28||r.car===29?'train':'bus';
+ const words=driverLines[key];
+ if(jaFiles?.[words])speak(words)
+}
+function walkFigure({obj,arm,stride},path,d){
+ const walking=d>0&&d<path.length;
+ obj.visible=true;obj.position.copy(path.at(d));
+ obj.rotation.y=facing(path.at(d-.1),path.at(d+.1))+PI/2;
+ arm.rotation.z=.2;
+ stride.forEach((leg,k)=>leg.rotation.x=walking?.61*sin(d*6+k*PI):0)
+}
+// 从队首沿站台走到驾驶室侧面，再向车内迈一步。乘客门仍由孩子操作。
+function cabPath(r,front){
+ const p=base.worldToLocal(front.clone());
+ const side=Math.sign(p.z),bounds=base.userData.bounds;
+ const x=r.cable?.37:r.coaches?3.32:Math.min(bounds.max.x-.43,p.x+1.17);
+ const curb=new V(x,p.y,p.z),seat=new V(x,p.y+.35,side*(Math.abs(p.z)-1.21));
+ if(r.stage==='incline')curb.y=seat.y-.35+.54*inclineGrade*Math.round((x-p.x)/.54);
+ return mountainPath([front,base.localToWorld(curb),base.localToWorld(seat)])
+}
+function enterCab(path,f){
+ const d=path.length*f;
+ walkFigure(driverFigure,path,d);
+ driverFigure.obj.scale.setScalar(.54*(1-T.MathUtils.smoothstep(f,.85,1)));
+ driverFigure.obj.visible=f<1
+}
 function changeVehicle(launch){
- const from=base.userData.camera.pose;
+ const from=base.userData.camera.pose,coach=train.highway;
  let old=base;
+ if(train.driver)train.driver.visible=false;
  if(train.cityStop){
   // 镜头绕整列车的中心旋转。把多节车和站台一起留给步行镜头。
   old=new T.Group();
@@ -9832,8 +9882,10 @@ function changeVehicle(launch){
  walkPlatform(train);
  const party=train.walks.slice(train.port==='yumoto'?0:-3).map(({id})=>({id,start:guests[id].obj.position.clone()}));
  headlights.removeFromParent();clearTrain();player=base=null;
+ if(coach){city.parked=old;city.root.add(old)}
  launch();
  const r=train,to=base.userData.camera.pose;
+ if(r.driver)r.driver.visible=false;
  shownScene=base.userData.camera;
  r.meet=false;
  // 按离下一扇门的远近重新排队，帽子和座位跟着同一个人。
@@ -9845,12 +9897,14 @@ function changeVehicle(launch){
  }
  if(r.access)r.access.time=r.access.length/stairSpeed+1;
  portRiders(r);
- r.effects.add(old);
+ if(!coach)r.effects.add(old);
  if(decks)r.effects.add(decks);
  const mid=party[1].start,goal=guests[party[1].id].obj.position;
  const shared=old.position.distanceToSquared(end)<.01;
  // 幕张从列车尾端跨线。江之岛先走出高架站的栏杆开口，再沿长阶下到海滩。
  let via=[];
+ // 旅馆西墙和足汤之间是连接停车场与本地站的步道。
+ if(coach)via=[new V(158.36,.09,79.7),new V(158.36,.12,69.24)];
  if(trip.from==='makuhari'){
   via=[new V(1,.16,5.24),new V(6,3.62,2),new V(6,3.62,-1.86)];
   if(r.stage==='bus')via.reverse()
@@ -9868,7 +9922,9 @@ function changeVehicle(launch){
   const obj=guests[g.id].obj;
   g.path=mountainPath([g.start,...via,obj.position.clone()])
  }
- r.change={old,from,to,party,shared,stairs,end:end.clone(),elapsed:0,duration:shared?4.4:Math.max(3.8,1.7+path.length/(trip.from==='kama'?4.3:3.1))};
+ const lead=party[0].path,cab=cabPath(r,lead.at(lead.length));
+ r.change={old,from,to,party,shared,stairs,coach,lead,cab,end:end.clone(),elapsed:0,duration:shared?5.1:Math.max(4.1,2+path.length/(trip.from==='kama'?4.3:3.1))};
+ driverCall(r);
  tickChange(r,0)
 }
 // 跨越高架与码头的高差，沿步道逐级搭台阶。
@@ -9890,8 +9946,8 @@ function tickChange(r,dt){
  const c=r.change,{old,from,to,party,duration}=c;
  c.elapsed+=Math.min(dt,1/30);
  const t=clamp(c.elapsed/duration,0,1),f=t*t*(3-2*t),rise=sin(PI*f);
- // 汤本两站背靠背。列车驶离后，镜头跟随乘客转向进站的巴士。
- if(trip.from==='yumoto'){
+ // 汤本两站背靠背。列车驶离后，镜头跟随司机转向进站的巴士。
+ if(trip.from==='yumoto'&&!c.coach){
   old.position.x=city.tracks[0][0].x-14*t*t;
   base.position.x=c.end.x-10*(1-T.MathUtils.smoothstep(t,0,.72));
   city.yumotoRoof.visible=t<.47
@@ -9904,23 +9960,22 @@ function tickChange(r,dt){
  // 运河站共用泊位，前车离开后，后车才驶到站牌旁。
  if(c.shared){
   old.position.z=c.end.z-12*T.MathUtils.smoothstep(t,0,.64);
-  base.position.z=c.end.z+12*(1-T.MathUtils.smoothstep(t,.35,1))
+  base.position.z=c.end.z+12*(1-T.MathUtils.smoothstep(t,.35,.8))
  }
  if(prevTheme!==theme){
   const color=i=>'#'+new T.Color(themes[prevTheme][i]).lerp(new T.Color(themes[theme][i]),f).getHexString();
   sky.style.background='linear-gradient('+color(4)+','+color(5)+')'
  }
- const center=new V();
+ const enter=duration-1.16;
  for(const [i,{id,path}] of party.entries()){
-  const {obj,arm,stride}=guests[id];
-  const d=path.length*T.MathUtils.smoothstep(c.elapsed,.35+i*.16,duration-.68+i*.16);
-  const walking=d>0&&d<path.length;
-  obj.visible=true;obj.position.copy(path.at(d));center.add(obj.position);
-  obj.rotation.y=facing(path.at(d-.1),path.at(d+.1))+PI/2;
-  arm.rotation.z=.2;
-  stride.forEach((leg,k)=>leg.rotation.x=walking?.61*sin(d*6+k*PI):0)
+  const d=path.length*T.MathUtils.smoothstep(c.elapsed,.55+i*.22,duration-.74+i*.22);
+  walkFigure(guests[id],path,d)
  }
- center.multiplyScalar(1/party.length);center.y+=.56;
+ if(c.elapsed<enter){
+  const d=T.MathUtils.lerp(Math.min(.52,c.lead.length),c.lead.length,T.MathUtils.smoothstep(c.elapsed,0,enter));
+  walkFigure(driverFigure,c.lead,d);driverFigure.obj.scale.setScalar(.54)
+ }else enterCab(c.cab,T.MathUtils.smoothstep(c.elapsed,enter,duration));
+ const center=driverFigure.obj.position.clone();center.y+=.56;
  const mix=k=>T.MathUtils.lerp(from[k],to[k],f);
  const yaw=from.yaw+turnDelta(from.yaw,to.yaw)*f,pitch=T.MathUtils.lerp(mix('pitch'),1.04,rise);
  const pivot=(c.shared?c.end:old.position).clone().lerp(c.end,f).lerp(center,rise);
@@ -9935,6 +9990,7 @@ function tickChange(r,dt){
  driveCam.projectionMatrixInverse.copy(driveCam.projectionMatrix).invert();
  if(t===1){
   if(c.shared){old.removeFromParent();old.traverse(disposeBatch)}
+  if(r.driver)r.driver.visible=true;
   r.change=null;portRiders(r)
  }
 }
@@ -10264,6 +10320,19 @@ function updateDrive(t,dt){
  if(mode==='drive'){if(outing.bus)busMotion(t);else riderMotion(t)}
 }
 let train=null;
+function exchangePassengers(r){
+ if(r.out)railState(r.airport?'returning':'alighting');
+ else if(r.in){
+  if(r.count){
+   countAloud(passengers,r.moved+1);
+   if(r.in===1)lightPlatform()
+  }
+  railState(r.airport?'loading':'boarding')
+ }else{
+  r.count=false;
+  railState(r.airport?'shutting':'close')
+ }
+}
 function railInput(id){
  if(mode!=='rail')return;
  const r=train;
@@ -10274,16 +10343,18 @@ function railInput(id){
   if(id==='sailOn'&&r.phase==='rampTop'){railState('running');return}
   harborInput(r,id)
  }
- if(id==='offGuest'&&r.phase==='offGuest')railState('alighting');
  if(id==='platformDoor'&&r.phase==='stopped')moveDoors(true,()=>railState('platformOpen'),true);
  if(id==='closeDoor'&&r.phase==='close'){
   const closed=()=>{
    if(r.index!==r.stations.length-1)railState(r.pilot?'bell':'ready');
    else if(trip.travel){
-    if(r.stations[r.index].id==='odawara'||r.coaches||r.coastCars||r.cityStop)finishTravel();
+    if(r.stations[r.index].id==='odawara'||r.coaches||r.coastCars||r.cityStop||r.inland&&!outing.local)finishTravel();
     else r.exitToMenu=true
    }
-   else requestStamp()
+   else{
+    if(r.lineBus)trip.onboard=r.people;
+    requestStamp()
+   }
   };
   moveDoors(false,()=>r.screenSlide?moveDoors(false,closed,true):closed())
  }
@@ -10320,18 +10391,9 @@ function railInput(id){
  }
  if(id==='park'&&r.phase==='parking'){brake();lightPlatform();railState('stopped')}
  if(id==='openDoor'&&(r.phase==='stopped'||r.phase==='platformOpen')){
-  if(r.airport){railState(r.index?'giveBag':'loadBag');return}
-  r.count=!r.index&&!r.local;
-  r.unload=!!r.out&&(r.stations[r.index].id==='odawara'||r.port==='makuhari'||r.port==='kama');
-  if(r.unload&&r.port!=='makuhari'&&r.port!=='kama')trip.transferring=r.people;
-  railState(r.out?(r.unload||r.highway?'offGuest':'alighting'):r.local?'boarding':'board')
- }
- if(id==='board'&&r.phase==='board'){
-  if(r.count){
-   countAloud(passengers,r.moved+1);
-   if(r.in===1)lightPlatform()
-  }
-  railState('boarding')
+  if(r.out&&r.stations[r.index].id==='odawara')trip.transferring=r.people;
+  r.count=!r.index&&!r.local&&!r.airport;
+  exchangePassengers(r)
  }
  if(id==='depart'&&r.phase==='ready'){
   startEngine();railState('departing');
@@ -10762,7 +10824,7 @@ function exitingPassenger(r){
 }
 function stationWalk(r){
  const a=r.access,{at,wait,length}=a;
- const leaving=r.phase==='alighting',boarding=r.phase==='boarding',f=clamp(r.age/.67,0,1);
+ const leaving=r.phase==='alighting',boarding=r.phase==='boarding',f=clamp(r.age/boardingTime,0,1);
  for(const {obj} of guests)obj.visible=false;
  function walk(id,d,forward,moving){
   if(d<0)return;
@@ -10775,7 +10837,7 @@ function stationWalk(r){
  }
  for(const {id,time} of a.exits)walk(id,wait-time*stairSpeed,false,true);
  if(leaving)walk(exitingPassenger(r),length-(length-wait)*f,false,true);
- if(r.out||r.phase==='exiting'||!['stopped','platformOpen','board','boarding'].includes(r.phase))return;
+ if(r.out||r.phase==='exiting'||!['stopped','platformOpen','boarding'].includes(r.phase))return;
  for(let n=0;n<r.in;n++){
   const seat=r.port?r.people+n:r.moved+n,id=r.riders?.[seat]??seat;
   const target=wait-.56*n+(boarding?f*(n?.56:length-wait):0);
@@ -12091,7 +12153,7 @@ function tickAirfield(r){
 }
 function finishTravel(){
  const stop=train.stations[train.index].id;
- if(!outing.local&&outing.link.mode==='rail'&&stop===arrivalPort(outing.link)){
+ if(!outing.local&&(outing.link.mode==='rail'||outing.link===tripLinks.mountainRoad)&&stop===arrivalPort(outing.link)){
   stopEngine();cancelSpeech();mode='jobs';storyLine='';
   outing.port=outing.link.to;outing.here=stop;outing.offered=[];
   if(stop==='yumoto'){outing.yumotoParty=train.walks.length;mountainMenu()}
@@ -12101,11 +12163,8 @@ function finishTravel(){
   return
  }
  clearTrain();
- if(stop==='odawara'){portRail(true);return}
- if(stop==='yumoto'&&outing.link===tripLinks.mountainRoad){
-  headlights.removeFromParent();
-  city.parked=base;city.root.add(base);player=base=null
- }else removePlayer();
+ if(stop==='odawara'){portRail(true);walkToCab(train,true);return}
+ removePlayer();
  cancelSpeech();
  trip=null;
  if(outing.local){
@@ -12269,7 +12328,7 @@ function portRail(changed=false){
   Object.assign(r,{shuttle:false,mountain:false,port,stations:railStops(trip.segments),index:0,walks:null,riders:null,people:0,speed:0});
   mode='rail';network='rail';railSegment(r);
   ui.innerHTML='<div class="railStatus"></div><div class="tools">'+replay()+musicButton()+mute()+'</div><div id="doors"></div>'+exitButton();
-  railState('stopped');trainPose(.016);return
+  railState('stopped');trainPose(.016);walkToCab(r);return
  }
  launchTrain()
 }
@@ -12291,8 +12350,6 @@ function portState(r,phase){
   }
   r.moved=0;r.leaving=false;
   action='openDoor';words=(!r.highway&&stationPlaces[id]!=null?stationReading(id)+' です！':'')+busWords.open
- }else if(phase==='board'){
-  action='board';if(!r.moved)words=r.count?busWords.count:busWords.board
  }else if(phase==='ready'){
   action='depart';words=!r.highway&&stationPlaces[next]!=null?lines.departure(next):busWords.go
  }else if(phase==='parking'){
@@ -12306,12 +12363,11 @@ function portState(r,phase){
  if(r.shuttle){
   r.autoStop=phase==='approach'&&!(r.highway&&slot===0)&&!r.cable&&!r.swim&&(slot!==3||r.work);
   action=({approach:r.autoStop?'':r.cable||r.swim?'stopHere':'park',look:'see',waterline:'splash',afloat:'sailOn',shore:'climb',greet:'reply',rampTop:'sailOn'})[phase]||action;
-  if(action&&action!=='board'&&!words)words=action==='park'?'とめよう！':actionLabels[action][1]
+  if(action&&!words)words=action==='park'?'とめよう！':actionLabels[action][1]
  }
  if(r.stage==='lake'&&(phase==='stopped'||phase==='close'))words='';
  if(words)sayEvent(words,stationWords(r,phase,words));
- if(phase==='board'&&r.moved)r.words='のる';
- else if(words)r.words=words;
+ if(words)r.words=words;
  else if(phase==='buoys')r.words=actionLabels.sailOn[1];
  const badge=r.shuttle?portPic(moving?next:id,39)+stationName(moving?next:id):
   stationBoard(r,moving?next:id,true);
@@ -12319,9 +12375,8 @@ function portState(r,phase){
   Array.from({length:r.free||r.work?0:Math.max(r.people,r.people+r.in-r.out,3)},(_,j)=>j<r.people?seatFace(r.riders?r.riders[j]:j,28):'<i></i>').join('');
  $('.railStatus').classList.toggle('roadGuide',moving&&(r.highway||r.stage==='bus'||r.stage==='road'));
  $('.railStatus').innerHTML='<div class="railHead">'+(moving?tr('つぎは','下一站'):'')+badge+'</div><div class="portSeats">'+seats+portPic(r.shuttle?next:r.stations[r.stations.length-1].id,34)+'</div>';
- if(phase==='boarding'&&r.count)$('#board').setAttribute('aria-disabled','true');
- else showAction(action,action==='board'&&r.count&&r.moved+1);
- if(r.mountain||phase==='offGuest')mountainState(r,phase);
+ showAction(action);
+ if(r.mountain)mountainState(r,phase);
  if(r.highway&&r.stage!=='road')highwayControls(r,phase);
  if(phase==='buoys')$('#doors').innerHTML='<div class="harborTurns">'+button('buoyL',turnArrow(-PI/4),'turn harborTurn',tr('ひだり','左'))+button('buoyR',turnArrow(PI/4),'turn harborTurn',tr('みぎ','右'))+'</div>';
 
@@ -12366,7 +12421,7 @@ function approachQueue(r){
 function portRiders(r,st){
  if(r.access){stationWalk(r);return}
  const side=r.shuttle||r.coastCars?r.side:st.platformSide,boarding=r.phase==='boarding',leaving=r.phase==='alighting';
- const f=clamp(r.age/.67,0,1);
+ const f=clamp(r.age/boardingTime,0,1);
  const toCar=r.cue==='walkCar'||r.phase==='toCar';
  const arrival=r.meet&&!r.index?1-approachQueue(r):0;
  const strideTime=now()*13;
@@ -12382,7 +12437,7 @@ function portRiders(r,st){
    for(const leg of stride)leg.rotation.x=0;
    continue
   }
-  obj.visible=toCar?j<3:out||n>=0&&n<r.in&&['stopped','board','boarding','alighting','loadBag','loading'].includes(r.phase);
+  obj.visible=toCar?j<3:out||n>=0&&n<r.in&&['stopped','boarding','alighting','loading'].includes(r.phase);
   if(!obj.visible)continue;
   const walk=out||boarding&&!n,q=out?f:walk?1-f:1;
   // 第一位离开队列后，后面的孩子再往前挪。
@@ -12473,7 +12528,7 @@ function renderDrive(){
  drawCrowd(train.crowd,visible);
  renderer.render(scene,driveCam)
 }
-const portGuests=moving.filter(({obj})=>guests.some(g=>g.obj===obj));
+const portGuests=moving.filter(({obj})=>obj===driverFigure.obj||guests.some(g=>g.obj===obj));
 function releasePort(r){
  for(const obj of [r.platform,...r.roots])obj.removeFromParent();
  if(r.passSign){r.passSign.map.dispose();r.passSign.dispose();r.passSign=null}
@@ -12759,16 +12814,48 @@ function portStation(r,st){
  parked.rotation.y=r.sign<0?PI:0;
  batch(parked)
 }
+// 原车续行时队伍已经在门口。小田原换线时全队还要横过岛式站台。
+function walkToCab(r,island=false){
+ const front=guests[0].obj.position.clone();
+ const cab=cabPath(r,front);
+ const across=island?city.station.localToWorld(new V(0,0,r.line.key==='hakone'?1.58:-1.58)).sub(city.station.position):new V();
+ r.cabWalk={cab,across,elapsed:0,duration:island?2.18:1.34,eye:driveCam.position.clone(),target:look.clone()};
+ if(r.driver)r.driver.visible=false;
+ tickCabWalk(r,0);driverCall(r)
+}
+function tickCabWalk(r,dt){
+ const c=r.cabWalk;
+ c.elapsed+=Math.min(dt,1/30);
+ const f=Math.min(1,c.elapsed/c.duration),across=c.across.lengthSq()>0;
+ if(across){
+  islandRiders(r);
+  for(const [i,{obj}] of guests.entries())if(obj.visible){
+   const u=T.MathUtils.smoothstep(f,.19+.08*i,.72+.08*i);
+   obj.position.addScaledVector(c.across,1-u);
+   guests[i].stride.forEach((leg,k)=>leg.rotation.x=.58*sin(u*10+k*PI))
+  }
+ }
+ const entry=across?.35:0;
+ enterCab(c.cab,T.MathUtils.smoothstep(f,entry,1));
+ if(f<entry)driverFigure.obj.position.addScaledVector(c.across,.7*(1-f/entry));
+ const offset=driverFigure.obj.position.clone().sub(c.target).multiplyScalar(.68*sin(PI*f));
+ driveCam.position.copy(c.eye).add(offset);
+ driveCam.lookAt(look.copy(c.target).add(offset));driveCam.updateMatrixWorld();
+ if(f===1){
+  if(r.driver&&r.stage==='switch')r.driver.visible=true;
+  r.cabWalk=null
+ }
+}
 function islandRiders(r){
  const boarding=!r.index,short=r.line.key==='hakone';
  const door=r.door.getWorldPosition(new V());
- const anchor=city.station.worldToLocal(door),queue=(boarding===short)?-3.26:-1.68;
+ const anchor=city.station.worldToLocal(door),queue=short?-3.26:-1.68;
  for(let j=0;j<guests.length;j++){
   const {obj,arm,stride}=guests[j],off=!boarding&&r.phase==='alighting'&&j===r.people-1;
   const on=boarding&&r.phase==='boarding'&&j===r.people;
   obj.visible=boarding?j>=r.people&&j<r.people+r.in:off||j>=r.people&&j<trip.transferring;
   if(!obj.visible)continue;
-  const t=clamp(r.age/.67,0,1),f=off?t:on?1-t:1;
+  const t=clamp(r.age/boardingTime,0,1),f=off?t:on?1-t:1;
   const order=boarding?j-r.people-(r.phase==='boarding'&&!on?t:0):j;
   const x=T.MathUtils.lerp(anchor.x,r.sign*(9.6-order*.59),f);
   const walk=on||off;
@@ -15600,6 +15687,8 @@ function* hakoneGardenBanks(c,scenery,nearby){
    const z=gz+j*3+.31*sin(gx*.8+j*2.1+i),x=gx+i*3+.28*sin(gz*.6+i*2.8+j);
    const p=new V(x,heightAt(x,z),z);
    if(hakoneWater(p)||stations.some(s=>distance(p,s)<6.1))continue;
+   // 大巴停车场、进出车道和旅馆西侧换乘步道要留出花坛半径。
+   if(outing.link===tripLinks.mountainRoad&&(x>152&&z>76&&z<91||Math.abs(x-158.36)<2.4&&z>67&&z<=76))continue;
    const gaps=roads.map(path=>hakonePathDistance(p,path)),gap=Math.min(...gaps);
    if(gap<3.25||gap>25||tracks.some(path=>hakonePathDistance(p,path)<3.35))continue;
    if(Math.hypot(x-146,z-39)<5.9||Math.hypot(x,z-55)<8.7||Math.abs(x)<5.4&&z>31&&z<53)continue;
@@ -16573,7 +16662,7 @@ function lakeSide(id,path,d){
 }
 function lakeInput(r,id){
  if(id==='lowerPlank'&&r.phase==='stopped'){
-  moveDoors(true,()=>railState(r.index?'offGuest':'board'))
+  moveDoors(true,()=>exchangePassengers(r))
  }else if(id==='liftPlank'&&r.phase==='close'){
   moveDoors(false,()=>r.index?requestStamp():railState('castOff'))
  }else if(id==='castOff'&&r.phase==='castOff'){
@@ -16615,8 +16704,7 @@ const mountainActions={
  castOff:['anchor','ほどく','解缆','ロープを ほどこう。'],
  tie:['anchor','つなぐ','系缆','ふねを つなごう！'],
  swap:['train','うんてんせきを かえる','换驾驶室','うしろの うんてんせきへ いこう。'],
- transferCabin:['train','ロープウェイ','换乘吊厢','ロープウェイに のろう。'],
- offGuest:['feet','おりる','下车','おりる']
+ transferCabin:['train','ロープウェイ','换乘吊厢','ロープウェイに のろう。']
 };
 function swapCabIcon(sign){
  return svg('<g stroke-width="2.4" transform="'+(sign>0?'':'translate(76 0) scale(-1 1)')+'">'+
@@ -16677,7 +16765,7 @@ function mountainInput(r,id){
   const signal=r.stage==='switch'&&(next===1||next===3);
   railState(signal?'swap':'stopped')
  }else if(id==='openDoor'&&r.phase==='stopped'){
-  r.count=true;railState(r.out?'offGuest':'board')
+  r.count=true;exchangePassengers(r)
  }else if(id==='closeDoor'&&r.phase==='close'){
   moveDoors(false,()=>{
    if(!r.index)railState('ready');
@@ -16747,7 +16835,8 @@ function launchScenic(stage){
   if(r.coaches)r.localDoor=null;
   ui.classList.remove('switching')
  }
- mountainPose(r,.016)
+ mountainPose(r,.016);
+ if(through)walkToCab(r)
 }
 function tickMountain(r,dt){
  const target=r.fork??r.gate??r.length,left=target-r.d;
@@ -17003,9 +17092,9 @@ function localOuting(id){
   Object.assign(outing,{localDay:id,home,job:'port'});
   if(outing.port==='hakone'&&outing.link!==tripLinks.mountainTrain)outing.cloudy=Math.random()<.24;
   if(train?.port==='makuhari'&&id==='lawnDay'){changeVehicle(planSlot);return}
-  if(train?.port==='yumoto'&&id!=='mountainLoop'){
+  if(train?.port==='yumoto'&&(train.highway||id!=='mountainLoop')){
    changeVehicle(()=>{
-    if(id==='mountainBus')planSlot();
+    if(id!=='lakeBoat')planSlot();
     else{
      trip={travel:true,from:'yumoto',end:home,car:10,path:[]};
      launchScenic('bus')
@@ -17311,15 +17400,6 @@ function driveHighway(){
  }else railState('stopped');
  shuttlePose(r,.1)
 }
-const bagActions={
- loadBag:['にもつを つむ','装行李','にもつを つもう。'],
- giveBag:['にもつを わたす','还行李','にもつを わたそう。']
-};
-function bagIcon(i){
- const color='#'+palette[i].toString(16).padStart(6,'0');
- return svg('<path d="M17 12V5H31V12M13 40V44M35 40V44"/><rect x="4" y="11" width="40" height="29" rx="5" fill="'+color+'"/>'+
-  '<path stroke="white" stroke-width="4" d="'+['M24 15V36','M17 15V36M31 15V36','M14 25H34M24 15V36'][i]+'"/>',43)
-}
 // 乘客的帽色和箱带一一对应。上车按座号，交还按下车的逆序。
 function airportBags(r){
  r.loaded=0;r.bayOpen=0;
@@ -17339,13 +17419,13 @@ function travelBags(){
 }
 function tickBags(r,t,dt=0){
  const loading=r.phase==='loading',giving=r.phase==='returning';
- const open=bagActions[r.phase]||loading||giving||r.phase==='boarding'||r.phase==='alighting';
+ const open=loading||giving||r.phase==='boarding'||r.phase==='alighting';
  if(!open&&!r.bayOpen&&r.phase!=='shutting'&&dt)return;
  r.bayOpen=clamp(r.bayOpen+(open?1:-1)*dt/.55,0,1);
  player.userData.lid.rotation.x=2.02*T.MathUtils.smoothstep(r.bayOpen,0,1);
  // 第一件箱子等舱门抬起。交还时先水平抽出，越过门槛后才向孩子移动。
  if((loading||giving)&&r.bayOpen<1)r.age=t=0;
- const u=T.MathUtils.smoothstep(t,0,.85);
+ const u=T.MathUtils.smoothstep(t,0,.56);
  for(const [i,g] of r.bags.entries()){
   const x=coachBays[i]*coachScale,inBay=i<r.loaded;
   const collecting=r.phase==='alighting'&&i===r.people-1;
@@ -17395,14 +17475,6 @@ function highwayControls(r,phase){
   }
   return
  }
- if(r.airport&&bagActions[phase]){
-  ui.insertAdjacentHTML('beforeend',button('skipView',icon('skip',26)+tr('とばす','跳过'),'skipBags'));
-  const [ja,zh,words]=bagActions[phase],i=r.index?r.people-1:r.loaded;
-  const pic=seatFace(i,38)+bagIcon(i);
-  $('#doors').innerHTML=button(phase,pic+tr(ja,zh),'coreAction highwayAction');
-  r.words=jaFiles?.[words]?words:'';
-  cancelSpeech();if(r.words)speak(r.words)
- }
  if(phase!=='cue')return;
  const [mark,ja,zh,words]=highwayActions[r.cue];
  const art={
@@ -17427,15 +17499,13 @@ function highwayInput(r,id){
   }else r.d=skipTo;
   return true
  }
- if(r.airport&&bagActions[r.phase]){
-  if(id==='skipView'){
-   cancelSpeech();r.in=r.out=0;r.people=r.loaded=r.index?0:r.bags.length;
-   railState('shutting');return true
-  }
-  if(id===r.phase){railState(r.index?'returning':'loading');return true}
- }
  if(r.phase!=='cue'||id!==r.cue)return false;
- if(id==='walkCar'){r.cue=null;r.words='';railState('toCar');return true}
+ if(id==='walkCar'){
+  r.cue=null;r.words='';railState('toCar');driverCall(r);
+  const front=guests[0].obj.position.clone(),end=localEye(front,base.rotation.y,3.48,0,0);
+  r.returnWalk=mountainPath([localEye(front,base.rotation.y,.59,0,0),end,localEye(end,base.rotation.y,0,.32,1.18)]);
+  return true
+ }
  if(id==='stopGate'){brake();r.cue='raiseGate';railState('cue');return true}
  if(id==='raiseGate'){r.raising=true;railState('running');return true}
  if(id==='indicate'){r.cue='merge';railState('cue');return true}
@@ -18151,10 +18221,11 @@ function highwayCamera(r,p,yaw,dt){
  r.rush+=(speed-r.rush)*(1-Math.exp(-dt*3));
  let eye,target,fov=(portrait?74:54)+(coast?5*r.rush:0);
  if(!driving){
-  const bags=r.airport&&(bagActions[r.phase]||r.bayOpen>0);
+  const bags=r.airport&&r.bayOpen>0;
   const back=portrait?4.81/ratio:6.21;
   eye=localEye(p,yaw,bags?.64:2.72,bags?2.17:2.73,-back);
-  target=localEye(p,yaw,-.12,.81,-.41)
+  target=localEye(p,yaw,-.12,.81,-.41);
+  if(r.phase==='toCar')target.lerp(driverFigure.obj.position,.58*sin(PI*r.age/2))
  }else{
   // 观景时镜头留在两排桥索之间，往返都朝港内看。
   const view=r.looking&&!$('#bridgeFrame'),side=night?-1:1;
@@ -18461,6 +18532,7 @@ function lightPlatform(){
 }
 function clearTrain(){
  if(!train)return;
+ driverFigure.obj.visible=false;
  stopEngine();travelCue(train,0,false);
  if(train.highway)headlights.scale.setScalar(1);
  if(train.port)releasePort(train);
@@ -18506,9 +18578,6 @@ function railState(phase){
   }
  }else if(phase==='platformOpen'){
   action='openDoor';words=busWords.open
- }else if(phase==='board'){
-  action='board';
-  if(!r.moved)words=r.count?busWords.count:busWords.board
  }else if(phase==='ready'){
   action=tram?'chime':'depart';words=lines.departure(target.id);
   if(tram)words=speechParts(words)[0]+railWords.bell
@@ -18538,9 +18607,8 @@ function railState(phase){
   const boarded=r.moved+Number(phase==='boarding');
   $('.railDots').innerHTML=Array.from({length:r.moved+r.in},(_,i)=>i<boarded?seatFace(i):'<i></i>').join('')
  }
- if(phase==='boarding'&&r.count)$('#board').setAttribute('aria-disabled','true');
- else if(tram&&phase==='departing')return;
- else showAction(action,action==='board'&&r.count&&r.moved+1);
+ if(tram&&phase==='departing')return;
+ else showAction(action);
  if(action==='chime')$('#chime').insertAdjacentHTML('beforeend','<span class="bellPair"><i></i><i></i></span>');
  if(phase==='red'||phase==='green'){
   const go=phase==='green';
@@ -18757,7 +18825,7 @@ function trainPose(dt){
  if(r.local){
   const boarding=r.phase==='boarding',leaving=r.phase==='alighting';
   const queue=r.phase==='stopped'||r.phase==='platformOpen'||boarding||leaving;
-  const f=Math.min(1,r.age/.67),side=st.platformSide;
+  const f=Math.min(1,r.age/boardingTime),side=st.platformSide;
   for(let j=0;j<3;j++){
    const {obj,arm,stride}=guests[j],out=j===2,n=j-r.moved;
    obj.visible=out?leaving:queue&&n>=0&&n<r.in;
@@ -18774,9 +18842,10 @@ function trainPose(dt){
  // 地下上野的连续下客也不能把上一位乘客送回门口。
  for(const {obj} of guests)obj.visible=false;
  const guest=guests[r.phase==='alighting'?exitingPassenger(r):r.moved||0],g=guest.obj;
- g.visible=r.phase==='alighting'||r.phase==='boarding'||r.phase==='board';
+ const waiting=r.phase==='stopped'&&r.in&&!r.out;
+ g.visible=waiting||r.phase==='alighting'||r.phase==='boarding';
  if(g.visible){
-  const f=r.phase==='board'?0:Math.min(1,r.age/.67),q=r.phase==='alighting'?f:1-f;
+  const f=waiting?0:Math.min(1,r.age/boardingTime),q=r.phase==='alighting'?f:1-f;
   g.scale.setScalar(railHeight[r.car]*1.08);
   // 候车点在黄线与长椅之间。三节车从站台中央一侧上车，避开画面边缘。
   const along=(r.roots.length===1?.73:-.73)*toyScale;
@@ -18800,12 +18869,13 @@ function railStop(){
 }
 function tickTrain(dt){
  if(train.change){tickChange(train,dt);return}
+ if(train.cabWalk){tickCabWalk(train,dt);return}
  const r=train;r.age+=dt;
  if(r.access){
   const a=r.access;
   for(const exit of a.exits)exit.time+=dt;
   if(!r.out&&r.phase!=='exiting'&&!pendingQuiz&&sceneFade>=.8)a.time+=dt;
-  // 快速连点也必须先走完楼梯，保持每人一次上车动作。
+  // 等队首走完楼梯，再计入过门时间。
   if(r.phase==='boarding'&&a.time*stairSpeed<a.wait+.56*r.moved)r.age=0
  }
  if(r.airfield){tickAirfield(r);return}
@@ -18823,7 +18893,10 @@ function tickTrain(dt){
   t=r.age
  }
  if(r.airport){tickBags(r,t,dt);t=r.age}
- if(r.phase==='toCar'&&t>=2)railState('stopped');
+ if(r.phase==='toCar'){
+  enterCab(r.returnWalk,T.MathUtils.smoothstep(t,0,2));
+  if(t>=2)railState('stopped')
+ }
  if(r.phase==='approach'&&r.autoStop&&t>=1.65){stopShuttle(r);return}
  if(r.phase==='red'&&t>=2.4)railState('green');
  else if(r.phase==='lights'){
@@ -18832,7 +18905,7 @@ function tickTrain(dt){
  }else if(r.phase==='turning'&&t>=turnTime)railStop();
  else if(r.phase==='boarding'||r.phase==='alighting'||r.phase==='exiting'){
   const exiting=r.phase==='exiting';
-  if(exiting?t*stairSpeed>=r.access.wait:t>=.67){
+  if(exiting?t*stairSpeed>=r.access.wait:t>=boardingTime){
    const boarding=r.phase==='boarding';
    if(r.access&&!boarding&&!exiting){
     const id=exitingPassenger(r);
@@ -18857,22 +18930,7 @@ function tickTrain(dt){
    }
    if(boarding){r.in--;r.moved++}else r.out--;
    sound([[610+80*r.moved,0,.15]]);
-   if(r.airport)railState(r.out?'giveBag':r.in?'loadBag':'shutting');
-   else if(r.mountain||r.unload||r.highway)railState(r.out?'offGuest':r.in?'board':'close');
-   else if(r.out)railState('alighting');
-   else if(r.in)railState(r.local||boarding&&!r.count?'boarding':'board');
-   else if(r.local||trip.travel&&r.index===r.stations.length-1)railState('close');
-   else{
-    r.count=false;
-    if(r.index===r.stations.length-1){
-     if(r.lineBus)trip.onboard=r.people;
-     if(r.port){r.phase='arrived';portRiders(r,r.stations[r.index])}
-     else guests[0].obj.visible=false;
-     requestStamp();
-     return
-    }
-    railState('ready')
-   }
+   exchangePassengers(r)
   }
  }else if(r.phase==='departing'&&t>=.73){
   r.speed=0;railState('running')
@@ -18962,6 +19020,7 @@ function leaveDay(){
  for(const gate of buoyGates)gate.visible=false;
  for(const g of guests)g.obj.visible=false;
  marker.visible=busPole.visible=stopSign.visible=stairs.visible=stretcher.visible=false;
+ driverFigure.obj.visible=false;
  pendingQuiz=doorMotion=ride=outing=trip=state=null;
  day=[];choices=[];sirenOn=waiting=false;
  title()
@@ -19132,7 +19191,7 @@ function frame(){
    if(mode==='drive'){if(outing.bus)busMotion(t);else riderMotion(t)}
   }else if(mode==='rail'){
    if(train.access&&!train.out)train.access.time+=dt;
-   tint(t);trainPose(dt)
+   tint(t);if(!train.cabWalk)trainPose(dt)
   }
  }
  else if(mode==='rail'||train&&mode==='matStamp'){
@@ -19169,12 +19228,12 @@ function frame(){
    renderer.clear();renderer.info.reset()
   }
  }
- const switching=!!train?.change||(driving||mode==='activity')&&(shownScene!==scene||sceneFade<.8);
+ const switching=!!(train?.change||train?.cabWalk)||(driving||mode==='activity')&&(shownScene!==scene||sceneFade<.8);
  if(switching!==ui.classList.contains('switching')){
   ui.classList.toggle('switching',switching);
   if(switching){pressed=null;releaseHold()}
  }
- if(pendingQuiz&&!train?.change&&sceneFade===1&&shownScene===scene){startQuiz(pendingQuiz);pendingQuiz=null}
+ if(pendingQuiz&&!train?.change&&!train?.cabWalk&&sceneFade===1&&shownScene===scene){startQuiz(pendingQuiz);pendingQuiz=null}
  requestAnimationFrame(frame)
 }
 // 行驶场景有雾，停车作业无雾。按各自的场景预编译，样本网格不加入画面。
