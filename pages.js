@@ -25,17 +25,6 @@
     #pagesUpdate.ready button{display:block}
     #pagesUpdate.ready progress,#pagesUpdate.retry progress{display:none}
     .go #pagesUpdate{position:absolute;bottom:calc(100% + 20px);left:50%;transform:translateX(-50%)}
-    #pagesUpdate.compact{position:fixed;bottom:env(safe-area-inset-bottom);left:50%;transform:translateX(-50%);
-      height:18px;padding:0 6px;border:0;gap:4px;box-shadow:none;font-size:11px;white-space:nowrap}
-    #pagesUpdate.compact div{display:flex;align-items:center;gap:5px}
-    #pagesUpdate.compact svg{width:15px;height:15px}
-    #pagesUpdate.compact progress{width:52px;height:6px;margin:0}
-    #pagesUpdate.compact small{font-size:10px}
-    #pagesUpdate.compact button{display:none}
-    @media(max-width:480px){
-      #pagesUpdate.compact progress{width:40px}
-      #pagesUpdate.compact:not(.ready):not(.retry) span{display:none}
-    }
     #offline[hidden]+#pagesUpdate{margin-top:18px}
     @media(max-width:460px){#pagesUpdate.ready{gap:5px;font-size:14px}#pagesUpdate.ready svg{width:26px}}
   `;
@@ -57,10 +46,9 @@
   let visible = false, pendingCache;
   function place() {
     if (!visible) return;
-    const home = go();
-    bar.classList.toggle('compact', !!ui && !home);
-    if (home) home.append(bar);
-    else if (ui) ui.before(bar); // 游戏按钮在提示上层，提示不接收触摸。
+    const panel = go() || (ui && ui.querySelector('.downloads'));
+    if (panel) panel.append(bar);
+    else if (ui) bar.remove();
     else {
       status.hidden = true;
       status.after(bar);
