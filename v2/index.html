@@ -5378,6 +5378,43 @@ function speechClip(part){
 // 整句听辨留在第二阶段。当前 C2 只有地点贴纸与时段图，没有单色答案。
 const colourQuestions=false;
 const zhWords={
+ V11:["展望特急","zhǎnwàng tèjí"],
+ V12:["机场特急","jīchǎng tèjí"],
+ V13:["高速巴士","gāosù bāshì"],
+ V14:["登山电车","dēngshān diànchē"],
+ V15:["新干线","xīngànxiàn"],
+ V16:["单轨电车","dānguǐ diànchē"],
+ V17:["缆车","lǎnchē"],
+ V18:["机场巴士","jīchǎng bāshì"],
+ V19:["双层巴士","shuāngcéng bāshì"],
+ V20:["直升机","zhíshēngjī"],
+ V21:["垃圾车","lājīchē"],
+ V22:["搅拌车","jiǎobànchē"],
+ V23:["叉车","chāchē"],
+ P01:["箱根","Xiānggēn"],
+ P02:["千叶","Qiānyè"],
+ P03:["镰仓","Liáncāng"],
+ P04:["江之岛","Jiāngzhīdǎo"],
+ P05:["横滨","Héngbīn"],
+ P06:["成田","Chéngtián"],
+ P07:["羽田","Yǔtián"],
+ P08:["木更津","Mùgēngjīn"],
+ P09:["海萤","Hǎiyíng"],
+ P10:["海老名","Hǎilǎomíng"],
+ P11:["东京","Dōngjīng"],
+ A11:["隧道","suìdào"],
+ A12:["大桥","dàqiáo"],
+ A13:["休息","xiūxi"],
+ A14:["下车铃","xiàchēlíng"],
+ A15:["刹车","shāchē"],
+ A16:["出口","chūkǒu"],
+ A17:["服务区","fúwùqū"],
+ A18:["关门","guān mén"],
+ A19:["转向灯","zhuǎnxiàngdēng"],
+ A20:["开灯","kāi dēng"],
+ A21:["关灯","guān dēng"],
+ A22:["高速公路","gāosù gōnglù"],
+ A23:["换乘","huànchéng"],
  V01:["电车","diànchē"], V02:["船","chuán"], V03:["飞机","fēijī"],
  V04:["公交车","gōngjiāochē"], V05:["消防车","xiāofángchē"], V06:["救护车","jiùhùchē"],
  V07:["警车","jǐngchē"], V08:["挖掘机","wājuéjī"], V09:["推土机","tuītǔjī"],
@@ -5394,7 +5431,7 @@ const zhWords={
  G07:["再试一次","zài shì yí cì"], Q01:["哪个是红色的？","nǎge shì hóngsè de"], Q02:["哪个是蓝色的？","nǎge shì lánsè de"],
  Q03:["哪个是黄色的？","nǎge shì huángsè de"],
 };
-const vehicleWords={10:'V04',2:'V05',3:'V06',0:'V07',6:'V08',5:'V09',22:'V10',13:'V03'};
+const vehicleWords={10:'V04',2:'V05',3:'V06',0:'V07',6:'V08',5:'V09',22:'V10',13:'V03',9:'V19',8:'V21',4:'V22',7:'V23'};
 const wordGroups={
  general:[['G01','G03'],['G04','G06'],['G02','G05'],['G07']],
  rail:[['V01','A02'],['A06']],arrival:[['A03']],
@@ -5432,7 +5469,8 @@ function refreshWords(){
   n.day=d;n.newWords=[];
   for(const w of Object.values(n.words))w.today=0
  }
- const open=new Set();
+ // 新路线互不依赖。每个地点和动作按实际遇到的顺序占用当天的新词名额。
+ const open=new Set(Object.keys(zhWords).filter(id=>id[0]==='P'||/^[VA]/.test(id)&&Number(id.slice(1))>10));
  const groups={...wordGroups,vehicles:n.vehicles.map(id=>[id])};
  for(const [group,batches] of Object.entries(groups)){
   let count=0;
@@ -5547,10 +5585,11 @@ function queueWord(line,id,visible){
  wordClip(id).then(buffer=>{e.buffer=buffer})
 }
 function previewWord(id){
- unlock();cancelSpeech();
+ const ready=unlock();cancelSpeech();
  if(!voiceReady)return;
  const e=echo={id,mode,slot,preview:true};
- wordClip(id).then(buffer=>{e.buffer=buffer;playWord(e)})
+ // 首次点击时，短词可能先于音频设备恢复完成解码。
+ Promise.all([wordClip(id),ready]).then(([buffer])=>{e.buffer=buffer;playWord(e)},()=>cancelIfCurrent(e))
 }
 // 日语播放期间只准备一段。静默窗口结束时仍未解码就跳过，绝不追播。
 function sayEvent(text,ids,label=false){
@@ -5579,6 +5618,7 @@ function afterJapanese(line){
  e.timer=setTimeout(()=>playWord(e),250)
 }
 function actionWords(text){
+ if(text===busWords.close)return ['A18'];
  if(text.endsWith(busWords.go))return ['A02'];
  if(text.endsWith(busWords.open))return ['A06'];
  if(text==='とめよう！'||text===patrolWords.halt)return ['A07'];
@@ -5586,9 +5626,21 @@ function actionWords(text){
  if(text==='おてつだい、おねがい！')return ['A10'];
  return []
 }
+const stopWords={yumoto:'P01',makuhari:'P02',kama:'P03',enoshima:'P04',yokohama:'P05',shinYokohama:'P05',
+ roses:'P05',narita:'P06',haneda:'P07',kisarazu:'P08',tokyo:'P11',bayBridge:'A12'};
+function boardingWord(r){
+ if(r.highway)return r.airport?'V18':'V13';
+ if(r.cable)return 'V17';
+ if(r.shuttle)return ({switch:'V14',mono:'V16',skyRail:'V16'})[r.stage];
+ if(r.car===29)return 'V15';
+ return ({observation:'V11',airportExpress:'V12',hakone:'V14'})[r.line.key]
+}
 function stationWords(r,phase,words){
  if(phase==='stopped'){
-  const ids=words.endsWith(busWords.open)?['A06']:[];
+  const ids=[];
+  const word=r.index?stopWords[r.stations[r.index].id]:boardingWord(r);
+  if(word)ids.push(word);
+  if(words.endsWith(busWords.open))ids.push('A06');
   if(r.index&&!r.shuttle){
    ids.push('A03');
    if(!r.port&&stopCount[r.index])ids.push('N'+String(r.index).padStart(2,'0'))
@@ -5797,7 +5849,7 @@ function unlock(){
   unlocker.buffer=audio.createBuffer(1,1,audio.sampleRate);unlocker.connect(audio.destination);unlocker.start();
   voiceReady=true;setInterval(soundtrack,95)
  }
- if(audio.state!=='running')audio.resume()
+ if(audio.state!=='running')return audio.resume()
 }
 function button(id,txt,cls='',label=''){return '<button id="'+id+'" class="'+cls+'" '+(label?'aria-label="'+label+'"':'')+'>'+txt+'</button>'}
 const exitButton=()=>button('railExit',icon('back'),'railExit circle',tr('もどる','返回'));
@@ -7211,6 +7263,7 @@ function rideAction(action,words,number){
  showAction(actionLabels[action]?action:null,number);
  if(words){
   const ids=actionWords(words);
+  if(mode==='heli'&&action==='rise')ids.push('V20');
   if(network==='road'&&action==='openDoor'&&(ride.transfer==='drop'||ride.platform?.out.length))ids.push('A03','A05');
   sayEvent(words,ids)
  }
@@ -7245,6 +7298,7 @@ function busNotice(r,bus){
  if(voice)voice.stopRequest=true;
  if(lit){
   sayNext(busWords.bell);
+  if(voice&&narration.mode!=='ja'&&pickWord(['A14']))queueWord(voice,'A14',()=>r.lamp?.isConnected);
   if(r===ride)busSeats()
  }
 }
@@ -11578,16 +11632,16 @@ function worldMap(){
  speak(['おでかけちず',...Object.values(tripCities).map(city=>city.name[0])].join('\n'));
 }
 // 换行分隔独立录音，不把相邻的按钮文字拼成一句。
-function readMenu(title,items){
+function readMenu(title,items,ids=[]){
  storyLine=[title,...items].join('\n');
- speak(storyLine)
+ sayEvent(storyLine,ids)
 }
 function tokyoMenu(){
  const cards=[['road',15,'くるま','汽车'],['rail',28,'でんしゃ','火车'],['water',20,'ふね','船'],['air',13,'ひこうき','飞机']];
  ui.innerHTML=sheet('<h1>'+icon('house',34)+tr(...tripCities.tokyo.name)+'</h1><div class="ports">'+
   cards.map(([id,car,ja,zh])=>button(id,vehicleCardPicture(car)+'<span>'+tr(ja,zh)+'</span>','port')).join('')+
   '</div><div class="actions">'+button('backToMap',icon('map',44),'circle',tr('ちずに もどる','返回地图'))+'</div>','tokyoMenu');
- readMenu(tripCities.tokyo.name[0],cards.map(row=>row[2]==='ひこうき'?'ひこうき。':row[2]))
+ readMenu(tripCities.tokyo.name[0],cards.map(row=>row[2]==='ひこうき'?'ひこうき。':row[2]),['P11'])
 }
 function construction(b){
  const chart=b.parentElement;
@@ -11626,7 +11680,8 @@ function destination(to){
  }).join('');
  ui.innerHTML=sheet('<h1>'+tr(tripCities[to].name[0]+'へ いく','去'+tripCities[to].name[1])+'</h1><div class="jobShelf">'+cards+'</div>'+
   '<div class="actions">'+button('backToMap',icon('map',44),'circle',tr('ちずに もどる','返回地图'))+'</div>','daily portDay cityPage');
- readMenu(tripCities[to].name[0]+'へ いく',names)
+ const place={hakone:'P01',chiba:'P02',kamakura:'P03',yokohama:'P05',narita:'P06',haneda:'P07'}[to];
+ readMenu(tripCities[to].name[0]+'へ いく',names,place?[place]:[])
 }
 // 交通段借用早晚光线和驾驶操作，四程数组只保存当地的行程。
 function arrivalPort(link){
@@ -13669,7 +13724,7 @@ function pilotStep(r,dt,left){
   p.prompt=true;p.lever.classList.remove('up');
   if(n>=0)p.lever.classList.add('down');
   sound([[880,0,.13,'sine'],[660,.12,.18,'sine']]);
-  speak(railPilotWords.braking)
+  sayEvent(railPilotWords.braking,['A15'])
  }
  if(!p.stop&&p.prompt&&left<=Math.max(v*v/4.2,v*(p.slope?2.3:1.4))+v*dt){
   // 接续孩子已施加的制动。解 left = v*T/2 - a*T²/12，取较短的单调解。
@@ -17826,14 +17881,14 @@ function connectDay(back){
     else changeVehicle(arrive)
    })
   });
-  speak(storyLine);return
+  sayEvent(storyLine,['A23']);return
  }
  const stop=id=>'<span>'+portPic(id,86)+stationName(id)+(id===arrivalPort(link)?travelTrainPicture(link):'')+'</span>';
  const party='<div class="party"><b><i>'+[0,1,2].map(i=>seatFace(i,27)).join('')+'</i>'+picture(10,false,'harbor:bus')+'</b></div>';
  ui.innerHTML=sheet('<h1>'+tr('バスに のりかえよう。','换乘巴士吧！')+'</h1><div class="connection">'+party+stop(from)+
   icon('arrow',46)+stop(to)+'</div><div class="actions">'+replay()+
   button('connect',icon('play',36)+tr('のりかえる','换乘'),'primary')+'</div>','connectionPage')+exitButton();
- $('#connect').onclick=arrive;speak(storyLine)
+ $('#connect').onclick=arrive;sayEvent(storyLine,['A23'])
 }
 function localOuting(id){
  if(outing.port!=='yokohama'){
@@ -18237,6 +18292,7 @@ function highwayControls(r,phase){
   if(r.stage==='bridge'&&!r.leaving){
    ui.insertAdjacentHTML('beforeend',button('bridgeLook',icon('busLook',40)+tr('みる','看看')));
    sayNext('みる');
+   if(voice&&narration.mode!=='ja'&&pickWord(['A12']))queueWord(voice,'A12',()=>!!$('#bridgeLook'));
    const b=$('#bridgeLook');
    b.onpointerdown=e=>{
     b.setPointerCapture(e.pointerId);r.looking=true;
@@ -18273,7 +18329,9 @@ function highwayControls(r,phase){
  if(r.cue==='parkRest'||r.cue==='restGo')$('#'+r.cue).setAttribute('aria-disabled','true');
  if(r.cue==='islandGo')$('#islandGo').setAttribute('aria-disabled','true');
  r.words=words;
- cancelSpeech();if(r.words)speak(words)
+ const ids={enterRest:['P10','A17','A13'],parkIsland:['P09'],takeExit:['A16'],indicate:['A19'],
+  lampOn:['A11','A20'],lampOff:['A21'],onRamp:['A22'],restClose:['A18']};
+ cancelSpeech();if(r.words)sayEvent(words,ids[r.cue]||[])
 }
 function highwayInput(r,id){
  if(r.stage==='road')return false;
