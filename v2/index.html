@@ -12487,8 +12487,11 @@ function portState(r,phase){
    // 城际列车的三位家人一直同行，中途另有一名短程乘客换乘。
    r.out=last?r.people:i>1?1:0;r.in=last?0:i?1:id==='odawara'?trip.transferring:3;
    if(!i&&id==='yumoto'&&r.mountain&&outing.yumotoParty)r.in=outing.yumotoParty;
-   // 同站有人下车和上车时，座位会前移，排队乘客的帽色不能跟着换。
-   if(r.in&&r.out&&!r.riders)r.riders=guests.map((_,j)=>j)
+   // 换车名单只有同行乘客。先按座次保留他们，再给候车乘客分配不同的帽色。
+   if(r.in&&r.out){
+    r.riders??=[];
+    for(const id of guests.keys())if(!r.riders.includes(id))r.riders.push(id)
+   }
   }
   r.moved=0;r.leaving=false;
   action='openDoor';words=(!r.highway&&stationPlaces[id]!=null?stationReading(id)+' です！':'')+busWords.open
