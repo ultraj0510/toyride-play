@@ -14960,9 +14960,539 @@ function yumotoParking(root){
  }
  batch(g)
 }
+function hakoneCedar(p,h){
+ tube(p,0x785239,0,h*.29,0,.17,h*.64);
+ for(let i=0;i<3;i++)tip(p,[0x235c49,0x367955,0x4a9064][i],0,h*(.53+i*.17),0,1.13-i*.22,h*(.61-i*.08))
+}
+function hakoneMaple(p){
+ const russet=0xbf3b28;
+ tube(p,0x745140,0,1.04,0,.16,2.2);
+ for(const [x,z,k] of [[-.8,.14,0],[.76,-.36,1],[.16,.63,2],[.03,-.18,3]]){
+  harborBeam(p,0x745140,[0,.95,0],[x,2.23,z],.16);
+  lump(p,[russet,0xef7541,0xe34827,0xf3994a][k],x,2.43+k*.22,z,1.02,.85,.93)
+ }
+}
+function hakoneCurveMirror(p,k){
+ tube(p,0xe6812c,0,1.05,0,.08,2.14);
+ tube(p,0xe6812c,0,2.08,0,.45,.095).rotation.x=PI/2;
+ mesh(p,disk,0xb1dbe7,0,2.08,.051,.38,.38,1);
+ mesh(p,disk,0xf5fcfa,-.1,2.21,.054,.14,.068,1).rotation.z=.32;
+ box(p,0xffd471,0,.94,.08,1.06,.49,.087);
+ for(let i=-1;i<=1;i++)for(const s of [-1,1]){
+  box(p,navy,i*.335+k*.06,.94+s*.09,.13,.09,.234,.025).rotation.z=k*s*.64
+ }
+}
+function hakoneWalker(p,color,hat){
+ for(const k of [-1,1]){
+  harborBeam(p,navy,[0,.65,0],[k*.14,.11,k*.12],.15);
+  box(p,0x6a4d38,k*.14,.07,k*.12+.065,.18,.14,.29);
+  harborBeam(p,color,[k*.17,1.11,0],[k*.27,.68,k*.07],.13);
+  lump(p,0xffcb96,k*.27,.69,k*.07,.076)
+ }
+ box(p,color,0,.91,0,.34,.51,.25);
+ lump(p,0xffcb96,0,1.32,.012,.17,.203,.157);
+ tube(p,hat,0,1.45,.02,.201,.045);
+ lump(p,hat,0,1.49,.015,.147,.108,.147);
+ box(p,hat,0,.96,-.172,.32,.37,.22);
+ box(p,0xf5e6b5,0,.85,-.287,.27,.103,.03)
+}
+function hakoneCat(p){
+ const fur=0xd58f48;
+ lump(p,fur,0,.21,0,.35,.2,.16);
+ lump(p,fur,.29,.35,.008,.18,.172,.16);
+ for(const k of [-1,1]){
+  tip(p,fur,.33,.51,k*.09,.079,.17).rotation.z=-.21;
+  lump(p,0xffe8bf,.28,.19,k*.08,.102,.059,.063);
+  lump(p,navy,.394,.381,k*.087,.027)
+ }
+ harborBeam(p,fur,[-.28,.21,0],[-.47,.35,0],.079);
+ harborBeam(p,fur,[-.47,.32,0],[-.49,.49,.07],.076)
+}
+function hakoneTileRoof(p,w,d,y){
+ const tile=0x304754,edge=0x536774,rise=d*.24;
+ for(const k of [-1,1]){
+  for(let i=0;i<3;i++){
+   const a=i*d/6,b=(i+1)*d/6;
+   harborBeam(p,tile,[0,y+rise*(1-(i/3)**1.5),k*a],[0,y+rise*(1-((i+1)/3)**1.5),k*b],w,.19);
+   box(p,edge,0,y+rise*(1-((i+1)/3)**1.5),k*b,w+.08,.111,.105)
+  }
+  for(const s of [-1,1])triangle(p,0xf4dfb4,new V(s*(w/2-.28),y,0),
+   new V(s*(w/2-.28),y,d*.42*k),new V(s*(w/2-.28),y+rise,0))
+ }
+ box(p,tile,0,y+rise+.03,0,w+.15,.192,.18)
+}
+function hakoneInn(p,w,d,shop,accent,hotel=false){
+ const wood=hotel?0x873e30:0x704736,plaster=0xffedca,n=hotel?2:1,h=shop?1.79:2.05;
+ const window=gleam(0x7198a7,0xffd79a);
+ box(p,plaster,0,h*n/2,0,w,h*n,d);
+ for(let j=0;j<n;j++){
+  const y=h*j;
+  for(const k of [-1,1]){
+   box(p,wood,0,y+.15,k*d/2,w+.04,.22,.08);
+   box(p,wood,0,y+h-.1,k*d/2,w+.06,.19,.086);
+   for(const x of [-w*.47,-w*.19,w*.19,w*.47])box(p,wood,x,y+h/2,k*d/2,.105,h,.105);
+   for(const x of [-w*.33,w*.33]){
+    box(p,wood,x,y+1.13,k*(d/2+.05),w*.24,.88,.11);
+    box(p,window,x,y+1.14,k*(d/2+.112),w*.213,.74,.034);
+    box(p,wood,x,y+1.14,k*(d/2+.14),.056,.76,.043);
+    box(p,wood,x,y+1.18,k*(d/2+.14),w*.23,.051,.042)
+   }
+  }
+ }
+ hakoneTileRoof(p,w+.56,d+.63,h*n+.04);
+ box(p,0x45382c,0,.79,d/2+.065,1.12,1.58,.137);
+ box(p,window,0,1.13,d/2+.145,.92,.6,.04);
+ box(p,wood,0,.8,d/2+.18,.054,1.53,.064);
+ box(p,0xafa598,0,.09,d/2+.26,1.51,.18,.59);
+ box(p,wood,0,1.79,d/2+.38,1.61,.12,.85).rotation.x=.2;
+ for(const k of [-1,1]){
+  const z=d/2+.38;
+  box(p,wood,k*.7,.88,z,.077,1.75,.078);
+  lump(p,gleam(0xf6ac50,0xffb657),k*.53,1.48,z,.116,.169,.111);
+  box(p,wood,k*.53,1.62,z,.191,.046,.16)
+ }
+ if(shop){
+  for(let i=-1;i<=1;i++)box(p,accent,i*.34,1.52,d/2+.74,.321,.38,.045)
+ }
+ if(hotel){
+  const gable=group(p,0,3.73,d*.52);gable.rotation.y=PI/2;
+  hakoneTileRoof(gable,d*.69,2.69,.509);
+  box(p,wood,0,2.03,d*.54,w*.68,.21,.36);
+  for(let i=-3;i<=3;i++)box(p,wood,i*.343,2.33,d*.6,.065,.45,.079)
+ }
+}
+const hakoneLeaf=new T.IcosahedronGeometry(1,0);
+function hakoneCushion(g,color,x,y,z,w,h,d){
+ return mesh(g,hakoneLeaf,color,x,y,z,w,h,d)
+}
+function hakonePathDistance(p,path){
+ let gap=Infinity;
+ for(let i=1;i<path.length;i++){
+  const a=path[i-1],b=path[i],dx=b.x-a.x,dz=b.z-a.z;
+  const t=clamp(((p.x-a.x)*dx+(p.z-a.z)*dz)/(dx*dx+dz*dz),0,1);
+  gap=Math.min(gap,(p.x-a.x-t*dx)**2+(p.z-a.z-t*dz)**2)
+ }
+ return Math.sqrt(gap)
+}
+function hakoneWater(p){
+ return p.y<11.04&&p.x>7.5&&p.x<48.5&&p.z>31.5&&p.z<118.5
+}
+function hakoneGroundBatch(g,nearby){
+ batch(g);
+ const bounds=new T.Box3().setFromObject(g);
+ nearby.push({g,bounds})
+}
+function* hakoneGardenBanks(c,scenery,nearby){
+ const roads=c.routes.map(r=>r.points),tracks=[...c.tracks,...c.incline],heightAt=c.heightAt;
+ const stations=roads.slice(0,4).map(p=>p[0]);
+ const gardens=[
+  [174,63,6,0],[120,28,9,1],[160,14,9,2],
+  [73,28,8,2],[90,14,8,0],[8,7,8,1],
+  [138,100,10,1],[93,87,9,0],[51,24,8,2],[118,89,12,2]
+ ];
+ const flowerColors=[[0x7395e7,0xa584d8],[0xe985b1,0xd38cdf],[0x8d9fdc,0xc196e5]];
+ const groundColors=[[0x517b51,0x588353,0x658a56],[0x657c4e,0x718852,0x789253],[0x667760,0x75806a,0x828972]];
+ // 同一段坡面的绿篱沿等高线铺开。在发夹弯内侧留出浅色园路和成片花坛。
+ for(let gz=-6;gz<124;gz+=15)for(let gx=-9;gx<190;gx+=15){
+  const patch=group(scenery);
+  for(let j=0;j<5;j++)for(let i=0;i<5;i++){
+   const z=gz+j*3+.31*sin(gx*.8+j*2.1+i),x=gx+i*3+.28*sin(gz*.6+i*2.8+j);
+   const p=new V(x,heightAt(x,z),z);
+   if(hakoneWater(p)||stations.some(s=>distance(p,s)<6.1))continue;
+   const gaps=roads.map(path=>hakonePathDistance(p,path)),gap=Math.min(...gaps);
+   if(gap<3.25||gap>25||tracks.some(path=>hakonePathDistance(p,path)<3.35))continue;
+   if(Math.hypot(x-146,z-39)<5.9||Math.hypot(x,z-55)<8.7||Math.abs(x)<5.4&&z>31&&z<53)continue;
+   const site=gardens.find(([a,b,r])=>Math.hypot(a-x,b-z)<r);
+   const vein=sin(z*.29+x*.51)+.37*sin(z*.53-x*.12);
+   const walk=site&&Math.abs((x-site[0])*.83+(z-site[1])*.48+.68*sin(z*.37))<1.3;
+   const zone=site?site[3]:Math.abs(Math.floor(x/24+z/17))%3;
+   const colors=groundColors[zone],rim=walk?0xc3a783:colors[0];
+   const rise=walk?.09:.53+.14*vein;
+   const footprint=clamp(gap-2.52,.72,1.83),w=Math.min(footprint,1.67+.14*sin(x*.72)),d=Math.min(footprint,1.7+.15*sin(z*.9));
+   const top=new V(x,p.y+rise,z);
+   const edge=[],ledge=[];
+   for(let n=0;n<6;n++){
+    const a=n*TAU/6+.19,u=cos(a)*w,v=sin(a)*d;
+    edge.push(new V(x+u,heightAt(x+u,z+v)+.018,z+v));
+    ledge.push(new V(x+u*.76,heightAt(x+u*.76,z+v*.76)+rise*.71,z+v*.76))
+   }
+   for(let n=0;n<6;n++){
+    const k=(n+1)%6;
+    triangle(patch,rim,edge[n],edge[k],ledge[n]);
+    triangle(patch,rim,edge[k],ledge[k],ledge[n]);
+    triangle(patch,walk?0xddc6a0:colors[n%3],ledge[n],ledge[k],top)
+   }
+   if(walk)continue;
+   if(site&&vein>-.64&&footprint>1.38){
+    const colors=flowerColors[zone];
+    for(let n=0;n<3;n++){
+     const a=n*TAU/3+x*.22,u=cos(a)*.76,v=sin(a)*.72;
+     hakoneCushion(patch,colors[n%2],x+u,heightAt(x+u,z+v)+rise+.14,z+v,.63,.45,.59)
+    }
+   }else if(zone===2&&vein>.08&&footprint>1.31){
+    hakoneCushion(patch,0x949b91,x+.31,p.y+rise*.71,z-.28,1.07,.76,.86)
+   }else if(gap<11&&vein<.21){
+    hakoneCushion(patch,0x477d52,x,p.y+rise*.87,z,Math.min(footprint,1.07),.76,Math.min(footprint,1.01))
+   }
+  }
+  if(patch.children.length){hakoneGroundBatch(patch,nearby);yield}
+  else patch.removeFromParent()
+ }
+}
+function* hakoneStoneGardens(c,scenery,nearby){
+ const roads=c.routes.map(r=>r.points),tracks=[...c.tracks,...c.incline],heightAt=c.heightAt;
+ // 低台阶顺着弯内侧和桥头地势铺开，让进站镜头从花坛上方经过。
+ for(const [x,z,w,d,style] of [[110,33,7,11,0],[108,39,5,6,1],[4,22,6,11,1],
+  [-6,28,5,14,0],[7,34,6,10,0],[35,5,17,6,1],[37,-5,15,5,2],[63,27,6,10,2]]){
+  const g=group(scenery);
+  for(let i=-w/2;i<w/2;i+=1.44)for(let j=-d/2;j<d/2;j+=1.44){
+   const a=x+i+.18*sin(j*1.4),b=z+j+.24*sin(i*.69),p=new V(a,heightAt(a,b),b);
+   if(hakoneWater(p)||roads.some(path=>hakonePathDistance(p,path)<3.28)||
+    tracks.some(path=>hakonePathDistance(p,path)<2.17))continue;
+   const paved=Math.abs(j)<.94&&style===1;
+   const ground=[];
+   for(const [u,v] of [[-.73,-.71],[.74,-.71],[.74,.72],[-.73,.72]])ground.push(new V(a+u,heightAt(a+u,b+v)+.026,b+v));
+   const y=Math.max(...ground.map(q=>q.y))+(paved?.08:.20);
+   const points=ground.map(q=>new V(q.x,y,q.z));
+   for(let k=0;k<4;k++){
+    const l=(k+1)%4;
+    triangle(g,0x858678,ground[k],ground[l],points[k]);
+    triangle(g,0x858678,ground[l],points[l],points[k])
+   }
+   triangle(g,paved?0xe4caa5:0x627f4d,points[0],points[1],points[2]);
+   triangle(g,paved?0xe4caa5:0x6c8954,points[0],points[2],points[3]);
+   if(!paved)for(const n of [-1,1]){
+    const color=[[0xd997ca,0xc286cc],[0x80a4e9,0x9ba5e3],[0x8f9d85,0xa1a58f]][style][n<0?0:1];
+    hakoneCushion(g,color,a+n*.32,y+.19,b+n*.11,.48,.41,.56)
+   }
+  }
+  if(g.children.length){hakoneGroundBatch(g,nearby);yield}
+  else g.removeFromParent()
+ }
+}
+function* hakoneRoadEdges(c,scenery,nearby){
+ const roads=c.routes.map(r=>r.points),tracks=[...c.tracks,...c.incline];
+ const stations=roads.slice(0,4).map(p=>p[0]),heightAt=c.heightAt;
+ for(const [leg,road] of roads.slice(0,4).entries()){
+  for(let first=5;first<road.at(-1).d-4;first+=25){
+   const verge=group(scenery);
+   for(const side of [-1,1]){
+    const last=Math.min(first+25,road.at(-1).d-4);
+    let previous;
+    for(let d=first;d<=last;d+=1.56){
+     const i=road.findIndex(p=>p.d>=d),a=road[i-1],b=road[i],t=(d-a.d)/(b.d-a.d);
+     const p=a.clone().lerp(b,t),yaw=a.yaw+t*(b.yaw-a.yaw);
+     const q=localEye(p,yaw,0,0,side*2.63),plant=localEye(p,yaw,0,0,side*3.65);
+     const atStop=stations.some(s=>distance(s,q)<7.4);
+     const bridge=q.x>136&&q.x<153&&Math.abs(q.z-35)<4.3||leg===1&&q.x>32&&q.x<54&&Math.abs(q.z)<4.3;
+     const bore=leg===3&&q.x>71&&q.x<95&&Math.abs(q.z-108)<5;
+     const merge=leg===1&&d>=181;
+     const safe=!atStop&&!bridge&&!bore&&!merge&&roads.every(path=>hakonePathDistance(q,path)>2.46)&&tracks.every(path=>hakonePathDistance(q,path)>1.46);
+     if(!safe){previous=null;continue}
+     const ground=heightAt(q.x,q.z),plantY=heightAt(plant.x,plant.z);
+     const rocks=ground>q.y-.66&&(plantY>q.y-.39||leg===3&&side===1);
+     const height=q.y+.63;
+     const base=Math.min(ground,height-.32);
+     const steep=leg===0&&q.x>108&&q.x<121&&q.z>23&&q.z<36;
+     const railSafe=!steep&&base>q.y-1.45;
+     if(railSafe&&previous){
+      const span=Math.hypot(q.x-previous.q.x,q.z-previous.q.z);
+      if(span<1.8){
+       if(rocks&&previous.rocks){
+        harborBeam(verge,0x788178,[previous.q.x,previous.height-.28,previous.q.z],[q.x,height-.28,q.z],.29,.58);
+        harborBeam(verge,0xb1b3a3,[previous.q.x,previous.height,previous.q.z],[q.x,height,q.z],.32,.12);
+        box(verge,0x67854f,q.x,height+.05,q.z,.3,.12,.27)
+       }else if(!rocks&&!previous.rocks){
+        harborBeam(verge,0xbccacf,[previous.q.x,previous.height,previous.q.z],[q.x,height,q.z],.116,.2)
+       }
+      }
+     }
+     const color=rocks?0x8b9083:0xc8d2cd;
+     if(railSafe){
+      box(verge,color,q.x,(height+base)/2,q.z,rocks?.25:.1,height-base,rocks?.27:.1);
+      if(!rocks)box(verge,0xf6cd6b,q.x,height+.029,q.z,.15,.075,.135)
+     }
+     previous=railSafe?{q,height,rocks}:null;
+     plant.y=plantY;
+     if(plantY<q.y-2.2||plantY>q.y+1.42||hakoneWater(plant)||
+      !roads.every(path=>hakonePathDistance(plant,path)>3.52)||!tracks.every(path=>hakonePathDistance(plant,path)>2.38))continue;
+     const hedge=leg===0&&d<60||leg===1&&d<117||leg===2||leg===3&&d>104;
+     if(hedge){
+      const j=Math.floor(d/8+leg+side+2)%3;
+      hakoneCushion(verge,0x34734c,plant.x,plantY+.37,plant.z,1.11,.59,1.08);
+      for(let n=0;n<3;n++){
+       const h=n*.49-.49,f=localEye(plant,yaw,h,0,side*(n===1?.02:.23));
+       hakoneCushion(verge,[0x7c9ae8,0xb397e4,0xeb9fc4][(j+n%2)%3],
+        f.x,heightAt(f.x,f.z)+.78-.14*Math.abs(n-1),f.z,.49,.43,.47)
+      }
+     }else if(!steep&&last<road.at(-1).d-14&&Math.round((d-first)/1.56)%3===1){
+      hakoneCedar(group(verge,plant.x,plantY,plant.z),3.62+.68*sin(d*.45)**2)
+     }
+    }
+   }
+   if(verge.children.length){hakoneGroundBatch(verge,nearby);yield}
+   else verge.removeFromParent()
+  }
+ }
+}
+function* buildHakoneBusScenery(c,terrain){
+ if(terrain)yield* terrain;
+ const scenery=c.busScenery=group(c.root),steam=[],nearby=[],heightAt=c.heightAt;
+ const roads=c.routes.map(r=>r.points);
+ const tracks=[...c.tracks,...c.incline];
+ function verge(parent,leg,d,offset,radius){
+  const path=roads[leg],p=path.find(p=>p.d>=d);
+  const q=localEye(p,p.yaw,0,0,offset);
+  if(!roads.every(path=>hakonePathDistance(q,path)>2.36+radius)||!tracks.every(path=>hakonePathDistance(q,path)>1.56+radius))return;
+  q.y=heightAt(q.x,q.z);
+  if(hakoneWater(q))return;
+  const g=group(parent,q.x,q.y,q.z);g.rotation.y=p.yaw+(offset>0?PI:0);
+  return g
+ }
+ function foundation(g,w,d,stone){
+  g.updateWorldMatrix(true,false);
+  const corners=[[-1,-1],[-1,1],[1,-1],[1,1],[0,0]].map(([x,z])=>g.localToWorld(new V(x*w/2,0,z*d/2)));
+  const heights=corners.map(p=>heightAt(p.x,p.z)-p.y);
+  g.position.y+=Math.max(...heights)+.04;
+  const depth=Math.max(...heights)-Math.min(...heights)+.18;
+  box(g,stone,0,-depth/2,0,w,depth,d)
+ }
+ function puff(g,x,y,z,scale){
+  const plume=group(scenery,...g.localToWorld(new V(x,y,z)));
+  for(let i=0;i<5;i++)lump(plume,i%2?0xf1f7f6:white,sin(i*2)*.16,i*.37,cos(i*2)*.13,.2+i*.08,.25+i*.073,.21+i*.073);
+  plume.scale.setScalar(scale);batch(plume);steam.push(plume)
+ }
+ const cedar=(g,i)=>hakoneCedar(g,4.65+(i%3)*.82);
+ function row(parent,leg,first,last,step,offset,radius,build){
+  for(let d=first,i=0;d<=last;d+=step,i++){
+   const g=verge(parent,leg,d,offset,radius);
+   if(g)build(g,i)
+  }
+ }
+ function mirror(parent,leg,d,offset){
+  const g=verge(parent,leg,d,offset,.63);
+  if(g){g.rotation.y+=Math.sign(offset)*.94;hakoneCurveMirror(g,Math.sign(offset))}
+ }
+ function hamlet(parent,leg,d,offset,w,depth,shop,accent,hotel=false){
+  const g=verge(parent,leg,d,offset,Math.hypot(w/2+.31,depth/2+.77));
+  if(!g)return;
+  foundation(g,w+.22,depth+.19,0x8f9284);
+  hakoneInn(g,w,depth,shop,accent,hotel);
+  if(!shop){
+   box(g,0x765a49,w*.29,hotel?4.7:2.6,-depth*.22,.44,1.08,.42);
+   g.updateWorldMatrix(true,false);puff(g,w*.29,hotel?5.23:3.15,-depth*.22,.78)
+  }
+ }
+ function wall(parent,leg,first,last,offset,catAt){
+  for(let d=first;d<=last;d+=1.8){
+   const g=verge(parent,leg,d,offset,1.03);
+   if(!g)continue;
+   foundation(g,1.72,.79,0x797c70);
+   for(let j=0;j<3;j++)for(let i=0;i<3;i++){
+    box(g,[0x8e9690,0xa1a298,0x737c77][(i+j)%3],(i-1)*.57,(j+.5)*.24,0,.55,.223,.78)
+   }
+   box(g,0xa7aa9b,0,.768,0,1.73,.119,.87);
+   lump(g,0x648e46,-.45,.815,.22,.46,.102,.33);
+   if(d<=catAt&&d+1.8>catAt)hakoneCat(group(g,.22,.828,0))
+  }
+ }
+ const below=group(scenery);
+ hamlet(below,0,27,6.6,5.4,3.35,false,red);
+ hamlet(below,0,35,6.3,4.8,3.1,false,red);
+ mirror(below,0,45,3.56);
+ row(below,0,52,60,5,6.4,1.9,hakoneMaple);
+ wall(below,0,57,66,4.1);
+ batch(below);yield;
+
+ // 山溪沿现有谷壁落到桥下。白色水线沿真实三角地形铺设。
+ const stream=mountainSurface(scenery),water=[];
+ for(let z=31;z<=44.01;z+=.2){
+  const x=145.8+.24*sin(z*.83),width=z<39?1.48:1.06;
+  water.push({x,z,width})
+ }
+ for(const [offset,width,color,lift] of [[0,1.04,0x40b3d5,.08],[-.25,.15,0xc5f3fb,.11],[.23,.11,white,.11]]){
+  let previous;
+  for(const p of water){
+   const a=p.x+offset-width*p.width,b=p.x+offset+width*p.width;
+   const i=stream.vertex(new V(a,heightAt(a,p.z)+lift,p.z),color);
+   stream.vertex(new V(b,heightAt(b,p.z)+lift,p.z),color);
+   if(previous!=null)stream.faces.push(previous,i,previous+1,previous+1,i,i+1);
+   previous=i
+  }
+ }
+ stream.finish();
+ const bank=group(scenery);
+ for(const k of [-1,1])for(let i=0;i<8;i++){
+  const z=38.6+i*.69,x=145.8+k*(1.35+.22*sin(i*3));
+  lump(bank,i%3?0x868d84:0x587646,x,heightAt(x,z),z,.65+i%3*.147,.67,.6)
+ }
+ batch(bank);yield;
+
+ const bend=group(scenery);
+ mirror(bend,0,108,3.58);
+ row(bend,0,113,133,4.9,5.3,1.12,cedar);
+ row(bend,0,118,142,5,-5.8,1.12,cedar);
+ const trail=verge(bend,0,145,-4.55,.66);
+ if(trail){
+  foundation(trail,1.23,1.33,0xaaa18a);
+  hakoneWalker(trail,0x2d88a6,0xf1b34e)
+ }
+ mirror(bend,0,173,3.7);
+ row(bend,0,178,193,5.2,6.6,1.85,hakoneMaple);
+ batch(bend);yield;
+
+ const ridge=group(scenery);
+ row(ridge,0,196,233,4.7,-5.45,1.12,cedar);
+ row(ridge,0,198,228,5.5,4.7,1.12,cedar);
+ hamlet(ridge,0,213,8.4,6.65,4,false,red,true);
+ mirror(ridge,0,234,3.58);
+ batch(ridge);yield;
+
+ const climb=group(scenery);
+ mirror(climb,1,25,-3.6);
+ row(climb,1,31,45,4.7,-5.4,1.13,cedar);
+ row(climb,1,36,67,5,5.45,1.12,cedar);
+ hamlet(climb,1,50,-5.93,3.6,2.42,true,blue);
+ mirror(climb,1,66,3.6);
+ row(climb,1,68,83,4.6,5.27,1.85,hakoneMaple);
+ batch(climb);yield;
+
+ const high=group(scenery);
+ wall(high,1,91,103,-4.33);
+ const hiker=verge(high,1,102,4.2,.57);
+ if(hiker){
+  foundation(hiker,1.05,1.07,0xb6ac92);
+  hakoneWalker(hiker,0xd25535,0x85b8c9)
+ }
+ mirror(high,1,112,3.65);
+ row(high,1,141,170,4.15,-5.23,1.14,cedar);
+ mirror(high,1,170,3.66);
+ batch(high);yield;
+
+ const shore=group(scenery);
+ for(const [d,color] of [[15,0xc5533a],[20,0x356384],[25,0xcc8736]])hamlet(shore,2,d,5.45,3.55,2.42,true,color);
+ mirror(shore,2,30,-3.6);
+ row(shore,2,38,45,3.9,-5.2,1.12,cedar);
+ row(shore,2,80,98,5.6,-6.55,1.86,hakoneMaple);
+ wall(shore,2,82,97,4.08);
+ batch(shore);yield;
+
+ const lower=group(scenery);
+ row(lower,3,42,70,4.4,-4.9,1.12,cedar);
+ mirror(lower,3,71,3.7);
+ row(lower,3,78,98,6.1,6.1,1.86,hakoneMaple);
+ wall(lower,3,91,106,-4.1,97);
+ batch(lower);yield;
+
+ const returnHill=group(scenery);
+ const shrine=verge(returnHill,3,122,7.9,2.15);
+ if(shrine){
+  foundation(shrine,3.25,2.63,0x9e9e9a);
+  hakoneInn(shrine,2.4,1.55,false,red);
+  shrine.updateWorldMatrix(true,false);
+  const bottom=shrine.localToWorld(new V(0,0,4.08));
+  const bottomY=heightAt(bottom.x,bottom.z)-bottom.y;
+  const gate=group(shrine,0,bottomY*.1+.09,2.34);
+  for(const k of [-1,1]){
+   tube(gate,0xca472c,k*.8,.92,0,.093,1.91);
+   tube(gate,navy,k*.8,.12,0,.123,.24)
+  }
+  box(gate,0xca472c,0,1.54,0,2.18,.14,.151);
+  box(gate,0xca472c,0,1.9,0,2.37,.184,.194);
+  box(gate,navy,0,2.02,0,2.46,.11,.25);
+  for(let i=0;i<5;i++){
+   const top=bottomY*(i+.5)/5+.09;
+   const z=2.18+i*.43,p=shrine.localToWorld(new V(0,0,z));
+   const base=Math.min(top-.18,heightAt(p.x,p.z)-p.y-.16);
+   box(shrine,0x9e9e9a,0,(top+base)/2,z,1.66,top-base,.45)
+  }
+ }
+ row(returnHill,3,102,130,5.1,-5.4,1.12,cedar);
+ mirror(returnHill,3,137,3.62);
+ hamlet(returnHill,3,169,6,4.7,3.25,false,red);
+ hamlet(returnHill,3,176,6,4.31,2.9,true,0x9d4030);
+ row(returnHill,3,182,200,6,5.18,1.12,cedar);
+ batch(returnHill);yield;
+
+ yield* hakoneRoadEdges(c,scenery,nearby);
+ yield* hakoneGardenBanks(c,scenery,nearby);
+ yield* hakoneStoneGardens(c,scenery,nearby);
+
+ const ferry=vessel(21);
+ scenery.add(ferry);ferry.rotation.y=-PI/2;ferry.position.set(43.4,11,62);batch(ferry);
+ const cabin=group(scenery),line=mountainPath(c.ropes[1]);
+ harborCabin(cabin);batch(cabin);
+ c.animateBusScenery=(t,r)=>{
+  for(const {g,bounds} of nearby)g.visible=bounds.distanceToPoint(base.position)<28;
+  for(const [i,p] of steam.entries()){
+   p.scale.y=p.scale.x*(1+.18*sin(t*2.1+i));
+   p.rotation.y=.3*sin(t*.93+i)
+  }
+  ferry.position.z=62+(slot===2?clamp((r.d-29)*.56,0,27):0);
+  const d=line.length*(.29+.19*sin(t*.87)),a=line.at(d-.35),b=line.at(d+.35);
+  cabin.position.copy(line.at(d));cabin.rotation.y=facing(a,b)
+ }
+}
+function hakoneTrafficCar(p,paint){
+ box(p,paint,0,.42,0,2.58,.48,1.04);
+ box(p,paint,.88,.67,0,.74,.085,1.02);
+ box(p,glass,-.2,.81,0,1.22,.31,.94);
+ box(p,glass,.45,.81,0,.08,.39,.9).rotation.z=.42;
+ box(p,0x485d6e,-.83,.81,0,.08,.39,.9).rotation.z=-.42;
+ box(p,paint,-.19,1.01,0,1.22,.11,1.0);
+ box(p,0x3c4a54,0,.26,0,2.67,.15,1.06);
+ for(const k of [-1,1]){
+  box(p,paint,-.18,.81,k*.472,.085,.31,.034);
+  box(p,gleam(0xffedad,0xffe59b),1.32,.49,k*.354,.071,.15,.238);
+  box(p,gleam(0xc84835,0xfe7c53),-1.32,.49,k*.354,.071,.146,.238);
+  for(const x of [-.84,.84]){
+   mesh(p,liveWheel,tire,x,.245,k*.493,.245,.18,.245).rotation.x=PI/2;
+   mesh(p,liveWheel,silver,x,.245,k*.59,.14,.028,.14).rotation.x=PI/2
+  }
+ }
+}
+function hakoneBusTraffic(r,c){
+ const cycle=c.routes.slice(slot,slot+1).concat(c.routes.slice((slot+1)%4,(slot+1)%4+1));
+ const points=cycle.flatMap(({points},i)=>i?points.slice(1):points);
+ const lane=side=>mountainPath(points.map(p=>localEye(p,p.yaw,0,0,side*1.1)));
+ const forward=lane(-1),opposing=lane(1),main=r.path;
+ const traffic=group(r.effects);
+ function vehicle(color,bus){
+  const g=group(traffic);
+  if(bus){
+   const coach=harborBus('bus');coach.scale.setScalar(.54);g.add(coach)
+  }else hakoneTrafficCar(g,color);
+  batch(g);return g
+ }
+ const leaders=[vehicle(0xecb044,true),vehicle(slot===3?0x63b9a9:0xe7a638,false)];
+ const oncoming=[vehicle(0xda5442,false),vehicle(0x6fb7aa,false),vehicle(0xecb044,slot!==2)];
+ function position(g,path,d,sign,axle){
+  const a=path.at(d-axle),b=path.at(d+axle);
+  g.position.copy(path.at(d));g.position.y=(a.y+b.y)/2+.013;
+  const yaw=sign>0?facing(a,b):facing(b,a);
+  g.rotation.set(0,yaw,Math.atan2(sign*(b.y-a.y),distance(a,b)),'YXZ')
+ }
+ r.traffic=()=>{
+  traffic.visible=r.path===main&&r.phase==='running'&&r.d<r.length-8;
+  if(!traffic.visible)return;
+  for(const [i,g] of leaders.entries()){
+   const lead=7.3+i*11.7+sin(r.d*.15+i)*.83;
+   position(g,forward,r.d+lead,1,i?.84:1.03)
+  }
+  // 与玩家保持可见间距。替换车只在上一辆从镜头背后驶离以后开始。
+  const spacing=23,first=Math.max(0,Math.floor((r.d-7)/spacing));
+  for(let n=first;n<first+oncoming.length;n++){
+   const i=n%oncoming.length,g=oncoming[i],meet=5+n*spacing,d=meet+(meet-r.d)*.63;
+   g.visible=d>2&&d<opposing.length-2&&d-r.d<47&&d-r.d> -10;
+   if(g.visible)position(g,opposing,d,-1,i===2&&slot!==2?1.03:.84)
+  }
+ }
+ r.traffic()
+}
 function* buildMountain(c){
  const {root,routes}=c,ground=mountainSurface(root),forest=group(root);
- const cuts=new Map();
+ const cuts=new Map(),heights=[];
+ const first=-5,lastX=65,lastZ=47,stride=lastX-first+1;
  // 在格点上挖路床，桥下继续降低地形。洞顶独立于洞内路面。
  function cut(points,radius,depth){
   for(const p of points){
@@ -14989,8 +15519,8 @@ function* buildMountain(c){
  for(const path of c.ropes)cut(path,4.7,.53);
  yield;
  const lake=(x,z)=>Math.max(9-x,x-47+(z<58?(58-z)*.52:0),33-z,z-118);
- for(let j=-5;j<=47;j++){
-  for(let i=-5;i<=65;i++){
+ for(let j=first;j<=lastZ;j++){
+  for(let i=first;i<=lastX;i++){
    const x=i*3,z=j*3,l=lake(x,z),cut=cuts.get(i+100*j);
    const vent=Math.hypot(x-58,z-45);
    const ridge=sin(x*.19)*cos(z*.13)+.46*sin(z*.37+x*.1);
@@ -14999,9 +15529,10 @@ function* buildMountain(c){
    if(cut!=null)y=cut;
    // 索道在谷底上方跨过。不能用吊厢高度把喷口填平。
    if(vent<13)y=Math.min(y,11.35+ridge*.56);
+   heights.push(y);
    const shade=.88+.09*ridge+.016*(y-8);
    const n=ground.vertex(new V(x,y,z),vent<12?0xd99d53:l<3?0xe3cc92:y>16?0x61986a:0x93bd69,shade);
-   if(i>-5&&j>-5)ground.faces.push(n-72,n-1,n,n-72,n,n-71);
+   if(i>first&&j>first)ground.faces.push(n-stride-1,n-1,n,n-stride-1,n,n-stride);
    if(cut==null&&l>4&&vent>13&&(i*31+j*19)%5===0){
     const height=2.6+sin(i+j);
     tip(forest,(i+j)%3?0x377b58:0x589f63,x,y+height*.28,z,1.35,height*1.45)
@@ -15115,6 +15646,12 @@ function* buildMountain(c){
   harborBeam(g,navy,[2.72,1.85,-4],[gora?1.52:-.3,2.57,-4],.13);
   box(g,0xffad33,gora?2.13:0,2.68,-3.64,gora?2.12:6.4,.22,1.68);
   batch(g)
+ }
+ // 与地面网格共用三角形对角线。路肩上的模型按实际坡面落地。
+ c.heightAt=(x,z)=>{
+  const i=Math.floor(x/3),j=Math.floor(z/3),u=x/3-i,v=z/3-j,index=(j-first)*stride+i-first;
+  const a=heights[index],b=heights[index+1],d=heights[index+stride],e=heights[index+stride+1];
+  return u<v?a+(e-d)*u+(d-a)*v:a+(b-a)*u+(e-b)*v
  }
 }
 
@@ -15676,6 +16213,12 @@ function launchScenic(stage){
   r.bends=road.bends.map(pair=>pair.map(d=>r.path.miles[road.points.findIndex(p=>p.d>=d-.001)]))
  }
  if(stage==='bus')scenicBoards(r,c.routes[slot]);
+ if(c.id==='hakone'){
+  const scenicBus=outing.localDay==='mountainBus';
+  if(c.busScenery)c.busScenery.visible=scenicBus;
+  else if(scenicBus)c.queue=buildHakoneBusScenery(c,c.queue);
+  if(scenicBus)hakoneBusTraffic(r,c)
+ }
  r.length=r.path.length;
  r.platform.visible=false;portScene(r,c.id);r.scene.add(r.effects);
  ui.innerHTML='<div class="railStatus"></div><div class="tools">'+replay()+musicButton()+mute()+'</div><div id="doors"></div>'+exitButton();
@@ -15783,6 +16326,8 @@ function mountainPose(r,dt){
  }
  if(r.port==='kamakura'){kamakuraView(r,p,yaw,dt);return}
  if(city.yumotoRoof)city.yumotoRoof.visible=r.stage!=='bus';
+ if(city.busScenery?.visible)city.animateBusScenery?.(now(),r);
+ r.traffic?.();
  for(const [i,g] of city.steam.entries())g.scale.y=g.scale.x*(1+.12*sin(now()*2+i));
  portRiders(r);
  const moving=['departing','running','buoys','turn'].includes(r.phase);
