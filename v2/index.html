@@ -696,6 +696,7 @@ summary{line-height:64px;color:#056698;cursor:pointer;touch-action:pan-y}
 @keyframes linkRide{0%,12%{left:-50%}88%,100%{left:50%}}
 @media(prefers-reduced-motion:reduce){.connection .party b{animation:none}}
 .transfer,.travelRow{display:flex;align-items:center;justify-content:center;gap:6px}
+.transfer img{width:92px;height:34px;object-fit:contain}
 .travelRow{background:#fff1bb;border-radius:22px;padding:3px;font-size:clamp(13px,3.4vw,20px)}
 .travelRow img{width:16%;min-width:0;height:42px;object-fit:contain}
 @media(max-width:500px){.travelRow{gap:3px;font-size:13px}.travelRow img{width:14%}}
@@ -3302,6 +3303,16 @@ function northDoorPaint(p,x,bottom,z,width,beltY,side=1,band=bulletBands.north){
  mesh(p,doorPaintFace,lower,x,(bottom+edge)/2,z,width,edge-bottom).rotation.y=side<0?PI:0;
  mesh(p,doorPaintFace,color,x,beltY,z,width,h).rotation.y=side<0?PI:0
 }
+const commuterLiveries={
+ tokaido:[0xf67b38,0x168557],
+ seaside:[0x17396c,0xf7dba4],
+ coastal:[0xa12244]
+};
+const commuterSteel=0xd5e0e4,commuterBeltY=1.95;
+function commuterBelt(p,[upper,lower],width,y,z,scale=1,depth=.04){
+ box(p,upper,0,y,z,width,(lower ? .31 : .48)*scale,depth);
+ if(lower)box(p,lower,0,y-.275*scale,z,width,.24*scale,depth)
+}
 const models=(()=>{
  const tau=TAU;
  const W=0xfffaf0,ice=0xdceef1,steel=0x98afc3,dark=0x203652,glass=0x245371,road=0x52647b,sea=0x32c8d8,grass=0x9bce66,red=0xf74638,gold=0xffb633,pink=0xff7196,teal=0x00b79d,blue=0x228be2,wood=0x995937,sand=0xffdd9f;
@@ -3602,19 +3613,21 @@ function odaiba(p,buildingOnly=false){
  cyl(g,0x243141,j*.62,.831,k*.85,.34,.237).rotation.x=PI/2;cyl(g,steel,j*.62,.831,k*.984,.158,.088).rotation.x=PI/2;
  box(g,dark,0,1.02,k*1.04,1.54,.163,.133)}
 }
-function commuter(p,role,car,openSide,tokaido){
+function commuter(p,role,car,openSide,livery){
  const bay=car===30,tram=car===12;
- let lime=tokaido?0x168557:bay?0x00a7d6:tram?0x168764:0x8cd32b,black=0x122636;
- round(p,steel,0,1.21,0,15.92,.43,2.72,.18);round(p,tram?0xffebbe:bay?0xf4fcff:0xd5e0e4,0,2.57,0,16.13,2.99,2.98,.34);
+ const accent=livery?.[0]??(bay?0x00a7d6:tram?0x168764:0x8cd32b),black=0x122636;
+ round(p,steel,0,1.21,0,15.92,.43,2.72,.18);round(p,tram?0xffebbe:bay?0xf4fcff:commuterSteel,0,2.57,0,16.13,2.99,2.98,.34);
  for(let j of [-1,1]){bogies(p,j*5.9);box(p,road,j*1.84,.86,0,3.26,.54,2.08);
  round(p,steel,2.9*j,4.12,0,3.76,.37,1.92,.16);
  if(!tram)for(let i=0;i<12;i++)box(p,dark,j*2.9-1.32+i*.239,4.311,0,.093,.034,1.37);
- for(let y of [1.64,3.54])box(p,lime,0,y,j*1.495,15.63,y>2?.102:.285,.024);
- if(tokaido)box(p,0xff8a22,0,1.9,j*1.5,15.63,.22,.035);
+ box(p,accent,0,3.54,j*1.495,15.63,livery?.16:.102,.024);
+ if(livery)commuterBelt(p,livery,15.63,commuterBeltY,j*1.495);
+ else box(p,accent,0,1.64,j*1.495,15.63,.285,.024);
  for(let x of [-5.33,-1.86,1.61,5.08]){
  if(openSide===j&&x===1.61)continue;
  let q=group(p,x,1.25,j*1.511);
- box(q,steel,0,1,0,1.59,2.16,.043);box(q,lime,0,1.07,0,1.387,2.11,.061);
+ box(q,steel,0,1,0,1.59,2.16,.043);box(q,livery?commuterSteel:accent,0,1.07,0,1.387,2.11,.061);
+ if(livery)commuterBelt(q,livery,1.56,commuterBeltY-1.25,j*.039,1,.016);
  for(let k of [-1,1])round(q,light(black,0xffd993),k*.35,1.52,0,.51,.95,.099,.046);
  box(q,dark,0,1.06,0,.032,2.13,.112);box(q,gold,0,.036,0,1.42,.072,.13)
  }
@@ -3634,13 +3647,13 @@ function commuter(p,role,car,openSide,tokaido){
  if(bay){
   round(g,dark,0,2.57,.1,3,3.02,.52);
   round(g,light(0x235978,0x528fb0),0,2.88,.38,2.76,1.7,.07);
-  box(g,lime,0,1.69,.4,3,.4,.08);
+  box(g,accent,0,1.69,.4,3,.4,.08);
   for(let k of [-1,1])ball(g,light(role==='tail'?red:W),k*.97,1.69,.46,.18,.15,.09);
   continue
  }
- round(g,lime,0,2.57,0,3.063,3.09,.56,.255);round(g,black,0,2.9,.173,2.77,2.128,.469,.225);
+ round(g,livery?commuterSteel:accent,0,2.57,0,3.063,3.09,.56,.255);round(g,black,0,2.9,.173,2.77,2.128,.469,.225);
  round(g,0x285574,0,2.79,.366,2.39,1.277,.17,.084);box(g,black,0,2.79,.452,.064,1.325,.026);
- if(tokaido)box(g,0xff8a22,0,1.89,.32,2.94,.21,.09);
+ if(livery)commuterBelt(g,livery,2.93,1.9,.31,1,.06);
  round(g,light(0xffb42a),0,3.679,.409,.83,.125,.098,.047);
  for(let k of [-1,1]){
  box(g,light(role==='tail'?red:W),k*1.018,3.66,.394,.355,.188,.074);
@@ -4117,7 +4130,7 @@ function railCar(car,role,openSide=0,lineKey='south',thumbnail=false){
  if(flip)shell.rotation.y=PI;
  const side=flip?-openSide:openSide;
  if(car===29)models.bullet(shell,role,side,lineKey,thumbnail);
- else models.commuter(shell,role,car,side,lineKey==='tokaido');
+ else models.commuter(shell,role,car,side,car===28?commuterLiveries[lineKey]:null);
  if((car===28||car===30)&&role!=='lead'){
   const gap=carGap/railScale[car];
   box(g,0x425465,8.065+gap/2,1.98,0,gap+.36,2.47,1.86)
@@ -6513,7 +6526,7 @@ function travelRow(){
  if(!link)return '';
  const port=arrivalPort(link);
  const bus=outing.port&&day[0].from!==port?picture(10,false,'harbor:bus')+portPic(day[0].from,36):'';
- const ride=link.mode==='rail'?icon('train',34):picture(link.car);
+ const ride=link.mode==='rail'?travelTrainPicture(link)||icon('train',34):picture(link.car);
  const roundTrip=svg('<path d="M5 16H43L33 6M43 32H5L15 42"/>',25);
  return '<div class="travelRow">'+icon('house',32)+ride+roundTrip+portPic(port,36)+stationName(port)+bus+'</div>'
 }
@@ -6695,6 +6708,7 @@ function slidingLeaves(root,width,height,body,glassY,glassH,belt,beltY=glassY-gl
   box(leaf,0x193750,0,glassY,.014,half-.062,glassH,.012);
   box(leaf,gleam(0x397698,0xffdc87),0,glassY,.024,half-.12,glassH-.08,.011);
   if(north)northDoorPaint(leaf,0,.019,.01,half-.025,beltY);
+  else if(Array.isArray(belt))commuterBelt(leaf,belt,half-.024,beltY,.015,1,.016);
   else if(belt)box(leaf,belt,0,beltY,.015,half-.024,beltH,.016);
   if(live)batch(leaf);
   return leaf
@@ -11027,6 +11041,12 @@ function arrivalPort(link){
  if(link.car===airportCoach)return link.to;
  return link.to==='hakone'?'yumoto':'roses'
 }
+function travelTrainPicture(link){
+ return commuterLiveries[link.line]?picture(link.car,false,link.line):''
+}
+function arrivalHeading(port){
+ return '<h1 class="transfer">'+travelTrainPicture(outing.link)+portPic(port,58)+stationName(port)+'</h1>'
+}
 function startTravel(link,back=false){
  slot=back?3:0;
  const driving=link.mode==='expressway',port=arrivalPort(link);
@@ -11900,7 +11920,7 @@ function finishTravel(){
  if(link.to==='chiba'){chibaMenu();return}
  if(link.to==='kamakura'){kamakuraMenu();return}
  if(link.to==='hakone'){mountainMenu();return}
- ui.innerHTML=sheet('<h1 class="transfer">'+portPic(port,58)+stationName(port)+'</h1><h2>'+tr('よこはまで あそぶ','在横滨玩')+'</h2><div class="harborMenu"></div>'+
+ ui.innerHTML=sheet(arrivalHeading(port)+'<h2>'+tr('よこはまで あそぶ','在横滨玩')+'</h2><div class="harborMenu"></div>'+
   '<div class="actions">'+button('backToMap',icon('map',44),'circle',tr('ちずに もどる','返回地图'))+'</div>','daily portDay cityPage');
  harborMenu(0)
 }
@@ -12526,12 +12546,13 @@ function* buildRailRun(c,r,kind){
   batch(g);yield
  }
  batch(land);
- const passing=c.passing=group(c.root);
+ const passing=c.passing=group(c.root),livery=commuterLiveries[r.line.key];
  for(let j=0;j<5;j++){
   const g=group(passing,-4.1*j);
   box(g,0x485676,0,.26,0,3.91,.39,1.18);
-  box(g,white,0,.99,0,4,1.32,1.4);
-  box(g,fast?0x167fbd:0xf37035,0,.65,0,4.03,.19,1.44);
+  box(g,livery?commuterSteel:white,0,.99,0,4,1.32,1.4);
+  if(livery)commuterBelt(g,livery,4.03,.72,0,.49,1.44);
+  else box(g,fast?0x167fbd:0xf37035,0,.65,0,4.03,.19,1.44);
   box(g,glass,0,1.16,0,4.04,.6,1.43);
   for(let i=-2;i<=2;i++)box(g,white,i*.8,1.17,0,.12,.68,1.45);
   if(!j)for(const k of [-1,1])box(g,gleam(gold),2.04,.64,k*.47,.08,.18,.24)
@@ -14022,7 +14043,7 @@ function chibaMenu(){
   const bus=kind==='bus',pic=picture(bus?10:28,false,bus?'harbor:bus':kind);
   return button(id,'<span class="harborPair">'+portPic(first,43)+pic+portPic(second,43)+'</span>'+tr(ja,zh),'jobCard harborCard chibaCard')
  }).join('');
- ui.innerHTML=sheet('<h1 class="transfer">'+portPic('makuhari',58)+stationName('makuhari')+'</h1><h2>'+tr('ちばで あそぶ','在千叶玩')+'</h2><div class="harborMenu">'+cards+'</div>'+
+ ui.innerHTML=sheet(arrivalHeading('makuhari')+'<h2>'+tr('ちばで あそぶ','在千叶玩')+'</h2><div class="harborMenu">'+cards+'</div>'+
   '<div class="actions">'+button('backToMap',icon('map',44),'circle',tr('ちずに もどる','返回地图'))+'</div>','daily portDay cityPage')
 }
 function chibaTrip(){
@@ -14501,7 +14522,7 @@ const kamakuraDays={
 function kamakuraMenu(){
  const cards=Object.entries(kamakuraDays).map(([id,[ja,zh,kind,from]])=>
   button(id,'<span class="harborPair">'+portPic(from,43)+picture(28,false,kind)+(id==='tramCoast'?portPic('hase',43):portPic('isle',43))+'</span>'+tr(ja,zh),'jobCard harborCard kamakuraCard')).join('');
- ui.innerHTML=sheet('<h1 class="transfer">'+portPic('kama',58)+stationName('kama')+'</h1><h2>'+tr('うみべで あそぶ','在海边玩')+'</h2><div class="harborMenu">'+cards+'</div>'+
+ ui.innerHTML=sheet(arrivalHeading('kama')+'<h2>'+tr('うみべで あそぶ','在海边玩')+'</h2><div class="harborMenu">'+cards+'</div>'+
   '<div class="actions">'+button('backToMap',icon('map',44),'circle',tr('ちずに もどる','返回地图'))+'</div>','daily portDay cityPage')
 }
 function kamakuraTrip(){
@@ -15881,7 +15902,7 @@ function connectDay(back){
  };
  if(from===to){arrive();return}
  mode='transfer';storyLine='バスに のりかえよう。';
- const stop=id=>'<span>'+portPic(id,86)+stationName(id)+'</span>';
+ const stop=id=>'<span>'+portPic(id,86)+stationName(id)+(id===arrivalPort(link)?travelTrainPicture(link):'')+'</span>';
  const party='<div class="party"><b><i>'+[0,1,2].map(i=>seatFace(i,27)).join('')+'</i>'+picture(10,false,'harbor:bus')+'</b></div>';
  ui.innerHTML=sheet('<h1>'+tr(storyLine,'换乘巴士吧！')+'</h1><div class="connection">'+party+stop(from)+
   icon('arrow',46)+stop(to)+'</div><div class="actions">'+replay()+
@@ -17317,11 +17338,12 @@ function launchTrain(preview=false){
   r.door=group(base,(bullet?.943:1.61)*s,(bullet?1.12:.8)*h,(bullet?1.69:1.52)*w);
   r.door.scale.set(s,h,w);
   const north=bullet&&r.line.key==='north';
-  const color=bullet?(north?bulletBands.north.upper:white):r.line.key==='tokaido'?0x168557:car===28?0x95d52d:car===12?0x168764:0x00a7d6;
+  const livery=car===28&&commuterLiveries[r.line.key];
+  const color=bullet?(north?bulletBands.north.upper:white):livery?commuterSteel:car===28?0x95d52d:car===12?0x168764:0x00a7d6;
   // 门叶原点高于车壳原点 1.12 + .45，开合时色带要与固定侧壁对齐。
   const band=bulletBands[r.line.key];
   r.slide=bullet?slidingLeaves(r.door,.99,2.22,color,1.41,.95,band.color,band.y-1.57,band.h,north)
-   :slidingLeaves(r.door,1.42,2.14,color,1.51,.95);
+   :slidingLeaves(r.door,1.42,2.14,color,1.51,.95,livery,commuterBeltY-1.25);
  }
  if(preview){r.phase='preview';trainPose(.1);return}
  ui.innerHTML='<div class="railStatus"></div><div class="tools">'+replay()+musicButton()+mute()+'</div><div id="doors"></div><div class="railExtra"></div>' +exitButton();
