@@ -35,7 +35,7 @@ button:active{outline:4px solid #0079ad;outline-offset:-5px}
 #taxi i{width:min(30vw,180px);height:16px;border-radius:10px;background:#b4d3df;overflow:hidden}
 #taxi b{display:block;height:100%;background:#079d78;transform-origin:left}
 .parkingTicket{display:inline-grid;place-items:center;margin-left:12px;width:72px;height:56px;border:3px dashed #ae641a;border-radius:10px;background:#ffeb9d;font-size:38px;line-height:1}
-.switching #doors,.switching #service footer,.switching #workTarget,.switching .cockpit,.switching .railExtra,.switching #roadPins,.switching #routeBoards,.switching #spot,.switching #skipView{visibility:hidden;pointer-events:none}
+.switching #doors,.switching #service footer,.switching #workTarget,.switching .cockpit,.switching .railExtra,.switching #roadPins,.switching #routeBoards,.switching #spot,.switching #railMark,.switching #skipView{visibility:hidden;pointer-events:none}
 #exitPrompt{position:fixed;inset:0;z-index:30;pointer-events:auto}
 .audioSwitch{flex-direction:column;gap:2px;font-size:12px;line-height:1.15}
 button:focus-visible,select:focus-visible{outline:5px solid #ff991a}
@@ -723,6 +723,15 @@ summary{line-height:64px;color:#056698;cursor:pointer;touch-action:pan-y}
  .recap .stamps article{padding:4px 3px}
  .recap .stamps article div{height:10vh}
 }
+#doors.railPedal:has(~#skipView){left:max(12px,calc(50% - 152px));transform:none}
+#doors.railPedal button{width:min(59vw,218px);height:96px;touch-action:none;-webkit-touch-callout:none;animation:none;position:relative;padding-bottom:16px}
+#doors.railPedal button:active{transform:translateY(4px)}
+#railPower{background:#8df2bd;box-shadow:0 5px #20966e}
+#railBrake{background:#ffab82;box-shadow:0 5px #c95032}
+.railMeter{position:absolute;bottom:9px;left:10%;width:80%;height:10px;background:#15385633;border-radius:8px;overflow:hidden}
+.railMeter i{display:block;height:100%;background:#164776;transform-origin:left}
+#railMark{position:absolute;transform:translate(-50%,-100%);filter:drop-shadow(0 3px 2px #14335666);z-index:2;line-height:0}
+#railPerfect{display:flex;align-items:center;gap:8px;background:#fff8d1;border:4px solid white;border-radius:32px;box-shadow:0 4px #e49c19;padding:12px 18px;font-size:26px;white-space:nowrap}
 #portHorn{position:absolute;bottom:18px;left:16px;z-index:4;width:88px;height:88px}
 .portSeats{display:flex;align-items:center;justify-content:center;gap:5px}
 .portSeats i{width:30px;height:30px;border:2px dashed #9ab8bf;border-radius:50%}
@@ -7618,6 +7627,7 @@ function bindHold(b,r){
  b.onpointercancel=b.onlostpointercapture=e=>{if(r.held===e.pointerId)r.held=null}
 }
 function releaseHold(){
+ if(train?.pilot)train.pilot.held=null;
  if(mode==='heli')ride.held=null;
  if(mode==='activity')activity.held=activity.hold=null
 }
@@ -9758,7 +9768,7 @@ guideHand.id='guideHand';guideHand.setAttribute('aria-hidden','true');
 guideHand.innerHTML='<svg viewBox="0 0 56 62"><path fill="#ffdd75" stroke="#173957" stroke-width="3" stroke-linejoin="round" d="M14 4h27v6q10 4 9 15v9q-2 7-9 4-5 6-11 1v15a5 5 0 0 1-10 0V30l-7 7Q5 43 3 35q-1-3 2-7l9-13Z"/><path d="M14 11h27M30 39v-9m11 8v-8" fill="none" stroke="#173957" stroke-width="3" stroke-linecap="round"/></svg>';
 let guideTarget,guideAt;
 function nextButton(){
- if(exitAt!==null||quiz||pendingQuiz||ui.classList.contains('switching'))return;
+ if(exitAt!==null||quiz||pendingQuiz||train?.pilot?.held!=null||ui.classList.contains('switching'))return;
  // 只提示唯一的下一步。多选时不替孩子指向某个答案、方向或工作。
  const action=$('#doors button:not(:disabled):not([aria-disabled="true"])');
  if(action&&!action.closest('.platformDays,.pager'))return $('.harborTurns')?$('.harborTurn.guide'):action;
@@ -10268,7 +10278,7 @@ function railInput(id){
  if(id==='platformDoor'&&r.phase==='stopped')moveDoors(true,()=>railState('platformOpen'),true);
  if(id==='closeDoor'&&r.phase==='close'){
   const closed=()=>{
-   if(r.index!==r.stations.length-1)railState('ready');
+   if(r.index!==r.stations.length-1)railState(r.pilot?'bell':'ready');
    else if(trip.travel){
     if(r.stations[r.index].id==='odawara'||r.coaches||r.coastCars||r.cityStop)finishTravel();
     else r.exitToMenu=true
@@ -10293,6 +10303,13 @@ function railInput(id){
   }
  }
  if(id==='front')r.front=!r.front;
+ if(id==='railBell'&&r.phase==='bell'){
+  sound([[784,0,.29,'sine'],[1046,.18,.38,'sine']]);railState('ready')
+ }
+ if(id==='railHorn'&&r.phase==='journey'){
+  recording('horn',.42);r.pilot.horn='done';
+  railPedal(r,'railPower')
+ }
  if(id==='trainBell'){wave();tramBell()}
  if(id==='skipView'&&r.phase==='journey'){
   if(r.port)r.skip=true;else r.age=9
@@ -10318,7 +10335,7 @@ function railInput(id){
  }
  if(id==='depart'&&r.phase==='ready'){
   startEngine();railState('departing');
-  sound([[523.25,0,.15,'sine'],[659.25,.15,.14,'sine'],[587.33,.29,.17,'sine'],[783.99,.46,.27,'sine']])
+  if(!r.pilot)sound([[523.25,0,.15,'sine'],[659.25,.15,.14,'sine'],[587.33,.29,.17,'sine'],[783.99,.46,.27,'sine']])
  }
 }
 // 环线双向共用站号。其他线路按建线顺序编号，邻站随行车方向交换。
@@ -11105,7 +11122,7 @@ const tripModes={
 };
 // 只有原路折返的铁路按相反顺序读片段。
 const tripLinks={
- express:{from:'tokyo',to:'yokohama',mode:'rail',open:true,color:'#1689db',
+ express:{from:'tokyo',to:'yokohama',mode:'rail',open:true,driveRail:true,color:'#1689db',
   name:['しんかんせん','新干线'],car:29,line:'south',segments:[{to:'shinagawa'},{to:'shinYokohama',window:'hills'}]},
  tokaido:{from:'tokyo',to:'yokohama',mode:'rail',open:true,color:'#f67b38',
   name:['とうかいどうせん','东海道线'],car:28,line:'tokaido',segments:[{to:'shinagawa'},{to:'kawasaki',window:'river'},{to:'yokohama',window:'sea'}]},
@@ -12904,13 +12921,69 @@ function leaveCoast(r){
  r.length=formation(r.car).length;
  railCars(r)
 }
+// 站间操纵只改变速度。线路和站台共用编组中心的停车里程。
+const railPilotWords={bell:'ベルを ならそう！',running:'ぎゅっと おそう！',braking:'とめよう！',perfect:'ぴったり！'};
+function railPedal(r,id){
+ const p=r.pilot,bar=$('#doors');
+ p.held=null;
+ const [mark,ja,zh]=id==='railBrake'?['halt','ブレーキ','刹车']:id==='railHorn'?['horn','ならす','鸣笛']:['arrow','はやく','加速'];
+ bar.classList.add('railPedal');
+ bar.innerHTML=button(id,icon(mark,38)+tr(ja,zh)+'<span class="railMeter"><i></i></span>','coreAction');
+ p.meter=bar.querySelector('i');
+ if(id==='railHorn')return;
+ const b=bar.firstChild;
+ b.oncontextmenu=e=>e.preventDefault();
+ b.onpointerdown=e=>{
+  if(!e.isPrimary||e.button!==0)return;
+  e.preventDefault();unlock();b.setPointerCapture(e.pointerId);p.held=e.pointerId
+ };
+ b.onpointerup=b.onpointercancel=b.onlostpointercapture=e=>{if(p.held===e.pointerId)p.held=null}
+}
+function railPilotState(r,phase){
+ const p=r.pilot,bar=$('#doors');
+ p.held=null;r.words=railPilotWords[phase]||'';bar.classList.remove('railPedal');
+ if(phase==='bell'){
+  bar.innerHTML=button('railBell',icon('bell',42)+tr('ベル','响铃'),'coreAction');
+ }else if(phase==='running'||phase==='journey'){
+  railPedal(r,'railPower');
+ }else if(phase==='braking'){
+  railPedal(r,'railBrake');
+  ui.insertAdjacentHTML('beforeend','<div id="railMark">'+svg('<path fill="#ef563e" stroke="white" d="M24 46L5 23V5H43V23Z"/><path stroke="white" stroke-width="7" d="M15 18H33"/>',56)+'</div>')
+ }else if(phase==='perfect'){
+  $('#railMark').remove();
+  bar.innerHTML='<div id="railPerfect">'+icon('star',40)+tr(r.words,'停得真准！')+'</div>';
+  if(!jaFiles?.[r.words])r.words=busWords.earned
+ }
+ if(r.words)speak(r.words)
+}
+function pilotSpeed(r,dt,left){
+ const p=r.pilot,held=p.held!=null;
+ if(r.phase==='braking'){
+  // 松手后不再加速。早刹车仍会缓行到标记，晚刹车由停车曲线接管。
+  if(held&&r.speed>2.8)r.speed=Math.max(2.8,r.speed-dt*4.2);
+  r.speed=Math.min(r.speed,Math.sqrt(left*12))
+ }else{
+  const cruise=r.maxSpeed*.62;
+  if(held)r.speed=Math.min(r.maxSpeed,r.speed+dt*6);
+  else if(r.speed>cruise)r.speed=Math.max(cruise,r.speed-dt*1.4);
+  else r.speed=Math.min(cruise,r.speed+dt*3)
+ }
+ p.meter.style.transform='scaleX('+r.speed/r.maxSpeed+')'
+}
+function railStopMark(r){
+ const platform=r.cityStop?r.effects:r.platform;
+ const point=platform.localToWorld(new V(0,r.door.position.y,1.5)).project(driveCam);
+ const mark=$('#railMark');
+ mark.style.left=(point.x+1)*innerWidth/2+'px';mark.style.top=(1-point.y)*innerHeight/2+'px'
+}
 function portWindow(r){
  if(r.driver)r.driver.visible=false;
  r.walks=null;railState('journey');releasePort(r);clearPlatform(r);r.platformId=null;
  if(r.coastCars)leaveCoast(r);
  cancelSpeech();pressed=null;r.skip=false;
  const {window,to}=trip.segments[r.index];
- r.duration=20;r.startWindow=r.d;r.exitD=to.d-r.sign*(r.brakeDistance+4);
+ r.duration=r.pilot?12:20;r.startWindow=r.d;r.exitD=to.d-r.sign*(r.brakeDistance+(r.pilot?0:4));
+ if(r.pilot){r.pilot.progress=0;r.pilot.horn='ahead'}
  if(r.line.bore?.coast&&r.sign<0)r.exitD=(r.line.bore.length-16)/U;
  portScene(r,'rail-run');
  $('.railStatus').classList.remove('lit');
@@ -12921,7 +12994,7 @@ function portWindow(r){
  city.queue=buildRailRun(city,r,window);
  city.steady=matchMedia('(prefers-reduced-motion: reduce)').matches;
  base.userData.camera={};
- ui.insertAdjacentHTML('beforeend',button('portHorn',icon('horn',48),'circle',tr('クラクション','喇叭'))+button('skipView',icon('skip',26)+tr('とばす','跳过')))
+ ui.insertAdjacentHTML('beforeend',(r.pilot?'':button('portHorn',icon('horn',48),'circle',tr('クラクション','喇叭')))+button('skipView',icon('skip',26)+tr('とばす','跳过')))
 }
 function tunnelWind(){
  if(muted||!audio)return;
@@ -12932,16 +13005,30 @@ function tunnelWind(){
  gain.gain.setValueAtTime(0,t);gain.gain.linearRampToValueAtTime(.23,t+.22);gain.gain.linearRampToValueAtTime(0,t+1);
  source.connect(filter).connect(gain).connect(vehicleBus);source.start()
 }
-function tickPortWindow(r){
- const {to}=trip.segments[r.index];
- if(r.skip||r.age>=r.duration){
+function tickPortWindow(r,dt){
+ const {to}=trip.segments[r.index],p=r.pilot;
+ if(p){
+  pilotSpeed(r,dt);
+  p.progress+=dt*r.speed/r.maxSpeed/r.duration
+ }
+ const f=p?p.progress:r.age/r.duration;
+ if(r.skip||f>=1){
   cancelSpeech();pressed=null;
   portStation(r,to);
-  $('#portHorn').remove();$('#skipView').remove();
-  r.d=r.exitD;r.windowAhead=false;r.cameraReady=false;r.speed=r.maxSpeed;
-  railState('running');trainPose(.1);return
+  $('#portHorn')?.remove();$('#skipView').remove();
+  r.d=r.exitD;r.windowAhead=false;r.cameraReady=false;
+  if(p){railState('braking');brake()}else{r.speed=r.maxSpeed;railState('running')}
+  trainPose(.1);return
  }
- const f=r.age/r.duration,s=r.sign,x=(s>0?f:1-f)*city.length;
+ const s=r.sign,x=(s>0?f:1-f)*city.length;
+ if(p&&city.tunnel&&p.horn!=='done'){
+  const ahead=s>0?city.tunnel-x:x-city.tunnel-railTunnelLength;
+  if(ahead>0&&ahead<66&&p.horn==='ahead'){
+   p.horn='prompt';railPedal(r,'railHorn')
+  }else if(ahead<=0&&p.horn==='prompt'){
+   p.horn='done';railPedal(r,'railPower')
+  }
+ }
  r.d=T.MathUtils.lerp(r.startWindow,r.exitD,f);
  for(const {g,x:start} of city.blocks){
   const ahead=(start+12-x)*s;
@@ -12959,7 +13046,7 @@ function tickPortWindow(r){
  const approach=fast?1-T.MathUtils.smoothstep(Math.max(city.tunnel-x,x-city.tunnel-railTunnelLength),4,28):0;
  driveCam.position.set(x-s*(short?6:4.6),(short?3.28:2.52)+bob,s*.55);
  look.set(x+s*4,.85+.76*approach,-s*(.78+.24*approach));driveCam.lookAt(look);
- driveCam.aspect=ratio;driveCam.far=120;driveCam.fov=ratio<.8?68:49;
+ driveCam.aspect=ratio;driveCam.far=120;driveCam.fov=(ratio<.8?68:49)+(p&&!city.steady?5*T.MathUtils.smoothstep(r.speed/r.maxSpeed,.62,1):0);
  driveCam.updateProjectionMatrix();driveCam.updateMatrixWorld();
  world.fog.near=38;world.fog.far=87
 }
@@ -18273,7 +18360,7 @@ function railSegment(r){
  r.line=segment.line;r.part=segment.part;r.sign=segment.sign;
  r.windowAhead=!!segment.window&&r.index<trip.segments.length;
  r.maxSpeed=r.car===32?8:r.car===29?10:r.car===28?8.8:r.car===30&&r.part===r.line.parts[1]?5.4:4.9;
- r.brakeDistance=r.maxSpeed*r.maxSpeed/12;
+ r.brakeDistance=r.pilot?16:r.maxSpeed*r.maxSpeed/12;
  r.approachDistance=r.brakeDistance+r.maxSpeed*stationBlend;
  r.d=r.index===trip.segments.length?segment.to.d:segment.st.d
 }
@@ -18321,6 +18408,7 @@ function launchTrain(preview=false){
  const roots=[],{length}=formation(car);
  const short=segments[0].line.key==='hakone';
  const r=train={car,stations,roots,length,port:outing.port,people:0,index:0,open:0,front:false,cameraReady:false,local:!!railJobs[outing.job]};
+ if(trip.travel&&outing.link?.driveRail)r.pilot={};
  railSegment(r);
  if(outing.job==='tram'){
   const end=stations[1].d;
@@ -18393,11 +18481,17 @@ function clearTrain(){
  train=null
 }
 function railState(phase){
- clearExtra();const r=train;r.phase=phase;r.age=0;r.hinted=false;
+ clearExtra();const r=train;
+ if(r.pilot&&phase==='ready'&&r.open)phase='close';
+ r.phase=phase;r.age=0;r.hinted=false;
  if(phase==='stopped'&&r.access)r.access.time=0;
  if(phase==='stopped'||phase==='journey'||phase==='parking')travelCue(r,0,false);
  if(r.yard){freightRailState(r,phase);return}
- if(r.port){portState(r,phase);return}
+ if(r.port){
+  portState(r,phase);
+  if(r.pilot&&['bell','running','journey','braking','perfect'].includes(phase))railPilotState(r,phase);
+  return
+ }
  let i=r.index,last=i===r.stations.length-1,action='',words='';
  const tram=outing.job==='tram';
  const target=r.stations[Math.min(i+1,r.stations.length-1)];
@@ -18715,11 +18809,18 @@ function tickTrain(dt){
   if(r.phase==='boarding'&&a.time*stairSpeed<a.wait+.56*r.moved)r.age=0
  }
  if(r.airfield){tickAirfield(r);return}
- rev(r.phase==='journey'?10:r.phase==='running'||r.phase==='braking'?r.speed:0);
+ rev(r.phase==='journey'?(r.pilot?r.speed:10):r.phase==='running'||r.phase==='braking'?r.speed:0);
  travelCue(r,dt,r.phase==='running'||r.phase==='braking'||r.phase==='departing');
  let t=r.age;
  if(!r.hinted&&r.words&&t>=(r.phase==='turn'?hintDelay:8)&&$('#doors button')){
   r.hinted=true;speak(r.words)
+ }
+ if(r.pilot){
+  if(r.phase==='perfect'&&t>=1.35)railState('stopped');
+  else if(t>=4&&r.phase==='bell')railInput('railBell');
+  else if(t>=4&&r.phase==='ready')railInput('depart');
+  else if(t>=4&&r.phase==='close'&&r.index<trip.segments.length)railInput('closeDoor');
+  t=r.age
  }
  if(r.airport){tickBags(r,t,dt);t=r.age}
  if(r.phase==='toCar'&&t>=2)railState('stopped');
@@ -18781,7 +18882,8 @@ function tickTrain(dt){
   if(r.shuttle){tickShuttle(r,dt);return}
   const signal=r.crossing&&!r.crossed;
   const target=signal?r.stopD:trip.segments[r.index].to.d,left=Math.abs(target-r.d);
-  r.speed=Math.min(r.maxSpeed,r.speed+dt*6,Math.sqrt(left*12));
+  if(r.pilot)pilotSpeed(r,dt,left);
+  else r.speed=Math.min(r.maxSpeed,r.speed+dt*6,Math.sqrt(left*12));
   if(r.phase==='running'&&left<=r.brakeDistance){railState('braking');brake()}
   r.d+=r.sign*Math.min(left,dt*r.speed);
   if(r.windowAhead&&Math.abs(r.d-trip.segments[r.index].st.d)>(r.line.bore?.coast&&r.sign>0?(r.line.bore.length-16)/U:9)){
@@ -18798,10 +18900,11 @@ function tickTrain(dt){
    r.d=target;r.index++;
    r.inYaw=base.rotation.y;
    const {sign}=r;railSegment(r);
-   if(r.sign!==sign)railState('turning');else railStop()
+   if(r.pilot){r.speed=0;railState('perfect')}
+   else if(r.sign!==sign)railState('turning');else railStop()
   }
  }else if(r.phase==='journey'){
-  if(r.port){tickPortWindow(r);return}
+  if(r.port){tickPortWindow(r,dt);return}
   const f=clamp((t-.8)/8,0,1);
   const inbound=r.line.key==='north'&&r.sign<0;
   const end=trip.segments[r.index].to.d+(inbound?northWindowStart:0);
@@ -18819,7 +18922,8 @@ function tickTrain(dt){
   if(inbound){r.d=end;r.speed=r.maxSpeed;railState('running')}
   else{r.index++;railSegment(r);railStop()}
  }
- trainPose(dt)
+ trainPose(dt);
+ if(r.pilot&&r.phase==='braking')railStopMark(r)
 }
 
 // 每次按下只属于当时可用的那个按钮。WebKit 会把间隙上的松手改派给新站牌。
