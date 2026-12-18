@@ -723,20 +723,23 @@ summary{line-height:64px;color:#056698;cursor:pointer;touch-action:pan-y}
  .recap .stamps article{padding:4px 3px}
  .recap .stamps article div{height:10vh}
 }
-#doors.railPedal:has(~#skipView){left:max(12px,calc(50% - 152px));transform:none}
-#doors.railPedal button{width:min(59vw,218px);height:96px;touch-action:none;-webkit-touch-callout:none;animation:none;position:relative;padding-bottom:16px}
-#doors.railPedal button:active{transform:translateY(4px)}
-#railPower{background:#8df2bd;box-shadow:0 5px #20966e}
-#railBrake{background:#ffab82;box-shadow:0 5px #c95032}
-#railPower:active{background:#54eeb4}
-#railBrake:active{background:#ff8868}
+#railLever{pointer-events:auto;position:absolute;right:12px;bottom:var(--bottom);width:100px;height:min(45dvh,400px);z-index:6;touch-action:none;-webkit-touch-callout:none;background:#173952ed;border:3px solid white;border-radius:28px;box-shadow:0 4px #163049;color:white;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:5px 0;font-size:18px}
+#railLever~#skipView{left:16px;right:auto}
+#railHorn{position:absolute;bottom:calc(var(--bottom) + 112px);left:16px;z-index:5;width:92px;height:92px;border:4px solid white;border-radius:50%;background:#ffde42;flex-direction:column;font-size:17px}
+#leverTrack{position:absolute;inset:54px 10px;background:linear-gradient(#52e6ad 41.66%,#eef4fa 41.66% 58.33%,#ff9264 58.33%);border-radius:12px}
+#leverTrack:before{content:"";position:absolute;inset:0 44%;background:#153552;border-radius:10px}
+#leverTrack i{position:absolute;left:6px;right:6px;height:4px;background:#153552;border-radius:4px;transform:translateY(-50%)}
+#leverGrip{position:absolute;left:50%;transform:translate(-50%,-50%);width:88px;height:42px;background:linear-gradient(#fff,#c0e0ef);border:3px solid white;border-radius:16px;box-shadow:0 5px #51799a,0 7px 9px #10254299;display:grid;place-items:center}
+#leverGrip:before{content:"";width:48px;height:5px;background:#315579;border-radius:5px}
+#railLever:after{position:absolute;right:calc(100% + 26px);font-size:52px;line-height:1;color:#fff;text-shadow:0 3px 3px #112f51;animation:invite .65s ease-in-out infinite}
+#railLever.up:after{content:"↑";top:12%;background:#087858;border-radius:20px}
+#railLever.down:after{content:"↓";bottom:12%;background:#c34321;border-radius:20px}
 #railRush{position:absolute;inset:0;width:100%;height:100%;opacity:0;pointer-events:none}
 .switching #railRush{visibility:hidden}
-.railMeter{position:absolute;bottom:8px;left:10%;width:80%;height:14px;background:#15385633;border-radius:8px;overflow:hidden}
-.railMeter i{display:block;height:100%;background:#164776;transform-origin:left}
-#railPower .railMeter i{background:linear-gradient(90deg,#117289,#1358ba 80%,#fff482 80%)}
-#railBrake .railMeter i{background:#b23523}
+.railMeter{position:absolute;right:calc(100% + 8px);bottom:0;width:12px;height:100%;background:#15385699;border-radius:8px;overflow:hidden}
+.railMeter i{display:block;height:100%;background:linear-gradient(#fff482 20%,#67e7ff 20%);transform-origin:bottom}
 #railMark{position:absolute;transform:translate(-50%,-100%);filter:drop-shadow(0 3px 2px #14335666);z-index:2;line-height:0}
+#doors:has(#railPerfect){left:calc(50% - 58px)}
 #railPerfect{display:flex;align-items:center;gap:8px;background:#fff8d1;border:4px solid white;border-radius:32px;box-shadow:0 4px #e49c19;padding:12px 18px;font-size:26px;white-space:nowrap}
 #portHorn{position:absolute;bottom:18px;left:16px;z-index:4;width:88px;height:88px}
 .portSeats{display:flex;align-items:center;justify-content:center;gap:5px}
@@ -10397,7 +10400,7 @@ function railInput(id){
  }
  if(id==='railHorn'&&r.phase==='journey'){
   recording('horn',.42);r.pilot.horn='done';
-  railPedal(r,'railPower')
+  $('#railHorn').remove()
  }
  if(id==='trainBell'){wave();tramBell()}
  if(id==='skipView'&&r.phase==='journey'){
@@ -13027,62 +13030,83 @@ function leaveCoast(r){
  railCars(r)
 }
 // 站间操纵只改变速度。线路和站台共用编组中心的停车里程。
-const railPilotWords={bell:'ベルを ならそう！',running:'ぎゅっと おそう！',braking:'とめよう！',perfect:'ぴったり！'};
-function railPedal(r,id){
- const p=r.pilot,bar=$('#doors');
- p.held=null;
- const [mark,ja,zh]=id==='railBrake'?['halt','ブレーキ','刹车']:id==='railHorn'?['horn','ならす','鸣笛']:['arrow','はやく','加速'];
- bar.classList.add('railPedal');
- bar.innerHTML=button(id,icon(mark,38)+tr(ja,zh)+'<span class="railMeter"><i></i></span>','coreAction');
- p.meter=bar.querySelector('i');
- p.meter.style.transform='scaleX('+r.speed/r.maxSpeed+')';
- if(id==='railHorn')return;
- const b=bar.firstChild;
- b.oncontextmenu=e=>e.preventDefault();
- b.onpointerdown=e=>{
+const railPilotWords={bell:'ベルを ならそう！',running:'ぎゅっと おそう！',braking:'えきが みえたよ。ブレーキ！',perfect:'ぴったり！'};
+function railLever(r){
+ const p=r.pilot;
+ p.notch=0;
+ const ticks=Array.from({length:7},(_,i)=>'<i style="top:'+i*100/6+'%"></i>').join('');
+ ui.insertAdjacentHTML('beforeend','<div id="railLever" class="up" role="slider" aria-orientation="vertical" aria-label="'+tr('うんてん','驾驶')+'" aria-valuemin="-3" aria-valuemax="3" aria-valuenow="0">'+tr('はやく','加速')+'<div id="leverTrack">'+ticks+'<div id="leverGrip" style="top:50%"></div></div><span>'+tr('とまる','刹车')+'</span><span class="railMeter"><i></i></span></div>');
+ const lever=p.lever=$('#railLever'),track=$('#leverTrack'),grip=$('#leverGrip');
+ let offset;
+ p.meter=lever.querySelector('.railMeter i');p.meter.style.transform='scaleY(0)';
+ function move(e){
+  if(p.held!==e.pointerId)return;
+  const rect=track.getBoundingClientRect(),n=clamp(Math.round(3-6*(e.clientY-offset-rect.top)/rect.height),-3,3);
+  if(n===p.notch)return;
+  p.notch=n;grip.style.top=(3-n)*100/6+'%';
+  lever.setAttribute('aria-valuenow',n);
+  if(n>0)lever.classList.remove('up');
+  if(n<0)lever.classList.remove('down');
+  sound([[690+n*65,0,.055,'triangle',.06]])
+ }
+ lever.oncontextmenu=e=>e.preventDefault();
+ lever.onpointerdown=e=>{
   if(!e.isPrimary||e.button!==0)return;
-  e.preventDefault();unlock();b.setPointerCapture(e.pointerId);p.held=e.pointerId
+  e.preventDefault();unlock();lever.setPointerCapture(e.pointerId);p.held=e.pointerId;
+  const box=grip.getBoundingClientRect();
+  offset=grip.contains(e.target)?e.clientY-box.top-box.height/2:0;
+  move(e)
  };
- b.onpointerup=b.onpointercancel=b.onlostpointercapture=e=>{if(p.held===e.pointerId)p.held=null}
+ lever.onpointermove=move;
+ lever.onpointerup=lever.onpointercancel=lever.onlostpointercapture=e=>{if(p.held===e.pointerId)p.held=null}
 }
 function railPilotState(r,phase){
  const p=r.pilot,bar=$('#doors');
- p.held=null;r.words=railPilotWords[phase]||'';bar.classList.remove('railPedal');
+ r.words=railPilotWords[phase]||'';
  if(phase==='bell'){
   bar.innerHTML=button('railBell',icon('bell',42)+tr('ベル','响铃'),'coreAction');
  }else if(phase==='running'){
-  railPedal(r,'railPower');
+  railLever(r);
   if(!p.steady){
    ui.insertAdjacentHTML('afterbegin','<svg id="railRush" aria-hidden="true" viewBox="0 0 100 100" preserveAspectRatio="none" fill="white"><path id="rushSide" d="M0 29L17 35L0 30 M0 41L10 42L0 41.6 M0 56L19 51L0 57.4 M0 64L12 59L0 64.8 M0 81L18 68L0 83"/><use href="#rushSide" transform="translate(100 0) scale(-1 1)"/></svg>');
    p.rush=$('#railRush')
   }
  }else if(phase==='braking'){
-  railPedal(r,'railBrake');
+  p.lever.classList.remove('up');
+  if(p.notch>=0)p.lever.classList.add('down');
+  sound([[880,0,.13,'sine'],[660,.12,.18,'sine']]);
   ui.insertAdjacentHTML('beforeend','<div id="railMark">'+svg('<path fill="#ef563e" stroke="white" d="M24 46L5 23V5H43V23Z"/><path stroke="white" stroke-width="7" d="M15 18H33"/>',56)+'</div>')
  }else if(phase==='perfect'){
-  $('#railMark').remove();p.rush?.remove();p.pull=0;
+  $('#railMark').remove();p.rush?.remove();p.pull=0;p.held=null;
+  p.lever.className='';p.lever.inert=true;
+  $('#leverGrip').style.transition='top .35s ease-out';
+  $('#leverGrip').style.top='50%';p.notch=0;p.lever.setAttribute('aria-valuenow',0);
+  p.meter.style.transform='scaleY(0)';
   bar.innerHTML='<div id="railPerfect">'+icon('star',40)+tr(r.words,'停得真准！')+'</div>';
  }
- if(r.words)speak(r.words)
+ // 全速进站只用约 2.25 秒，停车表扬排在两段进站语音之后。
+ if(phase==='perfect'&&voice?.text===railPilotWords.braking)voice.parts.push(r.words);
+ else if(r.words)speak(r.words)
 }
 const pilotCruise=.42;
 function pilotSpeed(r,dt,left){
- const p=r.pilot,held=p.held!=null;
+ const p=r.pilot,n=p.notch,cruise=r.maxSpeed*pilotCruise;
+ // 进站只限制车速，保留手柄档位。早刹车时辅助缓行到站。
+ if(n<0&&r.speed>3.2)r.speed=Math.max(3.2,r.speed+dt*n*2.5);
  if(r.phase==='braking'){
-  // 松手后不再加速。早刹车仍会缓行到标记，晚刹车由停车曲线接管。
-  if(held&&r.speed>3.2)r.speed=Math.max(3.2,r.speed-dt*7.5);
   r.speed=Math.min(r.speed,Math.sqrt(left*12))
- }else{
-  const cruise=r.maxSpeed*pilotCruise;
-  if(held)r.speed=Math.min(r.maxSpeed,r.speed+dt*(1.65*r.maxSpeed-.9*r.speed));
-  else if(r.speed>cruise)r.speed=Math.max(cruise,r.speed-dt*r.maxSpeed*.36);
-  else r.speed=Math.min(cruise,r.speed+dt*3)
+ }else if(n>0){
+  r.speed=Math.min(r.maxSpeed,r.speed+dt*n/3*(1.65*r.maxSpeed-.9*r.speed))
+ }else if(r.phase==='journey'||r.age>=3||r.speed>0){
+  const target=n<0?3.2:cruise;
+  if(n===0&&r.speed>target)r.speed=Math.max(target,r.speed-dt*r.maxSpeed*.36);
+  else if(r.speed<target)r.speed=Math.min(target,r.speed+dt*3)
  }
  const f=r.speed/r.maxSpeed;
- p.meter.style.transform='scaleX('+f+')';
+ p.meter.style.transform='scaleY('+f+')';
  if(p.rush){
   // 按下时先拉开镜头，达到全速后回稳。风线随车速退到屏幕外。
-  const pull=held&&r.phase!=='braking'?1-f:0;
+  const pull=n>0&&r.phase!=='braking'?(1-f)*n/3:0;
   p.pull=Math.abs(pull-p.pull)<.001?pull:T.MathUtils.damp(p.pull,pull,9,dt);
   const wind=T.MathUtils.smoothstep(f,pilotCruise,1);
   p.rush.style.opacity=.8*wind+.7*p.pull;
@@ -13138,7 +13162,7 @@ function tickPortWindow(r,dt){
  if(r.skip||f>=1){
   cancelSpeech();pressed=null;
   portStation(r,to);
-  $('#portHorn')?.remove();$('#skipView').remove();
+  $('#railHorn')?.remove();$('#portHorn')?.remove();$('#skipView').remove();
   r.d=r.exitD;r.windowAhead=false;r.cameraReady=false;
   if(p){railState('braking');brake()}else{r.speed=r.maxSpeed;railState('running')}
   trainPose(.1);return
@@ -13147,9 +13171,10 @@ function tickPortWindow(r,dt){
  if(p&&city.tunnel&&p.horn!=='done'){
   const ahead=s>0?city.tunnel-x:x-city.tunnel-railTunnelLength;
   if(ahead>0&&ahead<66&&p.horn==='ahead'){
-   p.horn='prompt';railPedal(r,'railHorn')
-  }else if(ahead<=0&&p.horn==='prompt'){
-   p.horn='done';railPedal(r,'railPower')
+   p.horn='prompt';
+   ui.insertAdjacentHTML('beforeend',button('railHorn',icon('horn',38)+tr('ならす','鸣笛')))
+  }else if(ahead<=0&&p.horn==='prompt'&&!$('#railHorn').matches(':active')){
+   p.horn='done';$('#railHorn').remove()
   }
  }
  r.d=T.MathUtils.lerp(r.startWindow,r.exitD,f);
@@ -18595,11 +18620,12 @@ function railState(phase){
  clearExtra();const r=train;
  if(r.pilot&&phase==='ready'&&r.open)phase='close';
  r.phase=phase;r.age=0;r.hinted=false;
+ if(phase==='stopped'&&r.pilot)r.pilot.lever?.remove();
  if(phase==='stopped'&&r.access)r.access.time=0;
  if(phase==='stopped'||phase==='journey'||phase==='parking')travelCue(r,0,false);
  if(r.yard){freightRailState(r,phase);return}
  if(r.port){
-  // 出站和郊外共用同一个加速按钮，重建按钮会中断手指的长按。
+  // 出站和郊外共用手柄，切景时保留档位和指针捕获。
   if(r.pilot&&phase==='journey'){r.words='';return}
   portState(r,phase);
   if(r.pilot&&['bell','running','braking','perfect'].includes(phase))railPilotState(r,phase);
@@ -18931,9 +18957,11 @@ function tickTrain(dt){
  }
  if(r.pilot){
   if(r.phase==='perfect'&&t>=1.35)railState('stopped');
-  else if(t>=4&&r.phase==='bell')railInput('railBell');
-  else if(t>=4&&r.phase==='ready')railInput('depart');
-  else if(t>=4&&r.phase==='close'&&r.index<trip.segments.length)railInput('closeDoor');
+  else if(t>=4&&['bell','ready','close'].includes(r.phase)&&!$('#doors button:active')){
+   if(r.phase==='bell')railInput('railBell');
+   else if(r.phase==='ready')railInput('depart');
+   else if(r.index<trip.segments.length)railInput('closeDoor')
+  }
   t=r.age
  }
  if(r.airport){tickBags(r,t,dt);t=r.age}
@@ -19275,7 +19303,7 @@ function frame(){
  const switching=!!(train?.change||train?.cabWalk)||(driving||mode==='activity')&&(shownScene!==scene||sceneFade<.8);
  if(switching!==ui.classList.contains('switching')){
   ui.classList.toggle('switching',switching);
-  if(switching&&!(train?.phase==='journey'&&train.pilot?.held!=null)){pressed=null;releaseHold()}
+  if(switching&&train?.pilot?.held==null){pressed=null;releaseHold()}
  }
  if(pendingQuiz&&!train?.change&&!train?.cabWalk&&sceneFade===1&&shownScene===scene){startQuiz(pendingQuiz);pendingQuiz=null}
  requestAnimationFrame(frame)
