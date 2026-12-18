@@ -1806,65 +1806,143 @@ function busDriver(p,x,y){
  box(cab,gold,.054,.17,0,.012,.055,.083);
  oval(cab,navy,.038,-.214,0,.025,.083,.245)
 }
-const coachBlue=0x1457a4,coachStripe=0x3699e1,coachDoorX=2.25;
-function coachBody(g,l,w,airport){
- const paint=airport?0xe95119:coachBlue,stripe=airport?0xffb521:coachStripe;
- const front=l/2,rear=-front,edge=w/2;
+// 车体按米建模。与道路连接时统一缩放，车轴、门槛和行李舱共用车身坐标。
+const coachScale=.43,coachDoorX=4.98,coachBays=[1.94,.08,-1.78];
+const coachPaint=[0x1254a4,0x22b6dd],airportPaint=[0xe54b21,0xffb323];
+function coachBody(g,airport){
+ const [paint,stripe]=airport?airportPaint:coachPaint;
+ const ink=0x172d46,trim=0x94b2c5;
  const b=(...args)=>box(g,...args);
- soft(g,white,0,1.485,0,l,1.91,w,.24);
- soft(g,white,-.15,2.56,0,l-.35,.96,w-.03,.22);
- soft(g,0xe7eff2,-.48,3.045,0,2.45,.16,1.39,.07);
- b(navy,-.14,.49,0,l-.83,.14,w-.09);
- b(paint,0,.82,0,l+.006,.34,w+.012);
- b(stripe,0,1.075,0,l+.01,.095,w+.018);
+ // 客舱、圆肩车顶、空调格栅。车头上半部留给斜风挡。
+ b(white,-.88,2.36,0,10.16,1.68,2.46);
+ b(white,4.91,2.36,.52,1.42,1.68,1.42);
+ b(white,-.21,3.22,0,11.37,.17,2.36);
+ b(0xd7e5e9,-.63,3.36,0,3.8,.18,1.64);
+ for(let i=0;i<6;i++)b(trim,-2.12+.17*i,3.46,0,.087,.02,1.26);
+ b(ink,-.14,.35,0,11.37,.18,1.63);
+ b(white,.08,.343,0,5.69,.142,2.44);
+ b(white,-4.34,1.39,0,3.26,.51,2.48);
+ b(white,-5.1,.72,0,1.74,.86,2.47);
+ b(white,3.57,1.39,0,1.36,.51,2.48);
+ b(white,5.07,.93,.52,1.75,1.27,1.43);
+ b(white,5.79,.93,0,.35,1.27,2.45);
+ // 行李舱内有连续底板、后壁、三格隔板和亮色门槛。
+ b(0x536b82,.08,.36,0,5.65,.15,2.48);
+ b(0x30465d,.08,.98,.34,5.62,1.12,.13);
+ for(let i=0;i<=3;i++)b(ink,-2.71+i*1.86,.99,0,.09,1.2,2.5);
  for(const side of [-1,1]){
-  const z=edge*side;
-  b(navy,-.55,2.34,z,4.39,1.02,.047);
-  for(let i=0;i<5;i++){
-   const x=-2.27+i*.86;
-   b(glass,x,2.34,z+side*.026,.78,.88,.016);
-   b(0x6ca9c7,x,2.735,z+side*.036,.67,.055,.01)
+  const z=1.24*side;
+  const a=new V(5.46,1.31,z),c=new V(5.46,3.17,z),d=new V(5.96,1.31,z);
+  triangle(g,ink,a,side<0?d:c,side<0?c:d);
+  b(ink,-.76,2.46,z,10.24,1.29,.042);
+  for(let i=0;i<8;i++){
+   const x=-5.18+i*1.26;
+   b(glass,x,2.48,z+.03*side,1.17,1.08,.026);
+   b(0x87bdd2,x,2.965,z+.05*side,1.12,.048,.012)
   }
-  if(side>0)b(glass,2.21,2.28,z,.99,.93,.054);
-  if(airport&&side<0){
-   b(navy,-.16,1.23,-1.01,2.18,.94,.046)
-  }else for(const x of [-.89,-.06,.77]){
-   b(0x55738e,x,1.35,z,.84,.48,.042);
-   b(white,x,1.35,z+side*.025,.79,.425,.016);
-   b(navy,x,1.48,z+side*.038,.23,.037,.016)
+  b(paint,-.76,1.71,z,10.37,.19,.044);
+  b(stripe,-.76,1.565,z,10.36,.065,.047);
+  // 后腰线沿发动机罩上扬。
+  b(paint,-5.07,.78,z,1.8,.35,.035);
+  b(stripe,-5.07,1.03,z,1.8,.086,.04);
+  for(let j=0;j<4;j++)b(ink,-5.12,1.14+j*.085,z+.022*side,1.29,.046,.028);
+  b(paint,-4.94,1.88,z+.054*side,.34,2.31,.024).rotation.z=.56;
+  b(stripe,-4.66,1.96,z+.061*side,.12,2.38,.022).rotation.z=.56;
+  for(const x of [-3.47,3.63]){
+   b(ink,x,.71,side*.87,1.49,.87,.12);
+   // 轮拱外沿正好接到底裙，两段短立边包住轮胎。
+   for(const k of [-1,1]){
+    b(white,x+.66*k,.75,z,.12,.88,.024);
+    b(stripe,x+.66*k,.52,z+.02*side,.12,.075,.023)
+   }
+   for(const k of [-1,1])b(white,x+.552*k,1.01,z-.034*side,.32,.29,.042);
+   for(let i=0;i<10;i++){
+    const a=(i+.5)*PI/10;
+    b(ink,x+.587*cos(a),.525+.587*sin(a),z,.196,.102,.055).rotation.z=a-PI/2;
+    b(white,x+.682*cos(a),.525+.682*sin(a),z,.225,.12,.037).rotation.z=a-PI/2
+   }
   }
-  b(navy,2.67,2.16,z+side*.12,.24,.09,.25);
-  b(paint,2.73,2.18,z+side*.24,.25,.28,.13);
-  b(navy,rear-.017,1,side*.76,.035,.53,.28);
-  b(red,rear-.043,1.11,side*.76,.04,.26,.21);
-  b(0xffb34f,rear-.046,.912,side*.76,.042,.092,.2);
-  b(white,rear-.046,.822,side*.76,.042,.057,.2);
-  b(headlight,front+.015,.82,side*.65,.075,.255,.44);
-  b(stripe,front+.021,1.075,side*.57,.036,.086,.55)
+  b(ink,.08,.425,z,5.64,.092,.049);
+  if(side>0){
+   b(ink,4.94,2.4,z,1.22,1.41,.04);
+   b(glass,4.94,2.4,z+.03,1.09,1.25,.031);
+   b(paint,5.07,.78,z,1.75,.35,.032);
+   b(stripe,5.07,1.03,z,1.75,.086,.037)
+  }
+  for(const x of [-5.65,-2.49,2.66,5.78])b(gold,x,.395,z+.04*side,.17,.066,.036);
+  b(ink,5.59,2.93,side*1.4,.14,.113,.58);
+  b(ink,5.79,2.85,side*1.64,.51,.096,.11).rotation.z=-.36;
+  b(ink,6.02,2.56,side*1.64,.19,.5,.25);
+  b(paint,6.091,2.57,side*1.64,.12,.436,.276);
+  b(silver,5.915,2.58,side*1.64,.023,.39,.193);
+  // 尾灯组和前照灯分别嵌在深色灯框里。
+  b(ink,-5.994,1.04,side*1.014,.08,1.16,.33);
+  for(const [y,c,h] of [[1.385,red,.34],[1.087,gold,.15],[.892,white,.14],[.678,red,.2]])
+   b(c,-6.04,y,side*1.014,.036,h,.24);
+  b(ink,5.991,.779,side*.83,.1,.41,.682);
+  b(headlight,6.055,.805,side*.792,.046,.19,.415);
+  b(gold,6.057,.805,side*1.092,.045,.21,.094);
+  b(silver,6.061,.632,side*.791,.028,.045,.45)
  }
- soft(g,navy,front+.015,2.249,0,.12,1.25,1.8,.055).rotation.z=.045;
- soft(g,0x326d96,front+.078,2.26,0,.075,1.11,1.65,.034).rotation.z=.045;
- b(0x83bed5,front+.108,2.68,0,.023,.067,1.47);
- b(navy,front+.111,1.82,.27,.028,.045,.91).rotation.x=.17;
- soft(g,navy,rear-.017,2.35,0,.11,.93,1.81,.05);
- b(glass,rear-.077,2.36,0,.02,.78,1.65);
- b(0x79aec5,rear-.09,2.65,0,.015,.077,1.54);
- b(red,rear-.054,2.94,0,.063,.075,.38);
- b(navy,rear-.056,.54,0,.1,.18,1.72);
- for(let i=0;i<3;i++)b(0xa8c3d0,rear-.024,1.39+i*.081,0,.026,.027,.94)
+ // 风挡与两个雨刷共用倾角。
+ const windshield=group(g,5.764,2.237,0);windshield.rotation.z=.217;
+ box(windshield,ink,0,0,0,.19,1.96,2.48);
+ box(windshield,glass,.104,.071,0,.025,1.55,2.31);
+ box(windshield,0x8bcadc,.12,.77,0,.012,.068,2.26);
+ for(const side of [-1,1]){
+  box(windshield,ink,.132,-.506,side*.54,.021,.055,.92).rotation.x=.16;
+  box(windshield,ink,.132,-.62,side*.54,.021,.255,.042).rotation.x=-.82
+ }
+ b(paint,5.994,1.193,0,.08,.165,2.37);
+ b(stripe,6.011,1.054,0,.055,.08,2.31);
+ b(ink,5.989,.506,0,.09,.13,1.4);
+ b(ink,-5.968,2.46,0,.11,1.31,2.32);
+ b(glass,-6.033,2.48,0,.029,1.084,2.11);
+ b(red,-6.027,3.152,0,.044,.082,.69);
+ b(paint,-5.993,1.703,0,.056,.17,2.39);
+ b(stripe,-6.004,1.558,0,.054,.081,1.68);
+ b(ink,-5.996,1.124,0,.062,.57,1.53);
+ for(let i=0;i<5;i++)b(trim,-6.039,.918+i*.101,0,.035,.039,1.43);
+ b(paint,-5.995,.654,0,.067,.19,1.6);
+ b(ink,-5.965,.353,0,.16,.142,2.29);
+ b(ink,coachDoorX,1.686,-.29,1.29,2.86,.17);
+ for(let j=0;j<3;j++){
+  const y=.416+j*.258,z=-1.1+j*.267;
+  b(0x526678,coachDoorX,y,z,1.22,.26,.27);
+  b(gold,coachDoorX,y+.1,z-.14,1.22,.05,.032)
+ }
+ for(const x of [4.34,5.62])b(ink,x,1.72,-.812,.096,2.83,.88);
+ coachHatches(g,1,paint,stripe);
+ if(!airport)coachHatches(g,-1,paint,stripe)
+}
+function coachHatches(g,side,paint,stripe){
+ const hinge=group(g,0,1.51,side*1.253);
+ for(const x of coachBays){
+  box(hinge,white,x,-.52,0,1.801,1.03,.05);
+  box(hinge,paint,x,-.73,side*.03,1.8,.35,.021);
+  box(hinge,stripe,x,-.48,side*.03,1.8,.086,.025);
+  box(hinge,navy,x,-.189,side*.033,.39,.087,.034);
+  box(hinge,silver,x,-.17,side*.054,.313,.034,.012)
+ }
+ return hinge
 }
 function coachEntrance(v,live,airport){
+ const [paint,stripe]=airport?airportPaint:coachPaint;
  if(airport){
-  const lid=group(v,-.16,1.23,-1.32);
-  box(lid,white,0,0,0,2.22,.98,.052);
-  box(lid,0xe95119,0,-.32,0,2.23,.34,.059);
-  box(lid,0xffb521,0,-.155,0,2.24,.09,.063);
-  box(lid,navy,0,.27,-.031,.39,.075,.025);
+  const lid=coachHatches(v,-1,paint,stripe);
   if(live){batch(lid);v.userData.lid=lid}
  }
- const door=group(v,coachDoorX,.53,-1.027);
- door.rotation.y=PI;
- return {x:coachDoorX,slide:slidingLeaves(door,1.02,2.31,white,1.79,.97,airport?0xe95119:coachBlue,.29,.32,false,live)}
+ const door=group(v,coachDoorX,0,-1.283);
+ box(door,navy,0,1.72,0,1.27,2.83,.045);
+ box(door,glass,0,2.307,-.033,1.118,1.444,.031);
+ box(door,white,0,.946,-.03,1.159,1.103,.022);
+ box(door,paint,0,.78,-.048,1.159,.35,.02);
+ box(door,navy,.4,1.32,-.054,.103,.26,.029);
+ if(live)batch(door);
+ return {x:coachDoorX,slide:f=>{
+  door.position.z=-1.283-.08*Math.min(1,f*5);
+  door.position.x=coachDoorX-1.36*f
+ }}
 }
 function vehicle(id,hero=false,cargo=false){
  if(id>=28&&id<=30||id===12)return displayTrain(id);
@@ -1900,8 +1978,8 @@ function vehicle(id,hero=false,cargo=false){
   }
   siren(1.42,-.88)
  }else if(isCoach(id)){
-  l=5.78;w=1.98;R=.46;axles=[-1.69,1.35];
-  coachBody(g,l,w,id===airportCoach)
+  l=12;w=2.5;R=.524;axles=[-3.47,3.63];
+  coachBody(g,id===airportCoach)
  }else if(id===31){
   l=5.3;w=1.92;axles=[-1.79,1.72];body=0xffd216;
   b(body,0,1.48,0,l,2.14,w);
@@ -2027,7 +2105,7 @@ function vehicle(id,hero=false,cargo=false){
   for(let s of [-1,1]){tube(g,headlight,l/2+.061,.76,s*w*.349,.143,.09).rotation.z=PI/2;b(red,-l/2,.76,s*w*.34,.125,.21,.26)}
  }
  for(let x of axles)for(let side of id===1?[0]:[-1,1]){
-  let wheel=group(g,x,R,side*w*.475);wheels.push(wheel);
+  let wheel=group(g,x,R,side*w*(isCoach(id)?.427:.475));wheels.push(wheel);
   const rim=tube(wheel,tire,0,0,0,R,.33);rim.rotation.x=PI/2;rim.userData.rim=true
  }
  Object.assign(g.userData,{wheels,R,l,w,style:id});return g
@@ -10821,16 +10899,23 @@ function portRiders(r,st){
   obj.visible=toCar?j<3:collecting||out||n>=0&&n<r.in&&['stopped','board','boarding','alighting','loadBag','loading','shutBay','shutting'].includes(r.phase);
   if(!obj.visible)continue;
   const walk=out||boarding&&!n,q=out?f:walk?1-f:1;
-  const x=r.airport?(out||collecting?-.35:.28-n*.49+(boarding&&n?f*.49:0)):out?.59:(r.shuttle&&!r.exchange ? .53 : -.48)-n*.53+(boarding&&n?f*.53:0);
+  // 第一位离开队列后，后面的孩子再往前挪。
+  const advance=r.highway?T.MathUtils.smoothstep(f,.36,1):f;
+  const ahead=n-(boarding&&n?advance:0);
+  const x=r.highway?(out||collecting?-.36:.31-ahead*.55):out?.59:(r.shuttle&&!r.exchange ? .53 : -.48)-ahead*.53;
   const door=r.localDoor||(r.shuttle?new V(r.cable?0:player.userData.entry.x*player.scale.x,r.stage==='lake'?.56:r.cable?(r.mountain?.22:.15):r.mountain?.28:.26,r.side*(r.stage==='lake'?.82:r.cable?.92:.61)):r.door.position);
-  obj.position.copy(base.localToWorld(new V(door.x+x*q,door.y+(r.shuttle?(r.mountain?-.13:-.17)*q:0)+.05*sin(PI*f),door.z+side*q*1.05)));
+  if(r.highway){
+   const wait=T.MathUtils.smoothstep(q,.42,1);
+   const step=1-T.MathUtils.smoothstep(q,.16,.51);
+   // 汤本沿站台从车尾走到前门，避免从镜头正下方进入。
+   const along=toCar?3.48*(r.phase==='toCar'?1-T.MathUtils.smoothstep(r.age,0,2):1):0;
+   obj.position.copy(base.localToWorld(new V(door.x-.014+x*wait-along,.081+.277*step+.032*sin(PI*q),-.44-1.1*q)))
+  }else obj.position.copy(base.localToWorld(new V(door.x+x*q,door.y+(r.shuttle?(r.mountain?-.13:-.17)*q:0)+.05*sin(PI*f),door.z+side*q*1.05)));
   if(collecting)obj.rotation.y=base.rotation.y-PI/2;
-  else if(toCar){
-   obj.position.x-=2.25*(r.phase==='toCar'?1-T.MathUtils.smoothstep(r.age,0,2):1);
-   obj.rotation.y=0
-  }else obj.rotation.y=base.rotation.y+(side<0?PI:0)+(out?0:PI);
-  obj.scale.setScalar(.48);
-  arm.rotation.z=walk?1.4+.45*sin(f*10):.2;
+  else if(toCar)obj.rotation.y=base.rotation.y+PI/2;
+  else obj.rotation.y=base.rotation.y+(side<0?PI:0)+(out?0:PI);
+  obj.scale.setScalar(r.highway?.426:.48);
+  arm.rotation.z=r.highway?-.25:walk?1.4+.45*sin(f*10):.2;
   stride.forEach((o,k)=>o.rotation.x=r.phase==='toCar'?sin(r.age*13+k*PI)*.61:walk?sin(f*12+k*PI)*.61:0)
  }
 }
@@ -11078,13 +11163,17 @@ function harborGrid(c){
  }
 }
 function harborGrades(a,b,len){
- if(a==='L4'&&b==='J7'||a==='J7'&&b==='L4')return [11,23,len-23,len-11];
+ if(a==='L4'&&b==='J7'||a==='J7'&&b==='L4'){
+  // 桥头用渐变坡度，避免长车在平路与斜坡交界处托底。
+  const rise=Array.from({length:21},(_,i)=>8+i);
+  return rise.concat(rise.map(x=>len-x).reverse())
+ }
  if(a==='I0'&&b==='K0'||a==='K0'&&b==='I0')return [4,13,23,32];
  return []
 }
 function harborHeight(a,b,p){
  if(a==='L4'||b==='L4'){
-  if(a==='J7'||b==='J7')return 4*clamp((Math.min(p.distanceTo(new V(162,0,126)),p.distanceTo(new V(198,0,72)))-11)/12,0,1)
+  if(a==='J7'||b==='J7')return 4*T.MathUtils.smoothstep(Math.min(p.distanceTo(new V(162,0,126)),p.distanceTo(new V(198,0,72))),8,28)
  }
  if(a==='I0'&&b==='K0'||b==='I0'&&a==='K0')return -4.6*clamp((Math.min(p.x-144,180-p.x)-4)/9,0,1);
  return 0
@@ -11138,7 +11227,7 @@ function harborRoad(p,c,[a,b,type]){
    }
   }
   box(g,0xf4f4e9,x,13.13,0,.86,.86,8.35);
-  box(g,0xd6dedb,x,2.96,0,.96,.68,8.24)
+  box(g,0xd6dedb,x,h(x)-1.04,0,.96,.68,8.24)
  }
  if(type==='sail')for(const k of [-1,1])for(let j=-7;j<=7;j++){
   const t=j*.17;
@@ -13309,24 +13398,19 @@ function yumotoParking(root){
  box(g,0x687585,184,-.25,85,20,.5,4.6);
  for(const k of [-1,1]){
   box(g,white,184,.016,85+k*2.09,20,.032,.1);
-  box(g,0xdac7a4,184,.15,85+k*2.32,19.86,.4,.22);
-  box(g,white,162+k*1.14,.017,82.5,.1,.034,4.4)
+  box(g,0xdac7a4,184,.15,85+k*2.32,19.86,.4,.22)
  }
  for(let i=0;i<7;i++)box(g,gold,175+i*3,.017,85,1.44,.034,.13);
- box(g,0xf4dca3,157,-.03,83.5,5.7,.24,9.88);
- for(const x of [155,159,165,168]){
+ box(g,0xf4dca3,156,-.031,83.5,5.6,.24,9.88);
+ for(const x of [155,159,169,172]){
   box(g,0xaf7352,x,.26,88,2.8,.54,.86);
   for(let j=-1;j<=1;j++)lump(g,j?0xff855c:gold,x+j*.84,.71,88,.46,.42,.43)
  }
- // 蓝色停车牌两面都用几何画出 P。
- box(g,navy,159.3,1.12,79.2,.14,2.24,.14);
- box(g,0x1873b9,159.3,2.32,79.2,1.58,1.58,.16);
- box(g,white,159,2.32,79.2,.19,1.12,.21);
- for(const y of [2.36,2.8])box(g,white,159.34,y,79.2,.7,.17,.2);
- box(g,white,159.63,2.58,79.2,.17,.46,.22);
+ const stop=group(g,164,0,83);stop.rotation.y=PI/2;
+ coachStop(stop,0x2276b4,'yumoto');
  for(let i=0;i<9;i++){
   const x=168+i*3;
-  for(const z of [77.5,90]){
+  for(const z of [76,90]){
    box(g,0x8f5e3a,x,.76,z,.4,2.6,.4);
    tip(g,i%2?0x34765c:0x56944b,x,2.82,z,1.38,4+i%3)
   }
@@ -14100,12 +14184,17 @@ function harborMap(){
   return '<g transform="translate('+x+' 115)"><g transform="translate(-43 -43)">'+portPic(id,86)+'</g><text y="'+(i%2?82:-62)+'" font-size="18" stroke="none" text-anchor="middle" fill="#16395b">'+stationName(id)+'</text></g>'
  }).join('')+day.map((t,i)=>'<g transform="translate('+(112+i*111)+' 95)">'+(t.kind==='cable'?cabinIcon(true,40):t.kind==='swim'?icon('waves',40):icon('arrow',40))+'</g>').join(''),600,'0 0 600 240','routeMap')
 }
-function driveCurve(points){
+function driveCurve(points,wideTurn=false){
  const path=new T.CurvePath();
  let start=points[0];
  for(let i=1;i<points.length-1;i++){
   const corner=points[i];
-  const offset=p=>corner.clone().lerp(p,Math.min(.43,2.3/p.distanceTo(corner)));
+  // 汤本停车位两端的直线较短，进出车位时用足转向空间。
+  const offset=p=>{
+   const end=p===points[0]||p===points[points.length-1];
+   const fraction=wideTurn?(end?.94:.49):.43;
+   return corner.clone().lerp(p,Math.min(fraction,(wideTurn?2.7:2.3)/p.distanceTo(corner)))
+  };
   const a=offset(points[i-1]),b=offset(points[i+1]);
   path.add(new T.LineCurve3(start,a));path.add(new T.QuadraticBezierCurve3(a,corner,b));start=b
  }
@@ -14144,7 +14233,7 @@ function harborRoute(r,start,via,end){
   const v=b==='ramp'?end.p:city.roads.get(b).p;
   const yaw=facing(u,v),incoming=facing(prev==='ramp'?start.p:city.roads.get(prev).p,u);
   const from=prev==='ramp'?0:-streetLane,to=b==='ramp'?0:-streetLane;
-  const inPoint=localEye(u,incoming,-4,0,from);
+  const inPoint=localEye(u,incoming,r.highway?-6.55:-4,0,from);
   // 改道时车辆已经停在选择点，不重复询问同一路口。
   if(i||start.yaw!=null||start.ramp){
    if(!i&&start.yaw!=null){
@@ -14208,7 +14297,7 @@ function harborVehicle(r){
   batch(mark)
  }else{
   smallModel=lite;player=r.free||r.work||r.highway?vehicle(r.car):harborBus(r.swim?'swim':r.car===9?'deck':'bus',true);smallModel=false;
-  player.scale.setScalar(.58);base.add(player);
+  player.scale.setScalar(r.highway?coachScale:.58);base.add(player);
   if(r.swim){
    const cabin=group(r.effects,...cablePoint(.54,1));
    cabin.rotation.y=facing(...cableEnd);harborCabin(cabin);batch(cabin);
@@ -14240,12 +14329,12 @@ function harborVehicle(r){
   if(r.highway){
    player.userData.entry=coachEntrance(player,true,r.airport);
    if(r.airport)airportBags(r);
-   const blink=r.blink=group(base,-player.userData.l*player.scale.x/2,.53,.44);
+   const blink=r.blink=group(base,-6.076*coachScale,.467,.436);
    box(blink,0xffbb13,0,0,0,.12,.08,.14);batch(blink);blink.visible=false
   }
   if(r.work)addBeacon(r.car);
   r.slide=r.free||r.work?()=>{}:player.userData.entry.slide;
-  r.shadow=shadow(base,0,.022,0,r.highway?2.54:2.26,.84)
+  r.shadow=shadow(base,0,.022,0,r.highway?3.35:2.26,.84)
  }
  base.userData.bounds=new T.Box3().setFromObject(player);
  r.bodyLength=base.userData.bounds.max.x-base.userData.bounds.min.x;
@@ -14312,7 +14401,7 @@ function bagIcon(i){
 }
 // 乘客的帽色和箱带一一对应。上车按座号，交还按下车的逆序。
 function airportBags(r){
- r.loaded=0;
+ r.loaded=0;r.bayOpen=0;
  r.bags=palette.slice(0,3).map((color,i)=>{
   const g=group(base);
   box(g,navy,0,.165,0,.116,.075,.044);
@@ -14324,23 +14413,26 @@ function airportBags(r){
  });
  tickBags(r,0)
 }
-function tickBags(r,t){
- if(!r.index&&r.loaded===3&&r.phase!=='shutBay'&&r.phase!=='shutting')return;
- const u=T.MathUtils.smoothstep(t,0,.72),loading=r.phase==='loading',giving=r.phase==='returning';
- const shut=r.phase==='shutting'?u:r.index&&r.phase==='stopped'?1-T.MathUtils.smoothstep(t,0,.5):0;
- player.userData.lid.visible=shut>0;
- player.userData.lid.scale.y=shut;
- player.userData.lid.position.y=1.72-.49*shut;
+function tickBags(r,t,dt=0){
+ if(!r.index&&r.loaded===3&&r.phase!=='shutting'&&r.phase!=='shutBay')return;
+ const loading=r.phase==='loading',giving=r.phase==='returning',closing=r.phase==='shutting';
+ const open=r.index?r.loaded>0:loading||r.phase==='loadBag'||r.phase==='shutBay';
+ r.bayOpen=clamp(r.bayOpen+(open?1:-1)*dt/.55,0,1);
+ player.userData.lid.rotation.x=2.02*T.MathUtils.smoothstep(r.bayOpen,0,1);
+ // 第一件箱子等舱门抬起。交还时先水平抽出，越过门槛后才向孩子移动。
+ if(loading&&r.bayOpen<1)r.age=t=0;
+ const u=T.MathUtils.smoothstep(t,0,.85);
  for(const [i,g] of r.bags.entries()){
-  const x=.32-i*.41,inBay=i<r.loaded;
-  g.visible=shut<1&&(!r.index||inBay);
+  const x=coachBays[i]*coachScale,inBay=i<r.loaded;
+  g.visible=inBay?r.bayOpen>0:!r.index;
   const f=loading&&i===r.loaded?u:giving&&i===r.people?1-u:inBay?1:0;
-  g.position.set(r.index?.54+(x-.54)*f:x-.23*(1-f),.26+.42*f+.22*sin(PI*f),-1.42+.74*f)
+  const lift=T.MathUtils.smoothstep(f,0,.34);
+  g.position.set(r.index?1.32+(x-1.32)*lift:x,.257+.126*lift-.026*T.MathUtils.smoothstep(f,.951,1),-1.52+1.127*f)
  }
  if(u===1){
   if(loading)railState(++r.loaded===3?'shutBay':'loadBag');
   else if(giving){r.loaded--;railState(r.out?'offGuest':'close')}
-  else if(r.phase==='shutting')railState('stopped')
+  else if(closing)railState('stopped')
  }
 }
 const highwayActions={
@@ -14403,7 +14495,7 @@ function highwayInput(r,id){
   $('#skipView')?.remove();$('#bridgeFrame')?.remove();
   // 只缩短当前提示前的直路，末段仍沿曲线驶入停车线。
   const skipTo=Math.max(r.d,r.limit-r.cruise*.48);
-  if(r.stage==='bridge'||r.stage==='yumoto'||r.airport){
+  if(r.stage==='bridge'||r.stage==='yumoto'||r.stage==='tokyo'||r.airport){
    r.skipTo=skipTo;r.age=0;$('#gantry').classList.add('covered')
   }else r.d=skipTo;
   return true
@@ -14424,37 +14516,32 @@ function highwayInput(r,id){
 }
 function highwaySegment(r){
  const night=slot===3,stage=trip.segments[r.partIndex];
- const map=stage==='yumoto'?'hakone':stage==='park'||stage==='bridge'?'yokohama':stage==='tokyo'?'tokyo':'expressway';
+ const map=stage==='yumoto'?'hakone':stage==='park'||stage==='bridge'?'yokohama':'expressway';
  if(r.partIndex){
   releasePort(r);
   r.gate=r.jet=r.traffic=null;r.effects=new T.Group()
  }
- const root=map==='tokyo'?enterCity(map).root:portScene(r,map);
- if(map==='tokyo')root.add(base);
+ const root=portScene(r,map);
  root.add(r.effects);
  r.roadSign=mesh(r.effects,doorPaintFace,boardMaterial,0,0,0,4.3,1.12,1);
  r.roadSign.visible=false;r.roadSignKey='';r.cues=[];r.crossingScene=false;
  const path=(points,speed,cues=[])=>{
-  setHarborPath(r,driveCurve(points),stage);r.cruise=speed;r.cues=cues
+  setHarborPath(r,driveCurve(points,stage==='yumoto'),stage);r.cruise=speed;r.cues=cues
  };
- if(stage==='tokyo'){
-  const origin=vector(lots[9].dest);
-  const at=x=>localEye(origin,-PI/2,x,0,-streetLane-(x===9||r.airport&&Math.abs(x-9)===2?curbShift:0));
-  if(night)path((r.airport?[-16,-6,3,7,9]:[-16,-6,3,9]).map(at),3.7);
-  else path((r.airport?[9,11,14,21]:[9,14,21]).map(at),3.3,[[6,'onRamp']])
- }else if(stage==='terminal'){
-  // 路边站与跑道之间只换乘，巴士没有通往航空点的道路。
-  const stop=terminalKerb(r);
-  const at=x=>stop.clone().add(new V(x,0,0));
-  if(night)path([at(0),at(15)],3.4,[[8,'onRamp']]);
-  else path([at(-22),at(0)],3.7)
+ if(stage==='tokyo'||stage==='terminal'){
+  const stop=stage==='tokyo'?stationForecourt(r):terminalKerb(r);
+  const at=(x,z=0)=>stop.clone().add(new V(x,0,z));
+  if((stage==='tokyo')!==night)path([at(0),at(3),at(11,1.16),at(16,1.16)],3.4,[[8,'onRamp']]);
+  else path([at(-22,1.16),at(-12,1.16),at(-4),at(0)],3.7)
  }else if(stage==='yumoto'){
-  const bay=new V(162,0,82.5);
-  if(night)path([bay,new V(162,0,79.8),new V(165,0,79.8),new V(173,0,83.9),new V(180,0,83.9)],2.5,[[12,'onRamp']]);
-  else path([new V(180,0,86.1),new V(162,0,86.1),bay],2.5)
+  const bay=new V(164,0,83);
+  if(night)path([bay,new V(164,0,80.1),new V(168.9,0,80.1),new V(172.7,0,83.9),new V(180,0,83.9)],2.5,[[12,'onRamp']]);
+  else path([new V(180,0,86.1),new V(164,0,86.1),bay],2.5)
  }else if(stage==='park'){
   const park=city.stops.roses;
-  if(night)path([park.p,new V(144,0,124.9),new V(158,0,124.9)],5,[[8,'onRamp']]);
+  const stop=group(r.effects,...park.p);
+  coachStop(stop,0x12877f,'roses');batch(stop);
+  if(night)path([park.p,new V(138,0,park.p.z),new V(143,0,124.9),new V(158,0,124.9)],5,[[2.8,'onRamp']]);
   else{
    // 出口箭头已选定 J7 的去向。桥尾与街道共用同一车道落点。
    harborRoute(r,{a:'L4',b:'J7',p:r.route.getPoint(1)},['J8','H8'],park);
@@ -14480,7 +14567,7 @@ function highwaySegment(r){
  }else{
   const ramp=stage==='ramp',fields=stage==='fields';
   const start=ramp?0:fields&&night?8:72,end=ramp?72:fields&&!night?286:222;
-  const cues=ramp?[[16,'stopGate'],[38,'indicate']]:
+  const cues=ramp?[[15.1,'stopGate'],[38,'indicate']]:
    night?[[19,'stayLeft'],[41,'lampOn'],[93,'lampLow'],[136,'takeExit']]:
     [[19,'stayLeft'],[74,'lampOn'],[126,'lampOff']];
   if(!night&&!ramp&&(stage==='foothills'||r.airport))cues.push([end-86,'takeExit']);
@@ -14587,14 +14674,67 @@ function chibaFields(g,night){
   }
  }
 }
+// 站台原点是停车后的车身中心，负 Z 一侧上下客。横滨沿用公园人行道。
+function coachStop(g,accent,site){
+ const park=site==='roses',lot=site==='yumoto';
+ const edge=lot?1.15:park?.68:.78;
+ if(!park)box(g,0xefd8af,0,-.03,lot?-2.81:-1.92,7.6,.24,lot?3.32:2.28);
+ box(g,white,0,.06,-edge-.046,7.62,.088,.094);
+ box(g,0xffc54c,0,.104,-edge-.34,7.45,.023,.135);
+ for(const k of [-1,1]){
+  box(g,white,3.07*k,.027,0,.097,.022,1.38);
+  box(g,white,2.68*k,.027,.655,.84,.022,.081)
+ }
+ for(let i=-2;i<=2;i++)box(g,white,i*.96,.027,.655,.53,.022,.081);
+ if(park)return;
+ // 双面站牌用车窗、车灯和车轮画出巴士。
+ const sign=group(g,-2.87,.1,lot?-2.17:-1.13);
+ box(sign,navy,0,.86,0,.081,1.72,.08);
+ box(sign,accent,0,1.93,0,.83,.91,.109);
+ box(sign,white,0,1.97,0,.57,.59,.125);
+ box(sign,navy,0,2.032,0,.45,.252,.147);
+ for(const k of [-1,1]){
+  box(sign,navy,k*.177,1.66,0,.097,.154,.131);
+  box(sign,gold,k*.175,1.771,0,.095,.08,.149)
+ }
+}
+function stationForecourt(r){
+ const g=group(r.effects);
+ box(g,asphalt,0,-.11,0,88,.22,8);
+ box(g,0xe3cfaa,0,-.086,-7,90,.32,12.44);
+ box(g,0xb7ce8a,0,-.23,12,96,.46,16);
+ box(g,0xded3bf,0,-.043,5.35,88,.27,3.05);
+ const station=group(g,0,.09,9.74);station.rotation.y=PI;station.scale.setScalar(1.32);
+ redStation(station);
+ for(let i=-9;i<=9;i++){
+  const x=i*4.3,h=4+(i*i+17)%9;
+  box(g,white,x,.016,2.64,2.33,.023,.097);
+  box(g,i%2?0x99b5c5:0xd3d9da,x,h/2,19,4.13,h,4.32);
+  for(let j=1;j<h;j+=2)box(g,gleam(0x478ab0,0xffdf96),x,j,16.82,3.53,.76,.09);
+  if(Math.abs(i)>1)tree(g,x,4.78,1.21)
+ }
+ coachStop(g,0x087f85);
+ // 候车棚退到车尾，保留上车、搬运行李和侧面取景的空间。
+ for(const k of [-1,1]){
+  box(g,0x347582,-4.85+k*1.62,1.18,-2.69,.12,2.31,.12);
+  box(g,navy,-4.85+k*1.06,.26,-2.23,.12,.39,.41)
+ }
+ box(g,0x76c4d0,-4.85,1.31,-2.71,3.28,1.77,.066);
+ box(g,0xc47948,-4.85,.45,-2.23,2.72,.1,.42);
+ box(g,white,-4.85,2.41,-1.98,4.08,.14,2.05);
+ box(g,0x129596,-4.85,2.54,-1.98,4.17,.15,2.12);
+ batch(g);
+ return new V()
+}
 function terminalKerb(r){
  const bay=r.port==='haneda',stop=bay?vector(lots[49].dest):new V(366*U,0,52*U);
  const g=group(r.effects,...stop),accent=bay?0x009acf:0x459b57;
  box(g,asphalt,0,-.18,0,105,.36,16);
- box(g,0xeadbc0,0,-.035,-4.8,90,.24,8);
+ coachStop(g,accent);
+ box(g,0xeadbc0,0,-.04,-4.8,90,.24,8);
  box(g,white,0,.08,-.85,90,.035,.15);
  box(g,0xf4d572,0,.09,-2.39,90,.025,.22);
- for(let i=-10;i<=10;i++)box(g,white,i*4,.013,1.6,2,.022,.12);
+ for(let i=-10;i<=10;i++)box(g,white,i*4,.013,2.68,2,.022,.12);
  // 从路缘向航站楼看，站台对面留出上下客的侧视机位。
  box(g,white,0,2.82,7.8,68,5.64,4);
  box(g,accent,0,5.6,7.8,69,.35,4.6);
@@ -14603,12 +14743,6 @@ function terminalKerb(r){
   for(const y of [1.38,4.2])box(g,gleam(0x428eac,0xffdc97),x,y,5.77,3.79,2.11,.14);
   box(g,silver,x,1.4,5.64,.14,2.8,.22);
   box(g,white,x,3,5,4,.21,2.4)
- }
- for(const x of [-4,4]){
-  box(g,navy,x,1,-1.4,.09,2,.09);
-  box(g,accent,x,2,-1.4,1.07,.98,.16);
-  box(g,white,x,2,-1.5,.81,.16,.04);
-  box(g,white,x,2,-1.53,.14,.73,.04).rotation.z=.44
  }
  box(g,bay?0x46b3cd:0x9fc765,0,-.63,0,210,.44,190);
  for(let i=0;i<15;i++){
@@ -14815,7 +14949,7 @@ function highwaySign(r,p,yaw){
 }
 function highwayCamera(r,p,yaw,dt){
  const portrait=ratio<.8,bridge=r.stage==='bridge',night=slot===3;
- const driving=['departing','running','cue','approach'].includes(r.phase)&&r.cue!=='walkCar'&&!(r.airport&&r.phase==='approach');
+ const driving=['departing','running','cue'].includes(r.phase)&&r.cue!=='walkCar';
  const gate=r.stage==='ramp',coast=r.stage==='coast'||r.stage==='foothills'||r.stage==='fields';
  headlights.visible=night||!!r.bright;
  headlights.scale.set(r.bright?2.3:1.4,1,r.bright?2.05:1.2);
@@ -14826,28 +14960,24 @@ function highwayCamera(r,p,yaw,dt){
  r.blink.visible=gate&&(r.cue==='merge'||p.x>38&&p.x<55)&&sin(now()*12)>-.2;
  if(r.jet)r.jet.position.set(night?205:117,7+sin(p.x*.06),-20+(p.x-(night?186:84))*.79);
  if(r.traffic)for(const {car,lead,lane} of r.traffic){
-  // 机场线主路较长，后车与巴士同速，避免出隧道后追上车尾。
-  const drift=lead>=0?.04:r.airport?0:r.inland?.016:.04;
+  // 后车与长途巴士同速，避免出隧道后追上车尾。
+  const drift=lead>=0?.04:0;
   const x=lane<0?p.x+lead+p.x*drift:p.x+((lead-2*p.x)%86+86)%86;
   car.position.set(x,0,bayBend(x)+lane);car.rotation.y=lane<0?0:PI;
   car.visible=lane<0||x<(night?118:150)||x>(night?160:194)
  }
  highwaySign(r,p,yaw);
  let eye,target,fov=portrait?74:54;
- if(r.stage==='yumoto'&&(!driving||r.phase==='approach')){
-  eye=localEye(p,yaw,-3,4.2,-7.4);target=localEye(p,yaw,0,.7,-1.25)
- }else if(!driving&&r.airport){
-  if(portrait)fov=82;
-  eye=localEye(p,yaw,.18,2,portrait?-6.4:-5.3);target=localEye(p,yaw,.15,.82,-.52)
- }else if(!driving){
-  eye=localEye(p,yaw,1.55,2.43,portrait?-6.1:-5.1);target=localEye(p,yaw,.28,.9,-.36)
- }else if(r.phase==='approach'){
-  eye=localEye(p,yaw,-4.6,6,portrait?10:8);target=localEye(p,yaw,0,1.41,-3.9)
+ if(!driving){
+  const bags=r.airport&&['loadBag','loading','shutBay','shutting','giveBag','returning'].includes(r.phase);
+  const back=portrait?4.81/ratio:6.21;
+  eye=localEye(p,yaw,bags?.64:2.72,bags?2.17:2.73,-back);
+  target=localEye(p,yaw,-.12,.81,-.41)
  }else{
   // 观景时镜头留在两排桥索之间，往返都朝港内看。
   const view=r.looking&&!$('#bridgeFrame'),side=night?-1:1;
   const height=gate?3.14:coast?3.38:bridge?4.26:3.83;
-  eye=localEye(p,yaw,portrait?-6.65:-6.15,view?5.7:height,view?-side*1.25:0);
+  eye=localEye(p,yaw,portrait?-7.58:-7.16,view?5.7:height,view?-side*1.25:0);
   target=localEye(p,yaw,view?.8:3.45,bridge?1.77:1,view?side*3.1:0)
  }
  projectView(eye,target,dt,fov,false,false,false,true)
@@ -14978,7 +15108,7 @@ function shuttlePose(r,dt){
   r.wake.visible=wet&&p.z>65.6
  }
  if(r.work)updateBeacon(now());else if(!r.free)portRiders(r);
- if(r.highway&&r.stage!=='road'){highwayCamera(r,p,yaw,dt);return}
+ if(r.highway&&(r.stage!=='road'||!['running','turn','look'].includes(r.phase))){highwayCamera(r,p,yaw,dt);return}
  const portrait=ratio<.8,scale=portrait?1.5:1;
  const moving=['running','departing','turn','look','approach'].includes(r.phase);
  r.viewYaw=followYaw(r.viewYaw??yaw,dt);
@@ -15391,7 +15521,7 @@ function tickTrain(dt){
  if(!r.hinted&&r.words&&t>=(r.phase==='turn'?hintDelay:8)&&$('#doors button')){
   r.hinted=true;speak(r.words)
  }
- if(r.airport)tickBags(r,t);
+ if(r.airport)tickBags(r,t,dt);
  if(r.phase==='toCar'&&t>=2)railState('stopped');
  if(r.phase==='approach'&&r.autoStop&&t>=1.65){stopShuttle(r);return}
  if(r.phase==='red'&&t>=2.4)railState('green');
