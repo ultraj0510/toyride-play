@@ -16751,9 +16751,10 @@ function roadBoards(root,boards){
   const {p,yaw,arms}=s,g=group(frame,...p);
   g.rotation.y=yaw-PI/2;
   const w=arms?3.68:s.width,h=arms?1.84:s.height,y=arms?3.08:s.y;
-  const x=s.inset?-.56:arms?-1.17:s.bridge?-streetLane:0;
+  const signSide=s.right?1:-1;
+  const x=s.inset?-.56:arms?signSide*1.17:s.bridge?-streetLane:0;
   if(!s.canopy){
-   const posts=arms?[s.inset?-2.32:-2.38]:[-s.span,s.span];
+   const posts=arms?[s.inset?-2.32:signSide*2.38]:[-s.span,s.span];
    for(const side of posts){
     box(g,0x768d99,side,y/2,0,.135,y,.14);
     box(g,0xb0bec5,side,.28,0,.25,.58,.26)
@@ -16791,7 +16792,9 @@ function tokyoBoard(){
   const arms=state.moves.map((m,i)=>[m.angle,stopReading(names[i])]);
   // 从台场下桥避开环道底面，丸之内东行在高架前立柱。
   const elevated=prev.id==='maruGate'&&at.id==='g5_3';
-  const back=edge===bridgeEdge&&at===ramp?8:at.id==='parking'?6:at.lights||elevated?5.75:5.15;
+  // 从涩谷驶近停车场时，路牌靠近路口，给高架下的低机位留出视线。
+  const parkingBack=prev.id==='shibuyaExit'?2.55:6;
+  const back=edge===bridgeEdge&&at===ramp?8:at.id==='parking'?parkingBack:at.lights||elevated?5.75:5.15;
   const p=lanePoint(prev,at,edge.length-back);
   tokyoGuides.userData.next={p,yaw:p.yaw,arms};
   boards.push(tokyoGuides.userData.next)
@@ -16820,11 +16823,11 @@ function harborBoards(r){
    }
   }
   const arms=t.choices.map(b=>[-turnDelta(t.incoming,b===t.b?t.yaw:facing(u,city.roads.get(b).p)),stationReading(landmark(b))]);
-  // 横滨站台、汽船码头和缆车站棚伸到路缘，牌面向车道内收。
-  const back=key==='D1>D2'?3.9:key==='D3>D4'?5.3:3.6;
+  // 路牌靠近路口，避免挡住转弯出口。D4 南侧要让开站棚。
+  const back=key==='D5>D4'?3.6:2.7;
   const p=localEye(u,t.incoming,-back,0,0);
   p.y=harborHeight(t.prev,t.a,p);
-  boards.set(key,{p,yaw:t.incoming,arms,inset:key==='H4>G4'||key==='I7>H7'})
+  boards.set(key,{p,yaw:t.incoming,arms,inset:t.a==='D4'||key==='H4>G4'||key==='I7>H7'})
  }
  roadBoards(r.guides,[...boards.values()])
 }
@@ -16837,8 +16840,9 @@ function scenicBoards(r,road){
   boards.push({p,yaw:p.yaw,arms:[[0,name]]})
  }
  if(r.fork){
+  // 箱根巴士过岔口后转镜进站，右侧立柱让牌面避开跟车视线。
   const p=new V(0,11.5,15.7);
-  boards.push({p,yaw:-PI/2,arms:[[-PI/2,name],[0,'みずうみ']]})
+  boards.push({p,yaw:-PI/2,right:true,arms:[[-PI/2,name],[0,'みずうみ']]})
  }
  roadBoards(r.effects,boards)
 }
