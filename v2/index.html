@@ -5231,6 +5231,7 @@ const busWords={
 };
 const loopNames={outer:['そとまわり','外环'],inner:['うちまわり','内环']};
 const airSigns={plane:['ひこうき','飞机'],balloon:['ききゅう','热气球']};
+const arrivalWords={water:'ふねを とめたよ！',air:'かくのうこに ついたよ！',rail:'しゃこに ついたよ！',road:'ただいま！'};
 const lines={
  goodnight:'シールは、ぜんぶで ４まい だよ！よくできたね！おやすみ。',
  fork:(left,right)=>'ひだりは '+airSigns[left][0]+'。みぎは '+airSigns[right][0]+'。',
@@ -5253,7 +5254,7 @@ const lines={
  departure:id=>'つぎは、'+stationReading(id)+'！ しゅっぱつ しよう！'
 };
 function speechParts(text){
- return (text.match(/[^。！？]+[。！？]?/g)||[]).map(s=>s.trim()).filter(Boolean)
+ return (text.match(/[^。！？\n]+[。！？]?/g)||[]).map(s=>s.trim()).filter(Boolean)
 }
 // 只保留最近几句话和几段实录。待播句仅预取下一小段，取消后不再启动音源。
 const speechCache=new Map(),effectCache=new Map();
@@ -5796,9 +5797,9 @@ function cake(age){
 function askAge(change=false){
  mode='age';
  const n=change?0:prefs.age;
- storyLine=lines.age(n);
+ storyLine=[lines.age(n),...(n?['うん','かえる']:ages.map(lines.birthday))].join('\n');
  const cakeCard=i=>cake(i)+'<b>'+i+'</b>';
- ui.innerHTML=sheet('<h1>'+(n?n+tr('さい だよね？','岁，对吗？'):tr(storyLine,'几岁啦？'))+'</h1>'+
+ ui.innerHTML=sheet('<h1>'+(n?n+tr('さい だよね？','岁，对吗？'):tr(lines.age(n),'几岁啦？'))+'</h1>'+
   (n?'<div class="ageConfirm">'+button('ageYes',cakeCard(n)+'<span>'+icon('yes',22)+' '+tr('うん','对')+'</span>','cakeCard')+button('ageEdit',icon('edit',28)+'<span>'+tr('かえる','改年龄')+'</span>')+'</div>':
    '<div class="ageCards">'+ages.map(i=>button('age'+i,cakeCard(i),'cakeCard')).join('')+'</div>')+
   '<div class="actions">'+homeButton()+replay()+button('ageSkip',icon('skip',26)+'<span>'+tr('とばす','跳过')+'</span>')+'</div>','birthday');
@@ -5903,7 +5904,7 @@ function jobCards(second=false){
  storyLine=second?busWords.jobs:outing.draw?revealLine(kind,outing.draw):busWords.today;
  ui.innerHTML=sheet('<h1>'+tr('おしごと','工作')+replay()+'</h1><div class="jobShelf">'+draw+cards+'</div><div class="actions">'+homeButton()+arrows+'</div>',kind==='rail'&&second?'fleet railLast':'fleet');
  if(paged)$(second?'#jobsNext':'#jobsBack').disabled=true;
- speak(storyLine)
+ readMenu(storyLine,ids.map(id=>jobInfo(kind,id)[1]+'！'))
 }
 const flipTime=680;
 function drawJob(b){
@@ -6048,12 +6049,11 @@ function clockReading(h,half){
 }
 function clockQuestion(h,half){return clockReading(h,half)+'は どれ？'}
 function optionReading(key,value){
- if(key==='K4'&&(outing.port==='hakone'||outing.port==='chiba'||outing.port==='kamakura'))return jaFiles?.[value+'！']?value+'！':undefined;
- if(key==='K4'&&(!outing.port||!['ほ','ホ','ず','ズ','も','モ','げ','ゲ'].includes(value)))return value+'！';
+ if(key==='K4')return value+'！';
  if(key==='N2'||key==='N3')return numberWord(value)+'！';
  if(key==='N5')return clockReading(Math.floor(value/2),value%2)+'！';
  if(key==='O2')return value<0?'ひだり！':'みぎ！';
- if(key==='O3'&&(!outing.port||stationPlaces[value]!=null))return stationReading(value)+'！'
+ if(key==='O3')return stationReading(value)+(stationPlaces[value]!=null?'！':'')
 }
 function quizSignature(q){
  return [q.key,trip.sticker.key,q.answer,q.cards.map(c=>c.value).sort().join(','),q.variant||''].join(':')
@@ -6113,7 +6113,7 @@ function makeQuiz(key,{wait,riders,items,stops}){
    return String.fromCharCode(age>=5?code<0x30a0?code+96:code:code>0x30a0?code-96:code)
   });
   const i=pick([...word].map((c,j)=>/[ぁ-ゖァ-ヶ]/.test(c)&&!'ぁぃぅぇぉゃゅょっァィゥェォャュョッ'.includes(c)?j:-1).filter(j=>j>=0));
-  if(!target.port)q.prompt=name+q.prompt;
+  q.prompt=(target.port?stationReading(target.port)+'\n':name)+q.prompt;
   q.place=stickerPic(target,52);q.word=word;
   q.art=word.slice(0,i)+'＿'+word.slice(i+1);
   choice(word[i],[...(age>=5?'ニナハダタリネテカト':'あえりたねかまの')])
@@ -6173,6 +6173,7 @@ function startQuiz(q){
  q.buttons=[...element.querySelectorAll('[data-answer]')];
  const correct=q.buttons[q.cards.findIndex(c=>c.value===q.answer)];
  q.misses=0;
+ const readQuestion=()=>speak(q.prompt,false,q.cards.map((c,i)=>({spoken:c.spoken,button:q.buttons[i]})));
  element.onclick=e=>{
   const b=e.target.closest('button');
   if(!b||quiz!==q||q.until)return;
@@ -6180,7 +6181,7 @@ function startQuiz(q){
   if(b.id==='skipQuiz'){endQuiz(true);return}
   if(b.id==='hearQuiz'){
    if(narration.mode!=='ja'&&voice?.text===q.prompt)return;
-   speak(q.prompt,false,q.cards.map((c,i)=>({spoken:c.spoken,button:q.buttons[i]})));return
+   readQuestion();return
   }
   if(b.id==='demoQuiz'){
    maskQuiz(q,false);q.demo=true;speak('いっしょに やってみよう');
@@ -6200,7 +6201,7 @@ function startQuiz(q){
   $('.quizArt').innerHTML='<span class="quizStamp">'+icon(badges[q.key],52)+'</span>';
   sayEvent(busWords.success,['G05'],true)
  };
- cancelSpeech();speak(q.prompt)
+ cancelSpeech();readQuestion()
 }
 function tryAgain(b){
  if(outing.localDay)$('.quizArt').animate([{background:'#ffec82'},{background:'transparent'}],{duration:950});
@@ -6253,12 +6254,13 @@ function garage(index){
  const available=outing.job==='patrol'?[0,1]:swap?[outing.car,...[10,16,4,27].filter(id=>id!==outing.car).slice(0,3)]:toys;
  const pages=Math.ceil(available.length/4);
  page=clamp(index,0,pages-1);
+ const visible=available.slice(page*4,page*4+4);
  if(narration.mode!=='ja'&&voiceReady&&!muted){
-  for(const car of available.slice(page*4,page*4+4))if(vehicleWords[car])wordClip(vehicleWords[car]);
+  for(const car of visible)if(vehicleWords[car])wordClip(vehicleWords[car]);
   if(!rail&&!slot)wordClip('G06')
  }
- storyLine=garageLine(rail,boat,swap,jaOnly);
- const cards=available.slice(page*4,page*4+4).map(id=>{
+ storyLine=[garageLine(rail,boat,swap,jaOnly),...visible.map(id=>swap&&id===outing.car?'このまま':readCar[id]+'。')].join('\n');
+ const cards=visible.map(id=>{
   const keep=swap&&id===outing.car;
   return button(keep?'keep':'car'+id,garagePicture(id)+'<span>'+(keep?tr('このまま','继续开'):carName(id))+'</span>','choice')
  }).join('');
@@ -7166,7 +7168,7 @@ function busApproach(r,bus,left,speed){
  if(!r.lamp)busNotice(r,bus);
  if(!r.rang&&!bus.plan[slot+1].length)return speed;
  if(!r.stopOffered){
-  r.stopOffered=true;showAction('stopHere')
+  r.stopOffered=true;showAction('stopHere');sayNext('とめよう！')
  }
  return Math.min(speed,1.8,r.stopping?Math.sqrt(left*8):Infinity)
 }
@@ -9849,12 +9851,14 @@ function tickSignal(t){
  if(!light)return;
  if(state.at.lights.get(state.prev).red){
   if(light.green){
+   light.prompt=speak(railWords.red);
    light.green=0;$('.turns').classList.replace('goLight','stopLight');
    $('#crossLight').innerHTML=icon('red',27)+tr('まってね','等一等')
   }
   return
  }
  if(!light.green){
+  speak(railWords.green);
   light.green=t;$('.turns').classList.replace('stopLight','goLight');
   $('#crossLight').innerHTML=icon('green',27)+tr('すすめ','出发')
  }
@@ -9972,7 +9976,7 @@ const driverLines={
 function driverCall(r){
  const key=r.cable?'cable':r.stage==='skyRail'?'mono':driverLines[r.stage]?r.stage:r.car===28||r.car===29?'train':'bus';
  const words=driverLines[key];
- if(jaFiles?.[words])speak(words)
+ speak(words)
 }
 function walkFigure({obj,arm,stride},path,d){
  const walking=d>0&&d<path.length;
@@ -10182,7 +10186,8 @@ function arrive(){
  stopSign.visible=false;
  stopEngine();sirenOn=false;mode=mat||train||outing.job==='construction'&&slot<3?'matStamp':'arrive';arrivedAt=now();marker.visible=false;stickers++;save('count',stickers);
  const badge=train||!mat&&slot===3?' docked':!mat&&network==='water'&&goal.id==='pierO'?' pier':'';
- ui.innerHTML='<div class="arrived'+badge+'">'+stickerPic(trip.sticker,142,'medal')+'<h1>'+(slot===3&&!outing.link?tr(({water:'ふねを とめたよ！',air:'かくのうこに ついたよ！',rail:'しゃこに ついたよ！',road:'ただいま！'})[outing.kind],'回家啦！'):tr('ついたよ！','到啦！'))+'</h1></div>';
+ const home=slot===3&&!outing.link,arrival=home?arrivalWords[outing.kind]:'ついたよ。';
+ ui.innerHTML='<div class="arrived'+badge+'">'+stickerPic(trip.sticker,142,'medal')+'<h1>'+(home?tr(arrival,'回家啦！'):tr('ついたよ！','到啦！'))+'</h1></div>';
  const pic=$('.medal'),a=trip.paper,b=pic.getBoundingClientRect();
  if(trip.peel){
   const x=a.left+a.width/2-b.left-b.width/2,y=a.top+a.height/2-b.top-b.height/2;
@@ -10195,7 +10200,7 @@ function arrive(){
  }
  delete trip.peel;delete trip.paper;
  sound([[280,.21,.09,'triangle',.17,128],[590,.22,.06,'sine',.065,270]]);
- if(slot===3)sayEvent(busWords.earned,trip.claimed?['G04']:[],true);else speak(first?lines.firstSticker:lines.againSticker)
+ if(slot===3)sayEvent(arrival+busWords.earned,trip.claimed?['G04']:[]);else speak(arrival+(first?lines.firstSticker:lines.againSticker))
 }
 // 发现点取自实际站间里程、桥位和街区。只有经过该处才会遇见，鸣笛后小伙伴会回应。
 const discoveries={
@@ -10502,7 +10507,7 @@ function railInput(id){
   sound([[1410,0,.48,'sine',.18],[3210,0,.24,'sine',.055],[2120,0,.32,'sine',.06]]);
   $('#chime i:not(.on)').classList.add('on');
   if($('#chime i:not(.on)')){
-   r.words=railWords.again;r.age=0;r.hinted=false
+   r.words=railWords.again;r.age=0;r.hinted=false;speak(r.words)
   }else{
    $('#chime').disabled=true;
    if(r.phase==='green')r.crossed=true;
@@ -11396,12 +11401,19 @@ function worldMap(){
   '<div class="chartWindow"><div class="chart"><svg viewBox="0 0 360 600" fill="none" aria-hidden="true">'+mapBackground()+'</svg>'+pins+'</div></div>','atlas');
  fitChart.disconnect();
  fitChart.observe($('.chartWindow'));
+ speak(['おでかけちず',...Object.values(tripCities).map(city=>city.name[0])].join('\n'));
+}
+// 换行分隔独立录音，不把相邻的按钮文字拼成一句。
+function readMenu(title,items){
+ storyLine=[title,...items].join('\n');
+ speak(storyLine)
 }
 function tokyoMenu(){
  const cards=[['road',15,'くるま','汽车'],['rail',28,'でんしゃ','火车'],['water',20,'ふね','船'],['air',13,'ひこうき','飞机']];
  ui.innerHTML=sheet('<h1>'+icon('house',34)+tr(...tripCities.tokyo.name)+'</h1><div class="ports">'+
   cards.map(([id,car,ja,zh])=>button(id,vehicleCardPicture(car)+'<span>'+tr(ja,zh)+'</span>','port')).join('')+
-  '</div><div class="actions">'+button('backToMap',icon('map',44),'circle',tr('ちずに もどる','返回地图'))+'</div>','tokyoMenu')
+  '</div><div class="actions">'+button('backToMap',icon('map',44),'circle',tr('ちずに もどる','返回地图'))+'</div>','tokyoMenu');
+ readMenu(tripCities.tokyo.name[0],cards.map(row=>row[2]==='ひこうき'?'ひこうき。':row[2]))
 }
 function construction(b){
  const chart=b.parentElement;
@@ -11410,7 +11422,7 @@ function construction(b){
  const note=document.createElement('output');
  note.textContent=tr('こうじちゅう','施工中');
  chart.appendChild(note);b.classList.add('building');
- if(jaFiles?.['こうじちゅう'])speak('こうじちゅう');
+ speak(tripCities[b.dataset.place].name[0]);sayNext('こうじちゅう');
  setTimeout(()=>{if(note.isConnected){note.remove();b.classList.remove('building')}},1200)
 }
 function destination(to){
@@ -11424,7 +11436,10 @@ function destination(to){
  }
  if(to==='chiba'){pictureUrl(10,false,'harbor:bus');pictureUrl(28,false,'mono')}
  if(to==='hakone'){pictureUrl(10,false,'harbor:bus');pictureUrl(21,false,'')}
+ const names=[];
  const cards=Object.entries(tripLinks).filter(([,link])=>link.from==='tokyo'&&link.to===to).map(([id,link])=>{
+  if(link.open)names.push(link===tripLinks.mountainTrain?'おだわらで のりかえ':link===tripLinks.express?'しんかんせん。':link.name[0]);
+  else names.push(tripModes[link.mode].name[0],'こうじちゅう');
   if(link.open&&link===tripLinks.coastTrain)return button(id,'<span class="harborPair">'+picture(link.car,false,link.line)+icon('arrow',32)+portPic('chibaPort',54)+'</span>'+tr(...link.name),'jobCard portTrain viaTrain');
   if(!link.open)return '<div class="lockedLink">'+svg(tripModes[link.mode].art,54)+tr(...tripModes[link.mode].name)+'<small>'+tr('こうじちゅう','施工中')+'</small></div>';
   if(link===tripLinks.mountainTrain)return button(id,'<span class="harborPair">'+picture(29,false,'south')+icon('arrow',32)+picture(28,false,'hakone')+'</span>'+tr('おだわらで のりかえ','在小田原换乘'),'jobCard portTrain viaTrain');
@@ -11432,7 +11447,8 @@ function destination(to){
   return button(id,'<span class="jobScene harbor">'+portPic(art,42)+picture(link.car,false,link.line)+'</span>'+tr(...link.name),'jobCard portTrain')
  }).join('');
  ui.innerHTML=sheet('<h1>'+tr(tripCities[to].name[0]+'へ いく','去'+tripCities[to].name[1])+'</h1><div class="jobShelf">'+cards+'</div>'+
-  '<div class="actions">'+button('backToMap',icon('map',44),'circle',tr('ちずに もどる','返回地图'))+'</div>','daily portDay cityPage')
+  '<div class="actions">'+button('backToMap',icon('map',44),'circle',tr('ちずに もどる','返回地图'))+'</div>','daily portDay cityPage');
+ readMenu(tripCities[to].name[0]+'へ いく',names)
 }
 // 交通段借用早晚光线和驾驶操作，四程数组只保存当地的行程。
 function arrivalPort(link){
@@ -11463,6 +11479,7 @@ const airportDays={
 };
 function airportCards(port){
  const ids=port==='haneda'?['bayFlight','apron','deck']:['longJet','freighter','hill'];
+ readMenu(stationReading(port),ids.map(id=>airportDays[id][0]));
  return ids.map(id=>{
   const [ja,zh,mark]=airportDays[id];
   const scene='<span class="jobScene'+(port==='haneda'?' harbor':'')+'">'+picture(13,false,'airport:'+id,true)+icon(mark,32)+'</span>';
@@ -12496,9 +12513,11 @@ function portState(r,phase){
    }
   }
   r.moved=0;r.leaving=false;
-  action='openDoor';words=(!r.highway&&stationPlaces[id]!=null?stationReading(id)+' です！':'')+busWords.open
+  const name=stationPlaces[id]!=null?stationReading(id)+' です！':stationReading(id);
+  if(i&&r.busService)words=name;
+  else{action='openDoor';words=name+'\n'+busWords.open}
  }else if(phase==='ready'){
-  action='depart';words=!r.highway&&stationPlaces[next]!=null?lines.departure(next):busWords.go
+  action='depart';words=stationPlaces[next]!=null?lines.departure(next):'つぎは\n'+stationReading(next)+'\n'+busWords.go
  }else if(phase==='parking'){
   action='park';words='とめよう！'
  }else if(phase==='red'){
@@ -12512,11 +12531,11 @@ function portState(r,phase){
   action=({approach:r.autoStop?'':r.cable||r.swim?'stopHere':'park',look:'see',waterline:'splash',afloat:'sailOn',shore:'climb',greet:'reply',rampTop:'sailOn'})[phase]||action;
   if(action&&!words)words=action==='park'?'とめよう！':actionLabels[action][1]
  }
- if(phase==='stopped'&&i&&r.busService){action='';words=''}
  if(r.stage==='lake'&&(phase==='stopped'||phase==='close'))words='';
+ if(phase==='approach'&&(r.busService||r.mountain))words='とめよう！';
+ if(phase==='buoys')words='ひだり！みぎ！';
  if(words)sayEvent(words,stationWords(r,phase,words));
  if(words)r.words=words;
- else if(phase==='buoys')r.words=actionLabels.sailOn[1];
  const badge=r.shuttle?portPic(moving?next:id,39)+stationName(moving?next:id):
   stationBoard(r,moving?next:id,true);
  const seats=r.lineBus?r.lineBus.seats.map(v=>v?seatFace(v.id,28):'<i></i>').join(''):
@@ -12530,7 +12549,7 @@ function portState(r,phase){
   if(phase==='running'&&!r.lamp&&(!r.airport||r.partIndex===trip.segments.length-1))busNotice(r,r.lineBus);
   else if(moving&&r.lamp)$('.railStatus').append(r.lamp);
   if(phase==='approach'){
-   r.autoStop=false;showAction('stopHere');r.words='とめよう！'
+   r.autoStop=false;showAction('stopHere')
   }
  }
  if(phase==='buoys')$('#doors').innerHTML='<div class="harborTurns">'+button('buoyL',turnArrow(-PI/4),'turn harborTurn',tr('ひだり','左'))+button('buoyR',turnArrow(PI/4),'turn harborTurn',tr('みぎ','右'))+'</div>';
@@ -13221,6 +13240,7 @@ function railPilotState(r,phase){
  const p=r.pilot,bar=$('#doors');
  r.words=phase==='braking'?'':railPilotWords[phase]||'';
  if(phase==='bell'){
+  if($('#newFront'))r.words='こっちが まえ！'+r.words;
   bar.innerHTML=button('railBell',icon('bell',42)+tr('ベル','响铃'),'coreAction');
  }else if(phase==='running'){
   railLever(r);
@@ -14842,6 +14862,7 @@ const mountainDays={
  lakeBoat:['みずうみの ふね','湖船',21,'togendai','southPier','motohakone','southPier','togendai']
 };
 function mountainMenu(){
+ readMenu(stationReading('yumoto')+(train?'':'\nはこねで あそぶ'),Object.values(mountainDays).map(row=>row[0]));
  const cards=Object.entries(mountainDays).map(([id,[ja,zh,car,from,to]])=>{
   const pic=picture(car,false,car===10?'harbor:bus':car===28?'hakone':'');
   const art=train?pic:'<span class="harborPair">'+portPic(from,43)+pic+portPic(to,43)+'</span>';
@@ -14861,6 +14882,7 @@ const chibaDays={
  lawnDay:['バスで しばふへ','坐巴士去草坪','bus','lawn','makuhari','inage','makuhari']
 };
 function chibaMenu(){
+ readMenu(stationReading('makuhari'),Object.values(chibaDays).map(row=>row[0]));
  const cards=Object.entries(chibaDays).map(([id,[ja,zh,kind]])=>{
   const bus=kind==='bus',pic=picture(bus?10:28,false,bus?'harbor:bus':kind==='coast'?'coastal':kind);
   return button(id,pic+tr(ja,zh),'jobCard harborCard chibaCard')
@@ -15398,6 +15420,7 @@ const kamakuraDays={
  tramBoat:['でんしゃと ふね','电车和小船','seaTram','kama','enoshima','isle','enoshima','kama']
 };
 function kamakuraMenu(){
+ readMenu(stationReading('kama'),Object.values(kamakuraDays).map(row=>row[0]));
  const cards=Object.entries(kamakuraDays).map(([id,[ja,zh,kind,from]])=>
   button(id,'<span class="harborPair">'+portPic(from,43)+picture(28,false,kind)+(id==='tramCoast'?portPic('hase',43):portPic('isle',43))+'</span>'+tr(ja,zh),'jobCard harborCard kamakuraCard')).join('');
  $('#doors').innerHTML='<div class="platformDays">'+cards+'</div>';
@@ -17026,12 +17049,12 @@ function mountainState(r,phase){
   else if(phase==='close')phase='liftPlank'
  }
  const command=mountainActions[phase];
- if(phase==='approach'){r.autoStop=false;showAction('stopHere');r.words='とめよう！'}
+ if(phase==='approach'){r.autoStop=false;showAction('stopHere')}
  if(!command)return;
  const [mark,ja,zh,words]=command;
  const art=phase==='transferCabin'?cabinIcon(true,54):phase==='swap'?swapCabIcon(r.sign):icon(mark,44);
  $('#doors').innerHTML=button(phase==='tie'?'moor':phase,art+'<span>'+tr(ja,zh)+'</span>','coreAction mountainAction');
- r.words=words;
+ r.words=(phase==='swap'||phase==='lowerPlank'?stationReading(r.stations[r.index].id)+'\n':'')+words;
  if(r.words)speak(r.words)
 }
 function mountainInput(r,id){
@@ -17212,9 +17235,9 @@ function bendMountainPair(r){
 function mountainPose(r,dt){
  if(r.phase==='walking'&&r.age>=1.68){
   r.sign*=-1;r.path=mountainPath(city.tracks[r.index]);r.d=0;r.length=r.path.length;
-  railState('bell');
   const arrow=svg('<path d="M4 17H25V5L45 24 25 43V31H4Z" fill="#ffb609" transform="scale('+(-r.sign)+' 1) translate('+(r.sign>0?-48:0)+' 0)"/>',34);
-  ui.insertAdjacentHTML('beforeend','<div id="newFront">'+arrow+tr('こっちが まえ！','这边是车头！')+'</div>')
+  ui.insertAdjacentHTML('beforeend','<div id="newFront">'+arrow+tr('こっちが まえ！','这边是车头！')+'</div>');
+  railState('bell')
  }
  if(r.cable||r.stage==='lake'){
   const {at}=r.path;
@@ -17234,6 +17257,7 @@ function mountainPose(r,dt){
   const pass=Math.abs(p.x-35)<4;
   if(!!r.passingUbako!==pass){
    r.passingUbako=pass;
+   if(pass)sayNext('うばこ');
    $('.railHead').innerHTML=pass?portPic('ubako',39)+stationName('ubako'):tr('つぎは','下一站')+portPic('togendai',39)+stationName('togendai')
   }
  }
@@ -17355,7 +17379,13 @@ function harborWorkCard(id){
 }
 function harborMenu(index){
  const ids=[...Object.keys(harborDays),...Object.keys(harborJobs)],count=Math.ceil(ids.length/4);
- const cards=ids.slice(index*4,index*4+4).map(id=>harborJobs[id]?harborWorkCard(id):harborCard(id)).join('');
+ const visible=ids.slice(index*4,index*4+4);
+ const names=visible.map(id=>{
+  if(harborJobs[id])return jobInfo('road',id)[1]+'！';
+  return harborGoals[id]?stationReading(harborGoals[id])+' ゆき':harborNames[id][0]
+ });
+ readMenu(stationReading(outing.here)+(train?'':'\nよこはまで あそぶ'),names);
+ const cards=visible.map(id=>harborJobs[id]?harborWorkCard(id):harborCard(id)).join('');
  if(train){
   $('#doors').innerHTML='<div class="platformDays" data-page="'+index+'">'+cards+'</div>'+pager('local',index,count)
  }else{
@@ -17381,7 +17411,7 @@ function connectDay(back){
   else arrive();
   return
  }
- mode='transfer';storyLine='バスに のりかえよう。';
+ mode='transfer';storyLine='バスに のりかえよう。\n'+stationReading(from)+'\n'+stationReading(to);
  if(!back&&train){
   // 大船和港区远端工作点不在站前。保留站台，点接驳车后才切到目的地。
   const label=portPic(from,42)+picture(10,false,'harbor:bus')+icon('arrow',32)+portPic(to,42)+stationName(to);
@@ -17391,7 +17421,7 @@ function connectDay(back){
  }
  const stop=id=>'<span>'+portPic(id,86)+stationName(id)+(id===arrivalPort(link)?travelTrainPicture(link):'')+'</span>';
  const party='<div class="party"><b><i>'+[0,1,2].map(i=>seatFace(i,27)).join('')+'</i>'+picture(10,false,'harbor:bus')+'</b></div>';
- ui.innerHTML=sheet('<h1>'+tr(storyLine,'换乘巴士吧！')+'</h1><div class="connection">'+party+stop(from)+
+ ui.innerHTML=sheet('<h1>'+tr('バスに のりかえよう。','换乘巴士吧！')+'</h1><div class="connection">'+party+stop(from)+
   icon('arrow',46)+stop(to)+'</div><div class="actions">'+replay()+
   button('connect',icon('play',36)+tr('のりかえる','换乘'),'primary')+'</div>','connectionPage')+exitButton();
  $('#connect').onclick=arrive;speak(storyLine)
@@ -17435,9 +17465,12 @@ function harborPlan(page=0){
  if(slot===3){harborTrip('roam','harborDepot');return}
  const stops=Object.keys(harborStops).filter(k=>k!==outing.here&&k!=='harborDepot');
  mode='planning';storyLine='どこへ いこう？';
- const cards=stops.slice(page*4,page*4+4).map(k=>button(k,portPic(k,58)+stationName(k),'jobCard harborDest')).join('');
+ const visible=stops.slice(page*4,page*4+4);
+ const cards=visible.map(k=>button(k,portPic(k,58)+stationName(k),'jobCard harborDest')).join('');
  const count=Math.ceil(stops.length/4);
- portChooser(tr(storyLine,'去哪里？'),'<div class="harborMenu">'+cards+'</div>',pager('harbor',page,count));
+ const title=tr(storyLine,'去哪里？');
+ storyLine+='\n'+visible.map(stationReading).join('\n');
+ portChooser(title,'<div class="harborMenu">'+cards+'</div>',pager('harbor',page,count));
  $('#harborBack').disabled=!page;$('#harborNext').disabled=page===count-1;
  $('#harborBack').onclick=()=>harborPlan(page-1);
  $('#harborNext').onclick=()=>harborPlan(page+1)
@@ -17773,6 +17806,7 @@ function highwayControls(r,phase){
   r.words='';
   if(r.stage==='bridge'&&!r.leaving){
    ui.insertAdjacentHTML('beforeend',button('bridgeLook',icon('busLook',40)+tr('みる','看看')));
+   sayNext('みる');
    const b=$('#bridgeLook');
    b.onpointerdown=e=>{
     b.setPointerCapture(e.pointerId);r.looking=true;
@@ -18575,10 +18609,11 @@ function harborTurn(r,t){
   const guide=b===t.b,arrow=turnArrow(angle),label=tr(...turnLabels[dir]);
   const turn=button('turn'+b,r.work?freightArrow(angle):arrow,'turn harborTurn'+(guide?' guide':''),label);
   if(!guide)return '<div>'+turn+'</div>';
-  r.words=dir==='left'||dir==='right'?turnLabels[dir][0]+'！':actionLabels.sailOn[1];
+  r.words=turnLabels[dir][0]+(dir==='left'||dir==='right'?'！':'');
   const dest=t.end.b==='ramp'?'slip':r.stations[1].id;
   return '<div>'+turn+button('pin'+b,'<span>'+portPic(dest,42)+'</span>','roadPin',label+' '+stationName(dest))+'</div>'
- }).join('')+'</div>'
+ }).join('')+'</div>';
+ speak(r.words)
 }
 function harborInput(r,id){
  if(r.phase==='turn'&&(id.startsWith('turn')||id.startsWith('pin'))){
@@ -19075,6 +19110,7 @@ function trainPose(dt){
   const offer=onBridge&&!cab&&!trip.photo;
   if(offer!==r.offer){
    r.offer=offer;
+   if(offer)sayNext(busWords.look);
    $('.railExtra').innerHTML=offer?button('seaLook',icon('busLook',40)+tr('みて！','快看！')):''
   }
  }
@@ -19396,12 +19432,14 @@ ui.addEventListener('click',e=>{
  if(exitAt!==null){
   if(id!=='stay'&&id!=='leave')return;
   hiddenDuration+=(now()-exitAt)*1000;last=now();exitAt=null;
-  $('#exitPrompt').remove();
+  cancelSpeech();if(fxBus)level(fxBus.gain,muted?0:.85);$('#exitPrompt').remove();
   if(id==='leave')leaveDay();
   return
  }
  if(id==='railExit'||id==='cancel'&&mode==='planning'&&slot>0){
-  releaseHold();exitAt=now();guideHand.remove();audio?.suspend();
+  releaseHold();exitAt=now();guideHand.remove();cancelSpeech();
+  if(fxBus)level(fxBus.gain,0);
+  speak('おしまいに する？');sayNext('つづける');sayNext('おしまい！');
   const actions=button('stay',tr('つづける','继续'),'circlewide')+button('leave',tr('おしまい','结束'),'circlewide');
   ui.insertAdjacentHTML('beforeend','<div id="exitPrompt" role="dialog" aria-modal="true">'+sheet('<h1>'+tr('おしまいに する？','结束今天的游戏？')+'</h1><div class="actions">'+actions+'</div>')+'</div>');
   return
