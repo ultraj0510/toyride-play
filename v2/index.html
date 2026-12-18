@@ -18601,7 +18601,7 @@ function highwaySegment(r){
  if(r.partIndex){
   r.island?.removeFromParent();
   releasePort(r);
-  r.gate=r.jet=r.traffic=r.freighter=null;r.effects=new T.Group();$('#seaProfile')?.remove()
+  r.gate=r.jet=r.traffic=r.islandLife=null;r.effects=new T.Group();$('#seaProfile')?.remove()
  }
  const root=portScene(r,map);
  root.add(r.effects);
@@ -19165,8 +19165,7 @@ function umihotaru(g,night){
  for(const k of [-1,1]){
   box(g,white,0,.022,-10.1+k*1.17,8,.035,.13);
   box(g,gold,4*k,.022,-10.1,.15,.035,2.49);
-  box(g,0xffbd42,10*k,.12,-6.25,3,.26,.39);
-  for(let i=0;i<4;i++)box(g,white,k*(14+i*2.4),.02,-12.97,.065,.03,2.12)
+  box(g,0xffbd42,10*k,.12,-6.25,3,.26,.39)
  }
  const profile=[[-21,0],[-20.6,2.7],[-19.5,4.8],[-17.5,6.2],[-14.7,7],[10,7],[15.4,5.45],[19.4,2.75],[22.6,0]];
  const windows=gleam(0x35809a,0xffdc91);
@@ -19224,17 +19223,272 @@ function umihotaru(g,night){
  }
  for(const x of [-4.8,.5,4.4])box(g,concrete,x,(x+7)*.23,seaStairZ,.27,(x+7)*.46,.28);
  box(g,0xc8dae1,b+.42,seaDeckY-.125,-18.63,1.46,.25,4.37);
- const canopy=-8;
- for(const x of [canopy-2.8,canopy+2.8])for(const z of [-25.4,-22.4])
-  box(g,white,x,seaDeckY+.78,z,.13,1.56,.13);
- box(g,trim,canopy,seaDeckY+1.62,-23.9,6.2,.21,3.7);
- tube(g,white,canopy,seaDeckY+2.67,-23.9,.15,2.09);
- box(g,0x3c8aab,canopy+.56,seaDeckY+3.19,-23.9,1.1,.43,.05);
- for(const [x,z,coat] of [[-3,-26.9,0xff9f44],[-1.9,-26.8,0x38a4ba],[1.4,-26.8,0xf27671]]){
-  box(g,navy,x,seaDeckY+.19,z,.2,.38,.16);
-  box(g,coat,x,seaDeckY+.45,z,.32,.37,.19);
-  oval(g,0xffcf99,x,seaDeckY+.78,z,.25,.27,.24)
+ islandLookout(g);islandBay(g,night)
+}
+function islandPeople(g,night){
+ const visitors=[];
+ function visitor(x,y,z,i,yaw,child,action){
+  const model=guests[i%guests.length],person=model.obj.clone();
+  const arm=person.children[model.obj.children.indexOf(model.arm)];
+  const legs=model.stride.map(leg=>person.children[model.obj.children.indexOf(leg)]);
+  legs.forEach(leg=>leg.rotation.x=0);arm.rotation.z=action==='wave'?2.5:.2;
+  if(action==='photo'){
+   box(person,navy,.08,1.1,.54,.35,.22,.2);
+   oval(person,silver,.08,1.1,.67,.15,.15,.1)
+  }
+  person.position.set(x,y,z);person.rotation.set(0,yaw,0);
+  person.scale.setScalar(child?.45:.62);
+  if(action==='walk'||action==='wave'){
+   const parts=actorParts(person);
+   visitors.push({person,parts,arm,legs,x,action});
+  }else g.add(person)
  }
+ for(let level=0;level<4;level++)for(const side of [-1,1]){
+  const y=1.45+level*1.4,z=-24+side*(7*(1-level*.091)+.45);
+  box(g,0xe8ece8,-1,y-.12,z,21,.24,1.16);
+  box(g,white,-1,y+.52,z+side*.52,21,.065,.065);
+  for(let i=0;i<9;i++)box(g,white,i*2.56-11.24,y+.24,z+side*.52,.06,.52,.065);
+  for(let i=0;i<(night?4:14);i++){
+   const family=Math.floor(i/2),x=-10+family*(night?12:3)+(i%2)*.72;
+   visitor(x,y,z,i+level,side===1?.2:PI,i%2===1)
+  }
+  if(night)for(const x of [-9,0,8])box(g,gleam(0xf7efd3),x,y+.55,z+side*.52,.25,.12,.13)
+ }
+ const groups=[[-11,-24,1],[-8.7,-25.4,0],[-5.8,-24.3,2],[-2.6,-25.8,3],[-1.4,-27.9,2],
+  [1.4,-26.1,1],[3.1,-27.6,3],[4.75,-26.1,2],[9.1,-26.5,1],[10,-23.9,2],
+  [-8.9,-21.7,0],[-5.9,-21.65,0],[-3,-21.6,0],[-.6,-20.6,1],[2.8,-20.2,2]];
+ for(const [i,[x,z,kind]] of groups.entries()){
+  if(night&&i%3!==0)continue;
+  const yaw=[PI,0,2.55,PI][kind];
+  visitor(x,seaDeckY,z,i,yaw,false,kind===3?'photo':i===9||i===13?'walk':null);
+  visitor(x+.66,seaDeckY,z+.24,i+2,yaw,true,i===4||i===8||i===9?'wave':null);
+  if(!night&&i%2===0)visitor(x-.65,seaDeckY,z+.17,i+3,yaw-.65,false)
+ }
+ return visitors
+}
+function islandLookout(g){
+ const y=seaDeckY;
+ for(const [x,z] of [[-8.9,-27.85],[-4.6,-27.85],[.45,-27.85],[9.65,-25.4]]){
+  tube(g,0x42758d,x,y+.36,z,.08,.72);
+  tube(g,silver,x,y+.81,z,.21,.16).rotation.x=PI/2;
+  for(const side of [-1,1])tube(g,glass,x+side*.091,y+.83,z-.1,.072,.11).rotation.x=PI/2
+ }
+ for(const [i,[x,z]] of [[-10.7,-22.25],[-4.9,-26.6],[1.1,-20.6],[10.4,-22.9]].entries()){
+  box(g,0xb48053,x,y+.31,z,1.3,.12,.51);
+  box(g,0xe8a758,x,y+.56,z-.21,1.3,.29,.09);
+  for(const side of [-1,1])box(g,0x537c87,x+side*.48,y+.15,z,.085,.3,.44);
+  box(g,0xfdc874,x+1.02,y+.22,z,.44,.44,.51);
+  for(let j=0;j<3;j++)lump(g,j===1?mint:0x70ad62,x+.89+j*.13,y+.52,z,.19,.33+j*.03,.24);
+  const flag=group(g,x+1.34,y,z-.32);
+  tube(flag,white,0,1.14,0,.044,2.28);
+  box(flag,[red,gold,mint,blue][i],.36,2.04,0,.72,.38,.05);
+  box(flag,gleam(0xfff9db),0,1.33,0,.23,.14,.24)
+ }
+ // 用环形刀齿、辐条和中央轮毂做成面向步道的刀盘。
+ const cutter=group(g,.55,y,-23.5);
+ for(const side of [-1,1])box(cutter,0x7d9aaa,side*.77,.28,0,.41,.56,.76);
+ for(const [color,height,depth,r] of [[0x346179,1.74,0,1.65],[0xef9750,1.74,.22,1.47],
+  [0x295876,1.74,.27,1.22],[0xe9ad64,1.74,.37,.38]]){
+  tube(cutter,color,0,height,depth,r,.16).rotation.x=PI/2
+ }
+ for(let i=0;i<12;i++){
+  const a=i*TAU/12;
+  box(cutter,0xbfd3d7,1.55*cos(a),1.74+1.55*sin(a),.26,.32,.18,.16).rotation.z=a;
+  if(i%2===0)box(cutter,0xf8a758,.8*cos(a),1.74+.8*sin(a),.32,1.08,.19,.13).rotation.z=a
+ }
+ for(const [i,x] of [-9,-6,-3].entries()){
+  const stall=group(g,x,y,-24.8),color=[0xf18ea9,0xf79c4b,0x39b7ac][i];
+  box(stall,0xffecd1,0,.89,-.55,2.55,1.78,1.25);
+  box(stall,glass,0,1.11,.087,2.24,.88,.042);
+  box(stall,0xfff7e3,0,.69,.16,2.58,.13,.51);
+  for(let stripe=0;stripe<9;stripe++)
+   box(stall,stripe%2?white:color,(stripe-4)*.3,1.66,.16,.3,.12,1.71).rotation.x=.11;
+  box(stall,color,0,1.87,.29,.81,.63,.11);
+  const icon=group(stall,0,1.88,.37);
+  if(i===0){
+   tip(icon,0xffdf98,0,-.095,0,.122,.25).rotation.z=PI;
+   lump(icon,white,0,.096,0,.155,.15,.092)
+  }else if(i===1){
+   tube(icon,white,0,-.09,0,.217,.12);
+   for(const x of [-.1,0,.1])box(icon,gleam(0xffe393),x,.042,0,.031,.18,.035).rotation.z=-.29
+  }else{
+   box(icon,white,0,-.055,0,.26,.3,.09);
+   box(icon,gleam(0xffdb6e),.015,.13,0,.04,.22,.04).rotation.z=-.24
+  }
+  box(stall,gleam(0xfff0c6),0,1.52,.35,.6,.066,.09)
+ }
+}
+function islandTraffic(g,night){
+ const colors=[0xec6f6c,0xffcc67,0x7eaad4,0x6ab4a6,0xf4eddb,0xa38cbd];
+ const moving=[];
+ function car(p,paint,coach=false){
+  const length=coach?4.05:1.47,width=coach?.94:.74;
+  box(p,paint,0,coach?.64:.34,0,length,coach?.98:.45,width);
+  box(p,glass,coach?0:-.12,coach?.94:.64,0,coach?3.97:.83,coach?.32:.25,width*.92);
+  box(p,coach?white:paint,coach?0:-.12,coach?1.15:.79,0,coach?4.08:.81,.106,width*.92);
+  for(const side of [-1,1]){
+   box(p,gleam(0xfff8d6),length*.501,.35,side*width*.32,.023,.12,.14);
+   box(p,gleam(0xe95353),-length*.501,.35,side*width*.32,.026,.11,.12);
+   if(coach){
+    box(p,white,0,.54,side*width*.501,3.86,.14,.035);
+    for(const x of [-1.21,-.54,.13,.8,1.47])box(p,paint,x,.94,side*width*.461,.055,.31,.048)
+   }
+   for(const axle of [-1,1])
+    tube(p,tire,axle*length*.32,.19,side*width*.44,coach?.23:.166,.15).rotation.x=PI/2
+  }
+ }
+ for(const side of [-1,1]){
+  for(let i=0;i<7;i++){
+   const x=side*(8+2.15*i);
+   box(g,white,x-.9,.023,-13.35,.066,.027,2.15);
+   if((night&&i%3===1)||i===4)continue;
+   const p=group(g,x,0,-13.34);
+   p.rotation.y=(side===1?1:-1)*PI/2;car(p,colors[(i+(side>0?1:3))%colors.length])
+  }
+  for(let i=0;i<(night?1:2);i++){
+   const p=group(g,side*(12+6*i),0,-7.1);
+   car(p,colors[side===1?3+i:2+i],true);
+   box(g,white,p.position.x,.024,-7.8,4.9,.028,.07)
+  }
+ }
+ for(let i=0;i<(night?2:3);i++){
+  const p=new T.Group();car(p,colors[i===2?5:i],i===2);
+  batch(p);moving.push(p)
+ }
+ return moving
+}
+function islandBay(g,night){
+ const sky=night?0x4d6181:0x6293ac,land=night?0x465977:0x7da4b2;
+ const horizon=group(g,12,-3.46,-107);
+ box(horizon,land,0,0,0,65,.88,9);
+ for(let i=0;i<26;i++){
+  const x=i*2.4-31,h=1.4+i*11%9*.54,z=i%2?-1.9:1.3;
+  box(horizon,i%3?sky:land,x,h*.5,z,2.2,h,2.8);
+  if(i%3===1)for(let j=1;j<h;j+=1.32)box(horizon,night?gleam(0xc5c1a9):0xb0cbd5,x,j,z+1.41,1.62,.19,.04)
+ }
+ const tower=group(horizon,5,0,1.8);
+ for(const side of [-1,1])bar(tower,0xe78875,[side*1.64,0,0],[0,9.1,0],.19);
+ for(const [y,w] of [[1.9,2.45],[4.4,1.7],[6.45,1.04]])box(tower,0xe29279,0,y,0,w,.28,.64);
+ bar(tower,white,[0,6.6,0],[0,10.9,0],.13);oval(tower,gleam(0xf57e61),0,11.02,0,.21,.2);
+ const fuji=group(g,-49,-3.39,-97),mountain=night?0x50698a:0x779fb7,snow=night?0xa9bfdc:0xebf6f2;
+ const slope=[[-20,0],[-13,1.5],[-7,4.1],[-3.6,8.1],[-1.1,12.5],[1.3,12.5],[4.1,8],[9.5,3.5],[20,0]];
+ const cap=[[-3.6,8.1],[-1.1,12.5],[1.3,12.5],[4.1,8],[2.71,9.2],[1.42,8.44],[.36,9.38],[-1.45,8.59],[-2.26,9.44]];
+ for(const [points,color,z] of [[slope,mountain,0],[cap,snow,.08]]){
+  const shape=new T.Shape(points.map(([x,y])=>new T.Vector2(x,y)));
+  mesh(fuji,new T.ShapeGeometry(shape),color,0,0,z)
+ }
+}
+function islandBoats(g){
+ return ['cargo','ferry','tug','fishing','fishing'].map((kind,i)=>{
+  const boat=group(g);
+  if(kind==='cargo'){
+   ship(boat,0,0,1.53);
+   box(boat,gleam(0xfbe4a4),-4.12,3.61,1.8,1.7,.17,.09)
+  }else{
+   const ferry=kind==='ferry',tug=kind==='tug',length=ferry?9.6:tug?4.65:3.68;
+   const color=ferry?0x1d79b7:tug?0xea9b33:i%2?0xd86e64:0x36a8a3;
+   box(boat,color,0,.43,0,length*.88,.76,ferry?2.55:1.25);
+   box(boat,white,length*.45,.57,0,length*.22,.45,ferry?1.84:.79);
+   box(boat,white,-.46,.96,0,length*.7,.28,ferry?2.48:1.28);
+   box(boat,white,tug?.31:-.71,1.36,0,ferry?7.3:1.18,.91,ferry?2.18:1.12);
+   for(const side of [-1,1]){
+    for(let n=0;n<(ferry?7:2);n++)
+     box(boat,gleam(0x3f83a4,0xfbd693),ferry?-3.48+n*.99:(tug?.05:-.98)+n*.46,1.43,side*(ferry?1.11:.57),ferry?.75:.33,.25,.055)
+   }
+   box(boat,color,-.95,1.87,0,ferry?7.8:1.48,.18,ferry?2.56:1.34);
+   if(ferry)tube(boat,0xf17053,-3.16,2.21,0,.31,.57);
+   else bar(boat,white,[-.86,1.46,0],[-.88,2.65,0],.045)
+   if(tug)for(const side of [-1,1])for(let k=0;k<4;k++)
+    tube(boat,tire,k*.87-1.37,.57,side*.67,.16,.13).rotation.x=PI/2
+  }
+  for(const side of [-1,1])for(let j=0;j<3;j++){
+   const wake=box(boat,j===0?white:0x89dfe9,-(i<2?6:2)-j*1.24,.025,side*(.47+j*.48),2.32,.029,.18+j*.04);
+   wake.rotation.y=side*.24
+  }
+  batch(boat);return boat
+ })
+}
+function buildIslandLife(r,rest,night){
+ const visitors=islandPeople(rest,night),cars=islandTraffic(rest,night);
+ visitors.forEach(visitor=>{visitor.x+=r.bayX;visitor.person.position.x=visitor.x});
+ const groupLife=group(r.effects,r.bayX);
+ groupLife.add(...cars);
+ const boats=islandBoats(groupLife);
+ const plane=group(groupLife);plane.scale.setScalar(.66);plane.add(vehicle(13));batch(plane);
+ const gulls=Array.from({length:night?4:9},()=>{
+  const model=new T.Group();
+  const body=lump(model,white,0,0,0,.24,.072,.09);
+  const wings=[-1,1].map(()=>{
+   const wing=lump(model,white,0,0,0,.14,.035,.28);
+   wing.rotation.order='YXZ';return wing
+  });
+  return {model,body,wings,parts:actorParts(model)}
+ });
+ const crowd=new T.Mesh(new T.BufferGeometry(),diecast.material);crowd.frustumCulled=false;
+ r.effects.add(crowd);
+ r.islandLife={groupLife,visitors,cars,boats,plane,gulls,crowd,began:now()}
+}
+function animateIsland(r,p,night){
+ const {groupLife,visitors,cars,boats,plane,gulls,crowd,began}=r.islandLife;
+ groupLife.visible=Math.abs(p.x-r.bayX)<84;
+ crowd.visible=groupLife.visible;
+ if(!groupLife.visible)return;
+ const t=now()-began,walk=r.islandWalk,smooth=T.MathUtils.smoothstep;
+ const lookAge=walk?r.age-walk.hold:0;
+ const lanes=[[-45,1.27],[-57,-1.04],[-40,-.63],[-67,.76],[38,1.1]];
+ boats.forEach((boat,i)=>{
+  const [z,speed]=lanes[i],offset=[-11,30,-29,-39,0][i];
+  const passing=((t*speed+offset+72)%144+144)%144-72;
+  const inView=[3.4,15.5,-2.8][i]+lookAge*speed;
+  const x=walk&&i<3?T.MathUtils.lerp(passing,inView,smooth(r.age,0,6)*(1-smooth(r.age,walk.leave,walk.end))):passing;
+  boat.position.set(x,-3.35+.055*sin(t*1.3+i),z);
+  boat.rotation.y=speed<0?PI:0
+ });
+ // 从港湾上空经过，随后在机场方向下降。
+ const approach=(t+(night?7:18))%36;
+ plane.visible=approach<19;
+ if(plane.visible){
+  plane.position.set(45-4.15*approach,17-.62*approach,-74-1.05*approach);
+  plane.rotation.set(0,Math.PI-.25,.055)
+ }
+ const traffic=(t+6)%34,parking=(t+12)%32;
+ cars[0].position.set(-24+2.37*traffic,0,-8.27);
+ cars[0].visible=traffic<20.25;
+ const turn=smooth(parking,2.9,4.9);
+ cars[1].position.set(23.8-7.2*smooth(parking,0,4.25),0,-11.77-1.58*turn);
+ cars[1].rotation.y=PI*(1-.5*turn);cars[1].visible=parking<24;
+ if(cars[2]){
+  const shuttle=(t+23)%34;
+  cars[2].position.set(-24+1.8*shuttle,0,-8.27);
+  cars[2].visible=shuttle<8.4
+ }
+ const parts=[],flock=smooth(lookAge,1.65,2.35)*(1-smooth(lookAge,3.65,4.15));
+ for(const [i,{model,body,wings,parts:bird}] of gulls.entries()){
+  const angle=t*(.53+i%2*.08)+i*2.22;
+  const x=r.bayX-8+cos(angle)*(3.4+i*.83)-flock*2,z=-33+sin(angle)*(2.7+i*.38)-flock*4;
+  const y=10.65+i*.32+.38*sin(angle*2),yaw=PI/2-angle,flap=.31+.46*sin(t*7+i);
+  body.position.set(x,y,z);body.rotation.y=yaw;
+  for(const [j,wing] of wings.entries()){
+   const side=j===0?-1:1;
+   wing.position.set(x+side*.23*cos(angle),y+sin(flap)*.12,z+side*.23*sin(angle));
+   wing.rotation.set(-side*flap,yaw,0)
+  }
+  model.updateMatrixWorld(true);parts.push(...bird)
+ }
+ if(Math.abs(p.x-r.bayX)<32){
+  for(const [i,{person,parts:body,arm,legs,x,action}] of visitors.entries()){
+   if(action==='wave')arm.rotation.z=2.53+.39*sin(t*5+i);
+   else{
+    const step=t*1.44+i;
+    person.position.x=x+sin(step*.5)*.95;
+    person.rotation.y=cos(step*.5)>0?PI/2:-PI/2;
+    legs.forEach((leg,j)=>leg.rotation.x=.53*sin(step*3+j*PI))
+   }
+   person.updateMatrixWorld(true);
+   parts.push(...body)
+  }
+ }
+ drawCrowd(crowd,parts)
 }
 function startIslandWalk(r){
  const x=player.userData.entry.x*player.scale.x;
@@ -19250,7 +19504,7 @@ function startIslandWalk(r){
  });
  const speed=3.45,spacing=.52,last=spacing*(walks.length-1);
  const duration=Math.max(...walks.map(({out})=>out.length))/speed;
- const hold=duration+last,leave=hold+3.5;
+ const hold=duration+last,leave=hold+6;
  r.islandWalk={walks,speed,spacing,hold,leave,end:leave+hold};
  r.cue=null;railState('islandVisit')
 }
@@ -19268,8 +19522,8 @@ function poseIslandWalk(r){
  });
  const smooth=T.MathUtils.smoothstep,focus=driverFigure.obj.position.clone().add(new V(0,1.25,-1.65));
  const blend=smooth(t,.4,2.8)*(1-smooth(t,leave+hold-3.2,leave+hold));
- const deck=smooth(t,hold-2.3,hold)*(1-smooth(t,leave,leave+2.8));
- return {focus,blend,deck}
+ const deck=smooth(t,hold-1.7,hold)*(1-smooth(t,leave-.18,leave+1.65));
+ return {focus,blend,deck,lookAge:t-hold}
 }
 // 从入口匝道到出口棚是一条连续的车道。以去程 x 定位，返程镜像洞口、停车湾和桥墩。
 function buildCrossing(r,night){
@@ -19370,16 +19624,7 @@ function buildCrossing(r,night){
   oval(tower,white,0,h*.92,0,3.9,1.95,3.9);
   tube(tower,0x5285ab,0,h*.84,0,3.94,.45)
  }
- const water=group(rest,0,-3.36,0);
- ship(water,-32,-63,1.82);ship(water,28,32,1.85);
- ship(water,night?-61:61,-25,1.42);
- const boat=r.freighter=group(r.effects,bay,-3.35,-45);
- ship(boat,0,0,1.27);
- for(const k of [-1,1]){
-  box(boat,gleam(0xffedbc),-3.36,3,k*1.52,1.73,.21,.12);
-  box(boat,white,-5,.02,k*1.83,4,.04,.33).rotation.y=.18*k
- }
- batch(boat);batch(g);
+ buildIslandLife(r,rest,night);batch(g);
  ui.insertAdjacentHTML('beforeend','<svg id="seaProfile" viewBox="0 0 160 78" style="position:absolute;left:10px;top:25%;width:min(42vw,180px);display:none" aria-hidden="true">'+
   '<rect x="2" y="2" width="156" height="74" rx="14" fill="#a5e8fc" stroke="white" stroke-width="4"/>'+
   '<path d="M5 26Q16 20 26 26T48 26T70 26T92 26T114 26T136 26T155 26V62Q155 73 144 73H16Q5 73 5 62Z" fill="#148ec5"/>'+
@@ -19405,8 +19650,6 @@ function crossingView(r,p,night){
   const dot=r.seaRoad.getPointAtLength(clamp(night?1-u:u,0,1)*r.profileLength);
   r.dot.setAttribute('cx',dot.x);r.dot.setAttribute('cy',dot.y)
  }
- r.freighter.position.x=r.bayX-5+3*sin(now()*.2);
- r.freighter.position.y=-3.35+.09*sin(now()*1.5)
 }
 function buildBayRoad(r,ramp,night){
  const fields=r.stage==='fields',start=ramp?-12:fields?-4:60,end=r.stage==='crossing'?76:ramp?148:fields?368:304;
@@ -19844,14 +20087,21 @@ function highwayCamera(r,p,yaw,dt){
   // 夜间离开停车位后，在进入隧道牌的门架前回到跟车机位。
   const reveal=smooth(x,night?-61:-21,night?-23:-6)*(1-smooth(x,night?2:8,night?12:27));
   eye.lerp(new V(p.x-14,9.4,14),reveal);
-  target.lerp(new V(T.MathUtils.lerp(p.x,r.bayX,.73),3.16,-21),reveal)
+  target.lerp(new V(T.MathUtils.lerp(p.x,r.bayX,.73),3.16,-21),reveal);
+  const bay=smooth(x,-9,-2)*(1-smooth(x,5,night?13:18));
+  eye.lerp(localEye(p,0,-4.5,3.6,6.05),bay);
+  target.lerp(localEye(p,0,.45,1,-1.9),bay)
  }
  projectView(eye,target,dt,fov,false,false,false,true);
  if(crossing&&r.islandWalk){
-  const {focus,blend,deck}=poseIslandWalk(r);
-  // 访客离开停车坪后，镜头跟着人走，车身取景参数逐渐退出。
-  const eye=new V(focus.x-5,focus.y+3.5,focus.z+8).lerp(new V(r.bayX+9,11.8,-21),deck);
-  focus.lerp(new V(r.bayX+2,3.1,-42),deck);
+  const {focus,blend,deck,lookAge}=poseIslandWalk(r),x=r.bayX;
+  const smooth=T.MathUtils.smoothstep;
+  // 短暂掠过海湾与飞鸟，再转向露台的刀盘。
+  const gull=smooth(lookAge,1.64,2.38),cutter=smooth(lookAge,3.66,4.51);
+  const eye=new V(focus.x-5,focus.y+3.5,focus.z+8);
+  const deckEye=new V(x+8.3,12.25,-23.7).lerp(new V(x-1.9,9.9,-29.8),gull).lerp(new V(x-2.1,11.7,-10.15),cutter);
+  const deckLook=new V(x+6.8,3.8,-43).lerp(new V(x-14,10.1,-44),gull).lerp(new V(x-1.7,8.2,-24.45),cutter);
+  eye.lerp(deckEye,deck);focus.lerp(deckLook,deck);
   driveCam.position.lerp(eye,blend);look.lerp(focus,blend);
   const m=driveCam.projectionMatrix.elements;
   const scale=1/Math.tan((portrait?67:55)*PI/360);
@@ -19860,6 +20110,7 @@ function highwayCamera(r,p,yaw,dt){
   driveCam.lookAt(look);driveCam.updateMatrixWorld();
   driveCam.projectionMatrixInverse.copy(driveCam.projectionMatrix).invert()
  }
+ if(crossing)animateIsland(r,p,night)
 }
 
 function harborTurn(r,t){
