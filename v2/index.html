@@ -13100,14 +13100,15 @@ function leaveCoast(r){
 const railPilotWords={bell:'ベルを ならそう！',running:'ぎゅっと おそう！',braking:'えきが みえたよ。ブレーキ！',perfect:'ぴったり！'};
 function railLever(r){
  const p=r.pilot;
- p.notch=0;
+ p.notch=0;p.prompt=false;p.stop=null;p.decel=0;
+ if(!r.windowAhead)railApproachBoards(r);
  const ticks=Array.from({length:7},(_,i)=>'<i style="top:'+i*100/6+'%"></i>').join('');
  ui.insertAdjacentHTML('beforeend','<div id="railLever" class="up" role="slider" aria-orientation="vertical" aria-label="'+tr('うんてん','驾驶')+'" aria-valuemin="-3" aria-valuemax="3" aria-valuenow="0">'+tr('はやく','加速')+'<div id="leverTrack">'+ticks+'<div id="leverGrip" style="top:50%"></div></div><span>'+tr('とまる','刹车')+'</span><span class="railMeter"><i></i></span></div>');
  const lever=p.lever=$('#railLever'),track=$('#leverTrack'),grip=$('#leverGrip');
  let offset;
  p.meter=lever.querySelector('.railMeter i');p.meter.style.transform='scaleY(0)';
  function move(e){
-  if(p.held!==e.pointerId)return;
+  if(p.held!==e.pointerId||r.phase==='perfect')return;
   const rect=track.getBoundingClientRect(),n=clamp(Math.round(3-6*(e.clientY-offset-rect.top)/rect.height),-3,3);
   if(n===p.notch)return;
   p.notch=n;grip.style.top=(3-n)*100/6+'%';
@@ -13127,9 +13128,14 @@ function railLever(r){
  lever.onpointermove=move;
  lever.onpointerup=lever.onpointercancel=lever.onlostpointercapture=e=>{if(p.held===e.pointerId)p.held=null}
 }
+function centerRailLever(p){
+ p.lever.inert=true;
+ $('#leverGrip').style.transition='top .35s ease-out';
+ $('#leverGrip').style.top='50%';p.notch=0;p.lever.setAttribute('aria-valuenow',0)
+}
 function railPilotState(r,phase){
  const p=r.pilot,bar=$('#doors');
- r.words=railPilotWords[phase]||'';
+ r.words=phase==='braking'?'':railPilotWords[phase]||'';
  if(phase==='bell'){
   bar.innerHTML=button('railBell',icon('bell',42)+tr('ベル','响铃'),'coreAction');
  }else if(phase==='running'){
@@ -13139,46 +13145,82 @@ function railPilotState(r,phase){
    p.rush=$('#railRush')
   }
  }else if(phase==='braking'){
-  p.lever.classList.remove('up');
-  if(p.notch>=0)p.lever.classList.add('down');
-  sound([[880,0,.13,'sine'],[660,.12,.18,'sine']]);
+  // 只有站台所在的场景能投影停车标记。
   ui.insertAdjacentHTML('beforeend','<div id="railMark">'+svg('<path fill="#ef563e" stroke="white" d="M24 46L5 23V5H43V23Z"/><path stroke="white" stroke-width="7" d="M15 18H33"/>',56)+'</div>')
  }else if(phase==='perfect'){
-  $('#railMark').remove();p.rush?.remove();p.pull=0;p.held=null;
-  p.lever.className='';p.lever.inert=true;
-  $('#leverGrip').style.transition='top .35s ease-out';
-  $('#leverGrip').style.top='50%';p.notch=0;p.lever.setAttribute('aria-valuenow',0);
+  $('#railMark').remove();p.rush?.remove();p.pull=0;
+  clearApproachBoards(r);
+  p.lever.className='';
+  if(p.held==null)centerRailLever(p);
   p.meter.style.transform='scaleY(0)';
   bar.innerHTML='<div id="railPerfect">'+icon('star',40)+tr(r.words,'停得真准！')+'</div>';
  }
- // 全速进站只用约 2.25 秒，停车表扬排在两段进站语音之后。
- if(phase==='perfect'&&voice?.text===railPilotWords.braking)voice.parts.push(r.words);
- else if(r.words)speak(r.words)
+ if(r.words)speak(r.words)
 }
-const pilotCruise=.42;
-function pilotSpeed(r,dt,left){
- const p=r.pilot,n=p.notch,cruise=r.maxSpeed*pilotCruise;
- // 进站只限制车速，保留手柄档位。早刹车时辅助缓行到站。
- if(n<0&&r.speed>3.2)r.speed=Math.max(3.2,r.speed+dt*n*2.5);
- if(r.phase==='braking'){
-  r.speed=Math.min(r.speed,Math.sqrt(left*12))
- }else if(n>0){
-  r.speed=Math.min(r.maxSpeed,r.speed+dt*n/3*(1.65*r.maxSpeed-.9*r.speed))
- }else if(r.phase==='journey'||r.age>=3||r.speed>0){
+const pilotCruise=.42,brakeCue=47,stationEntry=3.6;
+function clearApproachBoards(r){
+ const boards=r.pilot?.boards;
+ if(!boards)return;
+ boards.removeFromParent();boards.traverse(disposeBatch);r.pilot.boards=null
+}
+function railApproachBoards(r){
+ const {to}=trip.segments[r.index],s=r.sign,open=r.phase==='journey';
+ const root=r.pilot.boards=group(open?city.root:world);
+ const boards=[18,12,6,0].map((gap,i)=>{
+  const left=brakeCue+gap,d=to.d-s*left;
+  const pos=open?new V((s>0?city.length:0)-s*(left-stationEntry)*city.length/(r.maxSpeed*r.duration),0,0):r.line.sample(d,r.part).multiplyScalar(U);
+  const yaw=open?(s>0?0:PI):facing(pos,r.line.sample(d+s,r.part).multiplyScalar(U));
+  const side=r.stations[r.index+1].platformSide;
+  const p=localEye(pos,yaw,0,0,open?-2.6:side*2);
+  const h=open?1.18:2.15;
+  return {p,yaw:yaw+(open?0:side*.82),rail:i?4-i:stationReading(to.id),width:h*(i?.82:2.65),height:h,y:open?2.42:3.4,span:i?.15:.58}
+ });
+ roadBoards(root,boards)
+}
+// 用同一条三次速度曲线跨过切景。积分给出本帧余程，终点速度和减速度同时归零。
+function pilotStep(r,dt,left){
+ const p=r.pilot,n=p.notch,v=r.speed,cruise=r.maxSpeed*pilotCruise;
+ if(!p.prompt&&left<=brakeCue){
+  p.prompt=true;p.lever.classList.remove('up');
+  if(n>=0)p.lever.classList.add('down');
+  sound([[880,0,.13,'sine'],[660,.12,.18,'sine']]);
+  speak(railPilotWords.braking)
+ }
+ if(!p.stop&&p.prompt&&left<=Math.max(v*v/4.2,v*1.4)){
+  // 接续孩子已施加的制动。解 left = v*T/2 - a*T²/12，取较短的单调解。
+  const a=Math.min(p.decel,.74*v*v/left);
+  const duration=4*left/(v+Math.sqrt(v*v-4*a*left/3));
+  p.stop={v,duration,k:a*duration/v,time:0};
+  brake()
+ }
+ let move;
+ if(p.stop){
+  const b=p.stop,u=Math.min(1,(b.time+=dt)/b.duration),q=1-u;
+  r.speed=b.v*q*q*(1+(2-b.k)*u);
+  move=left-b.v*b.duration*q*q*q*((3-b.k)/3-(2-b.k)*q/4)
+ }else{
   const target=n<0?3.2:cruise;
-  if(n===0&&r.speed>target)r.speed=Math.max(target,r.speed-dt*r.maxSpeed*.36);
-  else if(r.speed<target)r.speed=Math.min(target,r.speed+dt*3)
+  if(n<=0&&v>target){
+   p.decel=Math.min(p.decel+dt*3,n<0?-n:2,v-target);
+   r.speed-=dt*p.decel
+  }else{
+   p.decel=0;
+   if(n>0&&!p.prompt)r.speed=Math.min(r.maxSpeed,v+dt*n/3*(1.65*r.maxSpeed-.9*v));
+   else if(v<target&&!p.prompt&&(r.phase==='journey'||r.age>=3||v>0))r.speed=Math.min(target,v+dt*3)
+  }
+  move=dt*r.speed
  }
  const f=r.speed/r.maxSpeed;
  p.meter.style.transform='scaleY('+f+')';
  if(p.rush){
   // 按下时先拉开镜头，达到全速后回稳。风线随车速退到屏幕外。
-  const pull=n>0&&r.phase!=='braking'?(1-f)*n/3:0;
+  const pull=n>0&&!p.prompt?(1-f)*n/3:0;
   p.pull=Math.abs(pull-p.pull)<.001?pull:T.MathUtils.damp(p.pull,pull,9,dt);
   const wind=T.MathUtils.smoothstep(f,pilotCruise,1);
   p.rush.style.opacity=.8*wind+.7*p.pull;
   p.rush.style.transform='scale('+(1.28-.28*wind-.29*p.pull)+')'
  }
+ return Math.min(left,move)
 }
 function railStopMark(r){
  const platform=r.cityStop?r.effects:r.platform;
@@ -13192,15 +13234,16 @@ function portWindow(r){
  if(r.coastCars)leaveCoast(r);
  cancelSpeech();if(!r.pilot)pressed=null;r.skip=false;
  const {window,to}=trip.segments[r.index];
- r.duration=r.pilot?9:20;r.startWindow=r.d;r.exitD=to.d-r.sign*(r.brakeDistance+(r.pilot?0:4));
+ r.duration=r.pilot?11:20;r.startWindow=r.d;r.exitD=to.d-r.sign*(r.pilot?stationEntry:r.brakeDistance+4);
  if(r.pilot){r.pilot.progress=0;r.pilot.horn='ahead'}
  if(r.line.bore?.coast&&r.sign<0)r.exitD=(r.line.bore.length-16)/U;
  portScene(r,'rail-run');
  $('.railStatus').classList.remove('lit');
- if(r.car===29)city.tunnel=240;
+ if(r.car===29)city.tunnel=r.pilot?192:240;
  r.platform.visible=false;
  for(const {obj} of guests)obj.visible=false;
- city.blocks=[];city.length=r.car===29?360:window==='valley'?192:240;
+ city.blocks=[];city.length=r.pilot?432:r.car===29?360:window==='valley'?192:240;
+ if(r.pilot)railApproachBoards(r);
  city.queue=buildRailRun(city,r,window);
  city.steady=matchMedia('(prefers-reduced-motion: reduce)').matches;
  base.userData.camera={};
@@ -13222,16 +13265,22 @@ function tunnelWind(){
 function tickPortWindow(r,dt){
  const {to}=trip.segments[r.index],p=r.pilot;
  if(p){
-  pilotSpeed(r,dt);
-  p.progress+=dt*r.speed/r.maxSpeed/r.duration
+  const length=r.maxSpeed*r.duration;
+  if(r.skip){
+   p.progress=Math.max(p.progress,1-(brakeCue-stationEntry)/length);r.skip=false
+  }
+  const left=(1-p.progress)*length+stationEntry;
+  p.progress+=pilotStep(r,dt,left)/length;
+  if(p.prompt&&!$('#skipView').matches(':active'))$('#skipView').hidden=true
  }
  const f=p?p.progress:r.age/r.duration;
  if(r.skip||f>=1){
-  cancelSpeech();pressed=null;
+  if(p)clearApproachBoards(r);
+  else{cancelSpeech();pressed=null}
   portStation(r,to);
   $('#railHorn')?.remove();$('#portHorn')?.remove();$('#skipView').remove();
-  r.d=r.exitD;r.windowAhead=false;r.cameraReady=false;
-  if(p){railState('braking');brake()}else{r.speed=r.maxSpeed;railState('running')}
+  r.d=r.exitD+(p?(f-1)*r.maxSpeed*r.duration*r.sign:0);r.windowAhead=false;r.cameraReady=false;
+  if(p)railState('braking');else{r.speed=r.maxSpeed;railState('running')}
   trainPose(.1);return
  }
  const s=r.sign,x=(s>0?f:1-f)*city.length;
@@ -18144,6 +18193,19 @@ const guideTexture=new T.CanvasTexture(guideCanvas);
 guideTexture.colorSpace=T.SRGBColorSpace;
 const guideMaterial=new T.MeshBasicMaterial({map:guideTexture});
 function guideArt(c,s){
+ if(s.rail){
+  c.fillStyle='#133458';c.fillRect(0,0,256,128);
+  c.fillStyle='#ffb835';c.fillRect(6,6,244,116);
+  if(typeof s.rail==='number'){
+   c.fillStyle='#133458';
+   for(let i=0;i<s.rail;i++)c.fillRect(32,56+(2*i-s.rail+1)*16,192,16)
+  }else{
+   c.fillStyle='white';c.fillRect(6,6,244,98);
+   c.fillStyle='#133458';c.textAlign='center';c.textBaseline='middle';
+   c.font='bold 54px sans-serif';c.fillText(s.rail,128,59,232)
+  }
+  return
+ }
  c.fillStyle=s.arms?'#0854a7':'#007553';c.fillRect(0,0,256,128);
  c.lineWidth=3;c.strokeStyle=c.fillStyle='white';c.strokeRect(5,5,246,118);
  c.textAlign='center';c.textBaseline='middle';
@@ -18666,6 +18728,7 @@ function clearTrain(){
  driverFigure.obj.visible=false;
  stopEngine();travelCue(train,0,false);
  if(train.highway)headlights.scale.setScalar(1);
+ clearApproachBoards(train);
  if(train.port)releasePort(train);
  clearPlatform(train);
  if(train.yard){world.remove(train.yard);train.yard.traverse(disposeBatch)}
@@ -19023,7 +19086,13 @@ function tickTrain(dt){
   r.hinted=true;speak(r.words)
  }
  if(r.pilot){
-  if(r.phase==='perfect'&&t>=1.35)railState('stopped');
+  if(r.phase==='perfect'){
+   if(r.pilot.held!=null)r.age=0;
+   else{
+    if(!r.pilot.lever.inert)centerRailLever(r.pilot);
+    if(t>=1.35)railState('stopped')
+   }
+  }
   else if(t>=4&&['bell','ready','close'].includes(r.phase)&&!$('#doors button:active')){
    if(r.phase==='bell')railInput('railBell');
    else if(r.phase==='ready')railInput('depart');
@@ -19079,10 +19148,10 @@ function tickTrain(dt){
   if(r.shuttle){tickShuttle(r,dt);return}
   const signal=r.crossing&&!r.crossed;
   const target=signal?r.stopD:trip.segments[r.index].to.d,left=Math.abs(target-r.d);
-  if(r.pilot)pilotSpeed(r,dt,left);
-  else r.speed=Math.min(r.maxSpeed,r.speed+dt*6,Math.sqrt(left*12));
-  if(r.phase==='running'&&left<=r.brakeDistance){railState('braking');brake()}
-  r.d+=r.sign*Math.min(left,dt*r.speed);
+  if(!r.pilot)r.speed=Math.min(r.maxSpeed,r.speed+dt*6,Math.sqrt(left*12));
+  const move=r.pilot?pilotStep(r,dt,left):Math.min(left,dt*r.speed);
+  if(r.phase==='running'&&left<=r.brakeDistance){railState('braking');if(!r.pilot)brake()}
+  r.d+=r.sign*move;
   if(r.windowAhead&&Math.abs(r.d-trip.segments[r.index].st.d)>(r.line.bore?.coast&&r.sign>0?(r.line.bore.length-16)/U:9)){
    portWindow(r);return
   }
@@ -19092,7 +19161,7 @@ function tickTrain(dt){
   if(!r.port&&r.car===29&&r.part===r.line.parts[1]&&windowReady){
    railState('journey');r.startWindow=r.d;journeyWindow();return
   }
-  if(Math.abs(r.d-target)<.001){
+  if(r.pilot?move>=left:Math.abs(r.d-target)<.001){
    if(signal){r.d=target;r.speed=0;railState('red');trainPose(dt);return}
    r.d=target;r.index++;
    r.inYaw=base.rotation.y;
