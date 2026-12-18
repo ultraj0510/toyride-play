@@ -2066,7 +2066,8 @@ function coachEntrance(v,live,airport){
   door.position.x=coachDoorX-1.36*f
  }}
 }
-function vehicle(id,hero=false,cargo=false){
+const streetBusBody=[0xf32830,0xffad17,0x08b4dd];
+function vehicle(id,hero=false,cargo=false,busPaint){
  if(id>=28&&id<=30||id===12)return displayTrain(id);
  if(cars[id].network==='water')return vessel(id);
  let g=new T.Group(),wheels=[],l=3.65,w=1.67,R=.41,axles=[-1.15,1.15],body=white;
@@ -2123,7 +2124,7 @@ function vehicle(id,hero=false,cargo=false){
   busDriver(g,l/2+.03,1.8);
   g.userData.deck=tourDeck(g)
  }else if(id>=9&&id<=11){
-  l=[5.3,4.8,6.9][id-9];w=1.92;body=[0xf32830,0xffad17,0x08b4dd][id-9];
+  l=[5.3,4.8,6.9][id-9];w=1.92;body=busPaint??streetBusBody[id-9];
   axles=id===11?[-2.6,-.68,1.22,2.65]:[-l*.32,l*.32];
   let high=id===9?3.68:2.57;
   b(body,0,high/2+.24,0,l,high-.33,w,.24);
@@ -2151,7 +2152,7 @@ function vehicle(id,hero=false,cargo=false){
    q(0x8bd2e6,l/2+.058,y+.15,-.32,.02,.42,.034).rotation.x=.5
   }
   busDriver(g,l/2+.057,id===9?1.73:1.81);
-  b(id===9?0xff4741:white,0,high+.098,0,l-.09,.19,w-.08);
+  b(busPaint??(id===9?0xff4741:white),0,high+.098,0,l-.09,.19,w-.08);
   if(id===9){
    b(white,0,2.36,0,l+.06,.16,w+.025);
    b(navy,l/2+.04,2.36,0,.11,.41,1.17);
@@ -4738,8 +4739,9 @@ for(const [key,car,speed] of [['inner',28,5],['bay',30,3.8],['tram',12,3.1],['so
  locals.push({line,roots,speed,d:0})
 }
 function addTraffic(a,b,id,f,water){
- const obj=vehicle(id);
- if(id>=9&&id<=11)busEntrance(obj,id,false);
+ const paint=id===9?0x098a66:id===10?0x804ac4:undefined;
+ const obj=vehicle(id,false,false,paint);
+ if(id>=9&&id<=11)busEntrance(obj,id,false,paint);
  const lampPair=[-1,1].map(k=>oval(obj,water?(k<0?portLight:starboardLight):warm,water?0:obj.userData.l*.5,.91,k*obj.userData.w*.37,.16,.135));
  if(water)obj.userData.boat=true;
  else{
@@ -6844,12 +6846,12 @@ function slidingLeaves(root,width,height,body,glassY,glassH,belt,beltY=glassY-gl
   leaf.visible=f<1;leaf.scale.x=1-f
  })
 }
-function busEntrance(v,id,live=true){
+function busEntrance(v,id,live=true,body=id===31?0xffd216:streetBusBody[id-9]){
  // 铰接巴士使用后轴与第二轴之间的空档，避开车身中央的折棚。
  const x=id===11?-1.64:0,h=id===9?1.66:1.76;
  const door=group(v,x,.54,-1.013);
  door.rotation.y=PI;
- const slide=slidingLeaves(door,id===11?.96:1.04,h,id===31?0xffd216:[0xf32830,0xffad17,0x08b4dd][id-9],h-.49,.84,white,undefined,undefined,false,live);
+ const slide=slidingLeaves(door,id===11?.96:1.04,h,body,h-.49,.84,white,undefined,undefined,false,live);
  return {x,slide}
 }
 function startBus(route,offset,plan){
@@ -14076,9 +14078,9 @@ function harborCabin(g){
  box(g,0x384550,-.12,2.92,0,.75,.135,.17);
  for(const x of [-.39,.14])tube(g,silver,x,2.92,0,.096,.24).rotation.x=PI/2
 }
-function harborBus(kind,live=false){
+function harborBus(kind,live=false,paint){
  const bus=new T.Group(),swim=kind==='swim',deck=kind==='deck';
- const body=swim?0xe82b36:deck?0x008fe5:0xffe6b8,ink=0x17293a,belt=0x1372c2;
+ const body=paint?.[0]??(swim?0xe82b36:deck?0x008fe5:0xffe6b8),ink=0x17293a,belt=paint?.[1]??0x1372c2;
  const half=swim?3.28:deck?3.48:3.17,doorX=swim?-2.51:deck?2.86:-.16;
  const b=(...a)=>box(bus,...a);
  bus.userData.style=deck?9:10;
@@ -16334,15 +16336,15 @@ function hakoneBusTraffic(r,c){
  const lane=side=>mountainPath(points.map(p=>localEye(p,p.yaw,0,0,side*1.1)));
  const forward=lane(-1),opposing=lane(1),main=r.path;
  const traffic=group(r.effects);
- function vehicle(color,bus){
+ function vehicle(color,belt){
   const g=group(traffic);
-  if(bus){
-   const coach=harborBus('bus');coach.scale.setScalar(.54);g.add(coach)
+  if(belt){
+   const coach=harborBus('bus',false,[color,belt]);coach.scale.setScalar(.54);g.add(coach)
   }else hakoneTrafficCar(g,color);
   batch(g);return g
  }
- const leaders=[vehicle(0xecb044,true),vehicle(slot===3?0x63b9a9:0xe7a638,false)];
- const oncoming=[vehicle(0xda5442,false),vehicle(0x6fb7aa,false),vehicle(0xecb044,slot!==2)];
+ const leaders=[vehicle(0x804ac4,0xffd561),vehicle(slot===3?0x63b9a9:0xe7a638)];
+ const oncoming=[vehicle(0xda5442),vehicle(0x6fb7aa),slot===2?vehicle(0xecb044):vehicle(0x087e68,0xcaf275)];
  function position(g,path,d,sign,axle){
   const a=path.at(d-axle),b=path.at(d+axle);
   g.position.copy(path.at(d));g.position.y=(a.y+b.y)/2+.013;
