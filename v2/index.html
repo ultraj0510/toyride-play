@@ -876,10 +876,8 @@ window.__boot=0;
 <script type="module">
 import * as T from '../vendor/three.module.js';
 const $=s=>document.querySelector(s),ui=$('#ui'),sky=$('#sky');
-const ios=/iP(hone|ad|od)/.test(navigator.userAgent)||navigator.maxTouchPoints>1&&/Macintosh/.test(navigator.userAgent);
-const lite=ios?/OS 1[0-5]_|Version\/1[0-5]\./.test(navigator.userAgent):navigator.hardwareConcurrency<=4;
 const canvas=$('#world');
-let renderer=new T.WebGLRenderer({canvas,antialias:!lite,alpha:true}),qualityTest=0,framesMeasured=0,lowRes=false;
+let renderer=new T.WebGLRenderer({canvas,antialias:true,alpha:true}),qualityTest=0,framesMeasured=0,lowRes=false;
 function sampleSpeed(t){
  if((mode!=='drive'&&mode!=='rail')||qualityTest<0||lowRes)return;
  if(!qualityTest){qualityTest=t;return}
@@ -1140,7 +1138,6 @@ const diecast=(()=>{
    else if(car)g=style===20||style===13&&w>1?ball:w>.32?head:smallBall;
    else g=liveBall
   }else if(g===lifeRing)g=ring;
-  else if(g===rock&&lite)g=simpleLeaf;
   else if(g===disk)g=footprint
   const {position,normal,uv}=g.attributes,base=data.vertices.length/stride;
   const dark=o.material.color.night||(o.material===pane?houseLight:t===1||t===12?litWindow:o.material.isMeshBasicMaterial?o.material.color:bare);
@@ -1360,7 +1357,7 @@ function uenoCut(){
 function cull(cam){
  const cut=uenoCut(),tramView=train?.car===12;tunnel.visible=!!cut;
  updateObstructions(cam);
- const range=lite&&train?.car===29?1.08:1.34;
+ const range=1.34;
  const approachingBus=!train&&outing?.job==='bus'&&finish&&!state.hint&&distance(base.position,finish.point)<6.4;
  const curbView=approachingBus?finish.point:train?.airport?{x:base.position.x,z:base.position.z,yaw:base.rotation.y}:
   network==='road'&&ride&&(ride.platform||ride.open||ride.action==='openDoor'||ride.transfer==='drop')?ride:null;
@@ -1370,7 +1367,7 @@ function cull(cam){
   let count=0,faded=0;
   for(const cell of cells){
    const d=cell.box.distanceToPoint(look);
-   const radius=cell.detail===2?(lite?10:14):cell.detail===1?(lite?16:30):(lite?27:51);
+   const radius=cell.detail===2?14:cell.detail===1?30:51;
    cell.shown=d<(radius+(cell.shown?2:0))*range&&frustum.intersectsBox(cell.box);
    if(!cell.shown)continue;
    for(const {first,end,block,x,y,z,surface} of cell.items){
@@ -1392,7 +1389,6 @@ function cull(cam){
      faded=diecast.faces(vertices,indices,first,end,cam.position,section.fade.geometry.index.array,faded);
      continue
     }
-    if(lite&&cell.detail&&(x-look.x)**2+(z-look.z)**2>(cell.detail===2?1369:2704))continue;
     count=diecast.faces(vertices,indices,first,end,cam.position,g.index.array,count)
    }
   }
@@ -2281,7 +2277,7 @@ function lookout(p,sky=false){
    const low=pt(a,r,y),high=pt(a,q,v);
    bar(g,metal,low,high,sky?.085:.138);
    bar(g,metal,low,pt(b,q,v),.064);
-   if(!lite||!sky)bar(g,metal,high,pt(b,r,y),.064);
+   bar(g,metal,high,pt(b,r,y),.064);
    bar(g,i===3?glaze:metal,high,pt(b,q,v),.084)
   }
  }
@@ -2307,11 +2303,11 @@ function highrise(p,x,z,w,h,d,c,sign=false){
  let g=group(p,x,0,z);
  box(g,c,0,h/2,0,w,h,d);box(g,white,0,h,0,w+.1,.17,d+.09);
  for(let side of [-1,1]){
-  for(let y=.83;y<h-.46;y+=lite?1.6:1.12){
+  for(let y=.83;y<h-.46;y+=1.12){
    box(g,pane,0,y,side*d*.5,w*.86,.56,.054);
    box(g,pane,side*w*.5,y,0,.05,.56,d*.86)
   }
-  if(!lite)for(let j of [-1,1])box(g,c,j*w*.18,h/2,side*(d/2+.05),.14,h,.08)
+  for(let j of [-1,1])box(g,c,j*w*.18,h/2,side*(d/2+.05),.14,h,.08)
  }
  if(sign){
   box(g,navy,0,h*.62,d*.5+.08,w*1.02,h*.44,.17);
@@ -2699,8 +2695,7 @@ for(let k of [-1,1]){
  }
 }
 let plane=vehicle(13);plane.rotation.set(.28,-.18,.11);plane.scale.setScalar(.61);cover.add(plane);
-const simpleLeaf=new T.IcosahedronGeometry(1,0);
-const liveBall=new T.SphereGeometry(1,lite?6:8,lite?4:5),liveWheel=new T.CylinderGeometry(1,1,1,lite?6:8);
+const liveBall=new T.SphereGeometry(1,8,5),liveWheel=new T.CylinderGeometry(1,1,1,8);
 batch(titleSet);batch(town);batch(stage);batch(plane);
 // 每格 18 个世界单位。路宽与车身按实车外廓确定，不随街距等比缩小。
 // 路网和建筑保持原尺寸。车、人及随车物件统一按玩具比例缩放。
@@ -3148,8 +3143,7 @@ function renderActors(){
  }
  const subject=base&&sightPoints(true);
  const afloatView=base&&network==='water';
- // 新干线低画质远方街区已裁掉，行人和船也只画到同一距离。
- const actorRange=lite&&train?.car===29?29:50;
+ const actorRange=50;
  for(let {obj,parts} of moving){
   const {roadBox,distant,style}=obj.userData;
   if(cut&&inUenoCut(obj.position.x,obj.position.z))continue;
@@ -3243,7 +3237,7 @@ function pierIcon(p,id){
  else{oval(p,gold,0,2.49,0,1.53,1.53,.31);for(let i=0;i<10;i++){let a=i*TAU/10;bar(p,gold,[1.79*cos(a),2.49+1.79*sin(a),0],[2.25*cos(a),2.49+2.25*sin(a),0],.09)}}
 }
 const spray=new T.Group(),foam=[];
-for(let k of [-1,1])for(let i=0;i<(lite?8:14);i++){
+for(let k of [-1,1])for(let i=0;i<14;i++){
  const froth=lump(spray,i%3?white:0xb6f7ff,0,0,0,.42,.068,.21);
  foam.push({froth,k,i})
 }
@@ -3325,10 +3319,6 @@ const bud=(p,c,x,y,z,w,h=w,d=w)=>mesh(p,leaf,c,x,y,z,w,h,d);
 
  function cyl(p,c,x,y,z,r,h,top=r,n=20){return mesh(p,top<r*.36?cone:liveWheel,c,x,y,z,r,h,r)}
  function rod(p,c,a,b,r,n=6){
- if(lite){
-  const from=new V(...a),to=new V(...b),mid=from.clone().lerp(to,.5);
-  const m=box(p,c,...mid,r*1.87,from.distanceTo(to),r*1.87);m.quaternion.setFromUnitVectors(new V(0,1,0),to.sub(from).normalize());return m
- }
  const v=new V(...a),u=new V(...b),mid=v.clone().lerp(u,.5),m=cyl(p,c,...mid,r,v.distanceTo(u),r,n);
  m.quaternion.setFromUnitVectors(new V(0,1,0),u.sub(v).normalize());return m
 }
@@ -3614,7 +3604,7 @@ function commuter(p,role,car,openSide,tokaido){
  round(p,steel,0,1.21,0,15.92,.43,2.72,.18);round(p,tram?0xffebbe:bay?0xf4fcff:0xd5e0e4,0,2.57,0,16.13,2.99,2.98,.34);
  for(let j of [-1,1]){bogies(p,j*5.9);box(p,road,j*1.84,.86,0,3.26,.54,2.08);
  round(p,steel,2.9*j,4.12,0,3.76,.37,1.92,.16);
- if(!lite&&!tram)for(let i=0;i<12;i++)box(p,dark,j*2.9-1.32+i*.239,4.311,0,.093,.034,1.37);
+ if(!tram)for(let i=0;i<12;i++)box(p,dark,j*2.9-1.32+i*.239,4.311,0,.093,.034,1.37);
  for(let y of [1.64,3.54])box(p,lime,0,y,j*1.495,15.63,y>2?.102:.285,.024);
  if(tokaido)box(p,0xff8a22,0,1.9,j*1.5,15.63,.22,.035);
  for(let x of [-5.33,-1.86,1.61,5.08]){
@@ -4585,7 +4575,7 @@ function stopAtLights(n,angle){
  if(n===crossNode)return walking;
  return Math.abs(sin(angle))>.68?lifeTime%5<2.5:lifeTime%5>=2.5
 }
-for(let i=0;i<(lite?9:22);i++){
+for(let i=0;i<22;i++){
  const w=walker(0,0,i,true,true);w.obj.visible=true;
  const k=i%2?1:-1;w.from=[-3.22,3.14*k+i%3*.31];w.to=[3.22,-3.14*k+i%3*.31];
  if(i%4>1)[w.from,w.to]=[w.to,w.from];crosswalkers.push(w)
@@ -4601,9 +4591,8 @@ for(const w of [...walkers,...crosswalkers])w.obj.scale.multiplyScalar(toyScale)
 smallModel=true;
 const locals=[];
 for(const [key,car,speed] of [['inner',28,5],['bay',30,3.8],['tram',12,3.1],['south',29,6.3]]){
- // 低画质只缩短街景列车。玩家列车和车库预览都保留完整编组。
  const line=railLines[key],{roles,length}=formation(car);
- const roots=roles.filter(role=>!lite||role!=='middle').map(role=>{
+ const roots=roles.map(role=>{
   const root=new T.Group();root.add(railCar(car,role,0,key));root.userData.radius=length/2;return actor(root)
  });
  locals.push({line,roots,speed,d:0})
@@ -4636,7 +4625,7 @@ function poseTraffic(u){
  else updateRoadBox(obj);
  for(let light of u.lampPair)light.visible=theme===3
 }
-for(let i=0;i<(lite?16:26);i++){
+for(let i=0;i<26;i++){
  const e=edges[(i*17+5)%edges.length];
  addTraffic(e.b,e.a,[10,15,16,18,9,27][i%6],.22+rand()*.39,false)
 }
@@ -6542,8 +6531,7 @@ function setTime(i){
  prevTheme=Math.max(0,theme);theme=i;tintAt=now();
  sky.style.background='linear-gradient('+themes[i][4]+','+themes[i][5]+')'
 }
-// 目的地光环是平面，低画质从两侧看都只需一次绘制。
-const glow=new T.MeshBasicMaterial({color:0xffeb51,transparent:true,opacity:.8,depthWrite:false,side:T.DoubleSide,forceSinglePass:lite});
+const glow=new T.MeshBasicMaterial({color:0xffeb51,transparent:true,opacity:.8,depthWrite:false,side:T.DoubleSide});
 const beam=new T.MeshBasicMaterial({color:0xffed87,transparent:true,opacity:.25,depthWrite:false});
 const marker=group(world),ring=mesh(marker,new T.RingGeometry(1.35,1.68,48),glow,0,.2,0);ring.rotation.x=-PI/2;
 tube(marker,beam,0,2.1,0,1.42,4);
@@ -6577,7 +6565,7 @@ function facing(a,b){return -Math.atan2(b.z-a.z,b.x-a.x)}
 const turnDelta=(from,to)=>Math.atan2(sin(to-from),cos(to-from));
 function resize(){
  ratio=innerWidth/innerHeight;
- renderer.setDrawingBufferSize(innerWidth,innerHeight,Math.min(devicePixelRatio,lite||lowRes?Math.min(1,Math.sqrt((lite&&lowRes?768*576:960*720)/(innerWidth*innerHeight))):2));
+ renderer.setDrawingBufferSize(innerWidth,innerHeight,Math.min(devicePixelRatio,lowRes?Math.min(1,Math.sqrt(960*720/(innerWidth*innerHeight))):2));
  if(quiz)quiz.redraw=true;
  if(mode==='title'||mode==='parent'){
   let s=clamp(ratio/.85,.75,1.18);
@@ -7524,7 +7512,6 @@ function launchHeli(){
  player=helicopter(!pickup);
  base.add(player);player.scale.setScalar(heliScale);
  player.userData.bounds=new T.Box3(new V(-4.27,0,-3.2),new V(3.2,2.65,3.2));
- const disc=shadow(player,0,2.51,0,3.19,3.19);
  for(const id of [4,outing.home]){
   const pad=rescuePad();pad.position.copy(heliSite(id));pad.position.y-=.067;sites.add(pad)
  }
@@ -7535,7 +7522,7 @@ function launchHeli(){
   return g
  }
  const guest=passenger(person.color);
- ride={start,disc,person,guest,rpm:pickup?0:1,dest:heliSite(step().place)};
+ ride={start,person,guest,rpm:pickup?0:1,dest:heliSite(step().place)};
  if(pickup){
   const {dest}=ride;
   const boat=ride.boat=group(sites,dest.x-.36*heliScale,deckY,dest.z+1.55*heliScale);
@@ -7643,11 +7630,6 @@ function heliCruise(t){
  }
 }
 function tickHeli(t,dt){
- // 低档裁掉远处的路面时，让桥上车流一起隐入雾中。
- if(lite){
-  const height=Math.max(0,base.position.y);
-  world.fog.near=20+height;world.fog.far=41+height
- }
  const r=ride,{guest,boat,hoist,dest,action}=r,{main,tail,slider,bounds}=player.userData;
  const age=t-r.started,ease=(a,b)=>T.MathUtils.smoothstep(age,a,b);
  if(heliHolds[action])heliLift(dt);
@@ -7680,7 +7662,6 @@ function tickHeli(t,dt){
  }
  if(action!=='stopRotor'&&action!=='stamp'&&(r.rpm||r.progress))r.rpm=Math.min(1,r.rpm+dt*1.4);
  main.rotation.y+=dt*r.rpm*16;tail.rotation.z+=dt*r.rpm*23;
- r.disc.visible=lite&&r.rpm>.55;main.visible=!r.disc.visible;
  if(boat){
   r.ripple.scale.setScalar(1.06+.09*sin(3*t));
   if(action==='stamp'){boat.position.x+=1.6*dt;r.ripple.visible=false}
@@ -8130,7 +8111,7 @@ function fireStage(a,v,p){
   }
   return {smoke,mist}
  });
- const jet=Array.from({length:lite?12:20},(_,i)=>lump(p,i%2?0x29c5ff:0x9feaff,0,0,0,.18,.15));
+ const jet=Array.from({length:20},(_,i)=>lump(p,i%2?0x29c5ff:0x9feaff,0,0,0,.18,.15));
  const pivot=hose.position.clone().add(v.position),tip=new V();
  const startWater=outing.service.water;
  return (u,t=0,flow=false)=>{
@@ -8318,7 +8299,7 @@ function activityMotion(a,v,drum,p,piece){
   if(network==='water'){tube(house,red,0,.59,0,.55,1.22);tube(house,white,0,.72,0,.564,.24)}
   else{box(house,0xffab69,0,.85,0,2,1.7,1.5);box(house,glass,0,1,.77,.88,.75,.04);tip(house,red,0,2.01,0,1.5,.73)}
   const smoke=smokeCloud(house,0,network==='water'?1.22:2.17,0);
-  const jet=Array.from({length:lite?16:26},(_,i)=>oval(p,i%2?0x29c5ff:0x9feaff,0,0,0,.16,.175));
+  const jet=Array.from({length:26},(_,i)=>oval(p,i%2?0x29c5ff:0x9feaff,0,0,0,.16,.175));
   return (t,u)=>{
    smoke(t,clamp(u*1.31,0,1));
    jet.forEach((m,i)=>{
@@ -8402,10 +8383,10 @@ function activityMotion(a,v,drum,p,piece){
   for(let s of [-1,1]){
    const b=group(p,0,0,1.45*s);brushes.push(b);
    for(let i=0;i<8;i++)box(b,i%2?0x11bee9:blue,0,.23+i*.32,0,1.25,.33,.88).rotation.y=.49*i;
-   tube(b,navy,0,2.67,0,.17,.51);if(lite)batch(b)
+   tube(b,navy,0,2.67,0,.17,.51)
   }
   box(p,0x41dac6,0,3.02,0,.71,.28,3.33);
-  const bubbles=Array.from({length:lite?16:25},(_,i)=>oval(p,i%2?white:0xacecff,0,0,0,.16,.16));
+  const bubbles=Array.from({length:25},(_,i)=>oval(p,i%2?white:0xacecff,0,0,0,.16,.16));
   return (t,u)=>{
    p.position.x=2.6-5.2*u;brushes.forEach((b,i)=>b.rotation.y=(i?-1:1)*u*28);
    bubbles.forEach((m,i)=>{const f=(t*.78+i/25)%1;m.position.set(sin(i)*.95,3.45*f,1.37+cos(i)*.78);m.scale.setScalar(.24*sin(f*PI));m.visible=u>0&&u<.9})
@@ -8420,7 +8401,7 @@ function activityMotion(a,v,drum,p,piece){
    for(const [i,[x,z]] of [[0,-1],[1,-.5],[1,.5],[0,1],[-1,.5],[-1,-.5],[0,0]].entries())
     if(pattern.includes('abcdefg'[i]))box(stall,white,x*.31,.044,z*.54,x?.144:.69,.025,x?.6:.14)
   }
-  if(lite||train?.work)batch(p);
+  if(train?.work)batch(p);
   a.highlight=box(p,0x18c396,(a.spot%3-1)*2.12+.46,.03,a.spot<3?-2.07:2.07,2,.006,2.35);
   if(v.userData.bend){
    const x=(a.spot%3-1)*2.12+.46,side=a.spot<3?-1:1;
@@ -9149,7 +9130,7 @@ function destinationLabel(){
 function drive(departing=false){
  ui.classList.add('switching');
  mode='drive';const {car}=trip;
- removePlayer();smallModel=lite;player=outing.airDay?airportModel(outing.airDay):outing.job==='bus'?routeBus(outing.line,true):outing.job==='container'?freightShip(onboard()):vehicle(car,false,outing.job==='aircargo');smallModel=false;base=group(world);base.add(player);
+ removePlayer();player=outing.airDay?airportModel(outing.airDay):outing.job==='bus'?routeBus(outing.line,true):outing.job==='container'?freightShip(onboard()):vehicle(car,false,outing.job==='aircargo');base=group(world);base.add(player);
  player.userData.bounds=new T.Box3().setFromObject(player);
  let s=cars[car].network==='water'?.73:car===13?.67:car===11?.78:car===9||car===10||car===31?.84:1;
  network=cars[car].network;
@@ -12205,7 +12186,7 @@ function castleKeep(p){
      }
      triangle(g,lo?tile:0x394f63,a,d,c);
      triangle(g,lo?tile:0x394f63,a,c,b);
-     if(!lite||k%2===0)harborBeam(g,edge,a.toArray(),d.toArray(),.055)
+     harborBeam(g,edge,a.toArray(),d.toArray(),.055)
     }
    }
    if(!top&&i%2===0){
@@ -12303,7 +12284,7 @@ function railTown(p,id){
   box(bed,0xa4573d,0,.4,0,3.68,.46,1.39);
   for(let j=-2;j<=2;j++){
    lump(bed,0x5e9b43,j*.72,.76,0,.62,.47,.61);
-   if(!lite)lump(bed,j%2?pink:gold,j*.72,.99,.32,.29,.24,.27)
+   lump(bed,j%2?pink:gold,j*.72,.99,.32,.29,.24,.27)
   }
   if(Math.abs(i)>1)stationPine(bed,1,.56,0,1.11);
   if(i%2)lampPost(bed,-2.21,.12);
@@ -12733,7 +12714,7 @@ function harborBeam(p,color,a,b,w,h=w){
 }
 function harborWheel(p){
  const radius=6.4,y=7.63,frame=0xf3f9f7,axle=0x34696c;
- const rim=new T.TorusGeometry(radius,.101,4,lite?40:64);
+ const rim=new T.TorusGeometry(radius,.101,4,64);
  box(p,0xe8e0cf,0,.23,0,8.3,.46,4.3);
  box(p,0x80b8ac,0,.65,0,4.5,.39,3.4);
  for(const k of [-1,1]){
@@ -12754,7 +12735,7 @@ function harborWheel(p){
   box(p,color,x,h-.29,0,.68,.61,.72);
   box(p,gleam(0x315d79,color),x,h-.22,0,.59,.31,.75);
   box(p,color,x,h+.03,0,.77,.13,.82);
-  if(!lite)for(const k of [-1,1])box(p,white,x,h-.22,k*.381,.044,.32,.024)
+  for(const k of [-1,1])box(p,white,x,h-.22,k*.381,.044,.32,.024)
  }
  tube(p,0xebf0e4,0,y,0,.86,1.75).rotation.x=PI/2;
  for(const k of [-1,1])tube(p,gold,0,y,k*.934,.28,.088).rotation.x=PI/2;
@@ -12822,7 +12803,7 @@ function harborBook(g){
  box(g,0xe85a45,1.65,4.24,3.78,.245,.63,.07);
  box(g,0xe85a45,1.65,4.55,3.684,.245,.061,.23);
  // 烤面包的切口沿椭球表面收尖，外圈保留一层深色的烤边。
- const loaf=group(g,0,4.976,2.92),segments=lite?24:36;
+ const loaf=group(g,0,4.976,2.92),segments=36;
  loaf.scale.set(1.92,1.65,1.01);
  mesh(loaf,new T.SphereGeometry(1,segments,10,0,TAU,0,PI/2),0xe99132,0,0,0);
  mesh(loaf,new T.LatheGeometry([[.6,-.38],[.89,-.24],[.98,-.13],[1,0]].map(v=>new T.Vector2(...v)),segments),0xc66c22,0,0,0);
@@ -13212,7 +13193,7 @@ function cablePoint(t,side){
 // 椭圆的每圈以同一角度分段，让银框和深色玻璃在圆角处接合。
 function harborCabin(g){
  function shell(color,profile){
-  const geometry=new T.LatheGeometry(profile.map(([y,r])=>new T.Vector2(r,y)),lite?16:24);
+  const geometry=new T.LatheGeometry(profile.map(([y,r])=>new T.Vector2(r,y)),24);
   mesh(g,geometry,color,0,0,0,1.29,1,.91)
  }
  shell(0xd5e0e7,[[.02,0],[.02,.71],[.09,.79],[.27,.865],[.32,.882]]);
@@ -13765,7 +13746,7 @@ function harborTree(g,x,z,flower=false){
  box(g,0x87583c,x,.81,z,.23,1.7,.23);
  lump(g,flower?0xe78197:0x33835d,x,1.97,z,1.03,1.17,.94);
  lump(g,flower?0xffb9c9:0x76bd55,x-.27,2.66,z-.12,.87,.86,.81);
- if(!lite)lump(g,flower?0xff9db7:0x53a659,x+.61,2.19,z+.19,.64,.72,.63)
+ lump(g,flower?0xff9db7:0x53a659,x+.61,2.19,z+.19,.64,.72,.63)
 }
 function harborBlock(g,t){
  const cream=0xfff1d6,slate=0x3e6176,win=gleam(0x46768b,0xffd598);
@@ -13789,7 +13770,7 @@ function harborBlock(g,t){
    for(let y=2.43;y<h-.28;y+=1.03){
     box(g,win,x,y,2.33*k,2.53,.6,.073);
     box(g,cream,x,y-.32,2.39*k,2.72,.08,.23);
-    if(!lite)for(const a of [-1,1])box(g,paint,x+.42*a,y,2.39*k,.086,.63,.068);
+    for(const a of [-1,1])box(g,paint,x+.42*a,y,2.39*k,.086,.63,.068);
     if(j)box(g,win,x+j*1.63,y,k*1.04,.08,.64,1.43)
    }
   }
@@ -13973,7 +13954,7 @@ function harborCull(c,cam){
  for(const {m,vertices,indices,cells} of c.partitions){
   let count=0;
   for(const cell of cells){
-   const radius=cell.detail===2?(lite?10:14):cell.detail===1?(lite?16:30):(lite?27:51);
+   const radius=cell.detail===2?14:cell.detail===1?30:51;
    cell.shown=cell.box.distanceToPoint(focus)<(radius+(cell.shown?2:0))*1.34&&frustum.intersectsBox(cell.box);
    if(!cell.shown)continue;
    for(const {first,end,block} of cell.items)if(!block.hide)count=diecast.faces(vertices,indices,first,end,eye,m.geometry.index.array,count)
@@ -15072,7 +15053,7 @@ function* buildMountain(c){
   const steam=group(root,x,y,z);steam.scale.setScalar(s);
   for(let i=0;i<7;i++){
    const w=.34+i*.079;
-   mesh(steam,lite?liveBall:ball,0xf8faf1,sin(i*1.7)*.31,i*.77,cos(i)*.21,w,.82,w)
+   mesh(steam,ball,0xf8faf1,sin(i*1.7)*.31,i*.77,cos(i)*.21,w,.82,w)
   }
   batch(steam);c.steam.push(steam)
  }
@@ -16090,7 +16071,7 @@ function harborVehicle(r){
   triangle(mark,white,new V(-.16,.02,.051),new V(0,.31,.051),new V(.16,.02,.051));
   batch(mark)
  }else{
-  smallModel=lite;player=r.free||r.work||r.highway?vehicle(r.car):harborBus(r.swim?'swim':r.car===9?'deck':'bus',true);smallModel=false;
+  player=r.free||r.work||r.highway?vehicle(r.car):harborBus(r.swim?'swim':r.car===9?'deck':'bus',true);
   player.scale.setScalar(r.highway?coachScale:.58);base.add(player);
   if(r.swim){
    const cabin=group(r.effects,...cablePoint(.54,1));
@@ -17128,7 +17109,7 @@ function launchTrain(preview=false){
  const {car,segments}=trip;
  const stations=railStops(segments).map(s=>({...s,platformSide:segments[0].st.platformSide*segments[0].sign}));
  trip.path=railPath(segments);
- smallModel=lite;network=cars[car].network;sky.innerHTML='';
+ network=cars[car].network;sky.innerHTML='';
  const roots=[],{length,roles}=formation(car);
  const short=segments[0].line.key==='hakone';
  if(short)roles.splice(1);
@@ -17162,7 +17143,7 @@ function launchTrain(preview=false){
   roots.push(root);
   if(!i){base=root;player=g;player.userData={l:length/g.scale.x,w:1.61*toyScale/g.scale.x}}
  }
- smallModel=false;r.platform=group(world);
+ r.platform=group(world);
  if(car===32){
   r.platform.visible=false;
   buildYard(r);
@@ -17742,7 +17723,7 @@ function frame(){
  if(document.hidden||exitAt!==null){requestAnimationFrame(frame);return}
  let t=now(),dt=Math.min(.105,t-last);last=t;
  if(city?.queue){
-  const until=performance.now()+(lite?4:8);
+  const until=performance.now()+8;
   do{
    if(city.queue.next().done){city.queue=null;break}
   }while(performance.now()<until);
