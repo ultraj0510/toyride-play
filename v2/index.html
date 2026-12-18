@@ -10,6 +10,8 @@
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 :root{--ink:#183c60;--paper:#fffdf4;--top:max(16px,env(safe-area-inset-top));--bottom:max(20px,env(safe-area-inset-bottom));--gap:clamp(12px,2.3vw,30px)}
+:root{--visible-width:100vw;--visible-height:100vh;--visible-left:0px;--visible-top:0px}
+@supports(height:100dvh){:root{--visible-height:100dvh}}
 body{font-family:"Hiragino Maru Gothic ProN","Hiragino Sans","Yu Gothic",system-ui,sans-serif;font-weight:900;margin:0;color:var(--ink);background:linear-gradient(#51c4fc,#caf6ff 41%,#fff8c7);overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 body,main,#world,#ui,#sky,.shade,.middle{position:fixed;top:0;right:0;bottom:0;left:0;inset:0;overflow:hidden;touch-action:none}
 #world{width:100%;height:100%}#sky,#ui,.middle{pointer-events:none}
@@ -43,8 +45,10 @@ svg{flex:none;vertical-align:middle;overflow:visible}
 @keyframes hold{from{clip-path:inset(100% 0 0)}to{clip-path:inset(0)}}
 .primary{background:linear-gradient(#ffeb62,#ffca20);border:5px solid #fff;box-shadow:0 7px 0 #e28a12,0 12px 18px #65370c48,inset 0 4px 0 #fff59a;font-size:clamp(23px,3.4vh,32px);letter-spacing:.04em;min-height:78px;padding:6px 32px;gap:18px;border-radius:60px}
 .shade{background:#103c637d;backdrop-filter:blur(4px);pointer-events:auto}
-.middle{display:grid;place-items:center;padding:16px}
-.sheet{width:min(760px,95vw);max-height:calc(100vh - 38px);max-height:calc(100dvh - 38px);overflow:auto;touch-action:pan-y;pointer-events:auto;background:var(--paper);border:6px solid white;border-radius:40px;box-shadow:0 9px 0 #bddbe3,0 22px 42px #00295744;text-align:center;padding:24px 28px 30px;animation:pop .36s cubic-bezier(.2,.8,.3,1.25)}
+.middle,.album{inset:auto;top:var(--visible-top);left:var(--visible-left);width:var(--visible-width);height:var(--visible-height)}
+.middle{display:grid;grid-template:minmax(0,1fr)/minmax(0,1fr);place-items:center;padding:max(8px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) max(14px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left))}
+.sheet{width:min(760px,95vw);max-width:100%;max-height:100%;overflow:auto;touch-action:pan-y;pointer-events:auto;background:var(--paper);border:6px solid white;border-radius:40px;box-shadow:0 9px 0 #bddbe3,0 22px 42px #00295744;text-align:center;padding:24px 28px 30px;animation:pop .36s cubic-bezier(.2,.8,.3,1.25)}
+.sheet *{touch-action:pan-y}
 @keyframes pop{from{opacity:0;transform:scale(.82)}}
 h1,h2,p{margin:0}h1{font-size:clamp(23px,4vh,38px);letter-spacing:.03em}
 .progress{gap:10px;margin:0 auto 18px}.progress b{width:48px;height:48px;border-radius:50%;display:inline-grid;place-items:center;background:#e4f0f3;color:#7592a8}
@@ -205,7 +209,6 @@ summary{line-height:64px;color:#056698;cursor:pointer;touch-action:pan-y}
 @media(max-width:620px){.flow.itinerary{gap:3px}.flow.itinerary svg{width:16px}.flow.itinerary img{height:85px}.flow.itinerary figure{font-size:13px}#service footer{padding:10px}.inputs{gap:9px}.inputs button{padding:0 12px;font-size:21px}}
 @media(max-height:510px){#service{padding:7px 10px 10px}#service header{padding:4px 14px}#service small,#service strong,.inputs:not(.fuel)+.meter{display:none}#service footer{padding:6px 9px 10px}.inputs{gap:8px}}
 
-@media(max-width:680px){.middle{padding:8px}.sheet{max-width:100%}}
 
 .toyPic{display:flex;width:100%;min-width:0;align-items:center;justify-content:center}
 .either{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px;margin:22px auto 26px}
@@ -627,7 +630,7 @@ summary{line-height:64px;color:#056698;cursor:pointer;touch-action:pan-y}
 @keyframes liftPaper{to{transform:rotate(8deg) scale(1.12)}}
 @media(prefers-reduced-motion:reduce){.arrived h1,.peel,.peel:after{animation:none}}
 #album{min-width:80px;min-height:80px;border:4px solid white;border-radius:26px;padding:4px 16px;background:#fffdf4;font-size:clamp(18px,2.6vh,25px);box-shadow:0 6px 0 #79bcbd,0 9px 14px #12385e30}
-.album{position:absolute;inset:0;background:#e5f5f4;display:grid;grid-template-rows:80px minmax(0,1fr) 80px;justify-items:center;gap:14px;padding:12px 6px 18px;pointer-events:auto}
+.album{position:absolute;background:#e5f5f4;display:grid;grid-template-rows:80px minmax(0,1fr) 80px;justify-items:center;gap:14px;padding:12px 6px 18px;padding-top:max(12px,env(safe-area-inset-top));padding-right:max(6px,env(safe-area-inset-right));padding-bottom:max(18px,env(safe-area-inset-bottom));padding-left:max(6px,env(safe-area-inset-left));pointer-events:auto}
 .album button{min-width:80px;min-height:80px;padding:0;border-radius:23px}
 .tabs,.bookNav{display:flex;gap:clamp(5px,2vw,18px);align-items:center;justify-content:center}
 .tabs .tab,.bookNav button{height:80px;width:80px;background:white}
@@ -650,11 +653,11 @@ summary{line-height:64px;color:#056698;cursor:pointer;touch-action:pan-y}
  .album .large{padding:8px}
 }
 @media(max-height:540px){
- .album{padding:4px 5px 8px;gap:7px}.album .large{padding:2px}
+ .album{gap:7px}.album .large{padding:2px}
  .album .tile{font-size:14px;gap:3px;padding:3px}
  .recap .routeMap{height:23vh}.stamps article div{height:13vh}
 }
-@media(max-width:350px){.tabs{gap:0}.album{padding-inline:0}}
+@media(max-width:350px){.tabs{gap:0}.album{padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right)}}
 .portDay .jobShelf{margin:8px 0 18px}
 .portDay .jobCard{height:clamp(92px,21vh,156px);gap:4px;font-size:clamp(16px,4vw,23px)}
 .portDay .jobCard>svg{height:min(10vh,80px)}
@@ -688,6 +691,13 @@ summary{line-height:64px;color:#056698;cursor:pointer;touch-action:pan-y}
 }
 .recap .travelRow+.routeMap{display:block;margin:6px auto;height:min(18vh,215px)}
 .recap .travelRow.back{margin-bottom:12px}
+@media(max-width:680px),(max-height:580px){
+ .recap{padding-top:10px;padding-bottom:12px}
+ .recap .routeMap,.recap .travelRow+.routeMap{height:calc(var(--visible-height)*.16)}
+ .recap .travelRow.back,.recap .stamps{margin-bottom:6px}
+ .recap .stamps article div{height:calc(var(--visible-height)*.085)}
+ .recap .actions{margin-top:6px}
+}
 #portHorn{position:absolute;bottom:18px;left:16px;z-index:4;width:88px;height:88px}
 #portMessage{position:absolute;bottom:20%;left:50%;transform:translateX(-50%);background:white;padding:10px 16px;border-radius:18px;width:max-content;max-width:92vw;font-size:20px;z-index:3}
 .portSeats{display:flex;align-items:center;justify-content:center;gap:5px}
@@ -717,23 +727,36 @@ summary{line-height:64px;color:#056698;cursor:pointer;touch-action:pan-y}
 .cityPage .actions{justify-content:space-between}
 #place-tokyo svg+svg{position:absolute;top:-4px;right:0;padding:1px;border-radius:50%}
 .tokyoMenu .ports{display:grid;width:100%;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-bottom:26px}
-.atlas{width:min(96vw,570px);padding:0 0 6px;background:#fff9e7}
+.atlas{width:min(96vw,570px);height:100%;padding:0;display:grid;grid-template-rows:auto auto auto minmax(0,1fr);background:#fff9e7}
 .mapTools,.atlas header{display:flex;align-items:center;justify-content:space-around}
-.mapTools{padding:4px 0 8px;background:#c9efff}
+.mapTools{padding:2px 0 4px;background:#c9efff}
+.mapTools .gear{touch-action:none}
 .mapTools .lang{min-width:80px;height:80px;flex-direction:column;padding:0;font-size:15px}
 .atlas #album{position:static;order:0;font-size:clamp(13px,3.6vw,20px);padding:0 5px;gap:2px}
 .atlas #album svg{width:36px}
 .atlas header h1{font-size:clamp(18px,5vw,27px)}
-.atlas header{gap:12px;padding:6px 8px}
+.atlas header{gap:12px;padding:2px 8px 4px}
 .atlas .go #pagesUpdate{position:static;transform:none;max-width:100%;margin:4px auto 12px}
 .atlas h1{margin:0;font-size:clamp(20px,5vw,27px)}
 .atlas header button{background:#def4ff;box-shadow:0 4px #98cddd}
-.chart{position:relative;min-width:340px;height:clamp(520px,calc(100vh - 242px),680px);overflow:hidden;border-radius:20px;background:#8ed8eb}
-.chart>svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.chartWindow{min-width:0;min-height:0;overflow:auto;display:flex;flex-direction:column}
+.chartWindow,.chartWindow *{touch-action:pan-x pan-y}
+.chart{position:relative;flex:none;width:270px;aspect-ratio:3/5;margin:auto;border-radius:20px;background:#8ed8eb}
+@media(max-width:347px),(max-height:580px) and (orientation:landscape){
+ .atlas .mapTools{display:grid;grid-template-columns:repeat(2,80px);gap:4px;padding:4px}
+}
+@media(max-height:580px) and (orientation:landscape){
+ .atlas{grid-template-columns:172px minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr)}
+ .atlas header{flex-direction:column;gap:4px}
+ .atlas header h1{font-size:20px}
+ .atlas #album{font-size:14px}
+ .atlas .chartWindow{grid-area:1/2/4/3}
+ .tokyoMenu .ports{gap:12px;margin-bottom:12px}
+}
+.chart>svg{position:absolute;inset:0;width:100%;height:100%;border-radius:inherit;pointer-events:none}
 .chart text{paint-order:stroke;stroke:#bfe9ed;stroke-width:4px;stroke-linejoin:round;fill:#235d77;font-size:14px;font-weight:800}
-.chart button{position:absolute;transform:translate(-50%,-50%);background:none;box-shadow:none;flex-direction:column;padding:0;gap:2px;width:82px;height:82px;border-radius:12px;font-size:17px}
+.chart button{position:absolute;transform:translate(-50%,-50%);background:none;box-shadow:none;flex-direction:column;padding:0;gap:2px;width:80px;height:80px;border-radius:12px;font-size:14px}
 .chart .place b{background:#fff8dd;padding:1px 5px;border-radius:5px;white-space:nowrap;box-shadow:0 2px #25475848}
-#place-kamakura{width:168px}
 .chart button svg{border:2px solid #fff;border-radius:10px;background:#fffdf6;box-shadow:0 3px #25475858;padding:4px}
 .chart .place:not(.closed) svg{border:3px solid #ec9f29}
 .chart .place:not(.closed) b{background:#ffe085}
@@ -744,7 +767,7 @@ summary{line-height:64px;color:#056698;cursor:pointer;touch-action:pan-y}
 .chart .building{background:#ffe981;animation:roadworks .4s ease}
 @keyframes roadworks{25%{transform:translate(-50%,-50%) rotate(-10deg)}65%{transform:translate(-50%,-50%) rotate(9deg)}}
 @media(prefers-reduced-motion:reduce){.chart .building{animation:none}}
-.chart output{pointer-events:none;position:absolute;transform:translate(-50%,-50%);white-space:nowrap;font-size:18px;border-radius:20px;padding:6px 12px;background:#ffdf71;box-shadow:0 4px #99622055}
+.chart output{pointer-events:none;position:absolute;left:73%;top:69%;transform:translate(-50%,-50%);white-space:nowrap;font-size:18px;border-radius:20px;padding:6px 12px;background:#ffdf71;box-shadow:0 4px #99622055}
 #gantry{position:absolute;inset:0;z-index:2;background:repeating-linear-gradient(0deg,#284456 0 8vh,#426175 8vh 9vh,#244154 9vh 18vh);transform:translateY(-102%);transition:transform .21s linear;border-bottom:12px solid #b9d1d7;pointer-events:none}
 #gantry.covered{transform:none}
 #gantry:after{content:"";position:absolute;inset:0 14%;border-inline:3vw solid #ffe49c}
@@ -6380,7 +6403,6 @@ function resize(){
  ratio=innerWidth/innerHeight;
  renderer.setDrawingBufferSize(innerWidth,innerHeight,Math.min(devicePixelRatio,lite||lowRes?Math.min(1,Math.sqrt((lite&&lowRes?768*576:960*720)/(innerWidth*innerHeight))):2));
  if(quiz)quiz.redraw=true;
- if(mode==='book')showBook(enlarged);
  if(mode==='title'||mode==='parent'){
   let s=clamp(ratio/.85,.75,1.18);
   stage.scale.setScalar(s);stage.position.y=.02;
@@ -6390,6 +6412,21 @@ function resize(){
  }
 }
 window.addEventListener('resize',resize);
+function layoutSheets(){
+ const viewport=window.visualViewport;
+ const style=document.documentElement.style;
+ const height=viewport?.height||innerHeight,width=viewport?.width||innerWidth;
+ const bookSizeChanged=style.getPropertyValue('--visible-height')!==height+'px'||style.getPropertyValue('--visible-width')!==width+'px';
+ style.setProperty('--visible-height',height+'px');
+ style.setProperty('--visible-width',width+'px');
+ style.setProperty('--visible-top',(viewport?.offsetTop||0)+'px');
+ style.setProperty('--visible-left',(viewport?.offsetLeft||0)+'px');
+ if(mode==='book'&&bookSizeChanged)showBook(enlarged);
+}
+window.addEventListener('resize',layoutSheets);
+window.addEventListener('orientationchange',layoutSheets);
+window.visualViewport?.addEventListener('resize',layoutSheets);
+window.visualViewport?.addEventListener('scroll',layoutSheets);
 document.addEventListener('gesturestart',e=>e.preventDefault());document.addEventListener('touchmove',e=>{if(!e.target.closest('.sheet')||e.touches.length>1)e.preventDefault()},{passive:false});
 function view(h,center,elevation,angle=0){
  let half=h/2;Object.assign(camera,{left:-half*ratio,right:half*ratio,top:half,bottom:-half});
@@ -10100,8 +10137,8 @@ function bookCover(){
 let enlarged;
 function showBook(zoom=false){
  mode='book';enlarged=zoom;
- const {tab,last}=book,keys=stickerTabs[tab],cols=innerWidth<620?2:3;
- const rows=clamp(Math.floor((innerHeight-222)/116),1,cols===2?3:2);
+ const {tab,last}=book,keys=stickerTabs[tab],cols=(window.visualViewport?.width||innerWidth)<620?2:3;
+ const rows=clamp(Math.floor(((window.visualViewport?.height||innerHeight)-222)/116),1,cols===2?3:2);
  const count=cols*rows,start=Math.floor(keys.indexOf(last)/count)*count;
  const tabs=bookIcons.map((a,i)=>button('tab'+i,svg(a,43),'tab'+(i===tab?' selected':''),[tr('くるま','汽车'),tr('でんしゃ','电车'),tr('ふね','船'),tr('ひこうき','飞机')][i])).join('');
  const home=button('bookHome',svg('<path d="M3 22 24 4 45 22M9 18V43H39V18" fill="#ffda68"/><path d="M19 43V28H29V43" fill="white"/>',44),'',tr('おうち','首页'));
@@ -10505,16 +10542,16 @@ function portPic(id,n,cls=''){
 }
 // 地图位置用 360 × 600 的图纸坐标。机场和市区共用东京场景。
 const tripCities={
- tokyo:{name:['とうきょう','东京'],x:145,y:55,art:25,home:9},
- yokohama:{name:['よこはま','横滨'],x:141,y:300,art:42},
- hakone:{name:['はこね','箱根'],x:47,y:342,art:'mountain'},
- kamakura:{name:['かまくら・えのしま','镰仓・江之岛'],x:130,y:430,
+ tokyo:{name:['とうきょう','东京'],x:145,y:58,art:25,home:9},
+ yokohama:{name:['よこはま','横滨'],x:169,y:315,art:42},
+ hakone:{name:['はこね','箱根'],x:57,y:330,art:'mountain'},
+ kamakura:{name:['かまくら・えのしま','镰仓・江之岛'],x:133,y:438,
   mapArt:'<path d="M3 40Q9 28 24 31Q39 28 45 40Z" fill="#82bc78"/><path d="M18 34 21 18H28L31 34Z" fill="white"/>'+
    '<path d="M24 3V7M7 10H12M37 10H42" stroke="#ffb23e"/><path d="M18 13V7H31V13" fill="#ffdc73"/>'+
    '<path d="M13 13H36L31 20H18Z" fill="#7ed7e8"/><path d="M20 22L29 30M28 22L19 30M3 43Q9 39 16 43T30 43T45 43" stroke="#228ec0"/>'},
- chiba:{name:['ちば','千叶'],x:309,y:153,mapArt:chibaArt.chibaPort},
- haneda:{name:stationNames.haneda,x:205,y:202,art:26,scene:'tokyo'},
- narita:{name:stationNames.narita,x:311,y:51,art:13,scene:'tokyo'},
+ chiba:{name:['ちば','千叶'],x:304,y:165,mapArt:chibaArt.chibaPort},
+ haneda:{name:stationNames.haneda,x:194,y:205,art:26,scene:'tokyo'},
+ narita:{name:stationNames.narita,x:304,y:55,art:13,scene:'tokyo'},
  okinawa:{name:['おきなわ','冲绳'],x:296,y:546,
   mapArt:'<path d="M4 42H44L39 36H9Z" fill="#c47452"/><path d="M13 39V42M24 39V42M35 39V42"/>'+
    '<path d="M10 15 7 7 17 9 21 5H27L31 9 41 7 38 15Q45 22 39 28L40 33 32 35Q24 40 16 35L8 33 9 28Q3 22 10 15Z" fill="#ffd084"/>'+
@@ -10582,11 +10619,15 @@ function mapBackground(){
  const insets='<path d="M5 501H123V594H5ZM237 501H355V594H237Z" fill="#b2e2e8" stroke="#568998" stroke-width="2"/>'+
   '<path d="M7 503H103V520H91V543H83V560H66V592H7ZM259 558H273V549H282V536H291V529H306V521H322V512H340V528H325V537H314V544H304V556H293V566H278V576H259Z" fill="#bde199"/>'+
   blocks([[13,514,11,11],[24,522,13,15],[92,518,8,7],[94,566,16,2],[245,526,15,2],[323,567,18,2]],'#dff5e8');
- const labels='<text x="235" y="132" text-anchor="middle">'+tr('とうきょうわん','东京湾')+'</text>'+
-  '<text x="83" y="490">'+tr('さがみわん','相模湾')+'</text>'+
-  '<text x="233" y="488" text-anchor="middle">'+tr('たいへいよう','太平洋')+'</text>';
+ const labels='<text x="219" y="135" text-anchor="middle">'+tr('とうきょうわん','东京湾')+'</text>'+
+  '<text x="279" y="449" text-anchor="middle">'+tr('さがみわん','相模湾')+'</text>'+
+  '<text x="279" y="485" text-anchor="middle">'+tr('たいへいよう','太平洋')+'</text>';
  return grid+terrain+parks+city+streets+buildings+mountains+airport+trees+water+insets+labels
 }
+const fitChart=new ResizeObserver(([{target,contentRect:{width,height}}])=>{
+ // 按图纸比例缩放。至少保留 270 × 450 CSS 像素，容纳互不相叠的 80 像素触区。
+ target.firstElementChild.style.width=Math.max(270,Math.min(width,height*3/5))+'px';
+});
 function worldMap(){
  storyLine='';
  const links=Object.values(tripLinks);
@@ -10594,12 +10635,14 @@ function worldMap(){
   const open=id==='tokyo'||links.some(link=>link.from==='tokyo'&&link.to===id&&link.open);
   const art=place.mapArt||stickerArt.art[place.art]||stickerArt.stations[place.art];
   const position='left:'+place.x/360*100+'%;top:'+place.y/600*100+'%';
-  return '<button style="'+position+'" id="place-'+id+'" data-place="'+id+'" class="place'+(open?'':' closed')+'">'+svg(art,open?60:54)+(id==='tokyo'?icon('house',32):'')+'<b>'+tr(...place.name)+'</b></button>'
+  return '<button style="'+position+'" id="place-'+id+'" data-place="'+id+'" class="place'+(open?'':' closed')+'">'+svg(art,46)+(id==='tokyo'?icon('house',26):'')+'<b>'+tr(...place.name)+'</b></button>'
  }).join('');
  const tools=button('lang',icon('globe',28)+tr('にほんご','中文'),'lang')+musicButton()+mute()+
   button('gear',icon('gear',30)+'<span>'+tr('2びょう','2秒')+'</span>','circle gear',tr('保護者設定、2秒長押し','长按两秒进入家长设置'));
  ui.innerHTML=sheet('<div class="mapTools">'+tools+'</div><header><h1>'+tr('おでかけちず','出游地图')+'</h1>'+bookCover()+'</header><div class="go"></div>'+
-  '<div class="chart"><svg viewBox="0 0 360 600" preserveAspectRatio="none" fill="none" aria-hidden="true">'+mapBackground()+'</svg>'+pins+'</div>','atlas');
+  '<div class="chartWindow"><div class="chart"><svg viewBox="0 0 360 600" fill="none" aria-hidden="true">'+mapBackground()+'</svg>'+pins+'</div></div>','atlas');
+ fitChart.disconnect();
+ fitChart.observe($('.chartWindow'));
 }
 function tokyoMenu(){
  const cards=[['road',15,'くるま','汽车'],['rail',28,'でんしゃ','火车'],['water',20,'ふね','船'],['air',13,'ひこうき','飞机']];
@@ -10613,8 +10656,6 @@ function construction(b){
  chart.querySelector('output')?.remove();
  const note=document.createElement('output');
  note.textContent=tr('こうじちゅう','施工中');
- note.style.left='clamp(78px,'+b.style.left+',100% - 78px)';
- note.style.top='calc('+b.style.top+(b.offsetTop<80?' + 64px':' - 60px')+')';
  chart.appendChild(note);b.classList.add('building');
  if(jaFiles?.['こうじちゅう'])speak('こうじちゅう');
  setTimeout(()=>{if(note.isConnected){note.remove();b.classList.remove('building')}},1200)
@@ -15695,7 +15736,7 @@ function frame(){
 renderer.compile(new T.Mesh(cube,[diecast.material,ghost,shade,material(white),warm,boardMaterial,glow]),driveCam,world);
 renderer.compile(new T.Mesh(cube,[shade,material(white),stopLight]),camera,cover);
 renderer.compile(new T.InstancedMesh(ball,material(navy),1),camera,cover);
-title();frame();window.__boot=1;$("#bootStatus").remove();
+layoutSheets();title();frame();window.__boot=1;$("#bootStatus").remove();
 </script>
 </body>
 </html>
