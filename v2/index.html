@@ -1356,6 +1356,7 @@ function uenoCut(){
 }
 function cull(cam){
  const cut=uenoCut(),tramView=train?.car===12;tunnel.visible=!!cut;
+ southTunnel.visible=train?.line?.key==='south'&&!train.port;
  updateObstructions(cam);
  const range=1.34;
  const approachingBus=!train&&outing?.job==='bus'&&finish&&!state.hint&&distance(base.position,finish.point)<6.4;
@@ -4043,6 +4044,13 @@ batch(tunnel);
 // 南线终点在原地图岸线外，为山脚车站补上陆地。
 island(86,137,211,269,0x97cf76);
 track('south',29,[['tokyo',4.74,3.5],['shinagawa',4.74,6.5],['mountain',4.74,10.15]]);
+// 城市道路结束后才进洞。南线往返都在山腹内切换到窗景。
+const southLine=railLines.south,southPart=southLine.parts[1],railTunnelLength=24,southTunnelLength=18;
+const southWindowD=southLine.length-18/U;
+const southMouth=southLine.sample(southWindowD-southTunnelLength/(2*U),southPart).multiplyScalar(U);
+const southTunnel=group(world,...southMouth);
+southTunnel.rotation.y=-PI/2;southTunnel.scale.set(southTunnelLength/railTunnelLength,1,.69);southTunnel.visible=false;
+railTunnel(southTunnel);batch(southTunnel);
 
 track('bay',30,[['shimbashi',5.5,4.5,5.7],['shibaura',5.5,5.18,5.7],['odaiba',7.2,5.77,deck],['daiba',7.5,5.77,deck],['tele',7.8,5.77,deck],['ariake',8.2,5.77,deck],['shijo',8.5,5.77,deck],['toyosu',8.8,5.77,deck]]);
 track('tram',12,tramNodes.map(n=>[n.id,n.x/U/B,n.z/U/B,.086]));
@@ -12419,6 +12427,27 @@ function stationTrack(p,len){
  for(const k of [-1,1])box(p,0x455769,0,-.044,k*.44,len,.088,.09);
  for(let j=-len/2;j<len/2;j+=.73)box(p,0x785950,j,-.101,0,.21,.06,1.48)
 }
+function railTunnel(g){
+ const length=railTunnelLength,section=new T.Shape();
+ // 用同一断面挤出浅色洞门与深色内壁，拱下始终留空。
+ section.moveTo(-3.82,-.65);
+ for(const [z,y] of [[-3.82,4.95],[3.82,4.95],[3.82,-.65],[3.08,-.65],[3.08,2]])section.lineTo(z,y);
+ for(let i=1;i<=8;i++)section.lineTo(3.08*cos(i*PI/8),2+2.32*sin(i*PI/8));
+ section.lineTo(-3.08,-.65);section.closePath();
+ for(const [x,depth,color] of [[0,.83,0xddd6c8],[.83,length-1.66,0x293649],[length-.83,.83,0xddd6c8]]){
+  const arch=mesh(g,new T.ExtrudeGeometry(section,{depth,bevelEnabled:false}),color,x,0,0);
+  arch.rotation.y=PI/2
+ }
+ // 山体接到洞门背后，沿洞门外缘留出整段净空。
+ const hill=new T.Shape(),cut=new T.Path();
+ hill.moveTo(-10,-5);
+ for(const [z,y] of [[-7.4,2.2],[-4.7,6.1],[-1.7,8.2],[2.8,7.6],[6.5,4.9],[10,-5]])hill.lineTo(z,y);
+ hill.closePath();
+ cut.moveTo(-3.82,-.65);cut.lineTo(3.82,-.65);cut.lineTo(3.82,4.95);cut.lineTo(-3.82,4.95);cut.closePath();
+ hill.holes.push(cut);
+ mesh(g,new T.ExtrudeGeometry(hill,{depth:length-1,bevelEnabled:false}),0x72a45d,.5,0,0).rotation.y=PI/2;
+ for(const k of [-1,1])lump(g,0x589365,length/2,1,k*13,length/2,9,9)
+}
 // 沿线按 24 单位分块。往返共用地标坐标，列车和信号各走左线。
 function* buildRailRun(c,r,kind){
  const {length}=c,coast=kind==='sea'||kind==='coast',valley=kind==='valley',fast=r.car===29;
@@ -12454,11 +12483,7 @@ function* buildRailRun(c,r,kind){
     }
    }
    if(inside){
-    box(g,0x43516a,x+12,2.1,k*3,24,4.8,.31);
-    box(g,gleam(0xffdf91),x+12,2.89,k*2.81,24,.17,.08);
-    for(let i=0;i<24;i+=4)box(g,0x8195a5,x+i,1.4,k*2.81,.26,2.8,.16);
-    for(const end of [x,x+24])box(g,0xe5dac4,end,2.2,k*3.24,.8,5.2,1);
-    lump(g,0x589365,x+12,0,k*13,14,10,10);
+    box(g,gleam(0xffdf91),x+12,2.12,k*2.99,21,.09,.08);
     continue
    }
    if(bridge||coast&&k===1){
@@ -12494,11 +12519,7 @@ function* buildRailRun(c,r,kind){
     if(!hills)lump(g,0x5bb770,u+2.7,-.66,k*5.2,1.47,2.5,1.4)
    }
   }
-  if(inside){
-   box(g,0x394b63,x+12,4.55,0,24,.42,6.3);
-   for(const end of [x,x+24])box(g,0xd3cab8,end,5,0,.82,1.48,7.52);
-   lump(g,0x72a45d,x+12,4.9,0,12,7,11)
-  }
+  if(inside)railTunnel(group(g,x));
   batch(g);yield
  }
  batch(land);
@@ -12561,10 +12582,11 @@ function tickPortWindow(r){
  const pass=city.passing;
  pass.position.set(city.length-x,0,s*1.35);pass.rotation.y=s>0?PI:0;
  pass.visible=Math.abs(pass.position.x-x)<107;
- if(fast&&!city.wind&&x>city.tunnel&&x<city.tunnel+24){city.wind=true;tunnelWind()}
+ if(fast&&!city.wind&&x>city.tunnel&&x<city.tunnel+railTunnelLength){city.wind=true;tunnelWind()}
  const bob=fast&&!city.steady?.018*sin(r.age*18):0;
+ const approach=fast?1-T.MathUtils.smoothstep(Math.max(city.tunnel-x,x-city.tunnel-railTunnelLength),4,28):0;
  driveCam.position.set(x-s*(short?6:4.6),(short?3.28:2.52)+bob,s*.55);
- look.set(x+s*4,.85,-s*.78);driveCam.lookAt(look);
+ look.set(x+s*4,.85+.76*approach,-s*(.78+.24*approach));driveCam.lookAt(look);
  driveCam.aspect=ratio;driveCam.far=120;driveCam.fov=ratio<.8?68:49;
  driveCam.updateProjectionMatrix();driveCam.updateMatrixWorld();
  world.fog.near=38;world.fog.far=87
@@ -17346,7 +17368,9 @@ function trainPose(dt){
   }
  }
  const scenic=moving&&seaJob&&r.lookTime>0,front=moving&&r.front;
+ const southApproach=moving&&!r.port&&part===southPart;
  const tail=r.roots[r.roots.length-1].position,span=r.length*r.roots.length;
+ let portalFrame=null;
  let target=pos.clone().lerp(tail,.32).add(new V(0,.97*toyScale,0)),eye=localEye(target,y,-10*followScale,6.4*followScale,4.8*followScale*st.platformSide);
  if(r.port&&moving){
   // 六节编组转入品川时，机位必须始终在车尾以外，避免车身穿过投影近面。
@@ -17362,6 +17386,12 @@ function trainPose(dt){
   const delta=(r.d-r.line.stations[1].d)*U;
   const ramp=T.MathUtils.smoothstep(Math.abs(delta),9.5,16.5);
   eye=center.clone().add(new V(12-6*ramp,5+6.7*ramp,-Math.sign(delta)*14*ramp))
+ }else if(southApproach){
+  const mouth=southMouth.z+(r.sign<0?southTunnelLength:0);
+  const approach=1-T.MathUtils.smoothstep((mouth-pos.z)*r.sign,6,22);
+  target.lerp(localEye(pos,y,3.6,2.7,0),approach);
+  eye.lerp(localEye(pos,y,-17,4.6,1.2*st.platformSide),approach);
+  if(approach)portalFrame={x:southMouth.x/U,z:mouth/U,w:2.64/U,d:0,h:(southMouth.y+4.95)/U}
  }else if(scenic){
   const tower=parcelByPlace.get(25);
   // 从海湾上方回望西岸。塔和水面用同一个真实场景取景。
@@ -17397,7 +17427,7 @@ function trainPose(dt){
   const length=span+carGap*(r.roots.length-1);
   fov=2*Math.atan(length/(.86*ratio*2*eye.distanceTo(target)))*180/PI
  }
- projectView(eye,target,dt,fov,onBridge||!moving,front||scenic,!r.cameraReady,cut||!!r.scene);
+ projectView(eye,target,dt,fov,onBridge||!moving,front||scenic,!r.cameraReady,cut||southApproach||!!r.scene,portalFrame);
  // 进站时镜头尚在洞口外侧。沿用桥面的透明窗口，转到站台侧再显示完整拱顶。
  if(r.portal){
   const local=r.platform.worldToLocal(driveCam.position.clone());
@@ -17518,8 +17548,9 @@ function tickTrain(dt){
    portWindow(r);return
   }
   // 北端窗景只覆盖田野一侧，往返都保留上野坡道的实际行驶。
-  const north=r.line.key==='north',windowLength=north?r.part.len-northWindowStart:2*B;
-  if(!r.port&&r.car===29&&r.part===r.line.parts[1]&&(north&&r.sign<0?r.d>target+northWindowStart:left<=windowLength)){
+  const north=r.line.key==='north';
+  const windowReady=north?(r.sign<0?r.d>target+northWindowStart:left<=r.part.len-northWindowStart):(r.d-southWindowD)*r.sign>=0;
+  if(!r.port&&r.car===29&&r.part===r.line.parts[1]&&windowReady){
    railState('journey');r.startWindow=r.d;journeyWindow();return
   }
   if(Math.abs(r.d-target)<.001){
