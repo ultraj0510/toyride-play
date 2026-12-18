@@ -16,6 +16,8 @@ body{font-family:"Hiragino Maru Gothic ProN","Hiragino Sans","Yu Gothic",system-
 body,main,#world,#ui,#sky,.shade,.middle{position:fixed;top:0;right:0;bottom:0;left:0;inset:0;overflow:hidden;touch-action:none}
 #world{width:100%;height:100%}#sky,#ui,.middle{pointer-events:none}
 button,select{pointer-events:auto;cursor:pointer;font:inherit;color:inherit;border:none;min-height:64px;min-width:64px;border-radius:32px;background:var(--paper);box-shadow:0 5px 0 #b6d4df,0 9px 14px #12385e30;display:inline-flex;align-items:center;justify-content:center;gap:9px}
+#ui,#quiz,button{word-break:keep-all}
+.parent,.parent button{word-break:normal}
 button{appearance:none;-webkit-appearance:none}
 button>svg,button>span{pointer-events:none}
 button:active{outline:4px solid #0079ad;outline-offset:-5px}
@@ -280,16 +282,16 @@ summary{line-height:64px;color:#056698;cursor:pointer;touch-action:pan-y}
  .recap h1{display:none}.routeMap{margin:2px auto;height:30vh}.stamps article div{height:9vh}
 }
 @media(max-width:680px){
- .planOption span,.planOption small,.stamps article,.railBoard{word-break:keep-all}
+ .chooser .planOption>div+span{letter-spacing:-.7px}
  .chooser .planOption span,.chooser .planOption small,.stamps article,.railBoard span{font-size:13px}
 }
-@media(max-width:389px){.status{max-width:calc(100vw - 222px)}.status img{width:56px;flex-shrink:0}.status span{font-size:13px;overflow-wrap:anywhere}}
+@media(max-width:389px){.status{max-width:calc(100vw - 222px)}.status img{width:56px;flex-shrink:0}.status span{font-size:13px}}
 @media(max-width:369px){.status span{display:none}}
-@media(min-width:390px) and (max-width:540px){
+@media(min-width:370px) and (max-width:540px){
  .status+.tools{right:2px;gap:0}
  .status{left:2px;width:calc(100vw - 246px);max-width:none;flex-direction:column;border:0;border-radius:16px;padding:0;gap:0}
  .status img{width:56px;height:44px;flex-shrink:0}
- .status span{max-width:100%;font-size:13px;text-align:center;line-height:1.2;word-break:keep-all;letter-spacing:-.6px}
+ .status span{max-width:100%;font-size:clamp(11px,calc((100vw - 246px)/11),13px);text-align:center;line-height:1.2;letter-spacing:-.6px}
 }
 .arrived.docked{top:auto;bottom:6%;gap:10px;display:flex;align-items:center;justify-content:center}
 .arrived.docked .medal{width:min(17vw,94px);height:auto}
@@ -311,17 +313,17 @@ summary{line-height:64px;color:#056698;cursor:pointer;touch-action:pan-y}
 .question h2{font-size:clamp(19px,3.5vw,29px);margin:12px 0 4px;line-height:1.34}
 .quizArt{min-height:100px;display:flex;justify-content:center;align-items:center;gap:6px;font-size:clamp(27px,5vw,44px);line-height:1.2;padding:8px 0}
 .answers{gap:14px;margin:12px 0 24px;align-items:stretch}
-#quiz[data-key=K4] .quizArt{font-size:clamp(21px,5.6vw,36px);overflow-wrap:anywhere}
+#quiz[data-key=K4] .quizArt{font-size:clamp(21px,5.6vw,36px)}
 .banks{display:grid;align-items:center;grid-template-columns:72px 88px 72px;justify-items:center;background:linear-gradient(90deg,#b2df91 31%,#63cff1 31%,#63cff1 69%,#b2df91 69%);padding:15px 0;border-radius:20px}
 #quiz[data-key=O2] .answers button{font-size:22px}
 #demoQuiz{background:#edf1fa;font-size:17px}
 .answers button{flex:1;background:#ddf4ff;border:3px solid #9ed9f6;font-size:clamp(26px,4.8vw,42px);min-width:96px;min-height:98px;border-radius:23px;box-shadow:0 6px #81b8d9}
-#quiz[data-key^=K] .answers button{font-size:clamp(19px,3vw,27px);overflow-wrap:anywhere;line-height:1.15}
+#quiz[data-key^=K] .answers button{font-size:clamp(19px,3vw,27px);line-height:1.15}
 #ui.maskKana,#ui.maskOrder .railDots{visibility:hidden}
 #quiz[data-key=N3] .answers{display:grid;grid-template-columns:repeat(3,minmax(80px,1fr))}
 #quiz[data-key=N3] .answers button{padding:4px;min-width:80px}
 .answers button.reading{outline:5px solid #0079ad;outline-offset:3px}
-.answers button.lit{outline:5px solid #00816c;outline-offset:2px}
+.answers button.lit{position:relative;background:#c8f7d8;outline:5px solid #00816c;outline-offset:2px}
 .answers button.picked{background:#c8f7d8;border-color:#5cc4a2;box-shadow:0 4px #59aa91;opacity:.68}
 .quizActions{gap:18px}.quizActions button{background:#d9f3ff;color:var(--ink)}
 .pattern{display:grid;grid-template-columns:repeat(3,1fr);align-items:center;gap:3px 12px}
@@ -341,8 +343,16 @@ summary{line-height:64px;color:#056698;cursor:pointer;touch-action:pan-y}
 .cases svg{width:54px;height:54px}
 #extraQuiz{position:absolute;right:14px;bottom:calc(var(--bottom) + 106px);min-width:84px;min-height:84px;z-index:6;background:#dff5ff;font-size:23px;border:4px solid white}
 @media(max-width:680px){#extraQuiz{bottom:calc(var(--bottom) + 196px)}}
-.answers button.wiggle{animation:wrong .35s ease;outline:5px solid #a44269;outline-offset:2px}
-@keyframes wrong{25%,75%{margin-left:-5px}50%{margin-left:5px}}
+.answers button.wiggle{animation:wrong .65s ease}
+@keyframes wrong{15%,45%{transform:translateX(-3px)}30%{transform:translateX(3px)}15%,65%{filter:grayscale(1);opacity:.65}}
+.answers button.clue{animation:clue 1.2s ease-in-out infinite}
+@keyframes clue{50%{background:#fff3a0;box-shadow:0 0 0 5px #ffbe37}}
+.answers button.lit:after{content:"✓";position:absolute;top:-9px;right:-6px;color:white;background:#00816c;font-size:22px;line-height:29px;width:29px;border-radius:50%}
+@media(prefers-reduced-motion:reduce){
+ .answers button.wiggle{animation-name:dim}
+ .answers button.clue{animation:none;background:#fff3a0;border-color:#eeab22}
+}
+@keyframes dim{15%,65%{filter:grayscale(1);opacity:.65}}
 #quiz[data-key=O3] .quizArt{gap:4px;align-items:center}
 #quiz[data-key=O3] .quizArt span{flex:1;min-width:0}
 .quizArt:empty{display:none}
@@ -418,9 +428,12 @@ summary{line-height:64px;color:#056698;cursor:pointer;touch-action:pan-y}
 .flipping .drawFace:last-child{animation:turnOver var(--flip-time) ease-in-out reverse both}
 @keyframes turnOver{50%,100%{transform:rotateY(90deg);visibility:hidden}}
 @media(prefers-reduced-motion:reduce){.flipping .drawFace{animation-duration:.01s!important}}
-@media(max-height:600px){
- .fleet .jobShelf{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:6px 0 12px}
+@media(max-height:600px) and (min-width:450px),(max-height:510px){
+ .fleet .jobShelf{grid-template-columns:repeat(3,minmax(0,1fr))}
  .fleet .jobCard:last-child:nth-child(5){width:100%;grid-column:auto}
+}
+@media(max-height:600px){
+ .fleet .jobShelf{gap:8px;margin:6px 0 12px}
  .fleet h1{font-size:20px}.daily .jobShelf{margin:4px 0 14px}
 }
 .toyshop .choice:only-child{grid-column:1/-1;width:min(100%,340px);justify-self:center}
@@ -608,8 +621,9 @@ summary{line-height:64px;color:#056698;cursor:pointer;touch-action:pan-y}
  #quiz[data-key=O3] .stationHead{font-size:13px;letter-spacing:-.65px;padding:4px 0}
  #skipView{width:107px}
  #trainBell{width:84px}
- #quiz[data-key=O3] .quizArt .longName i{transform:scaleX(.88)}
- #quiz[data-key=O3] .quizArt .wideName i{transform:scaleX(.65)}
+ #quiz[data-key=O3] .quizArt .stationHead{font-size:12px;letter-spacing:-1px}
+ #quiz[data-key=O3] .quizArt .longName i{transform:scaleX(.77)}
+ #quiz[data-key=O3] .quizArt .wideName i{transform:scaleX(.58)}
  .planOption small svg{vertical-align:top;height:1.3em}
 }
 /* 同一张纸贴用于选程、领取、回顾及收藏。 */
@@ -620,7 +634,6 @@ summary{line-height:64px;color:#056698;cursor:pointer;touch-action:pan-y}
 .stamps .sticker{max-height:100%;width:auto;height:100%}
 .stamps article div{height:min(13vh,108px)}
 .stamps article>svg{position:absolute;left:4px;top:3px;width:24px;height:24px}
-.stamps article{overflow-wrap:anywhere;word-break:normal}
 .stamps aside{font-size:16px}
 .arrived{pointer-events:none}
 .arrived h1{animation:pop .35s both}
@@ -683,7 +696,7 @@ summary{line-height:64px;color:#056698;cursor:pointer;touch-action:pan-y}
 .travelRow .coachTrip img{width:64px}
 .travelRow small{font-size:12px}
 @media(max-width:500px){.travelRow{gap:3px;font-size:13px}.travelRow img{width:14%}}
-@media(max-width:600px) and (min-height:600px){
+@media(max-width:600px) and (min-height:540px){
  .cityPage .jobShelf{flex-direction:column;gap:16px}
  .cityPage .portTrain,.cityPage .airJob{width:100%;flex:none;flex-direction:row;gap:6px;height:clamp(98px,15vh,138px);font-size:clamp(16px,4.4vw,22px);padding:6px}
  .cityPage .viaTrain{flex-direction:column}
@@ -703,6 +716,14 @@ summary{line-height:64px;color:#056698;cursor:pointer;touch-action:pan-y}
 .shortRecap .recap .stamps article{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:calc(var(--visible-height)*.14);padding:4px 3px 4px 58px}
 .shortRecap .recap .stamps article div{position:absolute;left:5px;top:26px;bottom:5px;width:48px;height:auto}
 .shortRecap .recap .sticker{max-width:100%}
+/* 日结卡片最多四列。短屏时贴纸移到文字左侧，给长站名留出整词的宽度。 */
+.stampName{font-size:min(1em,calc((min(760px,95vw) - 164px)/4/var(--letters)))}
+@media(max-width:680px){.stampName{font-size:min(1em,calc((47.5vw - 28px)/var(--letters)))}}
+@media(max-width:500px){
+ .shortRecap .recap .stamps article{padding-left:44px}
+ .shortRecap .recap .stamps article div{width:36px}
+ .shortRecap .stampName{font-size:min(1em,calc((47.5vw - 73px)/var(--letters) + .7px));letter-spacing:-.7px}
+}
 .shortRecap .recap .achieved{position:absolute;left:31px;top:3px;line-height:1}
 .shortRecap .recap .achieved svg{width:20px;height:20px}
 .shortRecap .recap .tool{display:flex;align-items:center}
@@ -734,6 +755,14 @@ summary{line-height:64px;color:#056698;cursor:pointer;touch-action:pan-y}
 .cityPage .harborMenu{grid-template-rows:repeat(2,clamp(90px,15vh,132px));margin-bottom:22px}
 .cityPage .harborCard{height:100%;background:#fff0bd;border-color:#ffcf65;box-shadow:0 7px #eca945}
 .cityPage .actions{justify-content:space-between}
+@media(max-width:600px){
+ .harborMenu .jobCard{line-height:1.18}
+ .harborMenu .harborDest{gap:2px}
+ .harborDest>svg{min-height:0;flex-shrink:1}
+ .harborCard .harborPair{min-height:0}
+ .harborCard .harborPair img,.harborCard .harborPair svg{max-height:100%}
+ .shelf .choice span:last-child{font-size:min(3.5vw,16px)}
+}
 #place-tokyo svg+svg{position:absolute;top:-4px;right:0;padding:1px;border-radius:50%}
 .tokyoMenu .ports{display:grid;width:100%;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-bottom:26px}
 .atlas{width:min(96vw,570px);height:100%;padding:0;display:grid;grid-template-rows:auto auto auto minmax(0,1fr);background:#fff9e7}
@@ -783,6 +812,7 @@ summary{line-height:64px;color:#056698;cursor:pointer;touch-action:pan-y}
 #doors .highwayAction{width:min(68vw,270px);font-size:clamp(18px,5vw,23px)}
 #bridgeLook{position:absolute;bottom:var(--bottom);left:16px;width:96px;height:88px;flex-direction:column;font-size:18px;touch-action:none}
 #skipView[hidden]{display:none}
+#skipView.skipBags{left:12px;right:auto;bottom:calc(var(--bottom) + 108px);width:88px}
 #bridgeLook:active{background:#ffda46}
 #bridgeFrame{position:absolute;inset:25% 12% 36%;border:6px solid #ffe470;border-radius:28px;display:grid;place-items:center;background:#174e7890}
 </style>
@@ -5950,6 +5980,8 @@ function startQuiz(q){
   button('skipQuiz',icon('skip',26)+'<span>'+tr('とばす','跳过')+'</span>')+'</div></section>';
  q.element=element;maskQuiz(q,true);document.body.append(element);
  q.buttons=[...element.querySelectorAll('[data-answer]')];
+ const correct=q.buttons[q.cards.findIndex(c=>c.value===q.answer)];
+ q.misses=0;
  element.onclick=e=>{
   const b=e.target.closest('button');
   if(!b||quiz!==q||q.until)return;
@@ -5961,9 +5993,15 @@ function startQuiz(q){
   }
   if(b.id==='demoQuiz'){
    maskQuiz(q,false);q.demo=true;speak('いっしょに やってみよう');
-   q.buttons.find((b,i)=>q.cards[i].value===q.answer).classList.add('lit');return
+   correct.classList.remove('clue');correct.classList.add('lit');return
   }
-  if(q.cards[Number(b.dataset.answer)].value!==q.answer){q.helped=true;tryAgain(b);return}
+  if(b!==correct){
+   q.misses++;tryAgain(b);
+   if(!q.demo&&q.misses===2)correct.classList.add('clue');
+   if(q.misses===3){correct.classList.remove('clue');correct.classList.add('lit')}
+   return
+  }
+  b.classList.remove('clue','lit');
   b.classList.add('picked');q.until=now()+.64;
   if(q.demo)return;
   maskQuiz(q,false);sound([[625,0,.17]]);
@@ -5976,7 +6014,7 @@ function startQuiz(q){
 function tryAgain(b){
  if(outing.localDay)$('.quizArt').animate([{background:'#ffec82'},{background:'transparent'}],{duration:950});
  b.classList.add('wiggle');
- document.addEventListener('pointerdown',()=>b.classList.remove('wiggle'),{once:true,capture:true});
+ b.onanimationend=()=>b.classList.remove('wiggle');
  sound([[440,0,.18,'sine',.07],[494,.14,.23,'sine',.055]]);
  speak('もういちど みてみよう！')
 }
@@ -5988,7 +6026,7 @@ function endQuiz(skip=false){
  // 答题不消耗场景时间。
  hiddenDuration+=(now()-q.start)*1000;last=now();
  if(!skip&&!q.demo){
-  const k=q.key[0],step=q.helped?-1:1;
+  const k=q.key[0],step=q.misses?-1:1;
   prefs.streak[k]=Math.sign(prefs.streak[k])===step?prefs.streak[k]+step:step;
   if(Math.abs(prefs.streak[k])===2){
    prefs.level[k]=clamp(prefs.level[k]+step,0,3);prefs.streak[k]=0
@@ -6429,14 +6467,19 @@ function travelRow(back){
  }).join('<small>'+stationName('odawara')+'</small>');
  return '<div class="travelRow'+(back?' back':'')+'">'+timeIcon(back?3:0,25)+(back?end:start)+ride+icon('arrow',24)+(back?start:end)+'</div>'
 }
+function stampLabel(v){
+ const name=stickerName(v.sticker)+(v.view?tr(' の そら','上空'):'');
+ const longest=Math.max(...name.split(' ').map(word=>word.length));
+ return '<span class="stampName" style="--letters:'+longest+'">'+name+'</span>'
+}
 function done(){
  mode='done';
  if(outing.job==='bus')save('busLine',outing.line%3+1);
- const stamps=day.map((v,i)=>'<article>'+timeIcon(i,25)+'<div>'+stickerPic(v.sticker,108)+'</div>'+stickerName(v.sticker)+(v.view?tr(' の そら','上空'):'')+
+ const stamps=day.map((v,i)=>'<article>'+timeIcon(i,25)+'<div>'+stickerPic(v.sticker,108)+'</div>'+stampLabel(v)+
   (outing.rescue?'<aside>'+patientFace(v.patient||day[i-1].patient,26)+icon(v.patient?'heart':'wave',24)+(outing.job==='heli'&&!v.patient?stickerPic({key:'p4'},26):'')+'</aside>':'')+
   (outing.service?'<aside class="tool">'+picture(v.car)+icon(actionLabels[v.steps[0].action][0],24)+'</aside>':'')+
   (outing.job==='construction'?'<aside class="tool">'+picture(v.car)+'</aside>':outing.freight?'<aside>'+(outing.job==='garbage'?bagArt(Math.min(i,2),22):icon('box',22))+' × '+v.onboard+'</aside>':'')+
-  (outing.bus||outing.lineBus?'<aside>'+seatFace(0)+' × '+v.onboard+'</aside>':'')+'<small class="achieved">'+(v.marks||[]).map(k=>icon(badges[k],25)).join(' ')+'</small></article>').join('');
+  ((outing.bus||outing.lineBus)&&v.onboard>0?'<aside>'+seatFace(0)+' × '+v.onboard+'</aside>':'')+'<small class="achieved">'+(v.marks||[]).map(k=>icon(badges[k],25)).join(' ')+'</small></article>').join('');
  ui.innerHTML=sheet('<h1>'+(outing.bus?routeBadge()+picture(outing.car,false,outing.job==='bus'?'bus'+outing.line:''):'')+tr('きょうの おでかけ','今天的旅程')+'</h1>'+travelRow(false)+routeMap()+travelRow(true)+'<div class="stamps">'+stamps+'</div><div class="actions">'+(bonus?'<span>'+icon('star',32)+' +'+bonus+'</span>':'')+button('again',tr('おやすみ','晚安')+timeIcon(3),'primary')+'</div>','recap');
  sayEvent(lines.goodnight,['G03'])
 }
@@ -10003,6 +10046,7 @@ function railInput(id){
  }
  if(id==='park'&&r.phase==='parking'){brake();lightPlatform();railState('stopped')}
  if(id==='openDoor'&&(r.phase==='stopped'||r.phase==='platformOpen')){
+  if(r.airport){railState(r.index?'giveBag':'loadBag');return}
   r.count=!r.index&&!r.local;
   r.unload=!!r.out&&(r.stations[r.index].id==='odawara'||r.port==='makuhari'||r.port==='kama');
   if(r.unload&&r.port!=='makuhari'&&r.port!=='kama')trip.transferring=r.people;
@@ -10665,8 +10709,8 @@ function portPic(id,n,cls=''){
 const tripCities={
  tokyo:{name:['とうきょう','东京'],x:145,y:58,art:25,home:9},
  yokohama:{name:['よこはま','横滨'],x:169,y:315,art:42},
- hakone:{name:['はこね','箱根'],x:57,y:330,art:'mountain'},
- kamakura:{name:['かまくら・えのしま','镰仓・江之岛'],x:133,y:438,
+ hakone:{name:['はこね','箱根'],x:57,y:316,art:'mountain'},
+ kamakura:{name:['かまくら・えのしま','镰仓・江之岛'],x:133,y:424,
   mapArt:'<path d="M3 40Q9 28 24 31Q39 28 45 40Z" fill="#82bc78"/><path d="M18 34 21 18H28L31 34Z" fill="white"/>'+
    '<path d="M24 3V7M7 10H12M37 10H42" stroke="#ffb23e"/><path d="M18 13V7H31V13" fill="#ffdc73"/>'+
    '<path d="M13 13H36L31 20H18Z" fill="#7ed7e8"/><path d="M20 22L29 30M28 22L19 30M3 43Q9 39 16 43T30 43T45 43" stroke="#228ec0"/>'},
@@ -10741,7 +10785,7 @@ function mapBackground(){
   '<path d="M7 503H103V520H91V543H83V560H66V592H7ZM259 558H273V549H282V536H291V529H306V521H322V512H340V528H325V537H314V544H304V556H293V566H278V576H259Z" fill="#bde199"/>'+
   blocks([[13,514,11,11],[24,522,13,15],[92,518,8,7],[94,566,16,2],[245,526,15,2],[323,567,18,2]],'#dff5e8');
  const labels='<text x="219" y="135" text-anchor="middle">'+tr('とうきょうわん','东京湾')+'</text>'+
-  '<text x="279" y="449" text-anchor="middle">'+tr('さがみわん','相模湾')+'</text>'+
+  '<text x="104" y="490" text-anchor="middle">'+tr('さがみわん','相模湾')+'</text>'+
   '<text x="279" y="485" text-anchor="middle">'+tr('たいへいよう','太平洋')+'</text>';
  return grid+terrain+parks+city+streets+buildings+mountains+airport+trees+water+insets+labels
 }
@@ -10872,7 +10916,7 @@ function portState(r,phase){
  const i=r.index,last=i===r.stations.length-1,id=r.stations[i].id,next=r.stations[last?i:i+1].id;
  const moving=['departing','running','braking','journey','red','turn','look','approach'].includes(phase)||r.highway&&phase==='cue'&&r.cue!=='walkCar';
  let action='',words='';
- if(phase==='stopped'||phase==='loadBag'&&!r.loaded){
+ if(phase==='stopped'){
   if(!i&&r.shuttle&&!r.highway&&(!slot||r.cable))r.meet=true;
   if(r.lineBus){
    r.exchange=busExchange(r.lineBus,slot+i);
@@ -10884,7 +10928,7 @@ function portState(r,phase){
    if(r.in&&r.out&&!r.riders)r.riders=guests.map((_,j)=>j)
   }
   r.moved=0;r.leaving=false;
-  if(phase==='stopped'){action='openDoor';words=(!r.highway&&stationPlaces[id]!=null?stationReading(id)+' です！':'')+busWords.open}
+  action='openDoor';words=(!r.highway&&stationPlaces[id]!=null?stationReading(id)+' です！':'')+busWords.open
  }else if(phase==='board'){
   action='board';if(!r.moved)words=r.count?busWords.count:busWords.board
  }else if(phase==='ready'){
@@ -10923,7 +10967,7 @@ function portState(r,phase){
 function leaveDoor(r,id){
  const {obj}=guests[id];
  const spacing=r.airport?1.02:.63;
- const distance=(r.shuttle&&!r.highway?.69:1.52)+(r.airport?r.people:r.out-1)*spacing;
+ const distance=(r.shuttle&&!r.highway?.69:1.52)+(r.out-1)*spacing;
  // 有候车队列时走外侧，留出上车通道。
  const side=r.shuttle?r.side:r.stations[r.index].platformSide;
  const across=r.in?side*.58:0;
@@ -10970,14 +11014,13 @@ function portRiders(r,st){
    for(const leg of stride)leg.rotation.x=0;
    continue
   }
-  const collecting=r.airport&&r.index&&j===r.people&&['giveBag','returning'].includes(r.phase);
-  obj.visible=toCar?j<3:collecting||out||n>=0&&n<r.in&&['stopped','board','boarding','alighting','loadBag','loading','shutBay','shutting'].includes(r.phase);
+  obj.visible=toCar?j<3:out||n>=0&&n<r.in&&['stopped','board','boarding','alighting','loadBag','loading'].includes(r.phase);
   if(!obj.visible)continue;
   const walk=out||boarding&&!n,q=out?f:walk?1-f:1;
   // 第一位离开队列后，后面的孩子再往前挪。
   const advance=r.highway?T.MathUtils.smoothstep(f,.36,1):f;
   const ahead=n-(boarding&&n?advance:0);
-  const x=r.highway?(out||collecting?-.36:.31-ahead*.55):out?.59:(r.shuttle&&!r.exchange ? .53 : -.48)-ahead*.53-arrival*1.32;
+  const x=r.highway?(out?-.36:.31-ahead*.55):out?.59:(r.shuttle&&!r.exchange ? .53 : -.48)-ahead*.53-arrival*1.32;
   const door=r.localDoor||(r.shuttle?new V(r.cable?0:player.userData.entry.x*player.scale.x,r.stage==='lake'?.56:r.cable?(r.mountain?.22:.15):r.mountain?.28:.26,r.side*(r.stage==='lake'?.82:r.cable?.92:.61)):r.door.position);
   if(r.highway){
    const wait=T.MathUtils.smoothstep(q,.42,1);
@@ -10986,8 +11029,7 @@ function portRiders(r,st){
    const along=toCar?3.48*(r.phase==='toCar'?1-T.MathUtils.smoothstep(r.age,0,2):1):0;
    obj.position.copy(base.localToWorld(new V(door.x-.014+x*wait-along,.081+.277*step+.032*sin(PI*q),-.44-1.1*q)))
   }else obj.position.copy(base.localToWorld(new V(door.x+x*q,door.y+(r.shuttle?(r.mountain?-.13:-.17)*q:0)+.05*sin(PI*f),door.z+side*q*1.05)));
-  if(collecting)obj.rotation.y=base.rotation.y-PI/2;
-  else if(toCar||arrival>.06&&!walk)obj.rotation.y=base.rotation.y+PI/2;
+  if(toCar||arrival>.06&&!walk)obj.rotation.y=base.rotation.y+PI/2;
   else obj.rotation.y=base.rotation.y+(side<0?PI:0)+(out?0:PI);
   obj.scale.setScalar(r.highway?.426:.48);
   arm.rotation.z=r.highway?-.25:walk?1.4+.45*sin(f*10):.2;
@@ -14849,12 +14891,11 @@ function driveHighway(){
  if(night&&r.inland){
   city.parked.removeFromParent();city.parked.traverse(disposeBatch);city.parked=null;
   r.cue='walkCar';railState('cue')
- }else railState(r.airport?'loadBag':'stopped');
+ }else railState('stopped');
  shuttlePose(r,.1)
 }
 const bagActions={
  loadBag:['にもつを つむ','装行李','にもつを つもう。'],
- shutBay:['ふたを しめる','关行李舱','ふたを しめよう。'],
  giveBag:['にもつを わたす','还行李','にもつを わたそう。']
 };
 function bagIcon(i){
@@ -14880,25 +14921,27 @@ function travelBags(){
  })
 }
 function tickBags(r,t,dt=0){
- if(!r.index&&r.loaded===3&&r.phase!=='shutting'&&r.phase!=='shutBay')return;
- const loading=r.phase==='loading',giving=r.phase==='returning',closing=r.phase==='shutting';
- const open=r.index?r.loaded>0:loading||r.phase==='loadBag'||r.phase==='shutBay';
+ const loading=r.phase==='loading',giving=r.phase==='returning';
+ const open=bagActions[r.phase]||loading||giving||r.phase==='boarding'||r.phase==='alighting';
+ if(!open&&!r.bayOpen&&r.phase!=='shutting'&&dt)return;
  r.bayOpen=clamp(r.bayOpen+(open?1:-1)*dt/.55,0,1);
  player.userData.lid.rotation.x=2.02*T.MathUtils.smoothstep(r.bayOpen,0,1);
  // 第一件箱子等舱门抬起。交还时先水平抽出，越过门槛后才向孩子移动。
- if(loading&&r.bayOpen<1)r.age=t=0;
+ if((loading||giving)&&r.bayOpen<1)r.age=t=0;
  const u=T.MathUtils.smoothstep(t,0,.85);
  for(const [i,g] of r.bags.entries()){
   const x=coachBays[i]*coachScale,inBay=i<r.loaded;
-  g.visible=inBay?r.bayOpen>0:!r.index;
-  const f=loading&&i===r.loaded?u:giving&&i===r.people?1-u:inBay?1:0;
+  const collecting=r.phase==='alighting'&&i===r.people-1;
+  g.visible=collecting||(inBay?r.bayOpen>0:!r.index);
+  const f=loading&&i===r.loaded?u:giving&&i===r.people-1?1-u:inBay?1:0;
   const lift=T.MathUtils.smoothstep(f,0,.34);
   g.position.set(r.index?1.32+(x-1.32)*lift:x,.257+.126*lift-.026*T.MathUtils.smoothstep(f,.951,1),-1.52+1.127*f)
  }
- if(u===1){
-  if(loading)railState(++r.loaded===3?'shutBay':'loadBag');
-  else if(giving){leaveDoor(r,r.people);r.loaded--;railState(r.out?'offGuest':'close')}
-  else if(closing)railState('stopped')
+ if(r.phase==='shutting'&&!r.bayOpen)railState('close');
+ else if(loading&&u===1){
+  countAloud(passengers,++r.loaded);railState('boarding')
+ }else if(giving&&u===1){
+  r.loaded--;railState('alighting')
  }
 }
 const highwayActions={
@@ -14936,8 +14979,9 @@ function highwayControls(r,phase){
   return
  }
  if(r.airport&&bagActions[phase]){
-  const [ja,zh,words]=bagActions[phase],i=r.index?r.people:r.loaded;
-  const pic=phase==='shutBay'?icon('closeDoor',40):seatFace(i,38)+bagIcon(i);
+  ui.insertAdjacentHTML('beforeend',button('skipView',icon('skip',26)+tr('とばす','跳过'),'skipBags'));
+  const [ja,zh,words]=bagActions[phase],i=r.index?r.people-1:r.loaded;
+  const pic=seatFace(i,38)+bagIcon(i);
   $('#doors').innerHTML=button(phase,pic+tr(ja,zh),'coreAction highwayAction');
   r.words=jaFiles?.[words]?words:'';
   cancelSpeech();if(r.words)speak(r.words)
@@ -14966,9 +15010,12 @@ function highwayInput(r,id){
   }else r.d=skipTo;
   return true
  }
- if(r.airport&&id===r.phase){
-  const next={loadBag:'loading',shutBay:'shutting',giveBag:'returning'}[id];
-  if(next){railState(next);return true}
+ if(r.airport&&bagActions[r.phase]){
+  if(id==='skipView'){
+   cancelSpeech();r.in=r.out=0;r.people=r.loaded=r.index?0:r.bags.length;
+   railState('shutting');return true
+  }
+  if(id===r.phase){railState(r.index?'returning':'loading');return true}
  }
  if(r.phase!=='cue'||id!==r.cue)return false;
  if(id==='walkCar'){r.cue=null;r.words='';railState('toCar');return true}
@@ -15435,7 +15482,7 @@ function highwayCamera(r,p,yaw,dt){
  highwaySign(r,p,yaw);
  let eye,target,fov=portrait?74:54;
  if(!driving){
-  const bags=r.airport&&['loadBag','loading','shutBay','shutting','giveBag','returning'].includes(r.phase);
+  const bags=r.airport&&(bagActions[r.phase]||r.bayOpen>0);
   const back=portrait?4.81/ratio:6.21;
   eye=localEye(p,yaw,bags?.64:2.72,bags?2.17:2.73,-back);
   target=localEye(p,yaw,-.12,.81,-.41)
@@ -15998,7 +16045,7 @@ function tickTrain(dt){
  if(!r.hinted&&r.words&&t>=(r.phase==='turn'?hintDelay:8)&&$('#doors button')){
   r.hinted=true;speak(r.words)
  }
- if(r.airport)tickBags(r,t,dt);
+ if(r.airport){tickBags(r,t,dt);t=r.age}
  if(r.phase==='toCar'&&t>=2)railState('stopped');
  if(r.phase==='approach'&&r.autoStop&&t>=1.65){stopShuttle(r);return}
  if(r.phase==='red'&&t>=2.4)railState('green');
@@ -16011,7 +16058,7 @@ function tickTrain(dt){
    const boarding=r.phase==='boarding';
    if(r.port){
     const st=r.stations[r.index];
-    if(!boarding&&!r.airport&&st.id!=='odawara'){
+    if(!boarding&&st.id!=='odawara'){
      // 先计算完整的最后一步，再从队列中取出原来的乘客。
      portRiders(r,st);
      const id=r.exchange?r.exchange.out[0].id:r.riders?r.riders.splice(r.people-1,1)[0]:r.people-1;
@@ -16026,7 +16073,7 @@ function tickTrain(dt){
    }
    if(boarding){r.in--;r.moved++}else r.out--;
    sound([[610+80*r.moved,0,.15]]);
-   if(r.airport&&!boarding)railState('giveBag');
+   if(r.airport)railState(r.out?'giveBag':r.in?'loadBag':'shutting');
    else if(r.mountain||r.unload||r.highway)railState(r.out?'offGuest':r.in?'board':'close');
    else if(r.out)railState('alighting');
    else if(r.in)railState(r.local||boarding&&!r.count?'boarding':'board');
