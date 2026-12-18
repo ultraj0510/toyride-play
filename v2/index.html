@@ -6398,7 +6398,6 @@ function planSlot(){
   return (back?'＋1'+tr(' かしょ ',' 站 '):'')+icon('arrow',17)+stopName(c.end)
  }
  storyLine=lines.plan(slot,jp.question,jp.names);
- if(kind==='air'&&back&&outing.home===13&&!jaFiles?.[jp.names[0]+'？'])storyLine=jp.question;
  if(kind==='rail'&&!mat){
   trip=preview;
   ui.innerHTML='<div class="tools left">'+homeButton()+'</div><div class="tools">'+replay()+mute()+'</div>'+
@@ -12020,7 +12019,7 @@ function fieldPrompt(r,id){
  else{
   const [mark,ja,zh]=airfieldActions[id];
   $('#doors').innerHTML=button(id,icon(mark,40)+tr(ja,zh),'coreAction mountainAction');
-  r.words=jaFiles?.[ja]?ja:id==='spotPlane'||id==='watchJet'||id==='landJet'?busWords.look:busWords.go
+  r.words=ja
  }
  if(!trip.wait)speak(r.words)
 }
@@ -13063,7 +13062,6 @@ function railPilotState(r,phase){
  }else if(phase==='perfect'){
   $('#railMark').remove();p.rush?.remove();p.pull=0;
   bar.innerHTML='<div id="railPerfect">'+icon('star',40)+tr(r.words,'停得真准！')+'</div>';
-  if(!jaFiles?.[r.words])r.words=busWords.earned
  }
  if(r.words)speak(r.words)
 }
@@ -16771,7 +16769,7 @@ function mountainState(r,phase){
  const [mark,ja,zh,words]=command;
  const art=phase==='transferCabin'?cabinIcon(true,54):phase==='swap'?swapCabIcon(r.sign):icon(mark,44);
  $('#doors').innerHTML=button(phase==='tie'?'moor':phase,art+'<span>'+tr(ja,zh)+'</span>','coreAction mountainAction');
- r.words=jaFiles?.[words]?words:'';
+ r.words=words;
  if(r.words)speak(r.words)
 }
 function mountainInput(r,id){
@@ -17524,7 +17522,7 @@ function highwayControls(r,phase){
  }[mark];
  const pic=r.cue==='walkCar'?picture(r.car):art?svg(art,46):mark.length===1?'<span style="font-size:40px">'+mark+'</span>':icon(mark,42);
  $('#doors').innerHTML=button(r.cue,pic+tr(ja,zh),'coreAction highwayAction');
- r.words=jaFiles?.[words]?words:'';
+ r.words=words;
  cancelSpeech();if(r.words)speak(words)
 }
 function highwayInput(r,id){
