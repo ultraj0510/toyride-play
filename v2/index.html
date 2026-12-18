@@ -18271,23 +18271,36 @@ function exitCanopy(root,p,yaw){
  for(const k of [-1,1])box(g,goLight,-9.22,3.62,k*.13,.06,.1,.39).rotation.x=k*.65;
  batch(g)
 }
-function bayExit(r,g,deck){
- const x=r.exitX,lane=[];
+const hakoneExits=[[88,'よこはま'],[120,'あつぎ'],[204,'おだわら']];
+function bayExit(r,g,deck,x=r.exitX){
+ const passing=x!==r.exitX,lane=[];
+ // 主路每两米取一个断面。分流口沿同一条折线展开，随后匝道降到地面。
+ const bend=d=>d%2?(bayBend(x+d-1)+bayBend(x+d+1))/2:bayBend(x+d);
  for(let d=0;d<=32;d++){
-  const p=exitLane(x,d);p.yaw=0;lane.push(p)
+  const p=exitLane(x,d);
+  if(passing){
+   p.z+=bend(Math.min(d,12));
+   p.y-=3.3*T.MathUtils.smoothstep(d,13,27)
+  }
+  p.yaw=0;lane.push(p)
  }
  // 左车道先展开，导流区终点后再下坡。内侧白边从导流区接到棚口。
  for(let d=0;d<=12;d++){
   const i=deck.vertex(new V(x+d,0,lane[d].z-1.75),asphalt);
-  deck.vertex(new V(x+d,0,-6.25),asphalt);
+  deck.vertex(new V(x+d,0,bend(d)-6.25),asphalt);
   if(d)deck.faces.push(i-2,i-1,i,i,i-1,i+1)
  }
  deck.strip(lane.slice(12),-1.75,1.75,asphalt);
- for(let d=0;d<8;d+=2)box(g,white,x+d+.5,.014,-5.84,1,.024,.11);
- exitGore(g,x+8,-5.84,4,1.35,-1.35);
- // 棚口之后的接续路段在换图前已能透过出口看见。
- box(g,asphalt,x+54,-1.46,-12.5,44,.22,4.2);
- for(const k of [-1,1])box(g,silver,x+54,-1.04,-12.5+k*2,44,.62,.19);
+ for(let d=0;d<8;d+=2){
+  if(passing)drawSpan(g,white,[x+d,bend(d)-5.84],[x+d+1,bend(d+1)-5.84],.11,.024,.014);
+  else box(g,white,x+d+.5,.014,-5.84,1,.024,.11)
+ }
+ exitGore(g,x+8,bend(8)-5.84,4,1.35,bend(12)-bend(8)-1.35);
+ if(!passing){
+  // 棚口之后的接续路段在换图前已能透过出口看见。
+  box(g,asphalt,x+54,-1.46,-12.5,44,.22,4.2);
+  for(const k of [-1,1])box(g,silver,x+54,-1.04,-12.5+k*2,44,.62,.19);
+ }
  for(let i=0;i<23;i++){
   const a=lane[i],b=lane[i+1];
   for(const side of [-1,1]){
@@ -18298,13 +18311,13 @@ function bayExit(r,g,deck){
    drawSpan(g,white,at(a,1.67),at(b,1.67),.25,.06,.72);
    if(i%3===0)box(g,0xffb546,a.x,a.y+.8,a.z+side*1.67,.17,.16,.27)
   }
-  if(i===4||i===16){
+  if((i===4&&!passing)||i===16){
    box(g,0x67849a,a.x,a.y+2.45,a.z-1.67,.13,3.5,.13);
    box(g,white,a.x,a.y+4.2,a.z-1.1,.21,.14,1.28);
    box(g,gleam(0xffe9ac),a.x,a.y+4.08,a.z-.8,.22,.12,.64)
   }
  }
- exitCanopy(r.effects,lane[32],0)
+ if(!passing)exitCanopy(r.effects,lane[32],0)
 }
 function buildBayRoad(r,ramp,night){
  const fields=r.stage==='fields',start=ramp?-12:fields?-4:60,end=ramp?148:fields?368:304;
@@ -18331,11 +18344,13 @@ function buildBayRoad(r,ramp,night){
  }
  deck.strip(main,-6.25,6.25,asphalt);
  if(ramp)deck.strip(lane,-1.7,1.25,asphalt);
+ const exits=r.stage==='foothills'&&!night?hakoneExits:[];
+ for(const [x] of exits)bayExit(r,g,deck,x);
  if(r.exitX)bayExit(r,g,deck);
  deck.finish();
  for(let x=start;x<end;x+=4){
   const a=[x,bayBend(x)],b=[x+4,bayBend(x+4)];
-  const split=r.exitX&&x>=r.exitX&&x<r.exitX+12;
+  const split=r.exitX&&x>=r.exitX&&x<r.exitX+12||exits.some(([at])=>x>=at&&x<at+12);
   drawSpan(g,0xbac9d5,a,b,.38,.68,.32);
   for(const k of [-1,1]){
    drawSpan(g,white,a,[x+2,bayBend(x+2)],.11,.024,.009,k*3);
@@ -18609,15 +18624,25 @@ function highwayBoards(r,night){
   boards.push({p:bayLane(35,r.inland),yaw:0,name:'ほんせん',span:1.59,width:3.42,height:1.46,y:3.99,lanes:down})
  }else if(['coast','foothills','fields'].includes(r.stage)){
   const fields=r.stage==='fields';
-  function main(x,label,leaving=false){
+  function main(x,label,leaving=false,advance=false){
    const p=new V(x,0,bayBend(x)-3);
    const yaw=-Math.atan((bayBend(x+1)-bayBend(x-1))/2);
-   boards.push({p,yaw,name:label,span:3.03,width:5.84,height:2.07,y:leaving?4.65:3.97,lanes:both,leaving})
+   boards.push({p,yaw,name:label,span:3.03,width:advance?4.4:5.84,height:advance?1.6:2.07,
+    y:leaving?4.65:3.97,lanes:advance?[[128,-PI/4]]:both,leaving})
   }
   if(fields&&night){main(27,name);main(63,name)}
-  main(100,r.inland&&!night?'あつぎ':name);
-  if(night)main(175,r.inland?'おだわら':name);
-  else main(137,r.inland?'おだわら':'トンネル');
+  if(r.stage==='foothills'&&!night){
+   for(const [x,label] of hakoneExits){
+    main(x-8,label,false,true);
+    const p=exitLane(x,8);
+    p.z+=bayBend(x+8);
+    boards.push({p,yaw:0,name:label,span:1.67,width:3.4,height:1.65,y:3.36,lanes:[[128,-PI/4]]})
+   }
+  }else{
+   main(100,name);
+   if(night)main(175,r.inland?'おだわら':name);
+   else main(137,'トンネル')
+  }
   if(fields&&!night){main(205,name);main(241,name)}
   if(r.exitX)main(r.exitX-10,name,true)
  }else if(r.stage==='bridge'){
