@@ -839,6 +839,9 @@ summary{line-height:64px;color:#056698;cursor:pointer;touch-action:pan-y}
 }
 #gantry{position:absolute;inset:0;z-index:2;background:repeating-linear-gradient(0deg,#284456 0 8vh,#426175 8vh 9vh,#244154 9vh 18vh);transform:translateY(-102%);transition:transform .21s linear;border-bottom:12px solid #b9d1d7;pointer-events:none}
 #gantry.covered{transform:none}
+#gantry.handover{transform:none;background:#253c50;border:0;opacity:0;transition:opacity .16s linear}
+#gantry.handover.covered{opacity:1}
+#gantry.handover:after{display:none}
 #gantry:after{content:"";position:absolute;inset:0 14%;border-inline:3vw solid #ffe49c}
 #doors .highwayAction{width:min(68vw,270px);font-size:clamp(18px,5vw,23px)}
 #bridgeLook{position:absolute;bottom:var(--bottom);left:16px;width:96px;height:88px;flex-direction:column;font-size:18px;touch-action:none}
@@ -12618,6 +12621,7 @@ Object.assign(stationNames,{
  kannai:['かんない','关内'],harborYard:['かもつひろば','货场'],plaza:['はしの ひろば','桥头广场'],
  fishHall:['さかな いちば','鱼市'],storehouse:['みなとの そうこ','港仓']
 });
+function harborPoint(id){return new V((id.charCodeAt(0)-65)*18,0,Number(id.slice(1))*18)}
 function harborGrid(c){
  const rows=['ABCDEFGHIKL','ABCDEFGHKL','ABCDEFKL','ABCDEFKL','ABCDGHL','ABCDEGH','ABCDEFGHI','ABCDEFGHIJ','ABCDEFGHIJKL'];
  const roads=c.roads;
@@ -12630,7 +12634,7 @@ function harborGrid(c){
  rows.forEach((row,z)=>{
   for(const x of row){
    const id=x+z;
-   roads.set(id,{p:new V((x.charCodeAt(0)-65)*18,0,z*18),next:[]});
+   roads.set(id,{p:harborPoint(id),next:[]});
    connect(id,String.fromCharCode(x.charCodeAt(0)-1)+z);
    connect(id,x+(z-1))
   }
@@ -16030,7 +16034,7 @@ function harborRoute(r,start,via,end){
   const from=prev==='ramp'?0:-streetLane,to=b==='ramp'?0:-streetLane;
   const inPoint=localEye(u,incoming,r.highway?-6.55:-4,0,from);
   // 改道时车辆已经停在选择点，不重复询问同一路口。
-  if(i||start.yaw!=null||start.ramp){
+  if(i||start.yaw!=null||start.ramp||start.approach){
    if(!i&&start.yaw!=null){
     const reach=Math.min(3,p.distanceTo(inPoint)*.8);
     join(localEye(p,incoming,reach,0,curbShift),incoming,incoming,reach/3);
@@ -16256,7 +16260,7 @@ function highwayControls(r,phase){
  $('#skipView')?.remove();$('#bridgeLook')?.remove();$('#bridgeFrame')?.remove();r.looking=false;
  if(phase==='running'){
   r.words='';
-  if(r.stage==='bridge'){
+  if(r.stage==='bridge'&&!r.leaving){
    ui.insertAdjacentHTML('beforeend',button('bridgeLook',icon('busLook',40)+tr('みる','看看')));
    const b=$('#bridgeLook');
    b.onpointerdown=e=>{
@@ -16266,7 +16270,7 @@ function highwayControls(r,phase){
    };
    b.onlostpointercapture=()=>{r.looking=false;$('#bridgeFrame')?.remove()}
   }
-  if(!r.raising&&r.limit-r.d>3){
+  if(!r.raising&&!r.leaving&&r.limit-r.d>3){
    ui.insertAdjacentHTML('beforeend',button('skipView',icon('skip',26)+tr('とばす','跳过')));
    if(r.stage==='bridge'&&r.d===0)$('#skipView').hidden=true
   }
@@ -16281,8 +16285,7 @@ function highwayControls(r,phase){
   cancelSpeech();if(r.words)speak(r.words)
  }
  if(phase!=='cue')return;
- const [symbol,ja,zh,words]=highwayActions[r.cue];
- const mark=r.cue==='takeExit'&&r.stage!=='bridge'?'↑':symbol;
+ const [mark,ja,zh,words]=highwayActions[r.cue];
  const art={
   gate:'<path d="M7 44V30L40 5" stroke="#bf383b" stroke-width="8"/><path d="M8 31H43" stroke-dasharray="6 5" stroke="#ba4344"/>',
   blink:'<path d="M3 17H23V7L45 24 23 41V31H3Z" fill="#fb8522"/>',
@@ -16320,18 +16323,21 @@ function highwayInput(r,id){
  if(id==='lampOn')r.bright=true;
  if(id==='lampOff'||id==='lampLow')r.bright=false;
  if(id==='goGate')startEngine();
+ if(id==='takeExit')r.leaving=true;
+ if(r.traffic&&!r.gate&&!r.cues.length)$('#gantry').classList.add('handover');
  r.cue=null;railState('running');return true
 }
 function highwaySegment(r){
  const night=slot===3,stage=trip.segments[r.partIndex];
  const map=stage==='yumoto'?'hakone':stage==='park'||stage==='bridge'?'yokohama':'expressway';
  if(r.partIndex){
+  r.island?.removeFromParent();
   releasePort(r);
   r.gate=r.jet=r.traffic=null;r.effects=new T.Group()
  }
  const root=portScene(r,map);
  root.add(r.effects);
- r.cues=[];r.crossingScene=false;
+ r.cues=[];r.crossingScene=false;r.leaving=false;r.exitX=0;
  const path=(points,speed,cues=[])=>{
   setHarborPath(r,driveCurve(points,stage==='yumoto'),stage);r.cruise=speed;r.cues=cues
  };
@@ -16339,25 +16345,27 @@ function highwaySegment(r){
   const stop=stage==='tokyo'?stationForecourt(r):terminalKerb(r);
   const at=(x,z=0)=>stop.clone().add(new V(x,0,z));
   if((stage==='tokyo')!==night)path([at(0),at(3),at(11,1.16),at(16,1.16)],3.4,[[8,'onRamp']]);
-  else path([at(-22,1.16),at(-12,1.16),at(-4),at(0)],3.7)
+  else path([exitLanding(r,night),at(-12,1.16),at(-4),at(0)],3.7)
  }else if(stage==='yumoto'){
   const bay=new V(164,0,83);
   if(night)path([bay,new V(164,0,80.1),new V(168.9,0,80.1),new V(172.7,0,83.9),new V(180,0,83.9)],2.5,[[12,'onRamp']]);
-  else path([new V(180,0,86.1),new V(164,0,86.1),bay],2.5)
+  else path([exitLanding(r,night),new V(164,0,86.1),bay],2.5)
  }else if(stage==='park'){
   const park=city.stops.roses;
   const stop=group(r.effects,...park.p);
   coachStop(stop,0x12877f,'roses');batch(stop);
   if(night)path([park.p,new V(138,0,park.p.z),new V(143,0,124.9),new V(158,0,124.9)],5,[[2.8,'onRamp']]);
   else{
-   // 出口箭头已选定 J7 的去向。桥尾与街道共用同一车道落点。
-   harborRoute(r,{a:'L4',b:'J7',p:r.route.getPoint(1)},['J8','H8'],park);
+   // 跟车镜头还看得到桥尾，保留原处的导流区。
+   r.effects.add(r.island);
+   // 匝道已绕过 J7，保留下一处 J8 的选路。
+   harborRoute(r,{a:'J7',b:'J8',p:r.route.getPoint(1),approach:true},['H8'],park);
    r.viewYaw=base.rotation.y;return
   }
  }else if(stage==='bridge'){
   const [a,b]=night?['J7','L4']:['L4','J7'];
   const u=city.roads.get(a).p,v=city.roads.get(b).p,len=u.distanceTo(v),yaw=facing(u,v);
-  const cuts=[0,...harborGrades(a,b,len),len-4],route=new T.CurvePath();
+  const cuts=[0,...harborGrades(a,b,len),len-(night?4:5)],route=new T.CurvePath();
   const median=group(r.effects,...u);median.rotation.y=yaw;
   let prev;
   for(const x of cuts){
@@ -16369,22 +16377,45 @@ function highwaySegment(r){
    }
    prev={point,center:[x,0,y]}
   }
+  if(!night){
+   // 桥头方砖只覆盖路口，补齐斜向伸出路口的棚底。
+   box(median,asphalt,-4.5,-.083,-streetLane,9,.18,3.44);
+   exitCanopy(r.effects,route.getPoint(0),yaw);
+   bridgeExit(r,route,prev.point,v,yaw);
+   r.cues=[[49,'takeExit']]
+  }
   batch(median);setHarborPath(r,route,stage);r.cruise=4.1;
-  if(!night)r.cues=[[53,'takeExit']];
  }else{
   const ramp=stage==='ramp',fields=stage==='fields';
   const start=ramp?0:fields&&night?8:72,end=ramp?72:fields&&!night?286:222;
   const cues=ramp?[[15.1,'stopGate'],[38,'indicate']]:
    night?[[19,'stayLeft'],[41,'lampOn'],[93,'lampLow'],[136,'takeExit']]:
     [[19,'stayLeft'],[74,'lampOn'],[126,'lampOff']];
-  if(!night&&!ramp&&(stage==='foothills'||r.airport))cues.push([end-86,'takeExit']);
+  if(!ramp&&(night||r.inland||r.airport)){
+   r.exitX=end+2;
+   if(!night)cues.push([end-86,'takeExit'])
+  }
   if(fields&&night)for(const cue of cues)cue[0]+=64;
   const pts=[];
   // 成田返程的田野延伸到 x=8。只有入口段使用同里程的低位匝道。
-  for(let x=start;x<=end;x+=2)pts.push(ramp?bayLane(x,r.inland):new V(x,0,bayBend(x)-4.5));
+  const last=ramp?end:r.exitX||232;
+  for(let x=start;x<=last;x+=2)pts.push(ramp?bayLane(x,r.inland):new V(x,0,bayBend(x)-4.5));
+  if(!ramp){
+   if(r.exitX)for(let d=1;d<=32;d++)pts.push(exitLane(r.exitX,d));
+   else exitCanopy(r.effects,pts.at(-1),0);
+   // 把整段高架对齐目的地。车、镜头与下一段共用落点和朝向，车流仍用高架本地里程。
+   const g=r.effects;
+   const yaw=r.exitX?r.inland&&!night?PI:0:facing(harborPoint('L4'),harborPoint('J7'));
+   const landing=r.exitX?exitLanding(r,night):localEye(harborPoint('L4'),yaw,0,0,-streetLane);
+   g.rotation.y=yaw;
+   g.position.copy(landing).sub(pts.at(-1).clone().applyQuaternion(g.quaternion));
+   g.updateMatrix();
+   for(const p of pts)p.applyMatrix4(g.matrix)
+  }
   path(pts,ramp?5.4:6.3,cues);
   buildBayRoad(r,ramp,night)
  }
+ if(r.partIndex===trip.segments.length-1)exitCanopy(r.effects,r.route.getPoint(0),r.inland&&!night?PI:0);
  highwayBoards(r,night);
  r.limit=r.cues[0]?.[0]??r.length;
  r.speed=r.cruise
@@ -16399,15 +16430,20 @@ function tickHighway(r,dt){
    r.gate.red.visible=false;r.gate.green.visible=true;r.raising=false;r.cue='goGate';railState('cue')
   }
  }else if(r.crossingScene){
-  if(r.age>=.26){
+  const canopy=r.traffic&&!r.gate;
+  if(r.age>=(canopy?.18:.26)){
+   if(!canopy)base.userData.camera.pose=null;
    highwaySegment(r);r.reveal=true;
-   base.userData.camera.pose=null;
    railState('running')
   }
  }else{
   if(r.stage==='bridge'&&r.d<4&&r.d+dt*r.cruise>=4)$('#skipView').hidden=false;
   const left=r.limit-r.d;
   r.speed=r.cruise;
+  if(r.leaving){
+   const slow=r.stage==='bridge'?3.1:r.inland&&slot!==3?2.5:3.7;
+   r.speed=slow+(r.cruise-slow)*T.MathUtils.smoothstep(left,14,35)
+  }
   if(r.cues[0]?.[1]==='stopGate'||r.partIndex===trip.segments.length-1)r.speed=Math.min(r.speed,Math.sqrt(left*13));
   r.d+=Math.min(left,dt*r.speed);
   if(r.limit-r.d<.001){
@@ -16419,7 +16455,10 @@ function tickHighway(r,dt){
     cancelSpeech();pressed=null;r.looking=false;$('#bridgeLook')?.remove();$('#bridgeFrame')?.remove();$('#skipView')?.remove();
     r.partIndex++;
     if(trip.segments[r.partIndex]==='park'){highwaySegment(r);railState('running')}
-    else{r.crossingScene=true;r.age=0;$('#gantry').classList.add('covered')}
+    else{
+     r.crossingScene=true;r.age=0;
+     $('#gantry').classList.add('covered')
+    }
    }
   }
  }
@@ -16528,8 +16567,13 @@ function stationForecourt(r){
  batch(g);
  return new V()
 }
+function terminalStop(r){return r.port==='haneda'?vector(lots[49].dest):new V(366*U,0,52*U)}
+function exitLanding(r,night){
+ if(!night&&r.inland)return new V(180,0,86.1);
+ return (night?new V():terminalStop(r)).add(new V(-22,0,1.16))
+}
 function terminalKerb(r){
- const bay=r.port==='haneda',stop=bay?vector(lots[49].dest):new V(366*U,0,52*U);
+ const bay=r.port==='haneda',stop=terminalStop(r);
  const g=group(r.effects,...stop),accent=bay?0x009acf:0x459b57;
  box(g,asphalt,0,-.18,0,105,.36,16);
  coachStop(g,accent);
@@ -16567,6 +16611,81 @@ function terminalKerb(r){
  const jet=vehicle(13);g.add(jet);jet.position.set(18,7,1);jet.rotation.y=-1.34;jet.rotation.z=.14;
  batch(g);return stop
 }
+// 两条白边之间的斜纹随导流区加宽，末端放反光墩。
+function exitGore(g,x,z,length,width,drift=0){
+ const start=[x,z];
+ for(const k of [-1,1])drawSpan(g,white,start,[x+length,z+drift+k*width],.1,.018,.027);
+ for(let d=.6;d<length;d+=.58){
+  const a=d*(width-drift)/length,b=(d+.36)*(width+drift)/length;
+  drawSpan(g,white,[x+d,z-a],[x+d+.36,z+b],.16,.016,.025)
+ }
+ for(let i=0;i<3;i++)box(g,i===1?white:0xff9423,x+length-.25,.17+i*.22,z+drift,.56,.22,.52)
+}
+function bridgeExit(r,route,start,at,yaw){
+ // 左支在桥尾直达南向车道，右支沿原路向西。桥索和人行道止于分流口外侧。
+ const end=localEye(at,-PI/2,6,0,-streetLane);
+ route.add(new T.CubicBezierCurve3(start,localEye(start,yaw,3.6,0,0),localEye(end,-PI/2,-4,0,0),end));
+ const g=r.island=group(r.effects,...at);
+ g.rotation.y=yaw;
+ box(g,asphalt,-.8,-.075,-2.14,3.6,.16,2.5);
+ exitGore(g,-.93,-.32,3.6,1.28);
+ drawSpan(g,white,[-2.5,-2.08],[.78,-2.73],.11,.02,.032);
+ drawSpan(g,silver,[-2.52,-3.38],[.64,-3.53],.19,.56,.28);
+ batch(g)
+}
+function exitLane(x,d){
+ return new V(x+d,-1.35*T.MathUtils.smoothstep(d,13,25),-4.5-8*T.MathUtils.smoothstep(d,0,19))
+}
+// 出口棚两边使用相同的断面，换图时车和跟车镜头都在棚内。
+function exitCanopy(root,p,yaw){
+ const g=group(root,...p);g.rotation.y=yaw;
+ for(const k of [-1,1]){
+  box(g,0xd0dbdc,-4,1.96,k*1.71,10,3.92,.26);
+  box(g,0x009479,-4,1.14,k*1.71,10.04,.39,.29);
+  box(g,white,-4,.54,k*1.71,10.06,.1,.31);
+  for(let i=0;i<4;i++)box(g,gleam(0xffe8a2),-8+i*2.5,3.76,k*1.3,1.48,.11,.32)
+ }
+ box(g,white,-4,4.14,0,10.12,.52,4.16);
+ box(g,0x008a71,-4,4.39,0,10.2,.25,4.26);
+ box(g,navy,-9.1,3.63,0,.18,.58,1.14);
+ for(const k of [-1,1])box(g,goLight,-9.22,3.62,k*.13,.06,.1,.39).rotation.x=k*.65;
+ batch(g)
+}
+function bayExit(r,g,deck){
+ const x=r.exitX,lane=[];
+ for(let d=0;d<=32;d++){
+  const p=exitLane(x,d);p.yaw=0;lane.push(p)
+ }
+ // 左车道先展开，导流区终点后再下坡。内侧白边从导流区接到棚口。
+ for(let d=0;d<=12;d++){
+  const i=deck.vertex(new V(x+d,0,lane[d].z-1.75),asphalt);
+  deck.vertex(new V(x+d,0,-6.25),asphalt);
+  if(d)deck.faces.push(i-2,i-1,i,i,i-1,i+1)
+ }
+ deck.strip(lane.slice(12),-1.75,1.75,asphalt);
+ for(let d=0;d<8;d+=2)box(g,white,x+d+.5,.014,-5.84,1,.024,.11);
+ exitGore(g,x+8,-5.84,4,1.35,-1.35);
+ // 棚口之后的接续路段在换图前已能透过出口看见。
+ box(g,asphalt,x+54,-1.46,-12.5,44,.22,4.2);
+ for(const k of [-1,1])box(g,silver,x+54,-1.04,-12.5+k*2,44,.62,.19);
+ for(let i=0;i<23;i++){
+  const a=lane[i],b=lane[i+1];
+  for(const side of [-1,1]){
+   if(side>0&&i<12)continue;
+   const at=(p,w)=>[p.x,p.z+side*w,p.y];
+   drawSpan(g,white,at(a,1.36),at(b,1.36),.11,.024,.014);
+   drawSpan(g,0xb3c8d2,at(a,1.67),at(b,1.67),.23,.72,.33);
+   drawSpan(g,white,at(a,1.67),at(b,1.67),.25,.06,.72);
+   if(i%3===0)box(g,0xffb546,a.x,a.y+.8,a.z+side*1.67,.17,.16,.27)
+  }
+  if(i===4||i===16){
+   box(g,0x67849a,a.x,a.y+2.45,a.z-1.67,.13,3.5,.13);
+   box(g,white,a.x,a.y+4.2,a.z-1.1,.21,.14,1.28);
+   box(g,gleam(0xffe9ac),a.x,a.y+4.08,a.z-.8,.22,.12,.64)
+  }
+ }
+ exitCanopy(r.effects,lane[32],0)
+}
 function buildBayRoad(r,ramp,night){
  const fields=r.stage==='fields',start=ramp?-12:fields?-4:60,end=ramp?148:fields?368:304;
  const g=group(r.effects),mouth=night?120:152;
@@ -16592,15 +16711,17 @@ function buildBayRoad(r,ramp,night){
  }
  deck.strip(main,-6.25,6.25,asphalt);
  if(ramp)deck.strip(lane,-1.7,1.25,asphalt);
+ if(r.exitX)bayExit(r,g,deck);
  deck.finish();
  for(let x=start;x<end;x+=4){
   const a=[x,bayBend(x)],b=[x+4,bayBend(x+4)];
+  const split=r.exitX&&x>=r.exitX&&x<r.exitX+12;
   drawSpan(g,0xbac9d5,a,b,.38,.68,.32);
   for(const k of [-1,1]){
    drawSpan(g,white,a,[x+2,bayBend(x+2)],.11,.024,.009,k*3);
    drawSpan(g,white,a,b,.09,.03,.008,k*.55);
    // drawSpan 的正侧朝向 -z，在并线处留出左护栏开口。
-   if(!ramp||k<0||x>=68){
+   if(k<0||(ramp?x>=68:!split)){
     drawSpan(g,white,a,b,.12,.025,.008,k*5.84);
     drawSpan(g,0xb3c8d2,a,b,.29,.79,.34,k*6.18);
     // 顶沿伸出护栏端面，避免两种颜色在同一深度交替。
@@ -16630,10 +16751,10 @@ function buildBayRoad(r,ramp,night){
    continue
   }
   // 近侧反光片和路灯提供速度参照，合流口和隧道内留空。
-  if(!ramp||x>=68){
+  if(ramp?x>=68:!split){
    const z=bayBend(x)-6.18;
    box(g,0xffb546,x,.86,z,.26,.22,.34);
-   if(x%8===0){
+   if(x%8===0&&(!r.exitX||Math.abs(x-r.exitX+10)>7)){
     box(g,0x67849a,x,2.57,z,.13,3.6,.13);
     box(g,white,x,4.38,z+.61,.19,.14,1.32);
     box(g,gleam(0xffe9ac),x,4.25,z+.94,.22,.12,.67)
@@ -16718,7 +16839,7 @@ function guideArt(c,s){
  if(s.leaving){
   text(s.name.replace('くうこう',''),66,27,32,108);text('でぐち',66,56,25,100);text('ほんせん',190,40,34,103);
   c.fillRect(127,11,2,106);
-  for(const [x,a] of s.lanes)arrow(x,73,a,27,11)
+  arrow(79,109,-PI/4,29,10);arrow(190,108,0,27,10)
  }else if(s.arms){
   c.fillRect(124,79,8,35);
   for(const [angle,name] of s.arms){
@@ -16854,25 +16975,23 @@ function highwayBoards(r,night){
   boards.push({p:new V(18,0,-7.5),yaw:0,name:'いっぱん',canopy:true,width:3.24,height:1.19,y:3.74,lanes:down});
   boards.push({p:bayLane(35,r.inland),yaw:0,name:'ほんせん',span:1.59,width:3.42,height:1.46,y:3.99,lanes:down})
  }else if(['coast','foothills','fields'].includes(r.stage)){
-  const fields=r.stage==='fields',exit=fields&&!night?279:215;
+  const fields=r.stage==='fields';
   function main(x,label,leaving=false){
    const p=new V(x,0,bayBend(x)-3);
    const yaw=-Math.atan((bayBend(x+1)-bayBend(x-1))/2);
-   // 隧道后的机场、山麓出口沿原车道直行，右车道继续走主线。
-   boards.push({p,yaw,name:label,span:3.03,width:5.84,height:2.07,y:3.97,lanes:both,leaving})
+   boards.push({p,yaw,name:label,span:3.03,width:5.84,height:2.07,y:leaving?4.65:3.97,lanes:both,leaving})
   }
   if(fields&&night){main(27,name);main(63,name)}
   main(100,r.inland&&!night?'あつぎ':name);
   if(night)main(175,r.inland?'おだわら':name);
   else main(137,r.inland?'おだわら':'トンネル');
   if(fields&&!night){main(205,name);main(241,name)}
-  if(night||r.airport||r.inland)main(exit,name,true)
+  if(r.exitX)main(r.exitX-10,name,true)
  }else if(r.stage==='bridge'){
   const a=city.roads.get(night?'J7':'L4').p,b=city.roads.get(night?'L4':'J7').p,yaw=facing(a,b);
-  const p=localEye(b,yaw,-9,0,0);
+  const p=localEye(b,yaw,night?-9:-12,0,0);
   p.y=harborHeight('L4','J7',p);
-  const angle=night?PI:-turnDelta(yaw,facing(b,city.roads.get('J8').p));
-  boards.push({p,yaw,name:night?name:'よこはま でぐち',span:2.48,bridge:true,width:3.12,height:1.4,y:3.82,lanes:[[128,angle]]})
+  boards.push({p,yaw,name,span:2.48,bridge:night,width:night?3.12:4.8,height:night?1.4:1.91,y:night?3.82:4.6,lanes:down,leaving:!night})
  }else if((r.stage==='tokyo')!==night&&['tokyo','terminal','park','yumoto'].includes(r.stage)){
   const p=r.route.getPoint(1),q=r.route.getPoint(.92),yaw=facing(q,p);
   const side=r.stage==='tokyo'?-.22:r.stage==='terminal'?.33:streetLane;
@@ -16880,7 +16999,8 @@ function highwayBoards(r,night){
  }else if(r.stage==='yumoto'){
   boards.push({p:new V(172,0,85),yaw:PI,arms:[[0,'はこねゆもと']]})
  }
- roadBoards(r.effects,boards)
+ r.exitSigns=boards.some(b=>b.leaving)?group(r.effects):null;
+ roadBoards(r.exitSigns||r.effects,boards)
 }
 function highwayCamera(r,p,yaw,dt){
  const portrait=ratio<.8,bridge=r.stage==='bridge',night=slot===3;
@@ -16892,12 +17012,17 @@ function highwayCamera(r,p,yaw,dt){
   r.gate.arm.rotation.x=-1.5*(1-T.MathUtils.smoothstep(p.x,22,27));
   r.gate.green.visible=p.x<24;r.gate.red.visible=p.x>=24
  }
- r.blink.visible=gate&&(r.cue==='merge'||p.x>38&&p.x<55)&&sin(now()*12)>-.2;
- if(r.jet)r.jet.position.set(night?205:117,7+sin(p.x*.06),-20+(p.x-(night?186:84))*.79);
+ const roadX=coast?r.effects.worldToLocal(p.clone()).x:p.x;
+ const leaving=r.leaving&&(bridge||roadX<r.exitX+16);
+ r.blink.position.z=leaving?-.436:.436;
+ r.blink.visible=(leaving||gate&&(r.cue==='merge'||p.x>38&&p.x<55))&&sin(now()*12)>-.2;
+ // 跟车镜头穿过门架前，移除已驶过的牌，避免背板挡住分流处。
+ if(r.exitSigns)r.exitSigns.visible=bridge?r.d<58:roadX<r.exitX-6;
+ if(r.jet)r.jet.position.set(night?205:117,7+sin(roadX*.06),-20+(roadX-(night?186:84))*.79);
  if(r.traffic)for(const {car,lead,lane} of r.traffic){
   // 后车与长途巴士同速，避免出隧道后追上车尾。
   const drift=coast&&lane===-1.5?-.18:lead>=0?.04:0;
-  const x=lane<0?p.x+lead+r.d*drift:p.x+((lead-2*p.x)%86+86)%86;
+  const x=lane<0?roadX+lead+r.d*drift:roadX+((lead-2*roadX)%86+86)%86;
   car.position.set(x,0,bayBend(x)+lane);car.rotation.y=lane<0?0:PI;
   car.visible=lane<0||x<(night?118:150)||x>(night?160:194)
  }
@@ -16915,7 +17040,10 @@ function highwayCamera(r,p,yaw,dt){
   // 观景时镜头留在两排桥索之间，往返都朝港内看。
   const view=r.looking&&!$('#bridgeFrame'),side=night?-1:1;
   const height=gate?3.14:coast?3.38:bridge?4.26:3.83;
-  eye=localEye(p,yaw,portrait?-7.58:-7.16,view?5.7:height,view?-side*1.25:0);
+  // 车身进棚后，镜头低于通行灯。驶出同一棚口再抬升。
+  const into=coast&&!r.cues.length?1-T.MathUtils.smoothstep(r.length-r.d,6,13):0;
+  const out=(r.partIndex===trip.segments.length-1||bridge&&!night)?1-T.MathUtils.smoothstep(r.d,6,11):0;
+  eye=localEye(p,yaw,portrait?-7.58:-7.16,view?5.7:T.MathUtils.lerp(height,2.82,into||out),view?-side*1.25:0);
   target=localEye(p,yaw,view?.8:3.45,bridge?1.77:1,view?side*3.1:0)
  }
  projectView(eye,target,dt,fov,false,false,false,true)
@@ -17030,7 +17158,7 @@ function shuttlePose(r,dt){
  }
  if(r.highway)for(const wheel of player.userData.wheels)wheel.rotation.z=-r.d/(player.userData.R*player.scale.x);
  // 坡道接缝处取两根车轴下方的路面高度。
- if(r.highway&&(r.stage==='bridge'||r.stage==='ramp')){
+ if(r.highway&&(r.stage==='bridge'||r.stage==='ramp'||r.exitX)){
   const wheels=player.userData.wheels,scale=player.scale.x;
   const rear=wheels[0].position.x*scale,front=wheels[wheels.length-1].position.x*scale;
   const height=x=>r.route.getPoint(clamp((r.d+x)/r.length,0,1)).y;
