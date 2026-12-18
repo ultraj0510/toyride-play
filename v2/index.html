@@ -5222,6 +5222,7 @@ const busWords={
   ['つぎは かさいりんかいこうえんです。','つぎは とよすしじょうです。','つぎは おだいばです。','つぎは うみべの ゆうえんちです。']
  ],
  look:'みて！',sights:['あさくさです。','おだいばです。','とうきょうタワーです。','とうきょうえきです。'],
+ request:'つぎで とまってね',retry:'もういちど おねがい',waiting:'まってるよ',pass:'そのまま すすもう',
  bell:'つぎ とまります。',last:'しゅうてんです。',empty:'みんな おりたね。',
  count:'ひとりずつ のせよう！',
  open:'ドアを ひらこう！',close:'ドアを しめよう！',go:'しゅっぱつ しよう！',stamp:'シールを はろう！'
@@ -7136,14 +7137,16 @@ function takePhoto(){
 function busNotice(r,bus){
  const lit=!bus||bus.seats.some(v=>v?.dest===slot+1);
  const waiting=bus?.plan[slot+1].length;
- const prompt=bus?.missed?tr('もういちど おねがい','再停一下吧'):
-  lit?tr('つぎで とまってね','请在下站停车'):waiting?tr('まってるよ','有人等车'):tr('そのまま すすもう','直接通过');
+ const [words,zh]=bus?.missed?[busWords.retry,'再停一下吧']:lit?[busWords.request,'请在下站停车']:
+  waiting?[busWords.waiting,'有人等车']:[busWords.pass,'直接通过'];
  const panel=r===ride?$('#request'):$('.railStatus');
- panel.insertAdjacentHTML('beforeend','<span class="stopLamp'+(lit?' lit':'')+'"><b>'+tr('とまります','下站停车')+'</b>'+prompt+'</span>');
+ panel.insertAdjacentHTML('beforeend','<span class="stopLamp'+(lit?' lit':'')+'"><b>'+tr('とまります','下站停车')+'</b>'+tr(words,zh)+'</span>');
  r.lamp=panel.lastElementChild;
+ if(lit){r.rang=now();doorBell()}
+ sayNext(words);
+ if(voice)voice.stopRequest=true;
  if(lit){
-  r.rang=now();doorBell();sayNext(busWords.bell);
-  if(voice)voice.stopRequest=true;
+  sayNext(busWords.bell);
   if(r===ride)busSeats()
  }
 }
