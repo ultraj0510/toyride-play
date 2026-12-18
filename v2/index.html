@@ -2883,7 +2883,7 @@ function flight(from,to,view){
  const landAt=home?pointAt(177,202):pointAt(350,64);
  let last=start;
  function fly(p){last.next.push(p);last=p}
- if(slot===3&&from===to&&!view){
+ if(slot===3&&from===to&&!view&&!outing.airDay){
   // 已在基地时只滑行，不经过另一座机场。
   if(west){fly(pointAt(122,197));fly(pointAt(120.4,197))}
   else{fly(pointAt(362,64));fly(pointAt(362,67));fly(pointAt(366,67))}
@@ -2903,7 +2903,19 @@ function flight(from,to,view){
   }
   last=join
  }
- if(!view){
+ if(outing.airDay==='bayFlight'){
+  const x=234+slot*7;
+  fork(x,225);fly(pointAt(x,258,14));
+  fly(pointAt(271,258,14));fork(300,226);
+  fly(pointAt(300,202,14));fly(pointAt(213,202,14))
+ }else if(outing.airDay==='longJet'){
+  const x=251+slot*8;
+  fork(290,31);fork(x,-12);
+  fly(pointAt(x,-36,14));fly(pointAt(296,-36,14));
+  fork(315,26);fly(pointAt(315,64,14))
+ }else if(outing.airDay==='freighter'){
+  for(const [x,z] of west?[[264,165],[287,112],[315,64]]:[[287,112],[253,157],[213,202]])fork(x,z)
+ }else if(!view){
   for(const [x,z] of west?[[244,162],[278,114],[315,64]]:[[278,114],[244,162],[213,202]])fork(x,z)
  }else{
   // 从跑道外侧转向观景区，再沿另一侧进近，不在空中直接掉头。
@@ -4887,7 +4899,8 @@ function pictureUrl(id,place,line,card){
   const aspect=bus||portBus?1.36:card?1.55:line&&!cargoShip&&!cargoPlane&&!freightTrain?3.4:1.36;
   let obj;
   const heli=id===33&&!place;
-  if(line==='coast'||line==='mono')obj=chibaCar(line==='mono');
+  if(line.startsWith('airport:'))obj=airportModel(line.slice(8));
+  else if(line==='coast'||line==='mono')obj=chibaCar(line==='mono');
   else if(line==='hakone'){obj=mountainPair()}
   else if(line==='seaTram'||line==='skyRail')obj=kamakuraCar(line==='skyRail');
   else if(line==='harbor:cable'){obj=new T.Group();harborCabin(obj)}
@@ -5755,6 +5768,10 @@ function drawJob(b){
  speak(storyLine)
 }
 function chooseJob(id){
+ if(airportDays[id]){
+  outing.airDay=id;
+  id=id==='freighter'?'aircargo':'job'
+ }
  if(id.startsWith('line')){outing.line=Number(id.slice(4));id='job'}
  if(railJobs[id]){outing.job=id;pickToy(railJobs[id].card[0]);return}
  if(id==='bullet'){outing.job='free';pickToy(29);return}
@@ -6263,7 +6280,9 @@ function planSlot(){
  if(outing.port==='kamakura'){kamakuraTrip();return}
  if(outing.port){harborPlan();return}
  const {kind,here,car}=outing;
- if(railJobs[outing.job]){
+ if(outing.airDay&&!outing.freight){
+  choices=[makeTrip({place:outing.home})]
+ }else if(railJobs[outing.job]){
   const place=railJobs[outing.job].route[slot];
   choices=[makeTrip({place,segments:connections(car,here).get(place)})]
  }else if(outing.service||outing.rescue){
@@ -6286,7 +6305,7 @@ function planSlot(){
   choices=[{from:here,car,place,end:place,steps:[stop(place,slot===3&&kind==='road'?'park':null)],path:[]}];
  }else choices=placesForLeg().map(makeTrip);
  for(const c of choices)c.sticker=tripSticker(c);
- if(railJobs[outing.job]||outing.bus||fixedRoute()){choosePlan(0);return}
+ if(outing.airDay||railJobs[outing.job]||outing.bus||fixedRoute()){choosePlan(0);return}
  outing.offered.push(choices.map(c=>c.place));
  const preview=choices[0];
  const board=kind==='rail'?orderRailCards(preview):null;
@@ -6340,7 +6359,8 @@ function choosePlan(i){
   const instruction=carName(trip.car)+'、'+destination+tr('へ いこう！','出发！');
   ui.innerHTML=sheet(progress()+'<h1>'+instruction+'</h1><div class="flow"><figure><span class="toyPic">'+picture(trip.car,false,trip.car===29?trip.segments[0].line.key:'')+'</span></figure>'+icon('arrow',36)+'<figure>'+placeArt(trip,true)+'</figure></div>'+button('matDone',stickerPic(trip.sticker,60)+tr('シール','贴贴纸'),'primary'));
   sayEvent(storyLine,vehicleWords[trip.car]?[vehicleWords[trip.car]]:[])
- }else if(outing.job==='heli')launchHeli();
+ }else if(['apron','hill','deck'].includes(outing.airDay))startAirfield();
+ else if(outing.job==='heli')launchHeli();
  else if(outing.job==='construction'&&slot){
   ride={open:0};
   ui.innerHTML='<div id="doors"></div><div id="cargoSlots"></div>';
@@ -7165,7 +7185,7 @@ function slideCabin(f){
  const leaf=player.userData.cabin.find(g=>g.userData.side===side);
  // 先脱离密封条，再绕前方偏置的铰链轴转动。斜臂把整扇门带到梯边外。
  const angle=PI/2*T.MathUtils.smoothstep(f,.2,.8),front=cabinX+cabinHalf;
- const pivot=cabinRadius(front,1.02)+.095*T.MathUtils.smoothstep(f,0,.2);
+ const pivot=(outing.airDay ? .408 : cabinRadius(front,1.02))+.095*T.MathUtils.smoothstep(f,0,.2);
  leaf.position.x=front+cabinArm*(1-cos(angle)+sin(angle));
  leaf.position.z=side*(pivot+cabinArm*(sin(angle)+cos(angle)-1));
  leaf.rotation.y=side*angle;
@@ -7184,7 +7204,7 @@ function setStop(x,z,angle,count,boarding){
  ride.door=(player.userData.entry?.x||0)*player.scale.x;
  stairs.visible=false;
  if(air){
-  ride.threshold=cabinRadius(cabinX,cabinFloor)*player.scale.x;
+  ride.threshold=(outing.airDay ? .408 : cabinRadius(cabinX,cabinFloor))*player.scale.x;
   ride.sill=cabinFloor*player.scale.x;
   stairs.scale.set(.58,ride.sill/.85,(ride.curb-ride.threshold)/2.2);
   stairs.rotation.y=angle+(side>0?PI:0)
@@ -8617,12 +8637,18 @@ function aircraftStage(a,work,v){
  const handoff=!load&&slot===1;
  v.position.x=handoff?-1.62:-.9;
  const ramp=group(work,v.position.x,0,0),lift=cargoLift(ramp);
+ if(outing.airDay==='freighter'){
+  ramp.scale.set(.64,1,.64);ramp.position.x+=1.68*.36;
+  a.elevation=.46;a.angle=.28;a.width=11.65
+ }
  const cart=group(ramp);
  box(cart,blue,3.23,.19,1.32,1.97,.12,1.05);
  for(const x of [2.62,3.87])for(const z of [.95,1.69])tube(cart,tire,x,.13,z,.13,.14).rotation.x=PI/2;
  if(handoff){
-  a.width=10.6;
-  const truck=vehicle(16);cart.add(truck);truck.scale.setScalar(.49);truck.position.set(4.85,0,1.32)
+  if(!outing.airDay)a.width=10.6;
+  const truck=vehicle(16);cart.add(truck);
+  if(outing.airDay)truck.scale.set(.44,.29,.44);else truck.scale.setScalar(.49);
+  truck.position.set(4.85,0,1.32)
  }
  batch(cart);
  for(const item of a.queue){
@@ -8650,8 +8676,8 @@ function aircraftStage(a,work,v){
   }
   const {g,dock}=a.pieces.get(item),f=load?u:1-u;
   const rise=T.MathUtils.smoothstep(f,.26,.53),slide=T.MathUtils.smoothstep(f,.54,.78);
-  const height=.25+.5*rise;
-  lift(height-.5*T.MathUtils.smoothstep(f,.79,1));
+  const travel=outing.airDay ? .42 : .5,height=.25+travel*rise;
+  lift(height-travel*T.MathUtils.smoothstep(f,.79,1));
   g.visible=f<.775;
   g.position.set(T.MathUtils.lerp(dock.x,1.68,T.MathUtils.smoothstep(f,0,.26)),height,1.32-1.03*slide)
  };
@@ -8673,10 +8699,32 @@ function cargoStage(a){
  else a.queue=load?(slot?['star','heart']:['apple','fish']).map((mark,i)=>freightItem(mark,slot?[19,17][i]:[17,15][i],i)):
   onboard().filter(item=>item.dest===step().place);
  lighting(a.scene);
- const work=group(a.scene),v=train?.yard?freightSet([]):outing.job==='container'?freightShip([]):vehicle(trip.car,false,air);work.add(v);
+ const work=group(a.scene),v=train?.yard?freightSet([]):outing.job==='container'?freightShip([]):outing.airDay==='freighter'?airportModel('freighter'):vehicle(trip.car,false,air);work.add(v);
  if(air)aircraftStage(a,work,v);else batch(v);
  const pad=group(work);
- tube(pad,0x28afad,0,-.24,0,4.76,.38);tube(pad,network==='water'?0x45bdeb:0xffdfae,0,-.08,0,4.64,.16);batch(pad);
+ if(outing.airDay==='freighter'){
+  box(pad,navy,0,-.22,0,9.24,.16,7.45);
+  box(pad,0x8799a7,0,-.094,0,9.15,.175,7.36);
+  for(let i=-4;i<=4;i++)box(pad,0x718498,i,.002,0,.012,.009,7.31);
+  for(let i=-3;i<=3;i++)box(pad,0x718498,0,.002,i,9.1,.009,.012);
+  for(let i=-4;i<=4;i++)box(pad,0xf6b52e,2.84+i*.18,.013,-1.97,.054,.018,1.32).rotation.y=.36;
+  const tug=apronTug(true);tug.position.set(2.22,.02,-2);tug.scale.setScalar(.19);pad.add(tug);
+  for(const x of [-3.82,3.23]){
+   const crates=group(pad,x,.02,2.6);
+   box(crates,navy,0,.055,0,.89,.11,.63);
+   for(let i=0;i<3;i++)box(crates,palette[i],i*.27-.27,.34,0,.25,.46,.49)
+  }
+  shadow(pad,v.position.x,.025,0,2.74,.43);
+  shadow(pad,v.position.x-.31,.023,0,.51,2.65);
+  for(const z of [-3.38,3.38])box(pad,white,0,.005,z,9,.018,.059);
+  box(pad,gold,0,.004,0,8.74,.011,.042);
+  box(pad,gold,v.position.x+2.08,.008,0,.058,.012,1.09);
+  for(let i=0;i<9;i++)box(pad,white,3.74,.005,-3+i*.74,.071,.015,.44);
+  for(const x of [-3.45,2.84])for(const z of [-2.91,2.91])apronCone(pad,x,z,.49)
+ }else{
+  tube(pad,0x28afad,0,-.24,0,4.76,.38);tube(pad,network==='water'?0x45bdeb:0xffdfae,0,-.08,0,4.64,.16)
+ }
+ batch(pad);
  if(train?.yard)freightRailStage(a,work,v);
  else if(outing.job==='container'){
   v.position.x=1.57;craneTransfer(a,work,item=>shipSlot(item).add(v.position))
@@ -9083,7 +9131,7 @@ function destinationLabel(){
 function drive(departing=false){
  ui.classList.add('switching');
  mode='drive';const {car}=trip;
- removePlayer();smallModel=lite;player=outing.job==='bus'?routeBus(outing.line,true):outing.job==='container'?freightShip(onboard()):vehicle(car,false,outing.job==='aircargo');smallModel=false;base=group(world);base.add(player);
+ removePlayer();smallModel=lite;player=outing.airDay?airportModel(outing.airDay):outing.job==='bus'?routeBus(outing.line,true):outing.job==='container'?freightShip(onboard()):vehicle(car,false,outing.job==='aircargo');smallModel=false;base=group(world);base.add(player);
  player.userData.bounds=new T.Box3().setFromObject(player);
  let s=cars[car].network==='water'?.73:car===13?.67:car===11?.78:car===9||car===10||car===31?.84:1;
  network=cars[car].network;
@@ -9091,6 +9139,10 @@ function drive(departing=false){
   // 让摊车的遮阳篷和工程车的附件也能留在本车道内。
   const {min,max}=player.userData.bounds;
   s=Math.min(s,streetLane/Math.max(-min.z,max.z))
+ }
+ if(outing.airDay){
+  if(outing.airDay!=='bayFlight')s=.85;
+  airportLandscape(outing.airDay)
  }
  s*=toyScale;
  player.position.z=network==='road'?-streetLane:0;player.scale.setScalar(s);
@@ -9103,7 +9155,8 @@ function drive(departing=false){
  if(deck)for(const {body,arm} of deck){
   player.remove(body);body.remove(arm);batch(body);batch(arm);body.add(arm)
  }
- const {containers,cabin}=player.userData;
+ const {containers,cabin,gear}=player.userData;
+ if(gear){player.remove(gear);batch(gear)}
  if(containers)for(const crate of containers){player.remove(crate);batch(crate)}
  if(cabin)player.remove(...cabin);
  if(!player.userData.sections)batch(player);
@@ -9111,6 +9164,7 @@ function drive(departing=false){
   for(const leaf of cabin){batch(leaf);player.add(leaf)}
   player.userData.entry={x:cabinX,slide:slideCabin}
  }
+ if(gear)player.add(gear);
  if(containers)player.add(...containers);
  if(deck)for(const {body} of deck)player.add(body);
  if(wheels.length){
@@ -9165,7 +9219,7 @@ function drive(departing=false){
   ride.shipStart=new V(goal.x,sea,goal.z).addScaledVector(ride.shipDirection,gap);
   pierShip.position.copy(ride.shipStart);pierShip.rotation.y=yaw
  }
- if(!outing.bus&&!(network==='air'&&slot===3&&trip.from===trip.end&&!trip.view)&&!trip.event&&!step().cargo&&!(leg&&trip.steps[leg-1].cargo)&&ride.capacity>0&&ride.job==='riders'&&soloStops){
+ if(!outing.bus&&!(network==='air'&&slot===3&&trip.from===trip.end&&!trip.view&&!outing.airDay)&&!trip.event&&!step().cargo&&!(leg&&trip.steps[leg-1].cargo)&&ride.capacity>0&&ride.job==='riders'&&soloStops){
   if(!slot&&network==='air'&&outing.link){
    ride.meet=true;ride.bags=travelBags()
   }
@@ -9978,6 +10032,7 @@ function updateDrive(t,dt){
    const lift=.5-.5*cos(PI*f);
    base.position.y=.17+a.y+(b.y-a.y)*lift;
    base.rotation.z=.39*Math.sign(b.y-a.y)*sin(PI*f);
+   if(player.userData.gear)player.userData.gear.visible=base.position.y<3;
    if(base.position.y>2){
     headlights.visible=false;world.fog.near=42+base.position.y*.56;world.fog.far=78+base.position.y*1.06
    }
@@ -10014,6 +10069,7 @@ let train=null;
 function railInput(id){
  if(mode!=='rail')return;
  const r=train;
+ if(r.airfield){fieldInput(r,id);return}
  if(r.shuttle){
   if(r.mountain&&mountainInput(r,id))return;
   if(r.highway&&highwayInput(r,id))return;
@@ -10864,6 +10920,844 @@ function startTravel(link,back=false){
  trip={travel:true,from:back?port:9,end:back?9:port,car:link.car,path:[]};
  if(driving)driveHighway();else portRail()
 }
+const airportDays={
+ bayFlight:['うみと はし','海湾与大桥','bridge'],
+ apron:['くうこうの くるま','机场车辆','case'],
+ deck:['てんぼうデッキ','海边观景台','waves'],
+ longJet:['とおくへ とぼう','远航客机','balloon'],
+ freighter:['おおきな かもつき','大型货机','box'],
+ hill:['さくらのやま','樱花山','plane']
+};
+function airportCards(port){
+ const ids=port==='haneda'?['bayFlight','apron','deck']:['longJet','freighter','hill'];
+ return ids.map(id=>{
+  const [ja,zh,mark]=airportDays[id];
+  const scene='<span class="jobScene'+(port==='haneda'?' harbor':'')+'">'+picture(13,false,'airport:'+id,true)+icon(mark,32)+'</span>';
+  return button(id,scene+tr(ja,zh),'jobCard airJob')
+ }).join('')
+}
+function hillBus(){
+ const g=new T.Group(),rose=0xd63873,blush=0xff97ae;
+ g.userData.style=10;
+ box(g,navy,0,.34,0,4.59,.24,1.36);
+ box(g,white,0,.91,0,4.68,1.34,1.48);
+ box(g,rose,0,.54,0,4.71,.43,1.51);
+ box(g,navy,0,1.2,0,4.72,.82,1.52);
+ box(g,glass,.12,1.19,0,4.51,.73,1.55);
+ box(g,white,0,1.65,0,4.73,.15,1.54);
+ box(g,blush,0,1.74,0,4.57,.054,1.42);
+ box(g,silver,-.57,1.81,0,1.64,.15,.96);
+ for(let i=-4;i<=4;i++)box(g,navy,-.57+i*.15,1.89,0,.066,.026,.72);
+ box(g,glass,2.36,1.14,0,.051,.68,1.36);
+ box(g,navy,2.395,1.51,0,.056,.19,1.14);
+ for(const x of [-.44,0,.44])box(g,gold,2.423,1.51,x,.024,.063,.096);
+ box(g,glass,-2.36,1.24,0,.05,.57,1.31);
+ for(const s of [-1,1]){
+  for(const x of [-2.17,-1.37,-.54,.23,1.04,1.79,2.3])box(g,navy,x,1.19,s*.776,.062,.79,.033);
+  box(g,white,0,.288,s*.731,4.61,.118,.107);
+  box(g,blush,0,.72,s*.765,4.63,.068,.041);
+  for(const x of [-1.51,1.53]){
+   tube(g,tire,x,.31,s*.713,.316,.22).rotation.x=PI/2;
+   tube(g,silver,x,.31,s*.829,.197,.036).rotation.x=PI/2;
+   tube(g,navy,x,.31,s*.848,.145,.018).rotation.x=PI/2;
+   tube(g,white,x,.31,s*.861,.083,.023).rotation.x=PI/2;
+   for(let k=0;k<6;k++)box(g,silver,x+.13*cos(k*PI/3),.31+.13*sin(k*PI/3),s*.864,.038,.038,.019)
+  }
+  for(let i=0;i<5;i++){
+   const a=i*TAU/5;
+   oval(g,white,-.55+.119*sin(a),.524+.119*cos(a),s*.771,.058,.092,.021).rotation.z=-a
+  }
+  oval(g,gold,-.55,.524,s*.786,.064,.064,.024);
+  for(let k=0;k<4;k++)box(g,navy,-2.09,.393+.065*k,s*.763,.35,.022,.026);
+  box(g,navy,2.36,.56,s*.53,.088,.19,.34);
+  box(g,headlight,2.41,.566,s*.49,.04,.117,.21);
+  box(g,amber,2.41,.56,s*.665,.042,.12,.076);
+  box(g,red,-2.364,.55,s*.614,.063,.28,.142);
+  bar(g,navy,[2.12,1.61,s*.704],[2.4,1.56,s*.986],.027);
+  box(g,navy,2.4,1.431,s*.986,.098,.267,.101);
+  bar(g,navy,[2.396,.85,s*.57],[2.396,.97,s*.052],.019)
+ }
+ box(g,navy,.63,.934,.78,.782,1.39,.043);
+ for(const x of [.455,.804]){
+  box(g,glass,x,1.127,.807,.302,.873,.032);
+  box(g,blush,x,.51,.806,.298,.3,.036)
+ }
+ box(g,silver,.63,.254,.81,.8,.092,.142);
+ box(g,navy,2.374,.536,0,.066,.162,.591);
+ for(const y of [.49,.556])box(g,silver,2.413,y,0,.022,.022,.57);
+ box(g,white,2.352,.296,0,.147,.129,1.45);
+ return g
+}
+function apronTug(carts){
+ const g=new T.Group();g.userData.style=14;
+ function tires(x,r){
+  for(const s of [-1,1]){
+   tube(g,tire,x,r,s*.56,r,.22).rotation.x=PI/2;
+   tube(g,silver,x,r,s*.68,r*.56,.05).rotation.x=PI/2;
+   tube(g,navy,x,r,s*.716,r*.26,.04).rotation.x=PI/2
+  }
+ }
+ box(g,navy,0,.32,0,2.25,.31,1.16);
+ box(g,gold,0,.7,0,2.36,.5,1.26);
+ box(g,white,.36,1.26,0,1.31,.83,1.18);
+ box(g,glass,.38,1.28,0,1.32,.64,1.2);
+ box(g,white,.36,1.69,0,1.45,.14,1.31);
+ tube(g,navy,.04,1.8,0,.16,.08);tube(g,amber,.04,1.93,0,.118,.2);
+ for(const s of [-1,1]){
+  for(const x of [-.24,.4,.98])box(g,white,x,1.31,s*.6,.077,.72,.043);
+  box(g,headlight,1.2,.74,s*.45,.066,.16,.2);
+  box(g,red,-1.19,.67,s*.43,.07,.15,.19);
+  for(let i=0;i<4;i++)box(g,navy,-.48-i*.146,.76,s*.639,.052,.24,.02)
+ }
+ for(const x of [-.74,.76])tires(x,.31);
+ for(let i=-2;i<=2;i++)box(g,navy,1.19,.42,i*.24,.07,.18,.1).rotation.x=-.49;
+ if(carts)for(const x of [-2.43,-4.87]){
+  box(g,navy,x+1.19,.28,0,.64,.12,.16);
+  box(g,blue,x,.4,0,1.93,.19,1.27);
+  for(const s of [-1,1]){
+   tires(x+s*.62,.22);box(g,silver,x+s*.93,.81,0,.07,.86,1.25);
+   box(g,gold,x,.59,s*.61,1.89,.14,.082)
+  }
+  for(const k of [-1,0,1]){
+   box(g,palette[k+(x<-3?4:1)],x+k*.56,.87,0,.51,.72,1.03);
+   box(g,white,x+k*.56,.87,0,.08,.75,1.06);
+   box(g,navy,x+k*.56,1.28,0,.23,.095,.11)
+  }
+ }
+ return g
+}
+// 机身全长 6，约合 37 米。机翼和尾翼按翼根、转折和翼尖三个截面收窄。
+function airportModel(id,fixedDoors=false){
+ if(id==='hill')return hillBus();
+ if(id==='apron')return apronTug(true);
+ const g=new T.Group(),cargo=id==='freighter',large=cargo||id==='longJet',paint=cargo?0xf56526:0x0077cd;
+ const gear=group(g);
+ Object.assign(g.userData,{style:13,l:6,w:.78,wheels:[],gear});
+ function panel(c,a,b,d,e){
+  triangle(g,c,a,d,b);triangle(g,c,a,e,d)
+ }
+ // 机尾上收，驾驶窗贴合变窄的机头。环从顶部往右舷排列。
+ const hull=[[-3,.99,.025],[-2.86,.97,.092],[-2.54,.92,.189],[-2.04,.86,.32],[-1.63,.82,.387],[1.85,.82,.387],[2.2,.81,.369],[2.41,.78,.335],[2.65,.74,.268],[2.86,.7,.18],[2.97,.69,.083],[3,.69,.008]];
+ function skin([x,y,r],i){const a=i*TAU/24;return new V(x,y+r*cos(a),r*sin(a))}
+ for(let j=1;j<hull.length;j++)for(let i=0;i<24;i++){
+  const a=hull[j-1],b=hull[j],k=i<12?i:23-i;
+  const c=j===8&&k>=1&&k<=4||j===7&&k===4?0x193853:k===7&&j<9?paint:k>=9?0xd5e1e7:white;
+  panel(c,skin(a,i),skin(a,i+1),skin(b,i+1),skin(b,i))
+ }
+ function foil(rows,c,fin=false){
+  let prev;
+  for(const [span,lead,back,y,h] of rows){
+   const v=(x,d)=>fin?new V(x,span,d):new V(x,y+d,span);
+   const row=[v(lead,0),v(lead-(lead-back)*.2,h),v(back,h*.13),v(back,-h*.32),v(lead-(lead-back)*.22,-h*.64)];
+   if(prev)for(let i=0;i<5;i++){
+    const next=(i+1)%5,a=prev[i],b=prev[next],u=row[next],w=row[i];
+    if(fin||span<0)panel(c,a,w,u,b);else panel(c,a,b,u,w)
+   }
+   prev=row
+  }
+ }
+ foil([[.91,-1.73,-2.82,0,.052],[1.28,-2.15,-2.86,0,.044],[1.98,-2.71,-2.95,0,.023]],paint,true);
+ for(const s of [-1,1]){
+  foil([[s*.22,.63,-.93,.675,.097],[s*1.16,.16,-1,.748,.069],[s*2.88,-.79,-1.14,.91,.026]],0xe5edf1);
+  foil([[s*2.86,-.78,-1.14,.91,.024],[s*2.98,-1.01,-1.17,1.19,.012]],paint);
+  foil([[s*.07,-2.13,-2.83,.99,.047],[s*1.05,-2.7,-2.99,1.11,.022]],0xe8f2f7);
+  bar(g,silver,[.6,.69,s*.37],[-.8,.92,s*2.88],.017);
+  for(const z of [1.31,1.79,2.25])oval(g,silver,-1,.75+(z-1)*.094,s*z,.32,.033,.044);
+  oval(g,s<0?red:mint,-.89,1.04,s*2.94,.04,.044,.026);
+  for(const z of large?[1.06,2.02]:[1.15]){
+   const x=.34-(z-1.15)*.53,y=.437+(z-1.15)*.09,r=large?.196:.224;
+   box(g,silver,x-.15,y+.22,s*z,.48,.26,.085);
+   for(const [dx,rad,len,c] of [[-.33,.61,.22,navy],[-.24,.84,.24,silver],[0,1,.55,paint],[.261,1.02,.066,silver],[.299,.84,.021,navy],[.318,.24,.039,silver]]){
+    tube(g,c,x+dx,y,s*z,r*rad,len).rotation.z=PI/2
+   }
+   for(let k=0;k<8;k++){
+    const a=k*PI/4;
+    box(g,0x627587,x+.313,y+.104*sin(a),s*z+.104*cos(a),.012,.024,.107).rotation.x=-a+.25
+   }
+  }
+  if(!cargo){
+   for(let k=0;k<18;k++)oval(g,navy,-1.54+k*.151,.91,s*.374,.043,.061,.015);
+   if(fixedDoors){
+    // 远侧舱门顺着机身弧面，俯视时不露出方形背板。
+    for(const [color,w,r,a,b] of [[navy,.219,.391,4,8],[white,.201,.394,4.12,7.88]]){
+     const point=(x,i)=>new V(cabinX+x,.82+r*cos(i*PI/12),r*sin(i*PI/12));
+     for(let i=4;i<8;i++){
+      const u=s*Math.max(a,i),v=s*Math.min(b,i+1);
+      panel(color,point(-w*s,u),point(-w*s,v),point(w*s,v),point(w*s,u))
+     }
+    }
+    oval(g,glass,cabinX,.95,s*.376,.06,.062,.019);
+   }else{
+    box(g,navy,cabinX,.89,s*.383,.43,.55,.027);
+    const leaf=group(g,cabinX+cabinHalf,0,s*.408);leaf.userData.side=s;
+    box(leaf,white,-cabinHalf,.89,0,.399,.526,.029);
+    oval(leaf,glass,-cabinHalf,1,s*.021,.069,.079,.018);
+    box(leaf,silver,-.408,.85,s*.022,.09,.023,.021);
+    if(!g.userData.cabin)g.userData.cabin=[];
+    g.userData.cabin.push(leaf)
+   }
+  }
+  for(const [x,z,r] of [[2.08,.067,.097],[-.43,.56,.132]]){
+   bar(gear,silver,[x,r,s*z],[x,.71,s*z*.76],.041);
+   bar(gear,navy,[x,r+.04,s*z],[x+.19,.53,s*z*.76],.022);
+   for(const dx of large&&x<0?[0,-.29]:[0]){
+    if(dx)box(gear,silver,x-.14,r,s*z,.33,.053,.048);
+    tube(gear,tire,x+dx,r,s*z,r,.115).rotation.x=PI/2;
+    tube(gear,silver,x+dx,r,s*(z+.059),r*.53,.014).rotation.x=PI/2
+   }
+  }
+ }
+ if(cargo){
+  oval(g,white,.19,1.086,0,1.97,.207,.284);
+  box(g,navy,1.68,.956,.376,.78,.63,.063);
+  const hatch=g.userData.hatch=group(g,1.68,1.26,.415);
+  box(hatch,paint,0,-.303,0,.764,.6,.035);
+  box(hatch,white,0,-.29,.022,.68,.49,.025);
+  box(hatch,navy,0,-.45,.04,.17,.041,.021)
+ }
+ if(id==='deck'){
+  fence(g,-3,2.4,7);
+  box(g,0xd7b081,0,-.14,2.5,7,.22,1.2)
+ }
+ return g
+}
+// 本地航线只在本程持有沿途小景，随飞机一同释放。
+function airportLandscape(id){
+ const g=base.userData.sites=group(world);g.scale.setScalar(U);
+ // 两端停机坪的地勤区避开客梯和登机队列。
+ for(const [x,z,west] of [[122,202,true],[366,64,false]]){
+  if(west?id==='longJet':id==='bayFlight')continue;
+  const pad=group(g,x,0,z);
+  box(pad,0x8999a6,0,-.026,3.9,15,.092,4.4);
+  if(!west)box(pad,0x8999a6,0,-.026,-3.9,15,.092,4.4);
+  for(let j=-3;j<=3;j++)box(pad,0x71818d,j*2,.024,3.94,.017,.007,4.24);
+  for(const z of [3.44,5.92])box(pad,white,0,.031,z,15,.012,.061);
+  for(let j=-7;j<=7;j++)box(pad,white,j,.032,4.73,.53,.012,.057);
+  box(pad,gold,(west?1:-1)*2.08*(id==='bayFlight' ? .67 : .85)*toyScale/U,.064,0,.062,.016,1.27);
+  for(const s of [-1,1]){
+   box(pad,white,4.85*s,.03,2.54,3.71,.012,.06);
+   for(let i=0;i<5;i++)box(pad,gold,s*(4.48+i*.42),.036,2.08,.094,.014,.95).rotation.y=.49;
+   for(let i=0;i<3;i++)apronCone(pad,s*(3.5+i*.35),2.96,.77)
+  }
+  const train=apronTug(true);train.scale.setScalar(.207);train.position.set(5.6,.027,4.47);pad.add(train);
+  if(!west){
+   for(let i=0;i<8;i++){
+    const x=-11+i*2;
+    box(pad,white,x,.046,-1.47,1.86,.021,.076);
+    tree(pad,x,7.87,.56+i%3*.16)
+   }
+  }
+ }
+ if(id==='bayFlight'){
+  const span=bridge(g,246,243,1.46);span.position.y=-1.9;
+  for(let j=-12;j<=12;j++)box(span,white,j,.27,0,.57,.025,.072);
+  for(const i of [-9,-4,3,7]){
+   const car=vehicle(i===3?16:15);car.position.set(i,.28,i>0?.98:-.98);
+   car.rotation.y=i>0?0:PI;car.scale.setScalar(.52);span.add(car)
+  }
+  for(const [x,z] of [[201,246],[282,268],[296,209]]){
+   const pier=group(g,x,-3.8,z);
+   box(pier,0xb4c3c6,0,-.6,0,24,1.21,13);
+   for(const side of [-1,1]){
+    crane(pier,side*7,3);
+    for(let i=0;i<6;i++)box(pier,palette[i],i*1.71-4.3,.79,side*2,1.59,1.58,3.53)
+   }
+  }
+  for(const side of [-1,1]){
+   box(g,0x879ba7,246+side*8.76,-3,243,1.72,3,7);
+   box(g,0x86b974,246+side*26,-2.9,243,15,2.6,9);
+   box(g,white,246+side*26,-1.4,243,15,.38,5);
+   for(let i=0;i<4;i++)box(g,lamp,246+side*(18+i*3),-.98,245,.18,.52,.18)
+  }
+  const waterline=group(g,0,-4.55,0);
+  for(const [x,z] of [[221,224],[253,217],[244,256],[268,233]]){
+   ship(waterline,x,z,1.24);
+   for(const s of [-1,1])box(waterline,0xcafafa,x-7,.04,z+s*1.93,6,.04,.27).rotation.y=s*.19
+  }
+  for(let i=0;i<88;i++)box(waterline,i%3?0x66dae6:white,196+i*29%91,.035,209+i*17%62,1+i%4,.03,.14)
+ }else{
+  const freight=id==='freighter';
+  const farm=group(g,freight?288:306,.04,freight?100:22);
+  for(let i=-5;i<=5;i++)for(let j=-3;j<=3;j++){
+   const x=i*9,z=j*9,k=(i+5)*7+j+3;
+   box(farm,[0xcfe363,0xf4c352,0x7bbb4a,0xaadb69][k%4],x,0,z,8.52,.08,8.44);
+   if(k%5===0){
+    box(farm,white,x,.85,z,3.4,1.7,2.36);
+    for(const s of [-1,1])box(farm,k%2?blue:red,x,1.99,z+s*.65,3.88,.18,1.61).rotation.x=s*.5;
+    box(farm,glass,x,.82,z+1.2,1.52,1.32,.09);tree(farm,x+3,z,.78)
+   }else for(let n=-2;n<=2;n++)box(farm,k%2?0xebdd78:0x72b34c,x+n*1.53,.082,z,.37,.1,7.63)
+  }
+  // 两条成田航线在跑道西侧共用水渠和条田。
+  const edge=group(g,300,.16,60);
+  for(let i=-5;i<=4;i++){
+   const x=i*9;
+   box(edge,0x78964d,x,0,0,8.92,.11,11.24);
+   for(let j=-2;j<=2;j++)box(edge,i%2?0xcde172:0xdab355,x+j*1.65,.083,0,1.48,.095,10.88);
+   if(i%2)tree(edge,x,7,.93)
+  }
+  box(edge,0x49bacc,0,.017,7.8,92,.084,1.99);
+  box(edge,0xe6ce97,0,.031,10,94,.1,1.58);
+  for(const x of [-36,-9,27])box(edge,white,x,.15,7.8,2.17,.21,4.4);
+  if(freight){
+   for(let j=0;j<4;j++){
+    const shed=group(g,309+j*9,.25,128);
+    box(shed,0x7289a1,0,-.12,4,9,.24,22);
+    box(shed,silver,0,1.68,0,8,3.36,11);
+    box(shed,white,0,3.49,0,8.3,.26,11.4);
+    for(const k of [-1,1])box(shed,glass,k*1.92,1.39,5.54,3,2.78,.18);
+    for(let k=0;k<5;k++)box(shed,palette[(j+k)%6],3-k*1.53,.67,9+j%2,1.38,1.34,4)
+   }
+  }else{
+   // 飞机转向西侧时，弯曲的水道把林带与成田的条田隔开。
+   const river=Array.from({length:26},(_,i)=>new V(238+4*sin((i-7)*.64),0,(i-7)*6-9).multiplyScalar(U));
+   ribbon(g,river,0x6cbb6c,-5.5,5.5,.064);
+   ribbon(g,river,0x52b7de,-2.38,2.38,.105);
+   for(let i=0;i<13;i++){
+    const z=i*6-9,x=river[i+7].x/U;
+    for(const s of [-1,1]){
+     tree(g,x+4.15*s,z+2,.72+i%3*.19,i%2);
+     tree(g,x+6.32*s,z+3,.65+i%4*.14)
+    }
+    for(let j=0;j<3;j++){
+     const x=211+j*6;
+     box(g,(i+j)%2?0xb4cc6e:0xebc364,x,.013,z+3,5.72,.08,5.71);
+     for(let k=-1;k<=1;k++)box(g,j===1?0xdfe697:0x99b949,x+k*1.73,.066,z+3,.58,.058,5.44)
+    }
+    box(g,i%2?0xb9d951:0x74b664,252,.035,z+3,8.3,.095,5.72);
+    if(i===4||i===10){
+     box(g,asphalt,240,.18,z,33,.13,1.41);
+     for(const s of [-1,1])box(g,white,x,.33,z+s*.71,8.84,.36,.092)
+    }
+   }
+   for(let i=-4;i<=4;i++){
+    const x=293+i*12;
+    box(g,0x5cb56c,x,.06,-37,11.94,.16,15);
+    for(let j=0;j<5;j++)tree(g,x+j*2-4,-35-i%2*3,.66+j%3*.21);
+    box(g,0x45b6db,x,.13,-46,12,.089,3)
+   }
+   for(let i=0;i<7;i++){
+    const x=250+i*17,h=4+i%3*2;
+    tip(g,0x5b99b7,x,h/2,-25+i%2*6,13,h);
+    tip(g,white,x,h*.83,-25+i%2*6,5.57,h*.39)
+   }
+   for(let i=0;i<11;i++)for(let k=-1;k<=1;k++)lump(g,white,242+i*12+k*2,5.2-Math.abs(k),-9+i%3*13,3.1,1.39,2.5)
+  }
+ }
+ batch(g)
+}
+function cherry(p,x,y,z,s){
+ const g=group(p,x,y,z);g.scale.setScalar(s);g.userData.style='tree';
+ shadow(g,0,.015,0,1.72,1.26);
+ tube(g,0x784844,0,1,0,.19,2);
+ for(const k of [-1,1]){
+  bar(g,0x784844,[0,1.05,0],[k*.92,2.23,.33*k],.12);
+  bar(g,0x784844,[k*.52,1.72,k*.18],[k*.42,2.32,-.51],.079)
+ }
+ for(let i=0;i<7;i++){
+  const a=TAU*i/7;
+  lump(g,i%2?0xff92b5:0xffb4c8,cos(a)*.95,2.37+i%3*.22,sin(a)*.84,1.13,.94,1.02);
+  lump(g,0xffdbe2,cos(a)*1.34,2.84+i%3*.22,sin(a)*1.1,.63,.49,.59)
+ }
+ lump(g,0xffc6d6,0,3.33,0,1.38,1.07,1.31)
+}
+function observationRail(p,y,z,width){
+ const g=group(p,0,y,z);
+ for(let i=-width;i<=width;i++)box(g,white,i,.53,0,.056,1.06,.062);
+ for(const h of [.14,.62,1.06])box(g,h===1.06?navy:silver,0,h,0,width*2+.1,.084,.092);
+ for(const s of [-1,1]){
+  const scope=group(g,s*2.58,0,.81);scope.rotation.y=-s*.27;
+  tube(scope,navy,0,.08,0,.41,.16);tube(scope,silver,0,.66,0,.112,1.16);
+  box(scope,gold,0,1.27,0,.66,.26,.22);
+  for(const k of [-1,1]){
+   tube(scope,blue,k*.16,1.43,0,.157,.61).rotation.x=PI/2;
+   tube(scope,navy,k*.16,1.43,.33,.126,.102).rotation.x=PI/2
+  }
+  const bench=group(g,s*5.1,0,1.72);
+  for(let i=0;i<3;i++)box(bench,0xce804a,0,.56,i*.23,2.8,.12,.2);
+  for(const k of [-1,1])box(bench,navy,k*1.08,.28,.22,.14,.56,.66)
+ }
+}
+function runway(g){
+ box(g,0x96c079,0,-.61,0,82,1.1,14);
+ box(g,asphalt,0,-.05,0,82,.12,6.4);
+ for(let i=-19;i<=19;i++){
+  box(g,white,i*2,.022,0,.98,.018,.115);
+  for(const s of [-1,1])box(g,lamp,i*2,.08,s*3.08,.12,.15,.12)
+ }
+ for(const s of [-1,1]){
+  box(g,white,0,.022,s*2.88,82,.018,.089);
+  for(let i=-4;i<=4;i++)box(g,white,s*36,.029,i*.56,3,.024,.26)
+ }
+}
+function airportTerminal(g,x,z){
+ const p=group(g,x,0,z);
+ box(p,white,0,2,0,29,4,5.4);
+ for(let i=-7;i<=7;i++){
+  box(p,glass,i*1.92,2.54,2.74,1.83,2.36,.12);
+  box(p,navy,i*1.92,.69,2.74,1.75,1.3,.13);
+  box(p,white,i*1.92,4.12,0,1.96,.27,6.82).rotation.z=(i%2?1:-1)*.12
+ }
+ box(p,0x49adc4,0,1.55,3,29,.27,1.1);
+ tube(p,white,5,5,-2,1.01,10);
+ for(const [y,c,r,h] of [[9,navy,1.48,.43],[9.9,glass,1.91,1.43],[10.76,white,2.13,.32],[11.09,navy,1.52,.38],[12,red,.088,1.57],[12.84,lamp,.14,.17]])tube(p,c,5,y,-2,r,h);
+ for(let k=-1;k<=1;k++)box(p,white,k*4,1.44,4.55,.14,2.88,.14);
+ box(p,silver,0,2.87,3.74,9,.24,2.37)
+}
+function hillHeight(x){return 4*T.MathUtils.smoothstep(x,-24,-4)}
+function spotter(g,x,y,z,s,c,turn){
+ const p=group(g,x,y,z);p.scale.setScalar(s);p.rotation.y=turn;
+ const skin=0xffc697;
+ for(const side of [-1,1]){
+  box(p,navy,side*.123,.26,0,.164,.46,.19);
+  box(p,white,side*.126,.071,-.041,.193,.14,.289);
+  bar(p,c,[side*.188,.847,0],[side*.336,.694,-.117],.094);
+  bar(p,skin,[side*.336,.694,-.117],[side*.229,1.03,-.353],.076)
+ }
+ lump(p,c,0,.693,0,.327,.409,.247);
+ lump(p,skin,0,1.191,-.048,.304,.316,.299);
+ lump(p,0x573628,0,1.235,.051,.311,.328,.272);
+ tube(p,c,0,1.409,-.104,.387,.064);
+ lump(p,c,0,1.468,0,.312,.159,.303);
+ box(p,navy,0,1.091,-.358,.452,.21,.18);
+ tube(p,glass,0,1.104,-.491,.109,.135).rotation.x=PI/2;
+ shadow(g,x,y+.011,z,.41*s,.29*s)
+}
+// 草色随顶点位置变化，坡顶、边坡和田埂共用同一条轮廓。
+function hillTurf(p){
+ const turf=group(p),data={vertices:[],indices:[]};
+ const bands=[-14,-11.5,-9,-6.5,-4,-2,0,2,3,4,5,6.5,9,11.5,14];
+ for(let x=-36;x<=34;x+=2){
+  for(const z of bands){
+   const slope=Math.max(0,(Math.abs(z)-6.5)/7.5);
+   const y=(hillHeight(x)-.09)*(1-slope)-.04*slope;
+   const v=.88+.065*sin(x*2+z*.5)+.047*cos(x-z*4)-slope*.14;
+   const n=data.vertices.length/diecast.stride;
+   data.vertices.push(x,y,z,.32*v,.64*v,.092*v,.5,.5,.077,.152,.033);
+   if(x>-36&&z>-14){
+    const a=n-bands.length;
+    data.indices.push(a-1,a,n,n,n-1,a-1)
+   }
+  }
+ }
+ diecast.merged(turf,data,diecast.material)
+}
+function hillGarden(g){
+ // 近坡留出透视走廊，花坛和低栅栏沿步道下缘延伸。
+ for(let x=-36;x<14;x+=2){
+  const y=hillHeight(x),h=hillHeight(x+2);
+  const a=[x,4.14,y],b=[x+2,4.14,h];
+  drawSpan(g,0xf7d399,a,b,1.54,.081,-.055);
+  for(const s of [-1,1])drawSpan(g,0xc88553,a,b,.13,.111,-.04,s*.81);
+  box(g,0x8c573d,x,y+.303,5.11,.134,.76,.13);
+  for(const dy of [.17,.531])drawSpan(g,0xba784a,[x,5.11,y],[x+2,5.11,h],.08,.092,dy);
+  for(let k=0;k<7;k++){
+   const xx=x+k*2/7,yy=hillHeight(xx),z=k%2?2.78:5.69;
+   lump(g,k%3?0x509b49:0x6bb849,xx,yy+.013,z,.38,.219,.326);
+   for(let j=0;j<3;j++){
+    const col=[0xffbf15,0xff639c,white,0xff9062][(x+36+j+2*k)%4];
+    lump(g,col,xx+.125*(j-1),yy+.191+sin(xx+j)*.054,z+.114*cos(j+x),.098,.098,.098)
+   }
+  }
+ }
+ // 前坡散落的花瓣与草叶沿斜面排布，留出两道花篱之间的步道。
+ for(let i=0;i<148;i++){
+  const x=i*137%341/10-27,z=6.24+i*47%34*.083;
+  const h=hillHeight(x)-.09,y=h-(h+.04)*Math.max(0,z-6.5)/7.5;
+  for(let k=-1;k<=1;k++){
+   const u=new V(x+k*.054,y-.031,z),v=new V(x+k*.054+.083,y-.031,z);
+   triangle(g,k?0x64a44b:0xb7d64d,v,u,new V(x+k*.16,y+.133+.043*cos(i+k),z))
+  }
+  if(i%3===0)lump(g,i%2?white:0xffabbf,x,y+.16,z,.081,.072,.08)
+ }
+ spotter(g,-2.39,4,4.1,.83,blue,-.36);
+ spotter(g,-1.68,4,4.08,.566,gold,-.35);
+ spotter(g,2.55,4,4.03,.764,mint,.33);
+ for(const s of [-1,1])spotter(g,s*1.54,4.09,-5.36,.82,s<0?pink:gold,s*.23)
+}
+function sakuraHill(g){
+ box(g,0xa8d475,0,-.34,-20,190,.61,170);
+ for(let i=-6;i<=6;i++)for(let j=0;j<5;j++){
+  const x=i*11,z=-15-j*12;
+  if(!i)continue;
+  box(g,[0xe7c85e,0x97c858,0x75b549][(i+6+j)%3],x,.02,z,10.6,.11,11.41);
+  for(let k=-2;k<=2;k++)box(g,0xc6da68,x+k*1.91,.09,z,.41,.06,11.23)
+ }
+ const strip=group(g,0,.17,-61);strip.rotation.y=PI/2;runway(strip);
+ for(let j=0;j<9;j++){
+  const z=-19.7+j*1.414,h=.34+Math.max(0,z+14)*.54,w=j===4?2.62:1.21;
+  box(g,0xf08635,0,h,z,2*w,.103,.122);
+  for(let i=-3;i<=3;i++)box(g,j===0?mint:lamp,i*w/3,h+.109,z,.205,.162,.213)
+ }
+ hillGarden(g);
+ box(g,0x98a9b1,23,.103,-36,30,.102,15);
+ airportTerminal(g,23,-36);
+ box(g,0xe5cdad,-32,-.01,-5.33,26,.118,6.15);
+ airportTerminal(g,-32,-10);
+ for(const x of [-28.68,-23.32])box(g,white,x,.034,0,.1,.026,2.42);
+ for(let j=0;j<7;j++)box(g,white,-30,.032,j*.49-1.48,1.44,.027,.28);
+ for(let j=0;j<3;j++)spotter(g,-31.5+j*.68,.06,-3.54,.76,palette[j],PI);
+ for(let j=0;j<7;j++)lump(g,0x5da152,-23+j*.82,.18,-4.07,.69,.391,.49);
+ for(let i=-18;i<17;i++){
+  const x=2*i,y=hillHeight(x),next=hillHeight(x+2);
+  const a=[x,0,y],b=[x+2,0,next];
+  drawSpan(g,asphalt,a,b,4.46,.14,-.07);
+  for(const s of [-1,1])drawSpan(g,white,a,b,.093,.025,.012,s*2.01);
+  if(i%2===0)drawSpan(g,0xffd575,a,b,.12,.024,.012,-1.2);
+  if(i%3===0&&x>=-18&&Math.abs(x)>6)cherry(g,x,y-.09,-4.9,1.23+(i%2)*.17);
+ }
+ box(g,0xc8df75,0,3.5,-4.4,10,.93,4.7);
+ box(g,0xf2cc92,0,4,-4.76,13.1,.17,2.83);
+ observationRail(g,4.09,-5.97,6);
+ for(const s of [-1,1]){
+  cherry(g,s*5.47,3.91,-2.97,1.12);
+  box(g,white,s*2.66,4.04,0,.12,.044,2.4);
+  for(let i=0;i<8;i++)lump(g,i%2?pink:white,s*(3.6+i*.38),4.12,-2.55,.25,.24,.23)
+ }
+ for(let i=0;i<36;i++)lump(g,i%4?0xffa3b9:0xffe4ea,i*17%19-10,hillHeight(i*17%19-10)+.046,(i*11%23-11)*.16,.072,.018,.052)
+}
+function bayDeck(g){
+ box(g,0x26bcd3,0,-1.34,-10,260,.4,182);
+ for(let i=0;i<125;i++)box(g,i%4?0x5bd5df:white,i*29%145-72,-1.122,11-i*13%82,1+i%4,.026,.13);
+ const strip=group(g,28,0,-12);runway(strip);
+ const span=bridge(g,-13,-45,1.46);
+ for(const s of [-1,1]){
+  box(span,silver,s*6,-.53,0,1.29,1.2,5);
+  box(span,0x80ad6d,s*19,-.56,0,12.15,1.09,6.9);
+  box(span,asphalt,s*19,.046,0,12,.38,4.23);
+  for(let i=0;i<7;i++)tree(span,s*(14+1.52*i),-2.82,.8)
+ }
+ const waterline=group(g,0,-1.12,0);
+ ship(waterline,-21,-23,1.27);ship(waterline,3,-35,1.03);
+ ship(waterline,-52,-31,.84);ship(waterline,-76,-24,1.24);
+ tube(waterline,0x99b5ba,-36,.45,-19,3.7,1.04);
+ const beacon=group(g,-36,-.1,-19);beacon.scale.setScalar(.66);lighthouse(beacon);
+ box(g,0x95aab4,26,-.68,-26.5,32,1.34,15);
+ for(let i=0;i<8;i++)box(g,lamp,12+4*i,.07,-20,.15,.17,.15);
+ airportTerminal(g,26,-29);
+ box(g,white,0,.47,7,49,3.38,8);
+ for(let i=-24;i<=24;i++)box(g,i%2?0xebc285:0xffd8a1,i,2.2,7,.98,.14,8);
+ observationRail(g,2.27,3.29,24);
+ for(const s of [-1,1]){
+  spotter(g,s*1.69,2.27,4.05,1.06,s<0?pink:mint,s*.43);
+  spotter(g,s*4.07,2.27,4.1,.836,s<0?gold:blue,s*.39)
+ }
+ for(let k=1;k<=8;k++){
+  const x=-13-1.49*k;
+  tube(g,red,x,-.557,-12,.122,1.32);
+  box(g,0xe78526,x,.135,-12,.187,.18,2.53);
+  for(let j=-2;j<=2;j++)box(g,lamp,x,.3,-12+j*.566,.24,.17,.2)
+ }
+}
+function apronCone(p,x,z,s=1){
+ const g=group(p,x,0,z);g.scale.setScalar(s);
+ box(g,navy,0,.022,0,.21,.042,.21);
+ tip(g,0xff571c,0,.172,0,.098,.3);tube(g,white,0,.19,0,.052,.052)
+}
+// 以机身轴为 x 轴。机鼻朝航站楼，廊桥接左前门，靠右舷装行李和加油。
+const standScale=2.2,standNose=2.08*standScale,tugX=standNose+2.53;
+function standBridge(g,docked){
+ const end=docked?3.34:7.55,z=docked?-1.03:-4.85;
+ const p=group(g,9,0,-5.45);
+ tube(p,silver,0,1.03,0,.56,2.06);tube(p,navy,0,1.45,0,.82,.21);
+ tube(p,white,0,2.07,0,.88,1.26);tube(p,0x0c88a8,0,2.77,0,.92,.16);
+ box(p,white,1.57,2.08,0,3.12,1.3,1.37);box(p,glass,1.61,2.11,.71,2.58,.65,.05);
+ const arm=group(g,end,0,z-.55),d=Math.hypot(9-end,-4.9-z);
+ arm.rotation.y=-Math.atan2(-4.9-z,9-end);
+ box(arm,white,d/2,2.02,0,d,1.17,1.03);
+ box(arm,0x126a96,d/2,2.64,0,d,.094,1.14);
+ box(arm,0x9bb2c3,d/2,1.36,0,d,.14,1.18);
+ const count=Math.ceil(d/.61);
+ for(let i=0;i<count;i++)for(const side of [-1,1])box(arm,glass,(i+.5)*d/count,2.1,side*.524,d/count-.052,.58,.034);
+ const hood=group(g,end,0,z);
+ box(hood,white,0,2,-.52,1.23,1.19,1.01);box(hood,glass,0,2.08,-.54,1.26,.48,.69);
+ for(let k=0;k<5;k++)box(hood,k%2?0x65798a:navy,0,2,.19-k*.084,1.14,1.12,.097);
+ tube(hood,silver,0,.87,-.63,.18,1.27);
+ for(const side of [-1,1])tube(hood,tire,side*.24,.21,-.64,.21,.18).rotation.z=PI/2
+}
+function beltLoader(g){
+ const p=group(g,3.22,0,.91);
+ box(p,navy,0,.92,0,1.12,.83,.14);box(p,gold,0,1.38,.12,1.13,.072,.46);
+ box(p,0xe9a620,0,.3,3.54,.92,.34,2.65);
+ for(const side of [-1,1]){
+  for(const z of [2.81,4.45])tube(p,tire,side*.46,.22,z,.22,.15).rotation.z=PI/2;
+  bar(p,silver,[side*.34,.32,3.91],[side*.34,1.03,.64],.043);
+  bar(p,gold,[side*.47,1.25,.2],[side*.47,.57,5.35],.058)
+ }
+ const belt=group(p,0,.886,2.78);belt.rotation.x=.131;
+ box(belt,0x263847,0,0,0,.89,.16,5.42);
+ for(let i=-9;i<=9;i++)box(belt,0x58667a,0,.086,i*.27,.84,.022,.028);
+ for(let i=0;i<3;i++){
+  box(belt,palette[i+1],0,.236,i*1.44-1.36,.56,.29,.42);
+  box(belt,white,0,.24,i*1.44-1.36,.086,.3,.43)
+ }
+}
+function pushTractor(){
+ const p=apronTug(false);
+ box(p,silver,-2.13,.32,0,2.12,.11,.14);
+ box(p,gold,-2.11,.33,0,.98,.14,.16);
+ return p
+}
+function apronScene(g){
+ box(g,0x8b9aa7,-7,-.19,-11,95,.36,96);
+ for(let i=-9;i<7;i++){
+  box(g,0x748391,i*4,0,-11,.027,.012,61);
+  box(g,0x748391,-7,0,i*4,65,.012,.027)
+ }
+ const terminal=group(g,14.2,0,-1);terminal.rotation.y=-PI/2;airportTerminal(terminal,0,0);
+ for(const side of [-1,1]){
+  const hall=group(terminal,side*25,0,0);
+  box(hall,white,0,1.82,0,21,3.64,5.34);box(hall,glass,0,2.36,2.69,21,1.94,.1);
+  for(let i=-5;i<=5;i++)box(hall,silver,i*1.86,1.82,2.74,.082,3.64,.14)
+ }
+ // 停止线对准前轮。服务车道在翼尖安全线之外。
+ box(g,0x526479,-9,.011,7.85,43,.02,2.65);
+ for(const z of [6.58,9.12])box(g,white,-9,.032,z,43,.016,.069);
+ for(let i=-16;i<7;i++)box(g,white,i*1.68,.033,7.83,.73,.02,.066);
+ box(g,0x526479,-31.7,.011,-1.5,2.66,.02,21.4);
+ for(const x of [-33,-30.44])box(g,white,x,.032,x===-33?-1.44:-2.74,.069,.016,x===-33?21.18:18.6);
+ box(g,white,-31.69,.032,9.12,2.7,.016,.069);
+ for(let i=-6;i<=4;i++)box(g,white,-31.69,.033,i*1.68,.063,.02,.73);
+ for(const z of [-6.93,6.37]){
+  box(g,white,.25,.029,z,15.83,.021,.16);
+  box(g,red,.043,.044,z,15.48,.018,.086)
+ }
+ for(const x of [-7.55,7.98])box(g,red,x,.031,-.27,.078,.022,13.22);
+ box(g,gold,-7.36,.019,0,27.96,.024,.086);
+ box(g,gold,standNose,.031,0,.094,.026,1.85);
+ for(let i=0;i<5;i++)box(g,gold,5.17+i*.31,.025,0,.048,.021,.38);
+ for(const x of [5.49,.83]){
+  box(g,gold,x,.048,7.86,.096,.024,2.19);
+  for(const s of [-1,1])box(g,gold,x-.33,.049,7.86+s*1.05,.67,.027,.091)
+ }
+ for(const x of [6.7,-4.9]){
+  box(g,0x627785,x,.013,11.88,5.5,.029,3.27);
+  for(let k=-5;k<=5;k++)box(g,0xffca35,x+k*.42,.034,11.88,.11,.021,3.24).rotation.y=.35;
+  for(const z of [10.24,13.52])box(g,white,x,.042,z,5.6,.021,.084)
+ }
+ for(let j=0;j<3;j++){
+  const pile=group(g,6+j*1.23,.063,11.76);
+  box(pile,navy,0,.114,0,1.13,.22,1.6);
+  box(pile,silver,0,.72,0,1.03,1.06,1.41);
+  for(const k of [-1,1])box(pile,palette[j],k*.33,.72,0,.079,1.09,1.44)
+ }
+ for(let k=-6;k<=6;k++)box(g,white,9.41,.043,7.84+k*.194,1.58,.019,.108);
+ for(let j=0;j<6;j++)apronCone(g,8.94+j*.39,-2.38);
+ standBridge(g,slot<2);
+ if(slot<2){
+  beltLoader(g);
+  for(const s of [-1,1])for(const [x,z] of [[-2.44,6.03],[-1.08,6.03],[2.17,2.62],[2.07,3.15],[-.66,2.6]])apronCone(g,x,z*s,1.26);
+  const tug=pushTractor();tug.position.set(tugX,.04,0);tug.scale.setScalar(.81);g.add(tug)
+ }
+ if(slot){
+  const cart=apronTug(true);cart.position.set(slot===1?5.1:-3,.056,slot===1?7.42:11.8);
+  cart.scale.setScalar(.42);g.add(cart)
+ }
+ const parked=airportModel('bayFlight',true);parked.scale.setScalar(standScale);parked.position.set(0,.051,-26);g.add(parked);
+ const other=group(g,0,0,-26);standBridge(other,true);
+ box(other,gold,-4.86,.022,0,22.96,.022,.086);box(other,gold,standNose,.025,0,.094,.026,1.85);
+ // 推到转弯起点，再顺四分之一圆弧接上滑行道。
+ box(g,asphalt,-14.5,.036,-29,9.6,.048,45);
+ box(g,0x87b761,-34,0,-29,26,.054,44);
+ box(g,asphalt,-5,.036,-54,74,.048,9.6);
+ box(g,gold,-5,.068,-54,74,.016,.12);
+ for(let j=-11;j<9;j++)for(const s of [-1,1])box(g,lamp,3.6*j,.15,-54+s*4.6,.22,.21,.2);
+ box(g,0x526479,-31.7,.033,-10.38,4.7,.049,4.2);
+ for(let k=0;k<3;k++){
+  const shed=group(g,-34,0,-14-13*k);
+  box(shed,silver,0,1.88,0,10,3.76,11.5);
+  box(shed,0x267897,0,3.86,0,10.8,.31,12);
+  for(let j=-4;j<=4;j++){
+   box(shed,navy,5,1.62,j,.12,3.23,.96);
+   box(shed,glass,5.08,2.65,j,.08,.5,.89)
+  }
+ }
+ for(let k=0;k<12;k++){
+  const z=-10-3.5*k;
+  box(g,0x76ad50,-7,.015,z,3.5,.023,3.54);
+  for(const x of [-20.5,-8.55])box(g,lamp,x,.14,z,.16,.28,.16)
+ }
+ box(g,gold,-14.5,.069,-29,.12,.021,45);
+ for(let j=0;j<20;j++){
+  const point=i=>[-21+6.5*sin(i*PI/40),6.5*(cos(i*PI/40)-1)];
+  drawSpan(g,gold,point(j),point(j+1),.098,.02,.07)
+ }
+ for(const s of [-1,1])for(let k=0;k<13;k++){
+  const x=-14.5+s*4.47,z=-8-k*3.15;
+  box(g,gold,x,.07,z,.08,.014,3.17);box(g,lamp,x,.121,z,.13,.14,.13)
+ }
+}
+const airfieldActions={
+ load:['case','つみこむ','装行李'],
+ fuel:['fuel','いれる','加油'],
+ luggage:['case','にもつを はこぶ','运行李'],
+ tanker:['fuel','きゅうゆする','加油'],
+ pushJet:['plane','おしもどす','向后推'],
+ taxiJet:['plane','はしる','滑行'],
+ spotPlane:['busLook','みつける','找飞机'],
+ landJet:['plane','ちゃくりく','看降落'],
+ climbHill:['play','やまへ いく','上山'],
+ downHill:['play','くうこうへ','回机场'],
+ watchJet:['busLook','ひこうきを みる','看飞机']
+};
+function fieldPrompt(r,id){
+ r.phase=id;r.age=0;
+ if(id==='park'){
+  $('#doors').innerHTML=button(id,icon('halt',40)+tr('とめよう','停车'),'coreAction');
+  r.words='とめよう！'
+ }
+ else{
+  const [mark,ja,zh]=airfieldActions[id];
+  $('#doors').innerHTML=button(id,icon(mark,40)+tr(ja,zh),'coreAction mountainAction');
+  r.words=jaFiles?.[ja]?ja:id==='spotPlane'||id==='watchJet'||id==='landJet'?busWords.look:busWords.go
+ }
+ if(!trip.wait)speak(r.words)
+}
+function startAirfield(){
+ const id=outing.airDay,hill=id==='hill',deck=id==='deck';
+ mode='rail';network=hill?'road':'air';waiting=false;
+ base=new T.Group();base.userData.camera={};
+ const r=train={airfield:id,port:id,shuttle:true,platform:new T.Group(),roots:[base],effects:new T.Group(),open:0,age:0};
+ portScene(r,'airfield').add(r.effects);
+ const scenery=group(r.effects);
+ if(hill)sakuraHill(scenery);else if(deck)bayDeck(scenery);else apronScene(scenery);
+ batch(scenery);
+ if(hill)hillTurf(r.effects);
+ const jet=r.jet=airportModel(id==='apron'?'bayFlight':['bayFlight','freighter','freighter','longJet'][slot],true);
+ batch(jet);
+ if(deck){
+  r.shade=group(r.effects,0,.048,-12);
+  shadow(r.shade,0,0,0,3,.443);shadow(r.shade,-.46,0,0,.61,2.92)
+ }
+ if(deck||id==='apron'&&slot===3)player=jet;
+ else{
+  r.effects.add(jet);
+  player=hill?hillBus():slot===1?vehicle(19):slot===2?pushTractor():apronTug(true);
+  batch(player)
+ }
+ base.add(player);
+ if(hill){
+  shadow(base,0,.031,0,2.55,1.06);
+  jet.rotation.y=PI/2;
+  jet.visible=false;
+  base.rotation.y=slot%2?PI:0
+ }else if(!deck){
+  jet.scale.setScalar(standScale);
+  shadow(jet,0,.019,0,2.95,.44);
+  shadow(jet,-.42,.016,0,.62,2.91);
+  if(slot!==3){
+   player.scale.setScalar([.42,.77,.81][slot]);
+   shadow(base,slot?0:-.94,.034,0,slot===2?1.14:1.79,.63)
+  }
+  if(!slot){
+   r.case=group(r.effects);
+   box(r.case,red,0,0,0,.64,.83,.47);box(r.case,white,0,0,0,.11,.86,.5);
+   box(r.case,navy,0,.48,0,.29,.12,.12);batch(r.case);
+   r.case.scale.setScalar(.41)
+  }else if(slot===1){
+   r.hose=group(r.effects,-1.33,.09,6.97);
+   const h=i=>[.36*sin(i*PI/8),.72-.55*sin(i*PI/8)+.87*(i/8)**3,-i*.33];
+   for(let k=0;k<8;k++)bar(r.hose,navy,h(k),h(k+1),.058)
+   tube(r.hose,gold,0,1.57,-2.64,.095,.26);batch(r.hose);
+   r.gauge=group(base,-.45,1.19,.76);
+   box(r.gauge,navy,0,0,0,1.41,.52,.09);
+   r.levels=[-.42,0,.42].map(x=>box(r.gauge,amber,x,0,.06,.32,.34,.04))
+  }
+ }
+ const start=hill?slot%2?'downHill':'climbHill':deck?'spotPlane':['luggage','tanker','pushJet','taxiJet'][slot];
+ const [ja,zh,mark]=airportDays[id];
+ ui.innerHTML='<div class="railStatus"><div class="railHead">'+timeIcon(slot,30)+icon(mark,28)+tr(ja,zh)+'</div></div>'+
+  '<div class="tools">'+replay()+musicButton()+mute()+'</div><div id="doors"></div>'+exitButton();
+ fieldPrompt(r,start);fieldPose(r);
+ trip.path.push([base.position.x,base.position.z])
+}
+function fieldInput(r,id){
+ if(id!==r.phase)return;
+ showAction(null);clearExtra();r.age=0;r.words='';
+ if(id==='park'){
+  brake();
+  if(r.airfield==='hill'&&slot%2===0)fieldPrompt(r,'watchJet');
+  else if(r.airfield==='apron'&&slot<2)fieldPrompt(r,slot?'fuel':'load');
+  else requestStamp();
+  return
+ }
+ r.phase=id==='watchJet'||id==='landJet'?'landing':id==='spotPlane'?'approaching':
+  id==='fuel'||id==='load'?'servicing':'driving';
+ sound([[587,0,.12],[784,.12,.18]])
+}
+function fieldPose(r){
+ const hill=r.airfield==='hill',deck=r.airfield==='deck',jet=r.jet;
+ const {smoothstep:smooth}=T.MathUtils;
+ const compact=ratio<.8;
+ let eye,target,fov=compact?Math.max(63,31/ratio):46;
+ if(hill){
+  const x=-26+26*(slot%2?1-(r.drive||0):r.drive||0),y=hillHeight(x);
+  base.position.set(x,y+.03,0);
+  base.rotation.z=(slot%2?-1:1)*Math.atan(hillHeight(x+.5)-hillHeight(x-.5));
+  const top=smooth(x,-9,-1);
+  eye=new V(x+3.2-2.78*top,y+5.3+2.88*top,(compact?11.7:10.7)+3*top);
+  target=new V(x,y+1.3+.68*top,-1.3);
+  if(r.landing!=null){
+   jet.visible=true;
+   // 巴士停在坡顶。飞机越过停车带后，抬高视点，越过栏杆看到远处跑道。
+   const z=2-52*r.landing,high=smooth(r.landing,.15,.67);
+   jet.position.set(0,.18+10.6*(1-smooth(-z,-14,33)),z);
+   jet.rotation.z=.11*(1-smooth(-z,22,35));
+   eye.y+=2.6*high;eye.z+=.97*high;
+   target.y-=.76*high;target.z-=3.4*high
+  }
+ }else if(deck){
+  const u=r.landing==null ? .31*(r.approach||0) : .31+.69*r.landing;
+  const x=-30+52*u,y=9.5*(1-smooth(u,-.24,.77));
+  base.position.set(x,y+.04,-12);base.rotation.z=.12*(1-smooth(u,.66,.78));
+  const scale=slot>=2?1.46:1.26;
+  player.scale.setScalar(scale);
+  r.shade.position.x=x;r.shade.scale.setScalar(scale*smooth(u,.52,.765));
+  r.shade.visible=u>.52;
+  eye=new V(0,5.97,9);
+  target=new V(x,2.54+y*.58,-12);
+  fov=compact?Math.max(49,28/ratio):35
+ }else{
+  const u=r.drive||0,v=r.service||0;
+  const jetX=slot===2?-21*u:slot===3?-21:0;
+  if(slot!==3)jet.position.set(jetX,.06,0);
+  if(!slot){
+   base.position.set(-4.36+9.33*u,.065,7.57);
+   const lift=smooth(v,0,.28),roll=smooth(v,.28,1);
+   r.case.position.set(base.position.x-.79-.96*lift,.78+.32*sin(PI*lift)+.08*lift+.61*roll,7.57-1.51*lift-5.14*roll);
+   r.case.visible=v<1
+  }else if(slot===1){
+   base.position.set(-6.01+5.14*u,.064,7.82);
+   r.levels.forEach((lamp,i)=>lamp.visible=v>=(i+1)*.32);
+   r.hose.visible=v>0;r.hose.scale.z=Math.min(1,v*3)
+  }else if(slot===2)base.position.set(jetX+tugX,.048,0);
+  else{
+   const angle=Math.min(PI/2,u*3.4);
+   base.rotation.y=angle;
+   base.position.set(jetX+6.5*sin(angle),.078,6.5*(cos(angle)-1)-Math.max(0,u*3.4-PI/2)*6.5)
+  }
+  target=new V(slot<2?-.32:slot===2?jetX+.52:base.position.x,1.05,slot<2?1.81:base.position.z);
+  const distance=compact?Math.max(24,14.5/ratio):21;
+  eye=target.clone().add(new V(-.56,.77,.81).multiplyScalar(distance));
+  fov=compact?55:51
+ }
+ driveCam.position.copy(eye);driveCam.aspect=ratio;driveCam.fov=fov;
+ driveCam.lookAt(target);driveCam.updateProjectionMatrix();driveCam.updateMatrixWorld()
+}
+function tickAirfield(r){
+ const duration=({driving:r.airfield==='hill'||slot>=2?5.6:3.8,approaching:2.6,landing:6,servicing:1.8})[r.phase];
+ if(!duration)return;
+ const t=Math.min(1,r.age/duration),u=t*t*(3-2*t);
+ if(r.phase==='driving')r.drive=u;
+ else if(r.phase==='approaching')r.approach=u;
+ else if(r.phase==='landing')r.landing=t;
+ else r.service=u;
+ fieldPose(r);
+ if(t<1)return;
+ trip.path.push([base.position.x,base.position.z]);
+ if(r.phase==='driving')fieldPrompt(r,'park');
+ else if(r.phase==='approaching')fieldPrompt(r,'landJet');
+ else requestStamp()
+}
 function finishTravel(){
  const stop=train.stations[train.index].id;
  clearTrain();
@@ -10883,7 +11777,7 @@ function finishTravel(){
   enterCity('tokyo');
   outing={link,skip,home:port==='haneda'?26:13,offered:[]};
   prepareDay('air');
-  const cards=workLists.air.map(id=>button(id,jobFace(id),'jobCard airJob')).join('');
+  const cards=airportCards(port);
   ui.innerHTML=sheet('<h1 class="transfer">'+portPic(port,58)+stationName(port)+icon('arrow',32)+icon('plane',48)+'</h1><div class="jobShelf">'+cards+'</div>'+
    '<div class="actions">'+button('backToMap',icon('map',44),'circle',tr('ちずに もどる','返回地图'))+'</div>','daily portDay cityPage');
   return
@@ -16159,6 +17053,7 @@ function railStop(){
 }
 function tickTrain(dt){
  const r=train;r.age+=dt;
+ if(r.airfield){tickAirfield(r);return}
  rev(r.phase==='journey'?10:r.phase==='running'||r.phase==='braking'?r.speed:0);
  travelCue(r,dt,r.phase==='running'||r.phase==='braking'||r.phase==='departing');
  let t=r.age;
