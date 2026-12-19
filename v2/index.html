@@ -547,7 +547,7 @@ summary{line-height:64px;color:#056698;cursor:pointer;touch-action:pan-y}
 #changeTrack .stationHead{font-size:clamp(22px,5vw,49px);padding:24px 6px}
 #changeTrack .longName .stationHead{font-size:clamp(17px,3.7vw,38px)}
 #changeTrack .neighbors{font-size:clamp(13px,1.8vw,21px)}
-.station.oh .stationHead strong{min-width:3em}
+.station.wideCode .stationHead strong{min-width:3em}
 .railHead{display:flex;align-items:center;justify-content:center;gap:5px;font-size:15px;white-space:nowrap}
 .railHead .station{width:auto;min-width:141px;flex:none}
 .railHead .stationHead{font-size:20px;flex-direction:row}
@@ -1002,6 +1002,10 @@ summary{line-height:64px;color:#056698;cursor:pointer;touch-action:pan-y}
  .tokyoCard .busDest svg,.parked .busDest svg{width:21px}
  .tokyoCard .busDest strong,.parked .busDest strong{white-space:normal}
  .tokyoCard .busDest strong{white-space:nowrap;font-size:clamp(9px,2.5vw,15px)}
+ #line3.tokyoCard .busDest svg{display:none}
+ #line3.tokyoCard .busDest strong{min-width:0;white-space:normal;font-size:clamp(13px,2.5vw,15px);text-wrap:balance}
+ #line3.tokyoCard .busDest strong::first-line{font-size:1em}
+ #line3.tokyoCard .busDest strong span{color:var(--line)}
  #busSign:has(.busDest){padding:0;border-radius:10px}
  #busFront{position:absolute;pointer-events:none;transform:translate(-50%,-100%);z-index:2}
  #busFront .busDest{background:#162c42;color:#ffe282;border:2px solid white}
@@ -7322,7 +7326,7 @@ function startBus(route,offset,plan){
 }
 function busBoard(line,id){
  const name=lineJobs['line'+line];
- return '<b class="busDest" style="--line:'+routes[line-1].color+'">'+stopIcon(id,27,true)+'<strong>'+tr(name[1],name[2])+'<br>'+tr(...busNames[id])+'</strong></b>'
+ return '<b class="busDest" style="--line:'+routes[line-1].color+'">'+stopIcon(id,27,true)+'<strong><span>'+tr(name[1],name[2])+'</span><br>'+tr(...busNames[id])+'</strong></b>'
 }
 function routeBadge(line=outing.line){
  if(outing.job==='bus')return busBoard(line,routes[line-1].places[slot<2?2:4]);
@@ -12360,7 +12364,7 @@ function stationBoard(segment,id,compact=false){
  return boardHtml(signData(segment,id),{compact})
 }
 function boardHtml({color,code,name,prev,next},{compact,origin,left}){
- const long=(code.startsWith('OH')||code.startsWith('OE')||code.startsWith('MM')||code.startsWith('JK')?' oh':'')+(name.length>7?' longName':'')+(name.length>10?' wideName':'');
+ const long=(code.length>3?' wideCode':'')+(name.length>7?' longName':'')+(name.length>10?' wideName':'');
  const sides=compact?'':origin?'<em class="neighbors origin">'+origin+'</em>':'<em class="neighbors"><i>'+prev+'</i><i>'+next+'</i></em>';
  return '<span class="station'+long+(left?' leftward':'')+(compact?' compact':'')+'" style="--rail:'+color+'">'+
   '<em class="stationHead"><strong>'+code+'</strong><i>'+name+'</i></em><em class="band'+(prev&&next?' both':'')+'"></em>'+sides+'</span>'
@@ -12378,7 +12382,7 @@ function platformSign(ctx,{color,code,name,prev,next}){
  ctx.fillStyle=color;ctx.beginPath();ctx.moveTo(24,14);ctx.arcTo(82,14,82,81,9);ctx.arcTo(82,81,15,81,9);
  ctx.arcTo(15,81,15,14,9);ctx.arcTo(15,14,82,14,9);ctx.fill();ctx.fillRect(5,89,566,19);
  ctx.fillStyle='white';ctx.font='bold 31px sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';
- ctx.fillText(code,48,49,62);
+ ctx.fillText(code,48,49,55);
  function chevron(){
   ctx.beginPath();ctx.moveTo(538,89);ctx.lineTo(552,98);ctx.lineTo(538,108);ctx.lineTo(527,108);ctx.lineTo(541,98);ctx.lineTo(527,89);ctx.fill()
  }
@@ -12459,20 +12463,22 @@ function smallStationHall(hall,color){
 }
 // 楼梯和步行共用两端的世界高度。站台局部 +Z 朝街道，X 沿轨道。
 function stationAccess(p,street,floor,dir,color,tokyo,span,edge,local=null,ground=false){
- const small=!!local,ofuna=local==='ofuna'&&trip.intercity,mm=local==='mm';
- const depth=edge+2.52,z=depth+.72,top=dir*(mm?-1.84:ofuna?2.92:small?1.45:tokyo?3.1:Math.min(3.1,span*.25));
- const height=floor-street,run=Math.abs(height)*(mm?.93:ofuna?.81:1.48),start=top-dir*run,gate=start-dir*.71;
+ const small=!!local,ofuna=local==='ofuna'&&trip.intercity,mm=local==='mm',haneda=local==='haneda';
+ // 京急羽田的楼梯从站台端部向外上行，给列车和乘降区留出完整视线。
+ const depth=edge+2.52,z=depth+.72,top=dir*(haneda?span/2-1.55:mm?-1.84:ofuna?2.92:small?1.45:tokyo?3.1:Math.min(3.1,span*.25));
+ const climb=haneda?-dir:dir;
+ const height=floor-street,run=Math.abs(height)*((mm||haneda)?.93:ofuna?.81:1.48),start=top-climb*run,gate=start-climb*.71;
  const n=Math.ceil(Math.abs(height)/.135);
- const landing=top+dir*.61;
+ const landing=top+climb*.61;
  for(let i=0;i<n;i++){
-  const x=start+dir*run*(i+.5)/n,y=street+height*(i+.5)/n;
+  const x=start+climb*run*(i+.5)/n,y=street+height*(i+.5)/n;
   box(p,i%2?0xe5d3b5:0xffe8c9,x,y-.121,z,run/n+.012,.242,1.29);
-  box(p,white,x+dir*run*.4/n,y+.001,z,.035,.009,1.21)
+  box(p,white,x+climb*run*.4/n,y+.001,z,.035,.009,1.21)
  }
  for(const side of [-1,1]){
   // 临镜头一侧的扶手低于海湾线小乘客的脸，背侧保留高扶手。
   const rail=z+side*.61,h=side>0?(ofuna?.19:.36):.49;
-  for(let j=0;j<=6;j++)box(p,navy,start+dir*run*j/6,street+height*j/6+h/2-.04,rail,.045,h+.08,.045);
+  for(let j=0;j<=6;j++)box(p,navy,start+climb*run*j/6,street+height*j/6+h/2-.04,rail,.045,h+.08,.045);
   harborBeam(p,color,[start,street+h,rail],[top,floor+h,rail],.066)
  }
  for(const [x,y] of [[gate,street],[landing,floor]])box(p,0xf3dbb7,x,y-.15,z-.39,1.46,.3,2.15);
@@ -12506,7 +12512,8 @@ function stationAccess(p,street,floor,dir,color,tokyo,span,edge,local=null,groun
   box(p,0x5b483e,0,-3.79,-.3,span+2,6.82,7);
   for(let i=0;i<3;i++)box(p,i===1?0xce8862:0x9b694e,0,-.93-i*.62,3.24,span+2,.44,.15);
   box(p,0x8796a7,0,street-.25,.35,span+2,.5,depth*2-.5);
-  box(p,0xf4d9af,0,street-.06,1.6,span+2,.12,3.42)
+  box(p,0xf4d9af,0,street-.06,1.6,span+2,.12,3.42);
+  if(haneda)box(p,0xf4d9af,gate+dir*1.45,street-.06,depth-.39,4.36,.12,4.36)
  }
  // 雨棚立柱留在端部，避开车门与楼梯出口。
  const roof=floor+2.47;
@@ -12568,7 +12575,8 @@ function stationWalk(r){
 function accessPlatform(r,st,span,edge,floor,color,subway){
  const p=r.platform,side=st.platformSide;
  const street=r.line.key==='mm'?5.12:subway?5.6:.09-r.line.sample(st.d,r.part).y*U;
- const points=stationAccess(p,street,floor,side,color,st.id==='tokyo',span,edge,r.line.key==='mm'?'mm':null);
+ const local=r.line.key==='mm'?'mm':r.line.key==='keikyu'&&st.id==='haneda'?'haneda':null;
+ const points=stationAccess(p,street,floor,side,color,st.id==='tokyo',span,edge,local);
  const x=side*((r.roots.length-1)*(r.length+carGap)/2+r.door.position.x);
  const door=new V(x,floor,Math.abs(r.door.position.z));
  r.access=startAccess(points,door,p);
@@ -16397,7 +16405,7 @@ function roundCabin(g){
 const harborPaints={
  red:[0xb91f2d,0xffcc68,0x6b202b],
  bus:[0xffe6b8,0x1372c2,0x1372c2],
- island:[0x347ab5,0xc82837,0xbec9cf],
+ island:[0xf8e9ce,0xe37c32,0xe37c32],
  hakone:[0xf58425,0x9b381e],
  kisarazu:[0xfffaf0,0xc53242,0x28558b],
  kominato:[0xf5dcc6,0xc74e2e,0x777c81],
