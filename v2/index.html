@@ -117,6 +117,9 @@ button.primary{min-height:80px}
 #doors{position:absolute;bottom:var(--bottom);left:50%;transform:translateX(-50%);z-index:6}
 .coreAction{width:188px;height:88px;border:4px solid white;border-radius:26px;font-size:22px;gap:7px;white-space:nowrap;padding:4px;color:var(--ink);background:#ffde42;box-shadow:0 5px #e3930c;animation:invite .85s ease-in-out infinite}
 #openDoor{background:#8de2ff}
+#ui:has(#doors .waterView,#doors.walking) :is(#routeStrip,#busSign,#bubbles,.cockpit,#request){visibility:hidden}
+#openDoor.gangway svg{transform:rotate(90deg)}
+#closeDoor.gangway svg{transform:rotate(-90deg)}
 .doorMotion{display:flex;width:88px;height:80px;justify-content:space-between;border:4px solid white;border-radius:15px;overflow:hidden;background:#183b58;box-shadow:0 4px #134567}
 .doorMotion i{width:50%;background:#63cfff;border:1px solid #134567;transform-origin:left}
 .doorMotion i+i{transform-origin:right}
@@ -232,7 +235,9 @@ summary{line-height:64px;color:#056698;cursor:pointer;touch-action:pan-y}
 #spot{position:absolute;top:max(111px,calc(env(safe-area-inset-top) + 104px));left:50%;transform:translateX(-50%);min-width:94px;min-height:80px;border-radius:30px;background:#dff5ff;box-shadow:0 6px #81b8d9;border:4px solid white;display:flex;align-items:center;gap:9px;font-size:22px;white-space:nowrap;padding:8px 19px;z-index:4}
 .status span svg{display:inline-block;width:18px;height:18px}
 @media(max-width:680px){#spot{top:110px;font-size:16px;padding:6px 12px}.railStatus~#spot{top:191px}}
+.buoyTap{position:absolute;top:0;left:0;width:80px;height:80px;box-shadow:none;background:none}
 .roadPin{position:absolute;transition:none;left:0;top:0;width:80px;height:80px;display:flex;align-items:center;justify-content:center;background:none;border:0;box-shadow:none;padding:0;pointer-events:auto}
+.seaPins .roadPin{z-index:1}
 .roadPin svg{background:#2276a1;border:3px solid white;border-radius:50%;padding:6px;box-shadow:0 4px 0 #184a6b;width:62px;height:62px}
 .roadPin span{background:white;display:grid;place-items:center}
 .roadPin img{width:100%;height:100%;object-fit:contain}
@@ -3278,7 +3283,7 @@ function renderActors(){
   visible.push(...player.userData.rolling)
  }
  const subject=base&&sightPoints(true);
- const afloatView=base&&network==='water';
+ const afloatView=base&&network==='water'&&!ride?.walk;
  const actorRange=50;
  for(let {obj,parts} of moving){
   const {roadBox,distant,style}=obj.userData;
@@ -5493,6 +5498,10 @@ const freightWords={
  delivery:'はいたつに いこう！',load:'にもつを のせよう！',match:'おなじ えは どっち？',ring:'ベルを ならそう！',
  give:'はい、どうぞ！',done:'とどいたよ！',unload:'にもつを おろそう！'
 };
+const cruiseWords={
+ look:'はしを ふりかえろう！',bridge:'ゆりかもめが とおる はしだよ！',walk:'うみを みに いこう！',
+ lower:'いたを おろそう。',raise:'いたを あげよう。',tour:'かんこうコース'
+};
 const busWords={
  success:'できたね！',earned:'やったね！',fuel:'みっつまで いれよう！',
  work:'おしごと。',city:'どっちの まちで おしごとする？',draw:'どれを ひく？',browse:'じゆうあそび',today:'きょうの おしごと。',jobs:'きょうの おしごとは なにに する？',line:['とえいバス！','とうきゅうバス！','とうきょうびーあーるてぃー！','かんこうバスだよ。'],
@@ -6191,7 +6200,7 @@ const workLists={
  water:['container','fishing','fireboat']
 };
 const tokyoDays={
- bayline:['rail','shimbashi','shibaura'],commuter:['rail','tokyo','shibuya'],tram:['rail','depot','asuka'],waterBus:['water',31,32],
+ bayline:['rail','shimbashi','shibaura'],commuter:['rail','tokyo','shibuya'],tram:['rail','depot','asuka'],waterBus:['water',30,32],
  line1:['road',14,19],line2:['road',4,0],line3:['road',41,42],tour:['road',9,25]
 };
 const passengerToys={road:[10,15,9,11,18],rail:[28,12,30],water:[20,21]};
@@ -6345,7 +6354,7 @@ function chooseJob(cardId){
   save('busDay',offset);
   startBus(routes[outing.line-1],offset,boardingPlans[(offset+outing.line-1)%boardingPlans.length])
  }else if(outing.job==='waterBus'){
-  startBus({places:[31,30,32,30,31],color:'#067eaa'},0,[[1,1,2],[3],[4,4],[4],[]])
+  startBus({places:[30,31,32,31,30],color:'#067eaa'},0,[[1,1,2],[3],[4,4],[4],[]])
  }else if(outing.job==='commuter')pickToy(28);
  else if(id==='passenger')pickToy(13);
  else garage(0)
@@ -6368,7 +6377,7 @@ function countAloud(words,n,complete=false){
 }
 const driverWords={
  butterfly:'ちょうちょ みつけて！',
- Nwork:'いくつ あるかな？',Owork:freightWords.match,
+ Nwork:'いくつ あるかな？',Owork:freightWords.match,Ostop:freightWords.match,
  C:'しんごうを ゆびさそう！',red:'しんごう あか！',green:'しんごう あお！',K:'いきさきを つくろう！',
  enoshima:'えのしまに いきたい',tokyo:'とうきょうに いきたい',
  plane:'ひこうき みつけて！',gull:'かもめ なんわ？',
@@ -6500,8 +6509,30 @@ function workTask(action){
   return {key,site,answer:mark,choices:mix([mark,other]),reading:driverWords.found}
  }
 }
+// 发车前用行程条上的下一站出题。题额沿用本时段，途中发现不再出题。
+function busTask(){
+ const {enabled,age}=prefs,site=trip.place,name=stopReading(site),tasks=[];
+ if(enabled.O)tasks.push({key:'Ostop',site,answer:site,choices:mix([site,trip.from]),reading:name+'！'});
+ if(enabled.C)tasks.push({key:'C',site,answer:'green'});
+ if(enabled.K&&age>=4){
+  const board=kanaBoard(site,name,name+'！');
+  if(board)tasks.push(board)
+ }
+ if(enabled.N&&age>=3){
+  const choices=age===3?[1,2]:[1,2,3],answer=pick(choices);
+  tasks.push({key:'Nwork',site,mark:network==='water'?'anchor':'busLook',answer,choices,reading:fuelWords[answer]})
+ }
+ return tasks.sort((a,b)=>taskScore(b.key,site)-taskScore(a.key,site))[0]
+}
 function stoppedTask(){
  const r=train;
+ if(mode==='drive'&&outing.bus&&ride.action==='busReady'){
+  if(doorMotion||touches.size||ui.classList.contains('switching'))return;
+  const task=scheduled()&&busTask();
+  rideAction('depart',task?null:busWords.go);
+  if(task){ride.words=busWords.go;startQuiz(task)}
+  return
+ }
  if(outing?.duty&&!trip?.travel&&scheduled()&&
   ['drive','activity','heli','rail'].includes(mode)&&!r?.change&&!doorMotion&&!touches.size&&!ui.classList.contains('switching')){
   const action=$('#doors button');
@@ -6529,7 +6560,7 @@ function taskLamp(value,lit=true){
 function taskArt(q){
  if(q.key==='C')return '<div class="signalBox">'+['red','green'].map(v=>taskLamp(v,v===q.answer)).join('')+'</div>';
  if(q.key==='Nwork')return icon(q.mark,62).repeat(q.answer);
- if(q.key==='Owork')return '<div class="passenger">'+seatFace(0,74)+'</div><div class="wish">'+icon(q.answer,64)+'</div>';
+ if(q.key==='Owork'||q.key==='Ostop')return '<div class="passenger">'+seatFace(0,74)+'</div><div class="wish">'+taskOption(q,q.answer)+'</div>';
  if(q.key==='Orequest')return '<div class="passenger">'+seatFace(0,74)+'</div><div class="wish">'+portPic(q.answer,76)+'</div>';
  const cells=filled=>q.model.map((v,i)=>'<b class="'+(i===q.index?'next':'')+'">'+(filled?i<q.index?q.tiles[i]:'':v)+'</b>').join('');
  return '<div class="cab"><div class="model">'+cells(false)+'</div><div class="destination">'+cells(true)+'</div><div class="windscreen"></div></div>'
@@ -6545,6 +6576,7 @@ function taskChoices(q){
 }
 function taskOption(q,v){
  if(q.key==='C')return taskLamp(v);
+ if(q.key==='Ostop')return stopIcon(v,62);
  if(q.key==='Owork')return icon(v,56);
  if(q.key==='K'||q.key==='Nwork')return v;
  const sea=v==='enoshima';
@@ -6609,10 +6641,8 @@ function endQuiz(skip=false){
  guideHand.remove();q.element.remove();quiz=null;
  if(skip)cancelSpeech();else completeTask(q);
  hiddenDuration+=(now()-q.start)*1000;last=now();
- if(q.work){
-  const prompt=activity?.prompt||train?.words||ride?.words;
-  if(prompt)sayNext(prompt)
- }else if(train.words)sayNext(train.words)
+ const prompt=q.work&&activity?.prompt||train?.words||ride?.words;
+ if(prompt)sayNext(prompt)
 }
 function beginDay(kind,destination,working=false,card){
  tripStarts=0;
@@ -6845,7 +6875,7 @@ function planSlot(){
   choices=[{from:here,car,place:here,end:here,steps:[stop(here)],path:[]}]
  }else if(outing.bus){
   const place=outing.bus.route.places[slot+1];
-  choices=[{from:here,car,place,end:place,steps:[stop(place,slot===3&&kind==='road'?'park':null)],path:[]}];
+  choices=[{from:here,car,place,end:place,steps:[stop(place,slot===3&&outing.job==='bus'?'park':null)],path:[]}];
  }else choices=placesForLeg().map(makeTrip);
  for(const c of choices)c.sticker=tripSticker(c);
  if(outing.airDay||railJobs[outing.job]||outing.job==='commuter'&&slot||outing.bus||fixedRoute()){choosePlan(0);return}
@@ -7457,14 +7487,16 @@ const actionLabels={
  openDoor:['busOpen','あける','开门'],
  depart:['play','しゅっぱつ','出发'],stamp:[null,'おす','盖章'],
  moor:['anchor','つなぐ','系船'],park:['park','とめよう','停车'],fuel:['fuel','おして いれよう','按下加油'],
+ lookBack:['bridge','ふりかえる','回头看'],returnRide:['prev','もどる','返回'],
  busLook:['busLook','みて！','快看！'],...taskLabels
 };
 function showAction(id,number){
  const bar=$('#doors');
  if(!id){bar.replaceChildren();return}
  if(id==='stamp'){bar.innerHTML=stampButton(id);return}
- const [mark,ja,zh]=actionLabels[id];
- bar.innerHTML=button(id,icon(mark,40)+'<span>'+tr(ja,zh)+(number?' '+number:'')+'</span>','coreAction')
+ const board=ride?.gangway&&({openDoor:['arrow','いたを おろす','放下跳板'],closeDoor:['arrow','いたを あげる','收起跳板']})[id];
+ const [mark,ja,zh]=board||actionLabels[id];
+ bar.innerHTML=button(id,icon(mark,40)+'<span>'+tr(ja,zh)+(number?' '+number:'')+'</span>','coreAction'+(board?' gangway':''))
 }
 // 列车和站台已有可见门扇，动画期间清空操作栏，避免留下像按钮的空门框。
 let doorMotion;
@@ -7475,7 +7507,7 @@ function moveDoors(open,done,platform=false){
  else if(activity||player.userData.entry&&network!=='air'||outing.job==='waterBus')recording('airdoor',.68);
  else doorBell();
  const bar=$('#doors');
- bar.innerHTML=train?'':'<div class="doorMotion" aria-hidden="true"><i></i><i></i></div>';
+ bar.innerHTML=train||ride?.gangway?'':'<div class="doorMotion" aria-hidden="true"><i></i><i></i></div>';
  doorMotion={open,done,platform,start:now(),leaves:bar.querySelectorAll('.doorMotion i')};
  // 首站开门的半秒内，司机先上车。复用实际车门和站台，不延长等待。
  if(open&&!platform&&!slot&&!activity){
@@ -7597,7 +7629,7 @@ function dockBus(index,automatic=false){
   ride.action='openDoor';
   moveDoors(true,()=>busInput('openDoor'));return
  }
- rideAction('openDoor',(index===4?busWords.last:!index&&network==='road'?busWords.line[outing.job==='tour'?3:outing.line-1]:'')+busWords.open)
+ rideAction('openDoor',(index===4?busWords.last:!index&&network==='road'?busWords.line[outing.job==='tour'?3:outing.line-1]:'')+(ride.gangway?cruiseWords.lower:busWords.open))
 }
 const boardingTime=.56;
 function boardBus(){
@@ -7606,10 +7638,19 @@ function boardBus(){
  rideAction('busMoving')
 }
 function busInput(id){
- if(mode!=='drive'||ride.action!==id)return;
+ if(mode!=='drive')return;
+ if(ride.action==='walkChoice'){
+  if(id==='toBeach')busWalk();
+  if(id==='skipBeach')continueBusStop();
+  return
+ }
+ if(ride.action!==id)return;
  if(id==='openDoor'){
-  if(ride.platform.out.length)rideAction('busOut');else boardBus()
+  if(ride.platform.out.length)rideAction('busOut');else busAfterExit()
  }else if(id==='busLook')takePhoto();
+ else if(id==='returnRide')rideAction('walkBack');
+ else if(id==='lookBack'){rideAction('sailOn',cruiseWords.bridge);$('#sailOn').classList.add('waterView')}
+ else if(id==='sailOn'){ride.looked=true;rideAction(null)}
  else if(id==='closeDoor')moveDoors(false,busReady);
  else if(id==='depart'){
   rideAction(null);ride.platform=null;busPole.visible=false;
@@ -7621,11 +7662,46 @@ function busInput(id){
 function busReady(){
  const p=ride.platform;
  $('#thanks').replaceChildren();
- if(!p.index){rideAction('depart',busWords.go);return}
+ if(!p.index){rideAction('busReady');return}
  trip.onboard=ride.seated;finishVisit()
+}
+function continueBusStop(){
+ if(ride.platform.queue.length)boardBus();
+ else rideAction('closeDoor',ride.gangway?cruiseWords.raise:busWords.close)
+}
+function busAfterExit(){
+ if(ride.platform.index!==2||outing.job==='bus'){continueBusStop();return}
+ rideAction('walkChoice',(ride.gangway?cruiseWords.walk:busWords.sights[1])+'\nあるく\nつづける');
+ $('#doors').innerHTML=walkButtons(stopIcon(trip.place,32))
+}
+// 船走现有的码头坡道到海边，双层车沿开门侧的人行道看台场球形建筑。
+function busWalk(){
+ const boat=ride.gangway,at=(x,y,z)=>new V(x,y,z).multiplyScalar(U);
+ const points=boat?[base.position.clone().add(new V(.51,.29,0)),at(182.04,-4.2,154.83),at(182.04,.14,151.16),at(182,.14,150),at(185,.14,150)]:
+  [2.17,2.65].map(d=>localEye(base.position,ride.yaw,0,-.06,-d)).concat(localEye(base.position,ride.yaw,-4.1,-.06,-2.65));
+ ride.walk=mountainPath(points);
+ rideAction('walkOut');
+ $('#doors').classList.add('walking')
+}
+function walkByBus(t){
+ const path=ride.walk,back=ride.action==='walkBack';
+ const step=(t-ride.since)*stairSpeed;
+ const d=ride.action==='returnRide'?path.length:back?path.length-step:Math.min(step,path.length);
+ const party=[driverFigure,guests[0],guests[1]];
+ for(const [i,g] of party.entries()){
+  const at=d-i*.6;
+  walkFigure(g,path,at);
+  g.obj.visible=at>0;g.obj.scale.setScalar(i?.39:.46);
+  if(back)g.obj.rotation.y+=PI
+ }
+ if(ride.action==='walkOut'&&d>=path.length)rideAction('returnRide','もどる');
+ if(back&&d<=0){
+  ride.walk=null;$('#doors').classList.remove('walking');continueBusStop()
+ }
 }
 function tickBus(t){
  const p=ride.platform,elapsed=t-ride.since;
+ if(ride.walk){walkByBus(t);return}
  if(ride.action==='busPhoto'){
   if(elapsed>.65&&!trip.photo){
    trip.photo=true;
@@ -7636,7 +7712,7 @@ function tickBus(t){
   }
   if(elapsed>=2.4){
    trip.onboard=ride.seated;
-   if(slot===3)beginActivity(t);else finishVisit()
+   if(slot===1||slot===3)dockBus(slot+1);else finishVisit()
   }
  }else if(ride.action==='busOut'){
   if(elapsed<boardingTime)return;
@@ -7645,17 +7721,15 @@ function tickBus(t){
   if(!p.out.length)rideAction('busWave',p.index===4?busWords.empty:null)
  }else if(ride.action==='busWave'&&elapsed>=(p.index===4?.88:.32)){
   p.waved=[];
-  if(p.queue.length)boardBus();else rideAction('closeDoor',busWords.close)
+  busAfterExit()
  }else if(ride.action==='busMoving'&&elapsed>=boardingTime){
   const list=outing.bus.seats;
   list[list.indexOf(null)]=p.queue.shift();p.moved++;busSeats();$('#bubbles span').remove();
-  if(!p.queue.length){
-   if(!p.index){
-    ticketCount++;save('tickets',ticketCount);
-    $('#thanks').innerHTML='<div>'+icon('star',55)+' +1</div>'
-   }
-   rideAction('closeDoor',busWords.close)
-  }else boardBus()
+  if(!p.queue.length&&!p.index){
+   ticketCount++;save('tickets',ticketCount);
+   $('#thanks').innerHTML='<div>'+icon('star',55)+' +1</div>'
+  }
+  continueBusStop()
  }
  remindAction(elapsed)
 }
@@ -7663,20 +7737,21 @@ function remindAction(elapsed){
  if(ride.words&&!ride.reminded&&elapsed>=8){speak(ride.words);ride.reminded=true}
 }
 function busMotion(t){
- for(const g of guests)g.obj.visible=false;
+ if(!ride.walk)for(const g of guests)g.obj.visible=false;
  const p=ride.platform;
  const tour=outing.job==='tour';
  if(tour){
   if(slot===3&&!p&&!ride.lamp&&travel>6)busNotice(ride,outing.bus);
   const posing=ride.action==='busPhoto',raise=posing?Math.min(1,(t-ride.since)*2.7):0;
   player.userData.deck.forEach(({body,arm},i)=>{
-   body.visible=i===4||!!outing.bus.seats[i];
+   body.visible=i===4||!!outing.bus.seats[i]&&(!ride.walk||i>=2);
    const forward=i===4?PI:0;
    body.rotation.y=forward+(posing?turnDelta(forward,ride.lookYaw)*raise:0);
    arm.rotation.z=posing?-.64+raise*(i%2?1.16:1.22):t<ride.waveUntil?1+.43*sin(t*9):i===4?.45:-.64
   });
   if(!p)return
  }
+ if(ride.walk)return;
  if(network==='road'&&!state.hint&&!busPole.visible)showBusStop(slot+1);
  if(busPole.visible)pin($('#busSign'),busPole.position.clone().add(new V(0,2.3,0)));
  if(!p){
@@ -9799,7 +9874,7 @@ function drive(departing=false){
  selectLeg();waiting=false;travel=0;
  sirenOn=!!trip.event&&!muted;
  if(trip.event)showIncident();
- cameraYaw=base.rotation.y=heading;
+ cameraYaw=base.rotation.y=heading+(slot&&outing.job==='waterBus'?PI:0);
  if(network==='road'){
   player.userData.roadBox=new T.Box3();updateRoadBox(player);
   // 新行程在菜单或作业场景之后初始化，先腾出玩家的停车位。
@@ -9827,7 +9902,7 @@ function drive(departing=false){
  }else if(outing.bus){
   ui.insertAdjacentHTML('beforeend',routeStrip(slot)+'<div id="request"></div><div id="busSign"></div>');
   $('#cabin').classList.add('busCabin');busSeats();
-  if(!slot)dockBus(0);else rideAction('depart',busWords.go)
+  if(!slot)dockBus(0);else rideAction('busReady')
  }else seats();
  if(ride.job==='push'&&!homePier()){
   // 货船沿码头最后一段航向停泊。拖船驶过接近距离后，两船首尾相接。
@@ -9983,7 +10058,7 @@ function projectView(eye,target,dt,fov,panorama=false,front=false,snap=false,fix
  // 淡出途中再次点前视，仍从屏幕上的外景继续。只有真正显示过车头视角才重新取景。
  if(rig.front&&!front&&shownScene==='front')rig.pose=null;
  rig.front=front;
- if(front){aperture.set(canvas.width/2,canvas.height/2,80,80);flyPast(train.visitor);return}
+ if(front){aperture.set(canvas.width/2,canvas.height/2,80,80);flyPast((train||ride).visitor);return}
  // 模型生成时记录实际外廓。用本帧姿态投影所有车厢的八个角，扣掉上下操作区。
  const bar=waiting?Math.min($('.turns').getBoundingClientRect().top,$('#horn').getBoundingClientRect().top):
   train?.phase==='preview'?$('#routeBoards').getBoundingClientRect().top:innerHeight*.85;
@@ -10087,8 +10162,28 @@ function follow(dt){
  let wide=false;
  // 台场和丰洲刚离岸就有岔口。上客动画会清空按钮，船此时仍停在岸边。
  const atPier=sailing&&state.prev.pier&&distance(base.position,state.prev)<2.4;
+ if(ride.walk){
+  const center=driverFigure.obj.position;
+  eye=center.clone().add(sailing?new V(3.9,2.1,3.3):new V(5.3,1.66,1.4));
+  target=center.clone().add(sailing?new V(-1.3,.95,-.42):new V(-3,1.7,.4));
+  projectView(eye,target,dt,ratio<.8?78:62,false,true);positionFlag();return
+ }
+ // 主跨两侧都从船尾仰看原桥。下一座河桥在北侧，机位留在两桥之间。
+ if(sailing&&ride.action==='sailOn'){
+  const sign=Math.sign(pos.z-state.prev.z);
+  world.fog.near=60;world.fog.far=130;
+  projectView(pos.clone().add(new V(.34,1.52,sign*2.85)),new V(state.prev.x,3.85,(bridgeZ-2.74)*U),dt,ratio<.55?110:ratio<.8?101:76,false,true);
+  positionFlag();return
+ }
  const nearTurn=!atPier&&!ride.action&&!ride.approach&&state.moves.length>1&&
   (road?road.length-mileage-stopLine*U-c.half*1.1<2.6:distance(base.position,state.at)<6);
+ // 从船尾贴水穿桥，避免跟拍机位绕到岸上或穿进桥板。
+ if(outing.job==='waterBus'&&!waiting&&!nearTurn&&!ride.action&&state.prev.x===channels.get('rb').x&&state.at.x===state.prev.x){
+  const sign=Math.sign(state.at.z-state.prev.z);
+  eye=pos.clone().add(new V(-.66,1.76,-sign*6.25));
+  target=pos.clone().add(new V(0,.52,sign*1.9));
+  projectView(eye,target,dt,ratio<.8?69:55,false,true);positionFlag();return
+ }
  if(waiting||nearTurn){
   const yaw=base.rotation.y,d=Math.max(14,9.2/ratio,c.half*4.3);
   target=localEye(pos,yaw,2.06,1.19,0);
@@ -10248,6 +10343,9 @@ function junction(t){
   buttons+='<button class="turn'+(air?' airTurn':'')+'" '+attr+'>'+(air?art:'')+arrow+'</button>';
   pins.insertAdjacentHTML('beforeend','<button class="roadPin" '+attr+'><span>'+art+'</span>'+(route?routeBadge():'')+shape+'</button>');
   if(network==='water'){
+   if(outing.job==='waterBus')for(const side of [-1,1]){
+    pins.insertAdjacentHTML('beforeend','<button class="buoyTap" '+attr+' data-side="'+side+'"></button>')
+   }
    const gate=buoyGates[key];gate.visible=true;gate.rotation.y=facing(state.at,m.to.at);gate.position.copy(exitPoint(m));gate.position.y=sea
   }
  }
@@ -10287,8 +10385,14 @@ function exitPoint(m){
  return new V(a.x+(b.x-a.x)*f,a.y+(b.y-a.y)*f+.24,a.z+(b.z-a.z)*f)
 }
 function placeArrows(){
- const panel=$('#roadPins'),pins=panel.children,w=innerWidth,h=innerHeight;
+ const panel=$('#roadPins'),w=innerWidth,h=innerHeight;
+ // 船身转向时浮标仍随镜头移动，触区跟随实物，路牌仍可单独点。
+ for(const b of panel.querySelectorAll('.buoyTap')){
+  const gate=buoyGates[b.dataset.dir],p=gate.localToWorld(new V(0,.56,b.dataset.side*2.14)).project(driveCam);
+  b.style.transform='translate('+((p.x+1)*w/2-40)+'px,'+((1-p.y)*h/2-40)+'px)'
+ }
  if(panel.lockWidth===w&&panel.lockHeight===h)return;
+ const pins=panel.querySelectorAll('.roadPin');
  if(now()-idleAt>.8){panel.lockWidth=w;panel.lockHeight=h}
  const bar=$('.turns').getBoundingClientRect().top,top=Math.min((outing.bus||fixedRoute())&&w<=1020?241:222,h*.34);
  const c=playerCenter(),yaw=base.rotation.y;
@@ -10341,7 +10445,7 @@ function nextButton(){
  if(exitAt!==null||train?.pilot?.held!=null||ui.classList.contains('switching'))return;
  // 只提示唯一的下一步。多选时不替孩子指向某个答案、方向或工作。
  const action=$('#doors button:not(:disabled):not([aria-disabled="true"])');
- if(action&&!action.closest('.platformDays,.pager')&&train?.phase!=='beachChoice')return $('.harborTurns')?$('.harborTurn.guide'):action;
+ if(action&&!action.closest('.platformDays,.pager')&&!action.classList.contains('coreWalk'))return $('.harborTurns')?$('.harborTurn.guide'):action;
  if(mode==='activity'&&!doorMotion&&activity.start===null)return $('.inputs button:only-child:not(:disabled)');
  return $('#matDone,#again')
 }
@@ -10974,7 +11078,10 @@ function updateDrive(t,dt){
   else if(t>=ride.dwell){
    if(!ride.approach&&travel>=ride.nextPickup&&state.hint&&roadEdge(state.prev,state.at)!==bridgeEdge&&Math.hypot(base.position.x-state.prev.x,base.position.z-state.prev.z)<.01)planStop();
    const road=network==='road'?roadEdge(state.prev,state.at):null;
-   let n=ride.approach?ride:state.at,dx=n.x-base.position.x,dz=n.z-base.position.z,d=Math.hypot(dx,dz);
+   const n=ride.approach?ride:state.at;
+   // 浅草和日出转向时给船尾留出岸边净空，靠泊点仍贴着浮台。
+   const offBank=outing.job==='waterBus'&&n.id.startsWith('fairway')&&n.x===channels.get('pierA').x?.7:0;
+   let dx=n.x+offBank-base.position.x,dz=n.z-base.position.z,d=Math.hypot(dx,dz);
    // 终点停车线在路口外，乘客下车不需要等待对向放行。
    const red=state.hint&&state.at.lights?.get(state.prev).red;
    if(road){
@@ -11004,8 +11111,12 @@ function updateDrive(t,dt){
    let speed=network==='water'?waterSpeed(state.prev,state.at):airborne?16:network==='air'?9:road===bridgeEdge?spanSpeed:roadSpeed;
    if(outing.bus&&road&&road!==bridgeEdge){
     if(mileage>state.prev.cut&&d>3)speed=7.6;
-    if(outing.job==='bus'&&slot<3&&!state.hint)speed=busApproach(ride,outing.bus,d,speed);
-    if(outing.job==='tour'&&!state.hint)speed=Math.min(speed,1.4+d)
+    if(outing.job==='bus'&&slot<3&&!state.hint)speed=busApproach(ride,outing.bus,d,speed)
+   }
+   // 游览四站都要停。没按停车时留半米，按下后缓行到原停车点。
+   if(!state.hint&&(outing.job==='waterBus'||outing.job==='tour')&&d<6){
+    if(!ride.stopOffered){ride.stopOffered=true;showAction('stopHere');sayNext('とめよう！')}
+    speed=Math.min(speed,2.4,ride.stopping?Math.sqrt(5*d):Math.max(0,d-.5))
    }
    let move=Math.min(d,allowed,dt*speed*(backing?.56:Math.abs(turn)>.45?(network==='road'?.66:0):1));
    if(d>.0001){
@@ -11042,7 +11153,10 @@ function updateDrive(t,dt){
     if(move>0)recordDrive();
     for(let w of player.userData.wheels)w.rotation.z=-travel/(player.userData.R*player.scale.x)
    }
-   if(d<=move+.0001&&(!red||ride.approach||state.moves.length>1)&&!backing&&(network!=='water'||Math.abs(turn)<.45)){
+   // 驶离主跨后停在两桥之间，返程不要让下一座河桥挡住回望的镜头。
+   if(outing.job==='waterBus'&&!ride.looked&&state.prev.id==='rb'&&d-move<6.75){
+    travelCue(ride,0,false);rideAction('lookBack',cruiseWords.look)
+   }else if(d<=move+.0001&&(!red||ride.approach||state.moves.length>1)&&!backing&&(network!=='water'||Math.abs(turn)<.45)){
     if(state.prev.touchdown)$('#taxi')?.remove();
     if(ride.approach)pauseRide('board');
     else if(!state.hint){
@@ -11119,12 +11233,15 @@ function updateDrive(t,dt){
 }
 let train=null;
 // 下完客才邀请散步。上车队列等家人回来再继续，乘客数和盖章入口仍属原站。
+function walkButtons(art){
+ return '<div class="actions">'+button('toBeach',art+tr('あるく','散步'),'circlewide coreWalk')+button('skipBeach',tr('つづける','继续'),'circlewide coreWalk')+'</div>'
+}
 function walkChoice(r){
  r.walkSite=r.stations[r.index].id;
  r.invite=walkWords[r.walkSite]?.[0]||'すなはまへ いこう！';
  railState('beachChoice');
  r.words=r.invite+'\nあるく\nつづける';
- $('#doors').innerHTML='<div class="actions">'+button('toBeach',(r.bayDay?icon('waves',32):svg(stickerArt.stations[r.walkSite],32))+tr('あるく','散步'),'circlewide')+button('skipBeach',tr('つづける','继续'),'circlewide')+'</div>';
+ $('#doors').innerHTML=walkButtons(r.bayDay?icon('waves',32):svg(stickerArt.stations[r.walkSite],32));
  speak(r.words)
 }
 function exchangePassengers(r){
@@ -12943,8 +13060,9 @@ function tokyoCards(index=0){
   const [kind,from,sight]=tokyoDays[id],[car,ja,zh]=jobInfo(id);
   const pic=lineJobs[id]?picture(car,false,'bus'+id.slice(4)):vehicleCardPicture(car);
   const art=place=>kind==='rail'?svg(stickerArt.stations[place],46):stopIcon(place,46);
-  names.push(tokyoReading(id));
-  return button(id,'<span class="dayScene">'+art(from)+pic+art(sight)+'</span>'+tr(ja,zh),'jobCard tokyoCard')
+  names.push(tokyoReading(id));if(id==='tour')names.push(cruiseWords.tour);
+  const label=tr(ja,zh)+(id==='tour'?'<small>'+tr(cruiseWords.tour,'游览组合')+'</small>':'');
+  return button(id,'<span class="dayScene">'+art(from)+pic+art(sight)+'</span>'+label,'jobCard tokyoCard')
  }).join('');
  const free=index===count-1;
  ui.innerHTML=sheet('<h1>'+tr(free?busWords.browse:'とうきょう',free?'自由玩':'东京')+replay()+'</h1><div class="jobShelf" data-page="'+index+'">'+cards+'</div><div class="actions">'+homeButton()+pager('tokyo',index,count)+'</div>','fleet');
@@ -24333,6 +24451,7 @@ ui.addEventListener('click',e=>{
   r.stopping=true;showAction(null);
   return
  }
+ if(mode==='drive'&&b.classList.contains('coreWalk')){busInput(id);return}
  if(b.classList.contains('coreAction')){
   if(id==='openDoor')moveDoors(true,()=>coreInput(id));
   else if(id==='depart'&&(train||ride).open){
@@ -24465,7 +24584,7 @@ function frame(){
    if(mode==='activity')renderActivity();
    else{driveCam.aspect=ratio;driveCam.updateProjectionMatrix();renderDrive()}
   }
-  if(quiz.key==='C'&&!quiz.work&&!quiz.until&&signalColor(train)!==quiz.answer){
+  if(quiz.key==='C'&&train&&!quiz.work&&!quiz.until&&signalColor(train)!==quiz.answer){
    const color=signalColor(train);
    if(color){quiz.answer=color;drawTask(quiz)}else endQuiz(true)
   }
