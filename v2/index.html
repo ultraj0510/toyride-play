@@ -2849,12 +2849,25 @@ const U=.75,B=24,sea=-4.6*U,asphalt=0x53677d,streetLane=1.1,curbShift=.31+.8*(1-
 material(asphalt).color.night=new T.Color(0x33405a);
 const land=new T.Group(),amber=lit(0xffba4c);
 const shore=6.18*B,eastBank=6.82*B,bayEdge=6.32*B;
+const daibaShore={start:eastBank,end:178.2,back:147.15};
+function daibaSand(x){
+ const t=(x-daibaShore.start)/(daibaShore.end-daibaShore.start);
+ const lip=155.8+4*sin(PI*t)+.11*sin(TAU*t*3);
+ return [[daibaShore.back,.025],[lip-6.45,-3.84],[lip-1.55,-3.84],[lip,-4.58]]
+}
+function daibaSandHeight(x,z){
+ const profile=daibaSand(x),i=profile.findIndex(([u])=>u>=z);
+ const [[a,h],[b,k]]=profile.slice(i-1,i+1);
+ return h+(k-h)*(z-a)/(b-a)
+}
 const onLand=(x,z)=>x<shore||x>eastBank&&z<bayEdge||z>8.24*B&&z<8.58*B&&x<7.84*B;
 function island(x0,x1,z0,z1,color){
  box(land,0x859eaa,(x0+x1)/2,-2.4,(z0+z1)/2,x1-x0,4.6,z1-z0);
  box(land,color,(x0+x1)/2,-.08,(z0+z1)/2,x1-x0,.13,z1-z0)
 }
-island(-55,shore,-60,211,0x97cf76);island(eastBank,365,-60,bayEdge,0x99d378);
+island(-55,shore,-60,211,0x97cf76);
+island(eastBank,365,-60,daibaShore.back,0x99d378);
+island(daibaShore.end,365,daibaShore.back,bayEdge,0x99d378);
 island(shore,7.84*B,8.24*B,8.58*B,0xc6cfd0);
 box(land,0x26bcd3,160,-4.71,97,520,.22,418);
 const lots=[],nodes=[],roads=new Map(),edges=[],waterNodes=[],airNodes=[];
@@ -3145,7 +3158,7 @@ for(const e of edges){
  }
 }
 for(let x of [shore,eastBank]){
- const len=x===shore?210:bayEdge;
+ const len=x===shore?210:daibaShore.back;
  box(land,0xeae8d4,x,-.15,len/2,.14,.32,len)
 }
 for(const [x,z,w] of [[152,202,64],[358,64,26]]){
@@ -4469,6 +4482,7 @@ for(let n of waterNodes)for(let q of n.next)if(n.id<q.id)reservePath([n,q],.59,'
 function vacant(x,z,w,d,wet=false,height=Infinity){
  if(height>1.5&&Math.hypot(Math.max(0,Math.abs(x-loopX)-w),Math.max(0,Math.abs(z-loopZ)-d))<13.8)return false;
  const x0=x-w,x1=x+w,z0=z-d,z1=z+d;
+ if(!wet&&x1>daibaShore.start&&x0<daibaShore.end&&z1>daibaShore.back-.6&&z0<bayEdge)return false;
  if(parcels.some(p=>Math.abs(x-p.x)<w+p.w+.02&&Math.abs(z-p.z)<d+p.d+.02))return false;
  for(let a of [x0,x,x1])for(let b of [z0,z,z1])if(onLand(a,b)===wet)return false;
  for(let s of sweeps){
@@ -4690,7 +4704,7 @@ for(const k of [-1,1]){
  box(land,0xe2dbc5,edge+k*.46,.012,82,.88,.075,122);
  for(let j=0;j<40;j++){
   const z=27+j*2.86;
-  if(Math.abs(z-Math.round(z/B)*B)<2.05)continue;
+  if(Math.abs(z-Math.round(z/B)*B)<2.05||k>0&&z>daibaShore.back)continue;
   const g=group(land,edge+k*.39,.05,z);
   if(j%3)tree(g,0,0,.37,j%2);else lampPost(g,0,0);
   placeLot(g,'riverTree');
@@ -4698,33 +4712,51 @@ for(const k of [-1,1]){
   box(land,j%2?0x84dbe3:0xadf1ed,edge-k*1.03,-4.575,z,.091,.025,.78)
  }
 }
-// 台场的沙滩斜向水面，浮台两侧保持可航净空。
-const park=group(land);park.userData.hero=true;
-box(park,0x7fc759,174,.024,149,18.9,.092,2.5);
-box(park,0xf3d6aa,174,.072,149.79,19,.088,.98);
-const sand=gleam(0xffdf93,0xba8e61);
-const shoreSlope=box(park,sand,171,-2.26,153.51,12.8,.14,6.58);
-shoreSlope.rotation.x=.8;
-box(park,sand,171,.035,150.83,12.8,.15,1.53);
-for(let i=0;i<11;i++){
- const x=165.6+i*1.14;
- if(i%3===0){
-  tube(park,white,x,.76,150.84,.041,1.35);
-  tip(park,i%2?red:blue,x,1.49,150.84,.66,.39);
-  box(park,white,x,.19,151.13,.63,.106,.32)
+// 沙滩面向桥南的水面。平坦的干沙在亲水坡与进园步道之间。
+function daibaBeachShape(){
+ const {start,end,back}=daibaShore,beach=group(land,start,0,back);
+ const rows=32;
+ function ribbon(color,inland,seaward,first=0,last=rows,lift=0){
+  const g=new T.PlaneGeometry(1,1,1,last-first),p=g.attributes.position;
+  for(let i=first;i<=last;i++){
+   const t=i/rows,x=(end-start)*t,sand=daibaSand(start+x);
+   for(const [j,point] of [seaward,inland].entries()){
+    const [z,y]=point(sand,t);
+    p.setXYZ((i-first)*2+j,x,y+lift,z-back)
+   }
+  }
+  g.computeVertexNormals();
+  mesh(beach,g,color,0,0,0)
  }
- tree(park,x,148.19,.27+i%3*.073,i%2);
- box(park,gleam(0xb6f4f4,0x53a7b6),x,-4.55,155.46,.93,.046,.19)
+ const colors=[0xaac77e,0xffe4ae,0xe8c796];
+ for(const [i,color] of colors.entries())ribbon(color,s=>s[i],s=>s[i+1]);
+ // 园路顺草坡下到沙面，两边留出低矮的海滨植物。
+ ribbon(0xd7ccad,s=>s[0],s=>s[1],7,14,.025);
+ ribbon(0x75d6d4,s=>s.at(-1),(s,t)=>[s.at(-1)[0]+(1.02+.19*sin(t*TAU*4))*sin(PI*t),-4.597]);
+ ribbon(0xc5f3e8,s=>[s.at(-1)[0]-.05,-4.55],(s,t)=>[s.at(-1)[0]+(.19+.16*sin(t*TAU*6)**2)*sin(PI*t),-4.564]);
+ for(const [x,z] of [[164.5,153.65],[173.8,155.8],[176.8,154.15]]){
+  for(let i=0;i<3;i++){
+   const u=x+i*.3,v=z+i*.17;
+   lump(beach,i%2?0xd5c7ac:0xbead92,u-start,daibaSandHeight(u,v)+.09,v-back,.55-i*.1,.34-i*.06,.36+i*.05)
+  }
+ }
+ for(const [x,z] of [[165.35,152.7],[174.7,154.55],[165.2,149.3],[174.3,149.8],[175.8,151.75]]){
+  const y=daibaSandHeight(x,z);
+  for(let i=0;i<5;i++){
+   const a=i*TAU/5;
+   bar(beach,i%2?0x85ad54:0x749b4b,[x-start,y,z-back],[x-start+.32*cos(a),y+.27+i%3*.13,z-back+.32*sin(a)],.058)
+  }
+ }
 }
-for(const x of [168,171,174,177,182,184,189])lampPost(park,x,149.34);
+daibaBeachShape();
+// 沙滩东端接回码头的陆上通道。
+const park=group(land);park.userData.hero=true;
+for(const x of [182,184,189])lampPost(park,x,149.34);
 box(park,0xf3d6aa,186.08,.051,149.93,5.37,.1,.76);
 box(park,0xede6c7,187.31,.04,148.62,1.03,.08,1.48);
 box(park,0xede6c7,187.31,.042,148.3,5.69,.08,.73);
 
-// 靠码头的一侧是木阶和护岸，沙坡止于水上巴士航线之前。
-for(let j=0;j<9;j++)box(park,0xd8985c,177.98,-.24-j*.49,151.79+j*.23,1.14,.51,.31);
-box(park,0xffe8bc,177.98,.041,150.72,1.14,.14,1.92);
-const statue=group(land,178.32,.1,149.8);models.liberty(statue,0,0,0,1.06);
+const statue=group(land,179.65,.1,149.8);models.liberty(statue,0,0,0,1.06);
 for(const x of [180,204]){
  box(land,0xe6b781,x+2.04,.06,151.25,1.32,.15,1.2);
  const g=group(land,x+2.04,-2.18,152.68);
@@ -5107,8 +5139,13 @@ function animateTown(dt){
  let tramD=train?.car===12?train.d:Infinity;
  for(let b of locals){
   const {line,roots,speed}=b;
-  for(let g of roots)g.visible=train?.car!==line.car;
+  const crossing=line.car===30&&train?.bayDay&&train.beachTime>=2&&train.beachTime<11;
+  for(let g of roots)g.visible=crossing||train?.car!==line.car;
   if(!roots[0].visible)continue;
+  if(crossing){
+   poseCars(line,roots,line.stations[2].d-13.5-(train.beachTime-2)*2.35,-1,line.parts[1]);
+   continue
+  }
   b.d=(b.d+dt*speed)%line.length;
   if(line.car===12)tramD=b.d;
   if(line.car===30&&mode==='drive'&&network==='road'&&roadEdge(state.prev,state.at)===bridgeEdge&&base.position.x>5.78*B*U){
@@ -10973,7 +11010,12 @@ function railInput(id){
   harborInput(r,id)
  }
  if(r.phase==='beachChoice'){
-  if(id==='toBeach'){railState('walkOut');r.words='すなはまへ いこう！';speak(r.words)}
+  if(id==='toBeach'){
+   r.paths=daibaWalkPaths(r.access);
+   r.beachWalkTime=Math.max(...r.paths.map(({path})=>path.length))/stairSpeed;
+   r.beachTime=-r.access.length/stairSpeed;
+   railState('walkOut');r.words='すなはまへ いこう！';speak(r.words)
+  }
   else if(id==='skipBeach')exchangePassengers(r);
   return
  }
@@ -23415,37 +23457,40 @@ function bayScenery(r){
   const boat=vehicle(id);boat.scale.setScalar(i?.46:.53);
   batch(boat);shore.add(boat);return boat
  });
- if(slot!==1)return;
- const sand=group(shore);
- box(sand,0xffdd9f,122.6,-.16,97,5.6,.48,7.7);
- for(let i=0;i<12;i++)box(sand,i%2?0xc38c5c:0xf1bd7f,122.2,.13,100-i*.28,2.4,.1,.27);
- for(const k of [-1,1]){
-  const x=122+k*1.86;
-  tube(sand,white,x,.83,97,.04,1.51);
-  tip(sand,k<0?gold:mint,x,1.66,97,.83,.44);
-  box(sand,white,x,.1,96.7,.92,.04,1.52)
- }
- batch(sand);
- r.paths=[driverFigure,guests[0],guests[1]].map((figure,i)=>{
-  const x=122+(i-1)*.62;
-  return {figure,path:mountainPath([new V(x,.18,100),new V(x,.18,97),new V(x-.7,.1,96.3)])}
+}
+function daibaWalkPaths(access){
+ const gate=access.at(0);
+ return [driverFigure,guests[0],guests[1]].map((figure,i)=>{
+  const side=(i-1)*.71;
+  const points=[gate,new V(124.75+side*.5,.025,109.25)];
+  for(const [x,z] of [[125.9,110.35],[126.5,113.8],[126.65,117.2-side*1.05]]){
+   const from=points.at(-1),to=new V(x+side,0,z);
+   const steps=Math.ceil(distance(from,to)/.32);
+   for(let j=1;j<=steps;j++){
+    const p=from.clone().lerp(to,j/steps);
+    p.y=p.z>daibaShore.back*U?daibaSandHeight(p.x/U,p.z/U)*U+.035:.025;
+    points.push(p)
+   }
+  }
+  return {figure,path:mountainPath(points)}
  })
 }
 function beachPose(r,dt){
  const back=r.phase==='walkBack',a=r.access,stairs=a.length/stairSpeed;
- const end=stairs+4.4,t=r.phase==='beach'?end:back?end-r.age:r.age;
- const sand=t>=stairs+.7;
+ const end=stairs+r.beachWalkTime+.64,t=r.phase==='beach'?end:back?end-r.age:r.age;
+ const sand=t>=stairs;
+ r.beachTime+=dt;
  for(const [i,{figure,path}] of r.paths.entries()){
   const time=t-i*.32;
-  const d=sand?path.length*clamp((time-stairs-.7)/3,0,1):a.length-clamp(time*stairSpeed,0,a.length);
-  walkFigure(figure,sand?path:a,d);
-  figure.obj.visible=sand||time>0;
+  const onBeach=time>=stairs,d=onBeach?path.length*clamp((time-stairs)/r.beachWalkTime,0,1):a.length-clamp(time*stairSpeed,0,a.length);
+  walkFigure(figure,onBeach?path:a,d);
+  figure.obj.visible=time>0;
   figure.obj.scale.setScalar(i?.42:.52);
-  if(back===sand)figure.obj.rotation.y+=PI;
-  if(sand&&d===path.length)figure.obj.rotation.y=-.42
+  if(back===onBeach)figure.obj.rotation.y+=PI;
+  if(onBeach&&!back&&d===path.length)figure.obj.rotation.y=-2.48
  }
  if(sand){
-  projectView(new V(123,2.58,91),new V(119.6,ratio<.55?3.55:2.95,101),dt,ratio<.8?78:64,false,true);
+  projectView(new V(135.8,3.6,123.9),new V(116.7,.5,109.65),dt,ratio<.8?75:64,false,true);
   world.fog.near=60;world.fog.far=130
  }
  if(r.phase==='walkOut'&&t>=end){
@@ -23589,6 +23634,10 @@ function trainPose(dt){
   }
   if(moving&&(part.entrance||part===r.line.parts[1])&&r.d>r.line.stations[2].d-30&&r.d<r.line.stations[2].d-9){
    projectView(new V(117,5,85),new V(116,3.3,105),dt,ratio<.8?63:48,false,true);
+   return
+  }
+  if(moving&&st.id==='odaiba'&&r.sign>0&&r.d>=st.d-9){
+   projectView(new V(123,12.9,126),new V(128.3,1.1,110.5),dt,ratio<.8?75:62,false,true);
    return
   }
  }
