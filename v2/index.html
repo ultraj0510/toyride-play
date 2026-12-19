@@ -626,6 +626,31 @@ summary{line-height:64px;color:#056698;cursor:pointer;touch-action:pan-y}
 .album header>h2{color:white;flex:1;text-align:center}
 .album .regionTab{flex:1;background:#fff0ba;color:var(--inkpad);font-size:clamp(16px,4.6vw,24px)}
 .album .selected{background:#ffdb74}
+.album #jobBadges{background:#ffde78;line-height:1.25}
+.jobMedal{display:flex;flex-direction:column;align-items:center;gap:4px;color:#174967}
+.jobMedal>svg{width:clamp(60px,11vh,106px);height:auto;padding:9%;border-radius:50%;background:#9be8ec;border:5px solid #348493;box-shadow:inset 0 0 0 3px #effffe}
+.jobMedal.gold>svg{background:#ffe89a;border-color:#e09615;box-shadow:inset 0 0 0 3px #fffbda,0 3px #ae621a}
+.jobMedal.blank>svg{background:none;border:3px dashed #a8b7b8;color:#93a5af;box-shadow:none}
+.jobMedal.blank>svg *,.jobMedal .unlit *{fill:none;stroke:#93a5af}
+.jobMedal>span{display:flex;gap:10px}
+.jobMedal .lit{color:#ce531e}
+.badgePrize{display:flex;align-items:center;gap:18px;background:#fffcdf;padding:10px 24px;border:4px solid white;border-radius:28px;font-size:20px}
+.badgePrize .jobMedal>svg{width:76px}
+@media(prefers-reduced-motion:no-preference){.badgePrize{animation:ticketOut .4s .68s both}}
+#ui:has(.jobBase)>:not(.jobBase,#exitPrompt,#railExit){visibility:hidden}
+.jobBase{position:absolute;inset:0;z-index:12;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:clamp(14px,4vh,38px);padding:var(--top) 8px var(--bottom);background:linear-gradient(#65c9ff,#e3faff 62%,#84d599 62%,#8fcbb5 68%,#7390a4 68%);pointer-events:auto}
+.jobBase.night{background:linear-gradient(#112e59,#506498 62%,#3a7375 62%,#29465c 68%);color:white}
+.jobBase h1{display:flex;align-items:center;gap:10px;font-size:clamp(20px,5.6vw,32px)}
+#ui:has(.jobBase) #railExit{top:var(--top);left:var(--gap);z-index:13;color:var(--ink)}
+#dispatch{min-height:92px}
+.jobBay{position:relative;width:min(82vw,55vh,466px);aspect-ratio:1.34;background:#ffe4aa;border:6px solid #315174;border-radius:23px 23px 6px 6px;box-shadow:0 9px #23415c;margin-top:32px;color:var(--ink)}
+.jobBay strong{position:absolute;top:0;height:25%;width:100%;display:flex;justify-content:center;align-items:center;gap:8px;font-size:clamp(16px,4.6vw,26px)}
+.jobBay i{position:absolute;left:50%;top:-43px;transform:translateX(-50%);width:58px;height:42px;background:#748599;border:5px solid #315174;border-radius:26px 26px 0 0}
+.jobBay i.on{background:radial-gradient(#fffbd1 10%,#ffce32 40%,#ff6534 80%);box-shadow:0 0 0 6px #ffee7680,0 0 28px 12px #ffda5a}
+.jobBay div{position:absolute;inset:25% 6% 0;border:6px solid #315174;border-bottom:0;background:linear-gradient(#658aa7,#e2f7f8 68%,#afbac4 68%);box-shadow:inset 0 9px #3a617f}
+.jobBay.water div{background:linear-gradient(#68bfe9,#d2f6ff 58%,#3ab1cb 58%,#167daa)}
+.jobBay img{width:100%;height:100%;object-fit:contain}
+@media(max-height:520px){.jobBase{flex-flow:column wrap;align-content:center;column-gap:18px;padding-left:96px}.jobBay{width:36vw;order:-1;margin-bottom:23vh}.jobBase h1{font-size:17px}#dispatch{font-size:19px;padding:5px 12px}}
 .leaves{flex-direction:column;border-radius:20px;background:linear-gradient(90deg,#fff9e9 46%,#e3ceaa 50%,#fff9e9 54%);box-shadow:0 3px #e4d2ac,0 6px #fff3d6;padding:12px;animation:leafTurn .23s both;transform-origin:left}
 .pages{width:100%;flex:1;min-height:0;display:grid;gap:12px 20px;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(2,minmax(80px,1fr))}
 .pages.index{grid-template-rows:repeat(3,minmax(80px,1fr))}
@@ -6114,7 +6139,7 @@ function ageInput(id){
  if(!ages.includes(age))return;
  setAge(age);startOuting();
  // 从日卡直接到驾驶位时，保留刚发出的开门指令，避免重读上一页的年龄问题。
- if(id!=='ageYes'&&!(outing.tokyoCard&&(mode==='rail'||mode==='drive')))speak(lines.birthday(age)+storyLine)
+ if(id!=='ageYes'&&mode!=='dispatch'&&!(outing.tokyoCard&&(mode==='rail'||mode==='drive')))speak(lines.birthday(age)+storyLine)
 }
 function startOuting(){
  if(outing.ticket){launchTicket();return}
@@ -6181,8 +6206,9 @@ function tokyoReading(id){
  return jobInfo(id)[1]+(id==='commuter'?'。':'！')
 }
 const airportWork={apron:'haneda',heli:'haneda',freighter:'narita'};
+const sharedWork=['fire','ambulance','garbage','construction','delivery','patrol'];
 const workPages=[
- ['fire','ambulance','garbage','construction','delivery','patrol'],
+ sharedWork,
  [...workLists.rail,...workLists.water,'tug'],
  [...Object.keys(airportWork),'free']
 ];
@@ -6192,6 +6218,31 @@ function workReading(id){
  if(id==='free')return busWords.browse;
  if(airportWork[id])return airportDays[id][0];
  return jobInfo(id)[1]+(id==='tug'?'。':'！')
+}
+// 出勤只认工作卡。机场的客运和货运内部编号也用于别的玩法。
+const badgeJobs=workPages.flat().filter(id=>id!=='free');
+const workMark=id=>workIcons[id]||airportDays[id][2];
+const workName=id=>airportWork[id]?airportDays[id][0]:jobInfo(id)[1];
+function jobBase(id,back=false){
+ const air=airportWork[id],water=outing.kind==='water';
+ const car=back?trip.car:outing.car;
+ let pic;
+ if(id==='heli')pic=picture(33,false,'',true);
+ else if(air)pic=picture(13,false,'airport:'+id,true);
+ else if(id==='container')pic=picture(car,false,'freightShip:01');
+ else pic=vehicleCardPicture(car);
+ const label=back?'おかえり！':workName(id);
+ const action=back?stampButton('stamp'):button('dispatch',icon('play',32)+'しゅつどう！','primary');
+ const depot='<div class="jobBay'+(water?' water':'')+'"><i class="'+(back?'':'on')+'"></i><strong>'+icon(water?'anchor':air?'plane':id==='freight'?'train':'park',30)+stopName(outing.home)+'</strong><div>'+pic+'</div></div>';
+ if(!$('#railExit'))ui.insertAdjacentHTML('beforeend',exitButton());
+ ui.insertAdjacentHTML('beforeend','<section class="jobBase'+(back?' night':'')+'"><h1>'+icon(workMark(id),40)+label+'</h1>'+depot+action+'</section>');
+ if(back)storyLine=label+'\n'+busWords.stamp;
+ else{
+  mode='dispatch';
+  sound([[1047,0,.18],[1568,.12,.28]]);
+  storyLine='しゅつどう！'
+ }
+ speak(storyLine)
 }
 function workBack(){
  return button('workBack',icon('prev'),'circle',tr('もどる','返回'))
@@ -6309,6 +6360,7 @@ function countAloud(words,n,complete=false){
 }
 const driverWords={
  butterfly:'ちょうちょ みつけて！',
+ Nwork:'いくつ あるかな？',Owork:freightWords.match,
  C:'しんごうを ゆびさそう！',red:'しんごう あか！',green:'しんごう あお！',K:'いきさきを つくろう！',
  enoshima:'えのしまに いきたい',tokyo:'とうきょうに いきたい',
  plane:'ひこうき みつけて！',gull:'かもめ なんわ？',
@@ -6356,6 +6408,9 @@ function headBoard(r){
  if(!name||!jaFiles)return;
  const reading=[name,name+'！'].find(t=>jaFiles[t]);
  if(!reading)return;
+ return kanaBoard(id,name,reading)
+}
+function kanaBoard(id,name,reading=name){
  const kana=name.replaceAll(' ','').replace(/[ァ-ヶ]/g,c=>String.fromCharCode(c.charCodeAt(0)-96));
  if(!/^[ぁ-ゖー]+$/.test(kana))return;
  const groups=kana.match(/.[ぁぃぅぇぉゃゅょっゎー]*/gu);
@@ -6413,8 +6468,38 @@ function planDriverTask(r){
  if(board&&first!==board&&prefs.frequency==='many')first.optional=board;
  return first
 }
+function workTask(action){
+ const site=outing.duty,{enabled,age}=prefs;
+ // 首项操作前指认工作信号。装卸、交班时停车，只有能出发时才亮青灯。
+ if(enabled.C){
+  const go=['depart','rise','siteGo','taxiJet','pushJet','luggage','tanker'].includes(action);
+  return {key:'C',site,answer:go?'green':'red'}
+ }
+ // 关掉辨灯后，按最近出题记录轮换工作图标和当地的短地名。
+ const keys=[];
+ if(enabled.N&&age>=3)keys.push('Nwork');
+ if(enabled.K&&age>=4)keys.push('K');
+ if(enabled.O)keys.push('Owork');
+ const key=mix(keys).sort((a,b)=>taskScore(b,site)-taskScore(a,site))[0];
+ if(key==='K')return kanaBoard(site,tripCities[outing.port||airportWork[site]||'tokyo'].name[0]);
+ const mark=site==='apron'&&airfieldActions[action]?.[0]||workMark(site);
+ if(key==='Nwork'){
+  const choices=age===3?[1,2]:[1,2,3],answer=pick(choices);
+  return {key,site,mark,answer,choices,reading:fuelWords[answer]}
+ }
+ if(key==='Owork'){
+  const other=pick(Object.values(workIcons).filter(icon=>icon!==mark));
+  return {key,site,answer:mark,choices:mix([mark,other]),reading:driverWords.found}
+ }
+}
 function stoppedTask(){
  const r=train;
+ if(outing?.duty&&!trip?.travel&&scheduled()&&
+  ['drive','activity','heli','rail'].includes(mode)&&!r?.change&&!doorMotion&&!touches.size&&!ui.classList.contains('switching')){
+  const action=$('#doors button');
+  const task=action&&workTask(action.id);
+  if(task){startQuiz({...task,work:true});return}
+ }
  if(mode!=='rail'||!r||!scheduled()||r.change||r.cabWalk||r.airfield||r.yard||r.work||doorMotion||
   trip.travel&&!trip.intercity||sceneFade!==1||ui.classList.contains('switching'))return;
  if(!Object.hasOwn(trip,'driverTask'))trip.driverTask=planDriverTask(r);
@@ -6435,11 +6520,14 @@ function taskLamp(value,lit=true){
 }
 function taskArt(q){
  if(q.key==='C')return '<div class="signalBox">'+['red','green'].map(v=>taskLamp(v,v===q.answer)).join('')+'</div>';
+ if(q.key==='Nwork')return icon(q.mark,62).repeat(q.answer);
+ if(q.key==='Owork')return '<div class="passenger">'+seatFace(0,74)+'</div><div class="wish">'+icon(q.answer,64)+'</div>';
  if(q.key==='Orequest')return '<div class="passenger">'+seatFace(0,74)+'</div><div class="wish">'+portPic(q.answer,76)+'</div>';
  const cells=filled=>q.model.map((v,i)=>'<b class="'+(i===q.index?'next':'')+'">'+(filled?i<q.index?q.tiles[i]:'':v)+'</b>').join('');
  return '<div class="cab"><div class="model">'+cells(false)+'</div><div class="destination">'+cells(true)+'</div><div class="windscreen"></div></div>'
 }
 function taskChoices(q){
+ if(q.choices)return q.choices;
  if(q.key==='C')return ['red','green'];
  if(q.key==='Orequest')return mix(['enoshima','tokyo']);
  q.answer=q.tiles[q.index];
@@ -6449,7 +6537,8 @@ function taskChoices(q){
 }
 function taskOption(q,v){
  if(q.key==='C')return taskLamp(v);
- if(q.key==='K')return v;
+ if(q.key==='Owork')return icon(v,56);
+ if(q.key==='K'||q.key==='Nwork')return v;
  const sea=v==='enoshima';
  if(q.ofuna){
   const train=picture(28,false,sea?'skyRail':'tokaido');
@@ -6512,7 +6601,10 @@ function endQuiz(skip=false){
  guideHand.remove();q.element.remove();quiz=null;
  if(skip)cancelSpeech();else completeTask(q);
  hiddenDuration+=(now()-q.start)*1000;last=now();
- if(train.words)sayNext(train.words)
+ if(q.work){
+  const prompt=activity?.prompt||train?.words||ride?.words;
+  if(prompt)sayNext(prompt)
+ }else if(train.words)sayNext(train.words)
 }
 function beginDay(kind,destination,working=false,card){
  tripStarts=0;
@@ -6565,7 +6657,11 @@ function pickToy(car){
  outing.selected=id;
  outing.car=car;
  if(outing.kind==='rail')outing.home=bases[car];
- if(!slot)outing.here=outing.home;
+ if(!slot){
+  outing.here=outing.home;
+  const id=outing.airDay||outing.tokyoCard;
+  if(badgeJobs.includes(id)){ui.replaceChildren();jobBase(id);return}
+ }
  planSlot()
 }
 // 每个有向站间保留原轨道段和里程。折返时只换行驶方向，不重建轨道。
@@ -8046,6 +8142,7 @@ function launchHeli(){
 // 短按走一小段。长按由同一指针控制，松开或切出页面后保持现有进度。
 const heliHolds={rise:2.7,descend:2.2,lower:2.6,raise:2.6};
 function heliAction(id){
+ if(id==='stamp'&&slot===3){offerStamp();return}
  const r=ride;
  r.held=null;r.progress=r.until=0;r.started=now();
  const words=heliWords[id]||({depart:outing.rescue.patient?heliWords.back:busWords.go,stamp:busWords.stamp})[id];
@@ -10523,7 +10620,8 @@ function tickChange(r,dt){
   r.change=null;
   if(r.work||r.free){
    for(const g of guests)g.obj.visible=false;
-   if(r.work)startHarborWork()
+   if(r.work&&!slot)jobBase(outing.localDay);
+   else if(r.work)startHarborWork()
   }else portRiders(r,r.stations[0])
  }
 }
@@ -10553,7 +10651,12 @@ function requestStamp(){
  offerStamp();
 }
 function offerStamp(words){
- stopEngine();showAction('stamp');speak((words||'')+busWords.stamp)
+ stopEngine();
+ if(outing.duty&&slot===3&&!trip.travel&&trip.end===outing.home){
+  clearWork();sirenOn=false;mode='homecoming';
+  jobBase(outing.duty,true);return
+ }
+ showAction('stamp');speak((words||'')+busWords.stamp)
 }
 // 松手后锁定这一程。关门和翻页只依赖场景时钟。
 function pressStamp(b){
@@ -10566,7 +10669,8 @@ function pressStamp(b){
 function stampMoment(first,ticket){
  const key=trip.stamp,i=stampRegion(key),page=stampRegions[i];
  const handle=svg('<path d="M16 31Q21 25 14 16A11 11 0 1 1 34 16Q27 25 32 31" fill="#dc5642" stroke="#793523" stroke-width="2"/><path d="M19 9Q21 5 26 6" stroke="white" stroke-width="2"/><rect x="4" y="29" width="40" height="11" rx="4" fill="#fab451" stroke="#864220" stroke-width="2"/><rect x="6" y="39" width="36" height="5" rx="2" fill="#512d2a" stroke="none"/>',132);
- return '<div class="pressScene" style="--stay:'+trip.stampDuration+'s"><div class="pressBook" style="--inkpad:'+page.ink+'"><h2>'+(key==='goal'?goldName:page.name)+'</h2><div class="imprint'+(first?' first':'')+'">'+stampArt(key,190)+'<i>'+timeIcon(outing.ticket?theme:slot,34)+'</i><div class="handle">'+handle+'</div></div><h2>'+stampNames[key]+'</h2></div>'+(ticket?'<div class="pass">'+ticketArt(i)+'</div>':'')+'</div>'
+ return '<div class="pressScene" style="--stay:'+trip.stampDuration+'s"><div class="pressBook" style="--inkpad:'+page.ink+'"><h2>'+(key==='goal'?goldName:page.name)+'</h2><div class="imprint'+(first?' first':'')+'">'+stampArt(key,190)+'<i>'+timeIcon(outing.ticket?theme:slot,34)+'</i><div class="handle">'+handle+'</div></div><h2>'+stampNames[key]+'</h2></div>'+(ticket?'<div class="pass">'+ticketArt(i)+'</div>':'')+
+  (trip.badge?'<div class="badgePrize">'+jobMedal(trip.badge)+workName(trip.badge)+'</div>':'')+'</div>'
 }
 function arrive(){
  if(trip.collected)return;
@@ -10579,8 +10683,8 @@ function arrive(){
  stopSign.visible=false;
  stopEngine();sirenOn=false;arrivedAt=now();marker.visible=false;
  // 满页语音约 2.76 秒。静音和缺音时也按相同的场景时间翻页。
- const quick=trip.travel||mat||train||outing.job==='construction'&&slot<3;
- trip.stampDuration=ticket?3.15:quick?2.4:2.85;
+ const quick=trip.badge||trip.travel||mat||train||outing.job==='construction'&&slot<3;
+ trip.stampDuration=trip.badge?3.6:ticket?3.15:quick?2.4:2.85;
  const paper=stampMoment(first,ticket);
  if(trip.travel&&!outing.ticket){
   mode='travelStamp';
@@ -11522,6 +11626,18 @@ function validStampCell(c){
  return nonnegative(c?.added)&&print(c.first)&&c.first[4]===1&&Array.isArray(c.slots)&&c.slots.length===4&&
   nonnegative(c.last)&&c.slots[c.last]&&c.slots[c.first[0]]&&c.slots.every((r,i)=>r===null||print(r)&&r[0]===i)
 }
+function readJobBadges(badges){
+ // 陌生记录锁住整档写入。其余可读的工作、车票和车库仍可查看。
+ const known={};
+ if(!recordObject(badges))bookProtected=bookUnsaved=true;
+ else for(const [id,places] of Object.entries(badges)){
+  if(badgeJobs.includes(id)&&recordObject(places)&&Object.keys(places).length&&
+   Object.entries(places).every(([place,n])=>sharedWork.includes(id)?
+    (place==='tokyo'||place==='yokohama')&&n===1:place===(airportWork[id]||'tokyo')&&(n===1||n===2)))known[id]=places;
+  else bookProtected=bookUnsaved=true
+ }
+ return known
+}
 function loadCollection(old,legacy){
  const source=readCollectionPart(collectionKey),b=source.value;
  collectionRaw=source.raw;
@@ -11532,11 +11648,15 @@ function loadCollection(old,legacy){
   Array.isArray(b.rides)&&new Set(b.rides).size===b.rides.length&&b.rides.every(id=>stampRegions.some(page=>page.id===id))&&
   recordObject(b.garage)&&Object.values(b.garage).every(g=>nonnegative(g?.count)&&typeof g.night==='boolean'&&nonnegative(g.last));
  if(valid&&(!Object.hasOwn(b,'completed')||Array.isArray(b.completed)&&b.completed.every(id=>b.rides.includes(id)))&&
-  (!Object.hasOwn(b,'paths')||Array.isArray(b.paths)&&b.paths.every(k=>typeof k==='string')))return b;
+  (!Object.hasOwn(b,'paths')||Array.isArray(b.paths)&&b.paths.every(k=>typeof k==='string'))){
+  if(Object.hasOwn(b,'jobBadges'))b.jobBadges=readJobBadges(b.jobBadges);
+  return b
+ }
  const total=readCollectionPart('toyride.v2.count');
  bookProtected=!source.missing||!!legacy.error||!total.missing&&!nonnegative(total.value);
  bookUnsaved=true;
  const data=migrateAlbum(old,total);
+ if(b&&Object.hasOwn(b,'jobBadges'))data.jobBadges=readJobBadges(b.jobBadges);
  // 新档局部损坏时仍展示可读的格子，禁止回写。
  if(recordObject(b?.stamps)){
   for(const [key,c] of Object.entries(b.stamps))if(known(key)&&validStampCell(c))data.stamps[key]=c;
@@ -11623,6 +11743,11 @@ function collectStamp(){
  if(outing.ticket&&outing.ticket!=='gold'){
   const completed=collection.completed??=[];
   if(!completed.includes(outing.ticket))completed.push(outing.ticket)
+ }
+ if(mode==='homecoming'){
+  const id=trip.badge=outing.duty,place=outing.port||airportWork[id]||'tokyo';
+  const badges=collection.jobBadges??={},places=badges[id]??={};
+  places[place]=sharedWork.includes(id)?1:Math.min(2,(places[place]||0)+1)
  }
  collection.added++;collection.last=key;
  unlockPages(collection);saveCollection();
@@ -11885,6 +12010,15 @@ function stampDetail(key){
  }else history=routeHint(key);
  return '<div class="detail">'+stampArt(key,300)+'<h2>'+stampNames[key]+'</h2>'+history+'</div>'
 }
+let badgePage;
+function jobMedal(id){
+ const places=collection.jobBadges?.[id],shared=sharedWork.includes(id);
+ const n=places?.[airportWork[id]||'tokyo']||0;
+ const lit=[n>0,shared?!!places?.yokohama:n===2];
+ const marks=lit.map((on,i)=>'<span class="'+(on?'lit':'unlit')+'">'+
+  (shared?svg(stampInk[i?'bigWheel':'p25'],28):icon('star',28))+'</span>').join('');
+ return '<span class="jobMedal'+(lit.every(Boolean)?' gold':lit.some(Boolean)?'':' blank')+'">'+icon(workMark(id),62)+'<span>'+marks+'</span></span>'
+}
 function showBook(){
  const page=stampRegions[region],keys=stampKeys(region),legacy=detail==='legacy';
  const arrow=(dir,label)=>button(dir,icon(dir,42),'',label);
@@ -11901,7 +12035,13 @@ function showBook(){
  }else if(detail==='index'){
   top='<h2>えきスタンプ</h2>';
   body='<div class="pages index">'+stampRegions.map((p,i)=>button('region'+i,stampArt(p.frames[0],106)+'<span>'+p.name+'</span>','tile')).join('')+'</div>';
+  nav+=button('jobBadges',icon('star',29)+'おしごと<br>バッジ');
   if(Object.keys(book.cells).length)nav+=button('oldBook',icon('heart')+'シール')
+ }else if(detail==='badges'){
+  top='<h2>おしごと バッジ</h2>';
+  const ids=badgeJobs.slice(badgePage*4,badgePage*4+4);
+  body='<div class="pages">'+ids.map(id=>button('badge-'+id,jobMedal(id)+workName(id),'tile')).join('')+'</div>';
+  nav=arrow('prev','まえ')+back+arrow('more','つぎ')
  }else if(legacy){
   const group=oldKeys(),start=oldPage*4;
   top=bookIcons.map((a,i)=>button('tab'+i,svg(a,38),i===oldTab?'selected':'',['くるま','でんしゃ','ふね','ひこうき'][i])).join('');
@@ -11928,7 +12068,9 @@ function bookInput(id){
  if(id.startsWith('run-')&&detail==='gold'){startTicket(id.slice(4));return}
  if(id==='goldTicket'&&finaleReady()){detail='gold';linePage=0;readMenu(goldName,['どこへ いこうかな？'])}
  else if(id==='stations')detail='';
- else if(id==='indexBook')detail='index';
+ else if(id==='indexBook'||id==='bookBack'&&detail==='badges')detail='index';
+ else if(id==='jobBadges'){detail='badges';badgePage=0;speak('おしごと バッジ')}
+ else if(id.startsWith('badge-')){speak(workReading(id.slice(6)));return}
  else if(id==='oldBook'){
   if(book.cells[detail]){
    if(!stickerTabs[oldTab].includes(detail))oldTab=stickerTabs.findIndex(t=>t.includes(detail));
@@ -11951,7 +12093,9 @@ function bookInput(id){
  else if(id==='fold')fold=fold?0:1;
  else if(id==='prev'||id==='more'){
   const dir=id==='prev'?-1:1;
-  if(detail==='gold'){
+  if(detail==='badges'){
+   const n=Math.ceil(badgeJobs.length/4);badgePage=(badgePage+dir+n)%n
+  }else if(detail==='gold'){
    const n=Math.ceil(festivalLines.length/4);linePage=(linePage+dir+n)%n
   }else if(detail==='legacy'){
    const n=Math.ceil(oldKeys().length/4);oldPage=(oldPage+dir+n)%n
@@ -23994,6 +24138,12 @@ ui.addEventListener('click',e=>{
   else bookInput(id);
   return
  }
+ if(mode==='dispatch'&&id==='dispatch'){
+  outing.duty=outing.localDay||outing.airDay||outing.tokyoCard;
+  $('.jobBase').remove();
+  if(outing.port){mode='rail';startHarborWork()}else planSlot();
+  return
+ }
  if(id==='stamp'||(id==='matDone'&&mode==='mission')){pressStamp(b);return}
  if(id==='workTarget'){serviceInput(activity.kind);return}
  if(id==='stopHere'&&(train||ride).stopOffered){
@@ -24130,9 +24280,10 @@ function frame(){
   // 改画布尺寸会清空颜色缓冲。只调整投影并补画，不推进动作和计时。
   if(quiz.redraw){
    quiz.redraw=false;
-   driveCam.aspect=ratio;driveCam.updateProjectionMatrix();renderDrive()
+   if(mode==='activity')renderActivity();
+   else{driveCam.aspect=ratio;driveCam.updateProjectionMatrix();renderDrive()}
   }
-  if(quiz.key==='C'&&!quiz.until&&signalColor(train)!==quiz.answer){
+  if(quiz.key==='C'&&!quiz.work&&!quiz.until&&signalColor(train)!==quiz.answer){
    const color=signalColor(train);
    if(color){quiz.answer=color;drawTask(quiz)}else endQuiz(true)
   }
