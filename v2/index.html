@@ -405,11 +405,20 @@ summary{line-height:64px;color:#056698;cursor:pointer;touch-action:pan-y}
 .pager button{background:#d9f3ff}
 .pager button:disabled,.toyshop .circle:disabled{opacity:.35;box-shadow:none}
 .pager button:first-child svg{transform:rotate(180deg)}
-#draw{position:relative;perspective:600px;padding:0}
+#today{min-height:80px;padding:4px 9px;background:#ffedba;box-shadow:0 5px #df9d48;font-size:clamp(14px,3.6vw,20px);gap:4px}
+#today b{font-size:28px}
+.workShelf h1{font-size:clamp(17px,4.5vw,26px)}
+.workShelf .jobScene img{width:82%;right:1%}
+.workShelf #heli .jobScene img{width:104%;right:-10%}
+.workShelf #freighter .jobScene{overflow:hidden}
+.workShelf #freighter .jobScene img{width:134%;right:-17%}
+.workShelf .jobScene svg{left:2%;top:3%;background:#fffdf4;border-radius:50%;padding:2px}
+.lottery{position:relative;perspective:600px;padding:0}
+.lottery:last-child{grid-column:1/-1;width:calc(50% - 8px);justify-self:center}
+.lottery .drawFace{justify-content:center}
+.lottery .drawFace>img{height:55%;width:96%;object-fit:contain}
+.lottery b{color:#237fac;font-size:1.35em}
 .drawFace{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;backface-visibility:hidden;border-radius:inherit}
-.drawFace small{font-size:.88em}
-.mystery{flex:1;min-height:0;display:grid;place-items:center;color:var(--ink);width:100%;border-radius:16px;font-size:clamp(46px,8vh,78px);line-height:1;position:relative}
-.mystery i{position:absolute;top:6%;right:9%;font-size:.54em;font-style:normal;color:#237fac}
 .flipping .drawFace:first-child{animation:turnOver var(--flip-time) ease-in-out forwards}
 .flipping .drawFace:last-child{animation:turnOver var(--flip-time) ease-in-out reverse both}
 @keyframes turnOver{50%,100%{transform:rotateY(90deg);visibility:hidden}}
@@ -5454,7 +5463,7 @@ const freightWords={
 };
 const busWords={
  success:'できたね！',earned:'やったね！',fuel:'みっつまで いれよう！',
- work:'おしごと。',browse:'じゆうあそび',today:'きょうの おしごと。',jobs:'きょうの おしごとは なにに する？',line:['とえいバス！','とうきゅうバス！','とうきょうびーあーるてぃー！','かんこうバスだよ。'],
+ work:'おしごと。',city:'どっちの まちで おしごとする？',draw:'どれを ひく？',browse:'じゆうあそび',today:'きょうの おしごと。',jobs:'きょうの おしごとは なにに する？',line:['とえいバス！','とうきゅうバス！','とうきょうびーあーるてぃー！','かんこうバスだよ。'],
  next:[
   ['つぎは コンビニです。','つぎは しょうてんがいです。','つぎは ゆうびんきょくです。','つぎは しゃこです。'],
   ['つぎは ようちえんです。','つぎは うえのどうぶつえんです。','つぎは いけのこうえんです。','つぎは びょういんです。'],
@@ -6095,7 +6104,7 @@ function askAge(change=false){
  ui.innerHTML=sheet('<h1>'+(n?n+tr('さい だよね？','岁，对吗？'):tr(lines.age(n),'几岁啦？'))+'</h1>'+
   (n?'<div class="ageConfirm">'+button('ageYes',cakeCard(n)+'<span>'+icon('yes',22)+' '+tr('うん','对')+'</span>','cakeCard')+button('ageEdit',icon('edit',28)+'<span>'+tr('かえる','改年龄')+'</span>')+'</div>':
    '<div class="ageCards">'+ages.map(i=>button('age'+i,cakeCard(i),'cakeCard')).join('')+'</div>')+
-  '<div class="actions">'+homeButton()+replay()+button('ageSkip',icon('skip',26)+'<span>'+tr('とばす','跳过')+'</span>')+'</div>','birthday');
+  '<div class="actions">'+(outing.working?workBack():homeButton())+replay()+button('ageSkip',icon('skip',26)+'<span>'+tr('とばす','跳过')+'</span>')+'</div>','birthday');
  speak(storyLine)
 }
 function ageInput(id){
@@ -6111,12 +6120,11 @@ function startOuting(){
  if(outing.ticket){launchTicket();return}
  if(outing.kind==='worldMap'){
   if(!mat)prepareTasks();
-  if(outing.working){harborWorkMenu();return}
   destination(outing.destination);return
  }
  prepareDay(outing.kind);
  const id=outing.tokyoCard;
- if(id)chooseJob(firstJobs[id]?'job':id);else dayCards()
+ chooseJob(firstJobs[id]?'job':id)
 }
 function prepareDay(kind){
  outing.kind=kind;
@@ -6160,72 +6168,86 @@ const workToys={
 const firstJobs={commuter:[28,'やまのてせん','山手线'],waterBus:[20,'すいじょうバス','水上巴士']};
 const tokyoGroups={road:[15,'くるま','汽车'],rail:[28,'でんしゃ','火车'],water:[20,'ふね','船']};
 const lineJobs={line1:[10,'とえいバス','都营巴士'],line2:[10,'とうきゅうバス','东急巴士'],line3:[10,'とうきょうびーあーるてぃー','东京BRT']};
-function jobInfo(kind,id){
+function jobInfo(id){
  if(lineJobs[id])return lineJobs[id];
  if(firstJobs[id])return firstJobs[id];
  const job=railJobs[id]||serviceJobs[id]||freightJobs[id];
- return job?job.card:({tour:[31,'かんこうバス','观光巴士'],ambulance:[3,'きゅうきゅう','救护车']})[id]
+ return job?job.card:({tug:[24,readCar[24],cars[24][1]],tour:[31,'かんこうバス','观光巴士'],ambulance:[3,'きゅうきゅう','救护车']})[id]
 }
-function revealLine(kind,id){
- return busWords.today+jobInfo(kind,id)[1]+'！'
+function revealLine(id){
+ return busWords.today+jobInfo(id)[1]+'！'
 }
 function tokyoReading(id){
- return jobInfo(tokyoDays[id][0],id)[1]+(id==='commuter'?'。':'！')
+ return jobInfo(id)[1]+(id==='commuter'?'。':'！')
 }
-function dayCards(index=0){
- mode='jobs';
- const {kind,draw}=outing;
- const ids=['draw',...workLists[kind]];
- if(workToys[kind])ids.push('free');
- const count=Math.ceil(ids.length/6),visible=ids.slice(index*6,index*6+6);
- const cards=visible.map(id=>{
-  const face=id==='draw'?drawFace(draw):id==='free'?icon('wheel',96)+tr(busWords.browse,'自由玩'):jobFace(id);
-  return button(id,face,'jobCard')
- }).join('');
- const title=tr('おしごと','工作');
- const arrows=count>1?pager('jobs',index,count):'';
- ui.innerHTML=sheet('<h1>'+title+replay()+'</h1><div class="jobShelf" data-page="'+index+'">'+cards+'</div><div class="actions">'+homeButton()+arrows+'</div>','fleet');
- if(count>1){
-  $('#jobsBack').disabled=!index;$('#jobsNext').disabled=index===count-1
- }
- const names=visible.map(id=>{
-  if(id==='draw')return draw?revealLine(kind,draw):busWords.today;
-  return id==='free'?busWords.browse:jobInfo(kind,id)[1]+'！'
- });
- readMenu(busWords.work,names)
+const airportWork={apron:'haneda',heli:'haneda',freighter:'narita'};
+const workPages=[
+ ['fire','ambulance','garbage','construction','delivery','patrol'],
+ [...workLists.rail,...workLists.water,'tug'],
+ [...Object.keys(airportWork),'free']
+];
+const workIcons={fire:'reel',ambulance:'heart',garbage:'bin',construction:'hook',delivery:'box',patrol:'siren',
+ freight:'box',container:'hook',fishing:'fish',fireboat:'water',tug:'anchor'};
+function workReading(id){
+ if(id==='free')return busWords.browse;
+ if(airportWork[id])return airportDays[id][0];
+ return jobInfo(id)[1]+(id==='tug'?'。':'！')
+}
+function workBack(){
+ return button('workBack',icon('prev'),'circle',tr('もどる','返回'))
+}
+let workPage=0;
+function workCards(index=0){
+ workPage=index;mode='jobs';outing=null;
+ const ids=workPages[index],count=workPages.length;
+ const cards=ids.map(id=>button(id,id==='free'?icon('wheel',96)+tr(busWords.browse,'自由玩'):jobFace(id),'jobCard workCard')).join('');
+ const today=button('today','<b>?</b>'+tr('きょうの おしごと','今日工作'));
+ ui.innerHTML=sheet('<h1>'+tr('おしごと','工作')+today+replay()+'</h1><div class="jobShelf">'+cards+'</div><div class="actions">'+homeButton()+pager('jobs',index,count)+'</div>','fleet workShelf');
+ $('#jobsBack').disabled=!index;$('#jobsNext').disabled=index===count-1;
+ readMenu(busWords.work,[...ids.map(workReading),busWords.today])
 }
 function jobFace(id){
- const {kind}=outing,[car,ja,zh]=jobInfo(kind,id);
- const bus=id.startsWith('line'),line=bus?Number(id.slice(4)):0;
- const image=bus?picture(car,false,'bus'+line):
-  id==='container'?picture(car,false,'freightShip:01'):vehicleCardPicture(car);
- const scene='<span class="jobScene'+(kind==='water'?' harbor':'')+'">'+(bus?routeBadge(line):'')+image+'</span>';
+ if(airportWork[id])return airportFace(id);
+ const [car,ja,zh]=jobInfo(id);
+ const image=id==='container'?picture(car,false,'freightShip:01'):vehicleCardPicture(car);
+ const scene='<span class="jobScene'+(workToys.water.includes(car)?' harbor':'')+'">'+icon(workIcons[id],32)+image+'</span>';
  return scene+tr(ja,zh)
 }
-function drawFace(id){
- const back='<span class="mystery">?<i>✦</i></span>';
- return '<span class="drawFace"><small>'+tr('きょうの おしごと','今日工作')+'</small>'+(id?jobFace(id):back)+'</span>'
+function selectWork(id){
+ if(id==='free'){tokyoMenu(true);return}
+ if(airportWork[id]){beginDay('worldMap',airportWork[id],true,id);return}
+ if(Object.hasOwn(harborJobs,id)){workCities(id);return}
+ beginDay(workLists.rail.includes(id)?'rail':'water',undefined,true,id)
+}
+function drawCards(){
+ const kinds=Object.keys(workLists);
+ const cards=kinds.map(kind=>{
+  const [,ja,zh]=tokyoGroups[kind],car=jobInfo(workLists[kind][0])[0];
+  return button(kind,'<span class="drawFace">'+vehicleCardPicture(car)+'<span>'+tr(ja,zh)+' <b>?</b></span></span>','jobCard lottery')
+ }).join('');
+ ui.innerHTML=sheet('<h1>'+tr('きょうの おしごと','今日工作')+replay()+'</h1><div class="jobShelf">'+cards+'</div><div class="actions">'+workBack()+homeButton()+'</div>','fleet workShelf');
+ readMenu(busWords.today,[busWords.draw,...kinds.map(k=>tokyoGroups[k][1])])
 }
 function pager(prefix,index,count){
  return '<div class="pager">'+button(prefix+'Back',icon('arrow',30),'',tr('まえ','上一页'))+'<small>'+(index+1)+'/'+count+'</small>'+button(prefix+'Next',icon('arrow',30),'',tr('つぎ','下一页'))+'</div>'
 }
 const flipTime=680;
 function drawJob(b){
- if(outing.draw){chooseJob(outing.draw);return}
- const {kind}=outing,list=workLists[kind],saved=read('dailyJobs'),previous=saved?.[kind];
+ if(b.dataset.draw){selectWork(b.dataset.draw);return}
+ const kind=b.id,list=workLists[kind],saved=read('dailyJobs'),previous=saved?.[kind];
  const choices=list.filter(job=>job!==previous?.id);
  const id=pick(choices.length?choices:list);
- outing.draw=id;
+ b.dataset.draw=id;
  save('dailyJobs',{...saved,[kind]:{id}});
  b.disabled=true;
  b.style.setProperty('--flip-time',flipTime+'ms');
  setTimeout(()=>{b.disabled=false},flipTime);
- b.insertAdjacentHTML('beforeend',drawFace(id));
+ b.insertAdjacentHTML('beforeend','<span class="drawFace">'+jobFace(id)+'</span>');
  b.classList.add('flipping');
  b.addEventListener('animationend',()=>{
   b.firstElementChild.remove();b.classList.remove('flipping')
  },{once:true});
- storyLine=revealLine(kind,id);
+ storyLine=revealLine(id);
  speak(storyLine)
 }
 function chooseJob(cardId){
@@ -6239,6 +6261,7 @@ function chooseJob(cardId){
  }
  else if(cardId==='job')id=({water:'waterBus',rail:'commuter'})[outing.kind];
  outing.job=id;
+ if(id==='tug'){pickToy(24);return}
  if(railJobs[id]){pickToy(railJobs[id].card[0]);return}
  if(serviceJobs[id]){
   const {card,places,actions}=serviceJobs[id];
@@ -6491,10 +6514,12 @@ function endQuiz(skip=false){
  hiddenDuration+=(now()-q.start)*1000;last=now();
  if(train.words)sayNext(train.words)
 }
-function beginDay(kind,destination,working=false,tokyoCard){
+function beginDay(kind,destination,working=false,card){
  tripStarts=0;
  slot=0;day=Array(4);sky.innerHTML='';setTime(0);
- outing={kind,destination,working,tokyoCard,offered:[],home:{road:14,water:31}[kind]};
+ outing={kind,destination,working,offered:[],home:{road:14,water:31}[kind]};
+ if(working&&destination)outing.pendingJob={to:destination,id:card};
+ else outing.tokyoCard=card;
  outing.skip=prefs.skipDay===today();
  confirmAge()
 }
@@ -6738,7 +6763,7 @@ function planSlot(){
  const cards=choices.map((c,i)=>c.segments?button('option'+i,railChoice(c,board.name),'planOption railPlan'):
   button('option'+i,'<div>'+placeArt(c)+'</div><span>'+names[i]+'</span><small>'+detail(c,i)+'</small>','planOption')).join('');
  const from=board?boardHtml(board,{left:!board.next}):' · '+stopName(here);
- ui.innerHTML=sheet(progress()+'<div class="from">'+timeIcon(slot,30)+timeName(slot)+from+'</div><h1>'+question+'</h1><div class="either">'+cards+'</div><div class="actions">'+homeButton()+replay()+'</div>','chooser');
+ ui.innerHTML=sheet(progress()+'<div class="from">'+timeIcon(slot,30)+timeName(slot)+from+'</div><h1>'+question+'</h1><div class="either">'+cards+'</div><div class="actions">'+(!slot&&outing.job==='tug'?workBack():homeButton())+replay()+'</div>','chooser');
  const selected=outing.selected;outing.selected=null;
  if(kind==='road'&&back)sayEvent(storyLine,['A09']);
  else if(selected&&!mat)opening(storyLine,selected,readCar[car]+'。');
@@ -12672,12 +12697,13 @@ function readMenu(title,items,ids=[]){
  storyLine=[title,...items].join('\n');
  sayEvent(storyLine,ids)
 }
-function workCities(){
+function workCities(job){
  mode='jobs';
  const cities=['tokyo','yokohama'];
  const cards=cities.map(id=>button('work-'+id,(id==='tokyo'?svg(stickerArt.art[25],94):portPic('bigWheel',94))+tr(...tripCities[id].name),'jobCard workCity')).join('');
- ui.innerHTML=sheet('<h1>'+icon('case',42)+tr('おしごと','工作')+'</h1><div class="jobShelf">'+cards+'</div><div class="actions">'+homeButton()+replay()+'</div>','daily');
- readMenu('おしごと',cities.map(id=>tripCities[id].name[0]))
+ const [,ja,zh]=jobInfo(job);
+ ui.innerHTML=sheet('<h1>'+icon(workIcons[job],42)+tr(ja,zh)+'</h1><div class="jobShelf" data-job="'+job+'">'+cards+'</div><div class="actions">'+workBack()+replay()+homeButton()+'</div>','daily');
+ readMenu(workReading(job),[busWords.city,...cities.map(id=>tripCities[id].name[0])])
 }
 function tokyoCards(index=0){
  mode='jobs';
@@ -12690,7 +12716,7 @@ function tokyoCards(index=0){
    names.push(ja);
    return button(id,vehicleCardPicture(car)+tr(ja,zh),'jobCard tokyoFree')
   }
-  const [kind,from,sight]=tokyoDays[id],[car,ja,zh]=jobInfo(kind,id);
+  const [kind,from,sight]=tokyoDays[id],[car,ja,zh]=jobInfo(id);
   const pic=lineJobs[id]?picture(car,false,'bus'+id.slice(4)):vehicleCardPicture(car);
   const art=place=>kind==='rail'?svg(stickerArt.stations[place],46):stopIcon(place,46);
   names.push(tokyoReading(id));
@@ -12703,12 +12729,13 @@ function tokyoCards(index=0){
 }
 function tokyoMenu(working=false){
  mode='jobs';
- const cards=Object.entries(tokyoGroups).map(([kind,[car,ja,zh]])=>[kind,working?{road:16,rail:32,water:23}[kind]:car,ja,zh])
-  .filter(([kind])=>!mat||!working||workToys[kind]);
- ui.innerHTML=sheet('<h1>'+icon(working?'case':'house',34)+tr(...tripCities.tokyo.name)+'</h1><div class="ports">'+
-  cards.map(([id,car,ja,zh])=>button(id,vehicleCardPicture(car)+'<span>'+tr(ja,zh)+'</span>',working?'port workPort':'port')).join('')+
-  '</div><div class="actions">'+button('backToMap',icon('map',44),'circle',tr('ちずに もどる','返回地图'))+'</div>','tokyoMenu');
- readMenu(tripCities.tokyo.name[0],cards.map(row=>row[2]),['P11'])
+ outing=null;
+ const cards=Object.entries(tokyoGroups).filter(([kind])=>!working||workToys[kind]);
+ const back=mat?button('backToMap',icon('map',44),'circle',tr('ちずに もどる','返回地图')):workBack();
+ ui.innerHTML=sheet('<h1>'+icon(working?'wheel':'house',34)+(working?tr(busWords.browse,'自由玩'):tr(...tripCities.tokyo.name))+'</h1><div class="ports">'+
+  cards.map(([id,[car,ja,zh]])=>button(id,vehicleCardPicture(working?workToys[id][0]:car)+'<span>'+tr(ja,zh)+'</span>',working?'port workPort':'port')).join('')+
+  '</div><div class="actions">'+back+'</div>','tokyoMenu');
+ readMenu(working?busWords.browse:tripCities.tokyo.name[0],cards.map(([,row])=>row[1]),working?[]:['P11'])
 }
 function construction(b){
  const chart=b.parentElement;
@@ -12725,7 +12752,7 @@ function destination(to){
  // 缩略图会重用画布，进站后不能再生成。
  if(to==='kamakura'){pictureUrl(10,false,'harbor:island');pictureUrl(21,false,'enoshimaBoat');pictureUrl(28,false,'seaTram');pictureUrl(28,false,'skyRail')}
  if(to==='yokohama'){
-  if(outing.harborJob)pictureUrl(10,false,'harbor:bus');
+  if(outing.pendingJob)pictureUrl(10,false,'harbor:bus');
   else for(const id of Object.keys(harborDays))harborCard(id)
  }
  if(to==='chiba'){
@@ -12760,7 +12787,7 @@ function destination(to){
   return button(id,'<span class="jobScene harbor">'+portPic(art,42)+picture(link.car,false,link.line)+'</span>'+tr(...link.name),'jobCard portTrain')
  }).join('');
  ui.innerHTML=sheet('<h1>'+tr(tripCities[to].name[0]+'へ いく','去'+tripCities[to].name[1])+'</h1><div class="jobShelf'+(to==='kamakura'?' shonanWays':to==='chiba'?' chibaWays':'')+'">'+cards+'</div>'+
-  '<div class="actions">'+button('backToMap',icon('map',44),'circle',tr('ちずに もどる','返回地图'))+'</div>','daily portDay cityPage');
+  '<div class="actions">'+(outing.pendingJob?workBack():'')+button('backToMap',icon('map',44),'circle',tr('ちずに もどる','返回地图'))+'</div>','daily portDay cityPage');
  const place={hakone:'P01',chiba:'P02',kamakura:'P03',yokohama:'P05',narita:'P06',haneda:'P07'}[to];
  readMenu(tripCities[to].name[0]+'へ いく',names,place?[place]:[])
 }
@@ -12781,8 +12808,8 @@ function arrivalHeading(port){
 function startTravel(link,back=false){
  slot=back?3:0;
  const driving=link.mode==='expressway',port=arrivalPort(link);
- const harborJob=!back&&link.to==='yokohama'?outing.harborJob:undefined;
- outing={harborJob,tasks:outing.tasks,ticket:outing.ticket,route:outing.route,history:outing.history,kind:link.mode,port,link,job:'port',car:link.car,skip:outing.skip,local:back?outing:null,travelStamps:[]};
+ const pendingJob=!back&&outing.pendingJob?.to===link.to?outing.pendingJob:undefined;
+ outing={pendingJob,tasks:outing.tasks,ticket:outing.ticket,route:outing.route,history:outing.history,kind:link.mode,port,link,job:'port',car:link.car,skip:outing.skip,local:back?outing:null,travelStamps:[]};
  const home=link===tripLinks.observationExpress||link.line==='odakyu'?20:link.airportOrigin?stationPlaces[link.airportOrigin]:9;
  trip={travel:true,intercity:true,from:back?port:home,end:back?home:port,car:link.car,path:[]};
  if(link===tripLinks.ferry)launchBay(back);
@@ -12808,14 +12835,18 @@ const airportDays={
  freighter:['おおきな かもつき','大型货机','box'],
  hill:['さくらのやま','樱花山','plane']
 };
+const airportLists={
+ haneda:['bayFlight','apron','deck','heli'],narita:['longJet','freighter','hill']
+};
+function airportFace(id){
+ const [ja,zh,mark]=airportDays[id];
+ const scene='<span class="jobScene'+(airportLists.haneda.includes(id)?' harbor':'')+'">'+(id==='heli'?picture(33,false,'',true):picture(13,false,'airport:'+id,true))+icon(mark,32)+'</span>';
+ return scene+tr(ja,zh)
+}
 function airportCards(port,station){
- const ids=port==='haneda'?['bayFlight','apron','deck','heli']:['longJet','freighter','hill'];
+ const ids=airportLists[port];
  readMenu(stationReading(station),ids.map(id=>airportDays[id][0]));
- return ids.map(id=>{
-  const [ja,zh,mark]=airportDays[id];
-  const scene='<span class="jobScene'+(port==='haneda'?' harbor':'')+'">'+(id==='heli'?picture(33,false,'',true):picture(13,false,'airport:'+id,true))+icon(mark,32)+'</span>';
-  return button(id,scene+tr(ja,zh),'jobCard airJob')
- }).join('')
+ return ids.map(id=>button(id,airportFace(id),'jobCard airJob')).join('')
 }
 function hillBus(){
  const g=new T.Group(),green=0x357c60,pale=0x83a890;
@@ -13770,11 +13801,12 @@ function finishTravel(){
   else if(stop==='kisarazu')kisarazuMenu();
   else if(stop==='makuhari')chibaMenu();
   else if(outing.port==='kamakura')kamakuraMenu();
-  else if(Object.hasOwn(harborJobs,outing.harborJob)){
-   const id=outing.harborJob;
-   delete outing.harborJob;
-   localOuting(id)
-  }else harborMenu(0);
+  else{
+   const job=outing.pendingJob;
+   delete outing.pendingJob;
+   if(job?.to===outing.port&&Object.hasOwn(harborJobs,job.id))localOuting(job.id);
+   else harborMenu(0)
+  }
   return
  }
  clearTrain();
@@ -13786,12 +13818,13 @@ function finishTravel(){
   if(outing.link.airportOrigin||outing.link===tripLinks.ferry)enterCity('tokyo');
   outing=outing.local;slot=day.length;done();return
  }
- const {link,port,skip,travelStamps}=outing;
+ const {link,port,skip,travelStamps,pendingJob}=outing;
  mode='jobs';storyLine='';
  if(link.car===airportCoach||link.airportOrigin){
   enterCity('tokyo');
   outing={tasks:outing.tasks,link,skip,travelStamps,home:port==='haneda'?26:13,offered:[]};
   prepareDay('air');
+  if(pendingJob?.to===port&&airportLists[port].includes(pendingJob.id)){chooseJob(pendingJob.id);return}
   const station=link.airportOrigin?port+'Airport':port,cards=airportCards(port,station);
   ui.innerHTML=sheet('<h1 class="transfer">'+portPic(port,58)+stationName(station)+icon('arrow',32)+icon('plane',48)+'</h1><div class="jobShelf">'+cards+'</div>'+
    '<div class="actions">'+button('backToMap',icon('map',44),'circle',tr('ちずに もどる','返回地图'))+'</div>','daily portDay cityPage');
@@ -20942,16 +20975,6 @@ const harborJobs={
  ambulance:['clinic','hillZoo','clinic','ballpark','clinic'],
  patrol:['policeBox','school','gates','motomachi','policeBox']
 };
-function harborWorkCard(id){
- const [home,end]=harborJobs[id],[car,ja,zh]=jobInfo('road',id);
- return button(id,'<span class="harborPair">'+portPic(home,43)+picture(car)+portPic(end,43)+'</span>'+tr(ja,zh),'jobCard harborCard harborWork')
-}
-function harborWorkMenu(){
- mode='jobs';
- const ids=Object.keys(harborJobs);
- ui.innerHTML=sheet('<h1>'+tr(...tripCities.yokohama.name)+replay()+'</h1><div class="jobShelf">'+ids.map(harborWorkCard).join('')+'</div><div class="actions">'+homeButton()+'</div>','fleet');
- readMenu('よこはま',ids.map(id=>jobInfo('road',id)[1]+'！'))
-}
 function harborMenu(index){
  const local=id=>harborDays[id][0]===outing.here;
  const ids=Object.keys(harborDays).sort((a,b)=>Number(local(b))-Number(local(a))),count=Math.ceil(ids.length/4);
@@ -21043,7 +21066,7 @@ function localOuting(id){
   outing.lineBus={seats:Array(6).fill(null),offset:0,plan}
  }
  if(work){
-  outing.car=jobInfo('road',id)[0];
+  outing.car=jobInfo(id)[0];
   if(serviceJobs[id])outing.service={water:0,lit:false};
   else if(id==='ambulance')outing.rescue={patient:null};
   else outing.freight={items:[],capacity:freightJobs[id].capacity}
@@ -24008,27 +24031,29 @@ ui.addEventListener('click',e=>{
  }
 
  if(id==='again')title();
- if(mode==='title'&&id==='work'){workCities();return}
+ if(mode==='title'&&id==='work'){if(mat)tokyoMenu(true);else workCards();return}
+ if(id==='workBack'){workCards(workPage);return}
+ if(id==='today'){drawCards();return}
+ if(b.classList.contains('lottery')){drawJob(b);return}
+ if(b.classList.contains('workCard')){selectWork(id);return}
  if(b.classList.contains('workCity')){
-  if(id==='work-tokyo')tokyoMenu(true);
-  else beginDay('worldMap','yokohama',true);
+  const job=b.parentElement.dataset.job;
+  if(id==='work-tokyo')beginDay('road',undefined,true,job);
+  else beginDay('worldMap','yokohama',true,job);
   return
  }
- if(id==='freeBack'){tokyoCards(Math.ceil(Object.keys(tokyoDays).length/4));return}
+ if(id==='freeBack'){if(outing.working)tokyoMenu(true);else tokyoCards(Math.ceil(Object.keys(tokyoDays).length/4));return}
  if(id==='tokyoBack'||id==='tokyoNext'){
   tokyoCards(Number($('.jobShelf').dataset.page)+(id==='tokyoNext'?1:-1));return
  }
  if(b.classList.contains('tokyoCard')){beginDay(tokyoDays[id][0],undefined,false,id);return}
  if(b.classList.contains('port')||b.classList.contains('tokyoFree')){
   const work=b.classList.contains('workPort');
-  beginDay(id,undefined,work,work&&!mat?undefined:'free');return
+  beginDay(id,undefined,work,'free');return
  }
  if(mode==='age'&&id.startsWith('age'))ageInput(id);
  if(mode==='jobs'&&(id==='localBack'||id==='localNext')){
   harborMenu(Number($('.cityPage .harborMenu,.platformDays').dataset.page)+(id==='localNext'?1:-1));return
- }
- if(mode==='jobs'&&b.classList.contains('harborWork')){
-  outing.harborJob=id;destination('yokohama');return
  }
  if(mode==='jobs'&&b.classList.contains('harborCard')){localOuting(id);return}
  if(mode==='planning'&&b.classList.contains('harborDest')){harborTrip('roam',id);return}
@@ -24041,11 +24066,10 @@ ui.addEventListener('click',e=>{
  }
  if(mode==='jobs'&&b.classList.contains('portTrain')){startTravel(tripLinks[id]);return}
  if(mode==='jobs'&&b.classList.contains('jobCard')){
-  if(id==='draw')drawJob(b);
-  else chooseJob(id);
+  chooseJob(id);
   return
  }
- if(mode==='jobs'&&(id==='jobsNext'||id==='jobsBack')){dayCards(Number($('.jobShelf').dataset.page)+(id==='jobsNext'?1:-1));return}
+ if(mode==='jobs'&&(id==='jobsNext'||id==='jobsBack')){workCards(workPage+(id==='jobsNext'?1:-1));return}
  if(id!=='keep'&&b.classList.contains('choice'))pickToy(Number(id.slice(3)));
  if(id==='more'||id==='prev')garage(page+(id==='more'?1:-1));
  if(id==='keep')planSlot();
