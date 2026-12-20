@@ -1448,13 +1448,14 @@ const blockers=[];
 const scenery=[],frustum=new T.Frustum(),clipMatrix=new T.Matrix4();
 // 每个街区独立保存合并后的顶点。小格继续使用原有距离、视锥和遮挡规则。
 function partition(p,parts,destination=scenery){
- const chunks=new Map();
+ // 东京扩大合批范围，向西北多收四格，让池袋两侧的街屋落在同一块。裁剪仍按原小格执行。
+ const chunks=new Map(),chunk=destination===scenery?i=>Math.floor((i+4)/12):i=>Math.floor(i/6);
  for(const part of parts){
   const {o,matrix,block}=part,e=matrix.elements;
   const extent=Math.max(Math.hypot(e[0],e[1],e[2]),Math.hypot(e[4],e[5],e[6]),Math.hypot(e[8],e[9],e[10]));
   const detail=o.geometry===facet||block?.hero||extent>7||o.geometry.type==='ExtrudeGeometry'?0:extent<1.7?2:1;
   const x=Math.floor(e[12]/(16*U)),z=Math.floor(e[14]/(16*U));
-  const key=(o.material===shade?'shade:':'')+Math.floor(x/6)+','+Math.floor(z/6);
+  const key=(o.material===shade?'shade:':'')+chunk(x)+','+chunk(z);
   if(!chunks.has(key))chunks.set(key,new Map());
   const cells=chunks.get(key),cellKey=[x,z,detail,o.geometry.id,o.material===pane||o.material.isMeshBasicMaterial].join();
   if(!cells.has(cellKey))cells.set(cellKey,{box:new T.Box3(),items:[],shown:false,detail});
@@ -1832,6 +1833,8 @@ function vessel(id,withBoxes=true,enoshima=false){
 function navLights(p){
  const g=group(p),{l,w}=p.userData;
  for(let k of [-1,1])oval(g,k<0?portLight:starboardLight,l*.18,1.01,w*.5*k,.164,.17);
+ batch(g);
+ // 船尾白灯跟随时段变色。
  oval(g,lamp,-l*.48,.84,0,.1,.117);
  return g
 }
@@ -3378,7 +3381,8 @@ function renderActors(){
  const visible=[],faded=[];
  if(player?.userData.rolling){
   player.updateWorldMatrix(true,true);
-  visible.push(...player.userData.rolling)
+  visible.push(...player.userData.rolling);
+  if(player.userData.deck)for(const {body,parts} of player.userData.deck)if(body.visible)visible.push(...parts)
  }
  const subject=base&&sightPoints(true);
  const afloatView=base&&network==='water'&&!ride?.walk;
@@ -9322,6 +9326,18 @@ function activityMotion(a,v,drum,p,piece){
     if(pattern.includes('abcdefg'[i]))box(stall,white,x*.31,.044,z*.54,x?.144:.69,.025,x?.6:.14)
   }
   if(train?.work)batch(p);
+  else{
+   // 车位底板、白线和数字共用方块，沿用无雾场景的实例材质程序。
+   const plates=[],marks=[];
+   p.updateMatrixWorld();
+   p.traverse(o=>{if(o.isMesh)(o.material===material(white)?marks:plates).push(o)});
+   p.clear();
+   for(const boxes of [plates,marks]){
+    const instances=new T.InstancedMesh(cube,boxes[0].material,boxes.length);
+    boxes.forEach((box,i)=>instances.setMatrixAt(i,box.matrixWorld));
+    p.add(instances)
+   }
+  }
   a.highlight=box(p,0x18c396,(a.spot%3-1)*2.12+.46,.03,a.spot<3?-2.07:2.07,2,.006,2.35);
   if(v.userData.bend){
    const x=(a.spot%3-1)*2.12+.46,side=a.spot<3?-1:1;
@@ -10082,8 +10098,13 @@ function drive(departing=false){
  let wheels=player.userData.wheels;
  if(!player.userData.sections)for(let w of wheels)player.remove(w);
  const deck=player.userData.deck;
- if(deck)for(const {body,arm} of deck){
-  player.remove(body);body.remove(arm);batch(body);batch(arm);body.add(arm)
+ if(deck)for(const seat of deck){
+  const {body,arm}=seat;
+  player.remove(body);body.remove(arm);
+  // 与车轮共用动态批次，保留每位乘客的朝向、挥手和上下车动作。
+  seat.parts=[...actorParts(body),...actorParts(arm)];
+  for(const {o} of seat.parts)o.visible=false;
+  body.add(arm)
  }
  const {containers,cabin,gear}=player.userData;
  if(gear){player.remove(gear);batch(gear)}
@@ -15568,19 +15589,18 @@ function portRiders(r,st){
 const tokyo={id:'tokyo',root:world,roads,rails:railLines,partitions:scenery,occluders:blockers,actors:moving,events:signals,queue:null};
 let city=tokyo;
 function parkTokyo(){
- tokyo.templates=world.children.slice();
- world.clear();
  for(const section of scenery){
   section.fade?.geometry.dispose();section.fade=null;
   section.material=section.m.material;
   section.m.geometry.dispose();section.m=null
  }
  land.clear();
- for(const obj of tokyo.templates){
+ for(const obj of world.children){
   if(obj===crowd||obj===nearTraffic){
    obj.geometry.dispose();obj.geometry=new T.BufferGeometry()
   }else obj.traverse(disposeBatch)
  }
+ world.clear()
 }
 function enterCity(id){
  const north=id==='okinawa'&&outing?.localDay==='aquariumDay';
@@ -15603,7 +15623,7 @@ function enterCity(id){
    const m=section.m=new T.Mesh(diecast.geometry(vertices,indices.slice()),material);
    m.frustumCulled=false;land.add(m)
   }
-  world.add(...tokyo.templates);tokyo.templates=null;
+  world.add(...tokyo.templates);
   city=tokyo
  }else{
   const root=new T.Scene();root.fog=world.fog;lighting(root);
@@ -27549,6 +27569,8 @@ function frame(){
  }
  requestAnimationFrame(frame)
 }
+// 只缓存开局时的常驻物件。切图时列车和站台可能还在东京，返京时不能再挂回旧车。
+tokyo.templates=world.children.slice();
 // 行驶场景有雾，停车作业无雾。按各自的场景预编译，样本网格不加入画面。
 renderer.compile(new T.Mesh(cube,[diecast.material,ghost,shade,material(white),warm,boardMaterial,guideMaterial,glow]),driveCam,world);
 renderer.compile(new T.Mesh(cube,[shade,material(white),stopLight]),camera,cover);
