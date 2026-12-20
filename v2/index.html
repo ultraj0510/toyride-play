@@ -10922,7 +10922,8 @@ function changeVehicle(launch){
   g.path=mountainPath([g.start,...via,obj.position.clone()])
  }
  const lead=party[0].path,cab=cabPath(r,lead.at(lead.length));
- r.change={old,from,to,party,ofuna,shared,sameTrain,stairs,coach,rail,platform,lead,cab,end,elapsed:0,duration:shared?5.1:Math.max(4.1,2+path.length/(trip.from==='kama'?4.3:3.1))};
+ const curb=shared&&city.id==='yokohama'&&r.stage==='road'&&(trip.from==='yokohama'||trip.from==='sakura');
+ r.change={old,from,to,party,ofuna,shared,curb,sameTrain,stairs,coach,rail,platform,lead,cab,end,elapsed:0,duration:shared?5.1:Math.max(4.1,2+path.length/(trip.from==='kama'?4.3:3.1))};
  if(!r.work&&!r.free)driverCall(r);
  tickChange(r,0)
 }
@@ -10964,7 +10965,9 @@ function tickChange(r,dt){
  }
  // 运河站共用泊位，前车离开后，后车才驶到站牌旁。
  if(c.shared&&!c.sameTrain){
-  const d=12*T.MathUtils.smoothstep(t,0,.64),e=12*(1-T.MathUtils.smoothstep(t,.35,.8));
+  // 路边两辆巴士保持车距，交接时画面里始终有车。
+  const d=12*(c.curb?f:T.MathUtils.smoothstep(t,0,.64));
+  const e=c.curb?12-d:12*(1-T.MathUtils.smoothstep(t,.35,.8));
   if(trip.from==='canal'){
    old.position.z=c.end.z-d;base.position.z=c.end.z+e
   }else{
@@ -11031,15 +11034,20 @@ function tickChange(r,dt){
   // 上行楼梯在梁外侧，先从路边平移到梯旁，再跟着队伍升高。
   const follow=side<0?T.MathUtils.smoothstep(t,0,.2)*(1-T.MathUtils.smoothstep(t,.65,1)):rise;
   const offset=r.coachLine?new V(1,4.6,8):side<0?new V(-11,3.2,1):side?new V(8,5,6):new V(7,6,10);
-  driveCam.position.lerp(center.clone().add(offset),follow);
+  // 从天桥下到高桥站时沿街面靠近车门，避开红瓦屋檐。队尾下楼后再收紧构图。
+  if(trip.from==='oTakahashi')offset.set(4,6,1.5);
+  driveCam.position.lerp(offset.add(center),follow);
   look.lerp(center,follow);
+  if(trip.from==='oTakahashi')look.lerp(guests[party.at(-1).id].obj.position,.5*T.MathUtils.smoothstep(rise,0,.2));
   if(!side&&slot===1)look.x-=1.9*rise
  }
  // 千叶港两座雨棚互相垂直，从连廊西侧平视走向车门的队伍。
  if(trip.from==='chibaPort')driveCam.position.lerp(new V(84,6.4,-7),rise);
  driveCam.lookAt(look);driveCam.updateMatrixWorld();driveCam.fov=mix('fov');
  const m=driveCam.projectionMatrix.elements;
- m[5]=mix('scale')*(c.ofuna?1-.26*arc:1);m[0]=m[5]/ratio;m[8]=mix('x')*(1-rise);m[9]=mix('y')*(1-rise);
+ // 高桥站队尾靠近鸣笛按钮。最后一人走下楼梯后再恢复停车画幅。
+ const wide=trip.from==='oTakahashi'?T.MathUtils.smoothstep(arc,0,.45):c.ofuna||c.curb?arc:0;
+ m[5]=mix('scale')*(1-.26*wide);m[0]=m[5]/ratio;m[8]=mix('x')*(1-rise);m[9]=mix('y')*(1-rise);
  driveCam.projectionMatrixInverse.copy(driveCam.projectionMatrix).invert();
  if(t===1){
   if(c.shared||r.observation||r.port==='okinawa'||r.port==='shanghai'){old.removeFromParent();old.traverse(disposeBatch)}
@@ -17939,6 +17947,8 @@ function harborCull(c,cam){
    b.hide=between||b.box.distanceToPoint(eye)<3.5;
    continue
   }
+  // 同站换巴士时，镜头从车门侧升起。整段高架和站房都要让出队伍上方的空间。
+  if(train.change?.curb&&b.site===trip.from&&(b.site==='yokohama'||!b.platform&&eye.z<focus.z-3)){b.hide=true;continue}
   if(b.platform&&c.rails[b.site]){
    b.hide=train.change&&b.site===trip.from&&(!train.change.old.visible||!base.visible);
    continue
@@ -19930,9 +19940,11 @@ function pearlView(r,f,dt){
  city.station.visible=f<.28;
  const p=r.paths[0].path.at(f*r.paths[0].path.length);
  const wide=T.MathUtils.smoothstep(f,.29,.54),up=T.MathUtils.smoothstep(f,.67,1);
- const eye=p.clone().add(new V(2.6,5.4,-4.6)).lerp(new V(113,7,32),wide).lerp(new V(108,2.24,51),up);
+ // 楼梯下段从站台开口看向车门，走出楼梯后再越过站顶。
+ const street=T.MathUtils.smoothstep(p.z,40,45);
+ const eye=new V(p.x+.8+1.8*street,p.y+5.4,T.MathUtils.lerp(40.6,p.z-4.6,street)).lerp(new V(113,7,32),wide).lerp(new V(108,2.24,51),up);
  eye.y=Math.max(eye.y,2.26);
- const aim=p.clone().add(new V(0,1,1.8)).lerp(new V(107.5,17,69),wide).lerp(new V(107.5,18.5,69),up);
+ const aim=new V(p.x,p.y+1,p.z+1.8*street).lerp(new V(107.5,17,69),wide).lerp(new V(107.5,18.5,69),up);
  projectView(eye,aim,dt,82+6*wide+11*up,false,true)
 }
 function airportTrain(c,r){
@@ -20486,8 +20498,13 @@ function islandView(r,p,yaw,dt){
  const boat=r.stage==='lake',moving=['departing','running','buoys'].includes(r.phase);
  const at=(x,y,z)=>localEye(p,yaw,x,y,z);
  // 高桥站后方是天桥楼梯，先在车门侧跟车，车尾离站后再转到后方。
- const pull=trip.from==='oTakahashi'?T.MathUtils.smoothstep(r.d,0,8):1;
- const eye=moving?boat?at(-8.2,4.9,-.92):at(-6.05*pull,4.8-1.65*pull,-4.8+2.38*pull):boat?at(1.25,3.12,8.6*r.side):at(1,2.46,-7.05);
+ const takahashi=trip.from==='oTakahashi'&&!r.index;
+ const pull=takahashi?T.MathUtils.smoothstep(r.d,0,8):1;
+ // 渡嘉敷的栈桥背靠棕榈林。离岸后再沿海面绕到船尾。
+ const sea=trip.from==='oTokashiki'?T.MathUtils.smoothstep(r.d,0,10):1;
+ const eye=boat
+  ?moving?at(-8.2*sea,4.9,T.MathUtils.lerp(-8.6,-.92,sea)):at(1.25,3.12,8.6*r.side)
+  :moving?at(-6.05*pull,4.8-1.65*pull,-4.8+2.38*pull):at(takahashi?0:1,2.46,-7.05);
  const target=moving?at(1.55,1,0):at(0,boat?1.12:.93,0);
  projectView(eye,target,dt,2*Math.atan((moving?.48:.41)/Math.min(ratio,1))*180/PI,false,false,false,true)
 }
@@ -21512,10 +21529,13 @@ function kamakuraView(r,p,yaw,dt){
  if(r.stage==='rickshaw')return rickshawView(r,p,yaw,dt);
  if(r.stage==='bus'||r.stage==='seaTram')return kamakuraDriverView(r,p,yaw,dt);
  const moving=['departing','running','buoys'].includes(r.phase),phone=ratio<.8;
- let eye=localEye(p,yaw,.2,2.3,r.side*(phone?8.6:6.6)),target=localEye(p,yaw,0,1,0);
+ const eye=localEye(p,yaw,.2,2.3,r.side*(phone?8.6:6.6)),target=localEye(p,yaw,0,1,0);
  if(moving){
   const span=T.MathUtils.smoothstep(p.z,92,115);
-  eye=p.clone().add(new V(13,phone?4.2:4.6,2-5*span));target=p.clone().add(new V(-4,phone?4.1:3.5,1))
+  // 江之岛码头旁是水族馆。先在栈桥外侧转向，到了海面再拉远看富士山。
+  const sea=T.MathUtils.smoothstep(trip.from==='enoshima'?r.d:r.length-r.d,0,8);
+  eye.set(p.x+5.8+7.2*sea,p.y+(phone?4.2:4.6),p.z+2-5*span);
+  target.set(p.x-4*sea,p.y+1+(phone?3.1:2.5)*sea,p.z+1)
  }
  world.fog.near=95;world.fog.far=157;
  projectView(eye,target,dt,phone?69:53,false,false,false,true)
