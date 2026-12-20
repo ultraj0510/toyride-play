@@ -20959,10 +20959,63 @@ function keramaSea(c){
   batch(fish);return fish
  })
 }
+function motobuVillage(root,p,shisa){
+ const g=group(root,...p);g.rotation.y=p.yaw;
+ const house=group(g,0,-.04,4.77);
+ box(house,0xe5ceaa,0,.13,0,3.9,.28,2.62);
+ box(house,0xffedcd,0,.92,0,3.66,1.48,2.42);
+ box(house,0x975e42,1.01,.6,-1.22,.62,1.15,.075);
+ for(const x of [-1.18,-.25]){
+  box(house,0xb2845d,x,.98,-1.23,.71,.67,.09);
+  box(house,0x4d7b89,x,1,-1.282,.55,.48,.03)
+ }
+ redTiles(house,4.05,2.85,1.65);
+ if(shisa){
+  const lion=group(house,.42,2.7,0),clay=0xaf5636;
+  lump(lion,clay,0,.12,.035,.17,.14,.23);
+  lump(lion,0xcf7750,0,.25,-.13,.14,.16,.13);
+  lump(lion,0xe7a16b,0,.21,-.23,.09,.064,.055);
+  for(const x of [-.088,.088]){
+   lump(lion,clay,x,.36,-.12,.052,.075,.048);
+   box(lion,clay,x,.069,-.13,.086,.14,.18);
+   box(lion,0x754033,x*.59,.277,-.235,.027,.029,.018)
+  }
+ }
+ for(const [x,count] of [[-3.3,5],[1.09,4]]){
+  box(g,0xc5b298,x+(count-1)*.266,.06,3.08,count*.532,.19,.41);
+  for(let j=0;j<count;j++){
+   const a=x+j*.532;
+   lump(g,j%2?0xe2d0ad:0xd2bd9c,a,.19,3.08,.33,.21,.23);
+   lump(g,j%2?0xf3e2c4:0xdec9a9,a+.11,.35,3.08,.31,.17,.22)
+  }
+ }
+ // 沿岸深浅色面跟随道路走向，使用海面高度。
+ for(const [x,z,w,d] of [[-3.1,-6.3,5.2,2.24],[3.2,-8.6,5.73,2.7]]){
+  mesh(g,disk,coastPaint(0x48d0ce,0x215b80),x,.013-p.y,z,w,d,1).rotation.x=-PI/2;
+  mesh(g,disk,coastPaint(0x86e6d8,0x2e708b),x-.82,.017-p.y,z+.37,w*.72,d*.71,1).rotation.x=-PI/2
+ }
+ batch(g);
+ return g
+}
+function motobuBusBay(root,path){
+ const p=path.at(0),yaw=facing(p,path.at(2));
+ const g=group(root,...p);g.rotation.y=yaw;
+ const door=coachDoorX*coachScale,accent=0x34899a;
+ busBoardingCurb(g,door,-.78);
+ const shelter=busShelter(g,1.24,-4.65,accent);
+ shelter.position.y=.15;shelter.scale.setScalar(.64);
+ for(const x of [door-.98,door-.34,door+.3])
+  box(g,0xfff3d5,x,.171,-1.53,.12,.021,1.07).rotation.y=-.22;
+ const sign=new V(.44,.15,-4.56);
+ tube(g,navy,sign.x,.79,sign.z,.045,1.28);
+ batch(g);
+ roadBoards(g,[{p:sign,yaw:-PI/2,rail:'なご',width:.52,height:.31,y:1.28,canopy:true}],3)
+}
 // 北行只载入机场到本部的海岸。道路和两向车道共用同一批横断面。
 function buildMotobu(c){
  const g=group(c.root),road=mountainSurface(c.root);
  const lanes=[[],[]];
+ const village=[24,41,59,77];
  const sections=[
   [[78,128],[78,116],[78,106],[81,95,1],[100,76,3],[134,59,6],[157,33,8],[163,14,7],[160,-8,3],[156,-33],[156,-43],[156,-52]],
   [[156,-52],[156,-62],[152,-74],[136,-85],[118,-94],[112,-105],[114,-122],[114,-136]]
@@ -20975,7 +21028,8 @@ function buildMotobu(c){
    if(j%6===0&&j>12&&j<points.length-10){
     const q=localEye(p,p.yaw,0,0,3.45);
     const hill=localEye(p,p.yaw,0,0,7.1);
-    lump(g,j%12?0x62bc57:0x318c54,hill.x,hill.y-1,hill.z,4,2+j%5,4);
+    if(!i||!village.some(n=>Math.abs(j-n)<5))
+     lump(g,j%12?0x62bc57:0x318c54,hill.x,hill.y-1,hill.z,4,2+j%5,4);
     if(j%18===0)nahaPalm(g,q.x,q.y-.1,q.z);
     if(!i&&j<62)return;
     const u=localEye(p,p.yaw,0,0,-2.33);
@@ -20983,6 +21037,7 @@ function buildMotobu(c){
     box(g,gleam(gold),u.x,u.y+.62,u.z,.15,.11,.15)
    }
   });
+  if(i)c.coastVillages=village.map((j,k)=>motobuVillage(c.root,points[j],k===1||k===3));
   for(let j=1;j<points.length;j+=3)road.strip(points.slice(j,j+2),-.05,.05,white,.017);
   road.strip(points,-2.43,2.43,0x657381);
   for(const k of [-1,1]){
@@ -21041,14 +21096,14 @@ function buildMotobu(c){
   for(const k of [-1,1]){
    box(g,0xffdfab,x+k*4.75,.55,z,4.7,.22,17);
    box(g,gold,x+k*2.54,.67,z,.15,.026,9);
-   if(x===114&&k<0)continue;
+   if(x!==114)nahaPalm(g,x+k*5,.65,z-6.52*k);
+   if((x===114||x===156)&&k<0)continue;
    const pole=group(g,x+k*3,.66,x===114?-147.3:z+k*3.85);
    tube(pole,navy,0,.93,0,.055,1.86);
    tube(pole,0xe74b32,0,1.84,0,.47,.11).rotation.z=PI/2;
    tube(pole,white,0,1.84,0,.37,.13).rotation.z=PI/2;
    box(pole,0xfb6241,0,1.84,0,.15,.17,.59);
    box(pole,white,0,1.02,0,.15,.46,.55);
-   if(x!==114)nahaPalm(g,x+k*5,.65,z-6.52*k)
   }
  }
  // 名护会馆与市役所分居海侧和山侧。
@@ -21062,6 +21117,7 @@ function buildMotobu(c){
   if(k<0)redTiles(hall,6,16,3.88)
  }
  batch(g);
+ motobuBusBay(c.root,c.routes[1]);
  motobuPark(c)
 }
 function motobuPark(c){
@@ -21172,6 +21228,8 @@ function islandVehicle(c,r){
  }
 }
 function islandView(r,p,yaw,dt){
+ if(city.coastVillages)for(const g of city.coastVillages)
+  g.visible=g.position.distanceToSquared(p)<29**2;
  if(city.shark){
   // 绕水槽游一圈。鱼头始终朝着运动方向，转弯后从远侧游回来。
   const t=now(),a=t*.4;
