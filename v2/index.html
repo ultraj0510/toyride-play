@@ -17407,16 +17407,20 @@ function route20(g,temple){
   box(g,navy,.53,.14,.1,.048,.14,.02)
  }
 }
+const trolleyDoors=[2.56,-.49];
 function trolleyBus(live){
  const bus=new T.Group(),body=0x1162a4,cream=0xffedc6,ink=0x142b42;
  bus.userData.style=10;
  soft(bus,body,0,1.28,0,6.34,2.14,1.96,.19);
  soft(bus,cream,0,1.86,0,6.36,1.26,1.99,.16);
  soft(bus,body,0,2.42,0,6.22,.28,1.93,.13);
- box(bus,silver,-.64,2.59,0,2.7,.12,1.34);
+ box(bus,ink,-.43,2.61,0,2.46,.15,1.48);
+ box(bus,silver,-.43,2.7,0,2.33,.065,1.39);
  for(const k of [-1,1]){
   box(bus,cream,0,1.06,k*.99,6.22,.066,.036);
   box(bus,gold,0,.48,k*.99,6.12,.047,.036);
+  box(bus,ink,.6,2.75,k*.5,.49,.15,.35);
+  box(bus,0x83a7bd,.62,2.83,k*.5,.35,.047,.26);
   for(const x of [-1.97,1.86]){
    tube(bus,tire,x,.416,k*.94,.416,.26).rotation.x=PI/2;
    tube(bus,silver,x,.416,k*1.085,.24,.043).rotation.x=PI/2;
@@ -17428,32 +17432,59 @@ function trolleyBus(live){
    box(bus,gleam(0x275475),x,1.72,k*1.03,.83,.65,.023);
    box(bus,0x477995,x,2.15,k*1.03,.83,.12,.023)
   }
-  box(bus,ink,k*3.18,1.74,0,.054,1.26,1.77);
-  box(bus,glass,k*3.22,1.57,0,.04,.81,1.68);
+  if(k===1){
+   box(bus,ink,3.18,1.74,0,.095,1.26,1.84);
+   for(const j of [-1,1]){
+    box(bus,glass,3.239,1.553,j*.448,.04,.71,.823);
+    box(bus,0x79aac1,3.263,1.858,j*.448,.017,.052,.708);
+    box(bus,ink,3.268,1.285,j*.448,.02,.039,.55).rotation.x=j*.16
+   }
+   box(bus,0x96b5c3,3.193,.536,0,.178,.198,1.88);
+   box(bus,ink,3.28,.52,0,.068,.096,1.73)
+  }else{
+   box(bus,ink,-3.18,1.74,0,.054,1.26,1.77);
+   box(bus,glass,-3.22,1.57,0,.04,.81,1.68)
+  }
   box(bus,cream,k*3.184,1.06,0,.054,.066,1.83);
   box(bus,ink,2.91,2.23,k*1.14,.11,.084,.38);
   box(bus,ink,2.91,2.06,k*1.29,.12,.3,.09);
   for(const j of [-1,1]){
-   tube(bus,cream,k*3.181,.73,j*.71,.174,.05).rotation.z=PI/2;
-   tube(bus,k>0?headlight:red,k*3.22,.73,j*.71,.118,.045).rotation.z=PI/2
+   if(k>0){
+    box(bus,ink,3.18,.81,j*.694,.164,.324,.436);
+    tube(bus,cream,3.255,.817,j*.649,.133,.05).rotation.z=PI/2;
+    tube(bus,headlight,3.293,.82,j*.649,.098,.033).rotation.z=PI/2;
+    box(bus,gleam(gold),3.279,.82,j*.839,.034,.128,.08)
+   }else{
+    tube(bus,cream,-3.181,.73,j*.71,.174,.05).rotation.z=PI/2;
+    tube(bus,red,-3.22,.73,j*.71,.118,.045).rotation.z=PI/2
+   }
   }
-  const sign=group(bus,k*3.24,2.19,0);sign.rotation.y=k*PI/2;sign.scale.setScalar(.53);route20(sign,live&&slot===2)
+  const sign=group(bus,k===1?3.252:-3.24,2.19,0);
+  sign.rotation.y=k*PI/2;sign.scale.setScalar(k===1?.64:.53);route20(sign,live&&slot===2)
  }
  const side=group(bus,1.1,1.96,1.06);side.scale.setScalar(.68);route20(side,live&&slot===2);
+ for(const x of trolleyDoors){
+  for(const k of [-1,1])box(bus,0x8ca4b3,x+k*.544,1.35,1.055,.059,1.83,.074);
+  box(bus,cream,x,2.272,1.055,1.15,.074,.074);
+  box(bus,ink,x,.349,1.037,1.145,.174,.155);
+  box(bus,0x95acb7,x,.42,1.083,1.115,.065,.14)
+ }
  if(live)batch(bus);
  const poles=bus.userData.poles=group(bus,.6,2.7,0);
  for(const k of [-1,1]){
-  box(poles,navy,-1.98,0,k*.5,3.96,.081,.082);
-  box(poles,gold,-.47,0,k*.5,.87,.12,.12);
-  box(poles,ink,-3.96,0,k*.5,.27,.13,.13)
+  box(poles,navy,-1.98,0,k*.5,3.96,.106,.105);
+  box(poles,0x6f9fb8,-2.38,.056,k*.5,2.98,.024,.065);
+  box(poles,gold,-.47,0,k*.5,.87,.145,.145);
+  box(poles,ink,-3.96,0,k*.5,.3,.149,.16);
+  box(poles,gold,-3.96,.075,k*.5,.19,.052,.16)
  }
  poles.rotation.z=-.6;
  if(live)batch(poles);
- const doors=[2.56,-.49].map(x=>{
+ const doors=trolleyDoors.map(x=>{
   const door=group(bus,x,.44,1.05);
   return slidingLeaves(door,1,1.82,body,1.25,.93,cream,.62,.066,false,live)
  });
- bus.userData.entry={x:2.56,slide:f=>doors.forEach(slide=>slide(f))};
+ bus.userData.entry={x:trolleyDoors[0],slide:f=>doors.forEach(slide=>slide(f))};
  return bus
 }
 function route99(g){
@@ -20285,6 +20316,23 @@ function trolleyStreets(c){
  }
  for(const [x,z,k] of [[9,49,1],[57,43,1],[9,49,-1]]){
   box(g,0xffe5be,x,.05,z+3.98*k,13,.156,3.78);
+  if(x===57){
+   const p=c.routes[1].path.at(c.routes[1].path.length);
+   // 候车部件的上车侧在 -z，20 路的车门在 +z。
+   const curb=group(g,p.x,p.y,p.z);curb.rotation.y=PI;
+   busBoardingCurb(curb,-trolleyDoors[0]*harborBusScale,-1.07);
+   const shelter=busShelter(curb,-1.28,-4.03,0xba6651);
+   shelter.scale.setScalar(.64);
+   const sign=group(shelter,0,1.61,-.47);
+   sign.rotation.y=PI;sign.scale.setScalar(.71);route20(sign,false);
+   // 转向江边的砖角留在步道外侧，中央留给下车的家人。
+   const corner=group(curb,-6.3,0,-3.83);
+   box(corner,0xbf8164,0,.234,0,1.64,.212,.57);
+   box(corner,0xf0cda1,0,.341,0,1.72,.075,.63);
+   for(const dx of [-.52,0,.52])lump(corner,0x739865,dx,.433,0,.56,.34,.46);
+   for(const dx of [-.44,0,.44])box(corner,0xe8bb98,dx,.134,.35,.31,.014,.11);
+   continue
+  }
   box(g,gold,x,.135,z+2.24*k,13,.018,.115);
   const stop=group(g,x+2.88*k,0,z+2.66*k);
   stop.rotation.y=k===1?0:PI;
