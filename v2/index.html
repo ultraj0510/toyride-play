@@ -1589,8 +1589,11 @@ function cull(cam){
  const tramView=train?.car===12;
  updateObstructions(cam);
  const range=1.34;
- const approachingBus=!train&&outing?.job==='bus'&&!ride?.walk&&finish&&!state.hint&&distance(base.position,finish.point)<6.4;
- const curbView=approachingBus?finish.point:train?.airport?{x:base.position.x,z:base.position.z,yaw:base.rotation.y}:
+ // 续程镜头还在站台侧，驶离时也要让出车门前的建筑。
+ const bus=!train&&outing?.job==='bus'&&!ride?.walk;
+ const curbView=bus&&finish&&!state.hint&&distance(base.position,finish.point)<6.4?finish.point:
+  bus&&slot&&travel<6.4?startAt.point:
+  train?.airport?{x:base.position.x,z:base.position.z,yaw:base.rotation.y}:
   network==='road'&&ride&&!(outing?.job==='bus'&&ride.walk)&&(ride.platform||ride.open||ride.action==='openDoor'||ride.transfer==='drop')?ride:null;
  frustum.setFromProjectionMatrix(clipMatrix.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse));
  for(const section of scenery){
@@ -10156,14 +10159,8 @@ function drive(departing=false){
   setStop(base.position.x,base.position.z,heading,Math.min(3,ride.capacity),true);
   pauseRide('board')
  }else if(!outing.bus&&!departing&&outing.job!=='aircargo')rideAction('depart',!slot&&workWords[outing.job]?workWords[outing.job]:outing.rescue?(outing.rescue.patient?careWords.hospital:careWords.meet):outing.job==='delivery'&&!slot&&!leg?freightWords.delivery:busWords.go)
- // 续程保留同一场景。旧机位若隔着建筑，跳过从墙内向外的插值。
- if(outing.bus?.camera){
-  const rig=base.userData.camera=outing.bus.camera;
-  const points=sightPoints(true);
-  if(network==='road'&&blockers.some(b=>points.some(p=>obstructs(b,driveCam.position,p)))){
-   rig.pose=rig.view=null;rig.hold=0
-  }
- }
+ // 续程仍停在原站。保留实际机位和速度，让 clearView 选出下一机位后再平滑移过去。
+ if(outing.bus?.camera)base.userData.camera=outing.bus.camera;
  railWait=false;startEngine();follow(0);sound([[523,0,.19],[784,.11,.25]]);
  if(outing.job==='aircargo')beginActivity(now(),true)
 }
@@ -10293,8 +10290,9 @@ function projectView(eye,target,dt,fov,panorama=false,front=false,snap=false,fix
  driveCam.aspect=ratio;driveCam.fov=fov;driveCam.lookAt(look);driveCam.updateProjectionMatrix();driveCam.updateMatrixWorld();
  // 前视机位在车头内，不能沿着外景轨迹穿过车厢。独立场景由画布淡入淡出。
  // 淡出途中再次点前视，仍从屏幕上的外景继续。只有真正显示过车头视角才重新取景。
- if(rig.front&&!front&&shownScene==='front')rig.pose=null;
- rig.front=front;
+ if(rig.shot&&!front&&shownScene!==rig)rig.pose=null;
+ // 独立构图用固定名称区分，让 showScene 在全透明时换机位。
+ rig.shot=front===true?'front':front;
  if(front){aperture.set(canvas.width/2,canvas.height/2,80,80);flyPast((train||ride).visitor);return}
  // 模型生成时记录实际外廓。用本帧姿态投影所有车厢的八个角，扣掉上下操作区。
  const bar=waiting?Math.min($('.turns').getBoundingClientRect().top,$('#horn').getBoundingClientRect().top):
@@ -10417,7 +10415,7 @@ function follow(dt){
  if(sailing&&ride.action==='sailOn'){
   const sign=Math.sign(pos.z-state.prev.z);
   world.fog.near=60;world.fog.far=130;
-  projectView(pos.clone().add(new V(.34,1.52,sign*2.85)),new V(state.prev.x,3.85,(bridgeZ-2.74)*U),dt,ratio<.55?110:ratio<.8?101:76,false,true);
+  projectView(pos.clone().add(new V(.34,1.52,sign*2.85)),new V(state.prev.x,3.85,(bridgeZ-2.74)*U),dt,ratio<.55?110:ratio<.8?101:76,false,'bridgeLookBack');
   positionFlag();return
  }
  const nearTurn=!atPier&&!ride.action&&!ride.approach&&state.moves.length>1&&
@@ -10427,7 +10425,7 @@ function follow(dt){
   const sign=Math.sign(state.at.z-state.prev.z);
   eye=pos.clone().add(new V(-.66,1.76,-sign*6.25));
   target=pos.clone().add(new V(0,.52,sign*1.9));
-  projectView(eye,target,dt,ratio<.8?69:55,false,true);positionFlag();return
+  projectView(eye,target,dt,ratio<.8?69:55,false,'waterFollow');positionFlag();return
  }
  if(waiting||nearTurn){
   const yaw=base.rotation.y,d=Math.max(14,9.2/ratio,c.half*4.3);
@@ -10443,7 +10441,9 @@ function follow(dt){
   if(sailing){
    // 船头朝向两个出口之间，选哪边都不把船推到桥后。
    target=localEye(pos,yaw,1.24,.88,0);
-   eye=localEye(pos,yaw,-8.1,7.2,2.4);wide=true;fov=ratio<.75?56:48
+   // 回望结束后已接近南侧岔口，抬高镜头时留在桥面外。
+   const south=outing.job==='waterBus'&&state.prev.id==='rb'&&state.at.id==='southBay';
+   eye=localEye(pos,yaw,south?-4.8:-8.1,7.2,2.4);wide=true;fov=ratio<.75?56:48
   }
  }else if(!sailing&&(ride.platform||platform)){
   const yaw=platform?finish.point.yaw:ride.yaw,d=player.userData.bend?Math.max(8.5,6.6/ratio):Math.max(outing.job==='tour'?8.4:6.4,5.65/ratio)*followScale;
@@ -19750,7 +19750,7 @@ function riverView(r,p,yaw,dt){
   if(['running','approach','tie'].includes(r.phase)){
    const eye=new V(Math.max(59,p.x-23),9,p.z+4);
    const aim=p.clone().lerp(new V(107.5,0,69),.36);aim.y=12.8;
-   projectView(eye,aim,dt,94,false,true);return
+   projectView(eye,aim,dt,94,false,'riverLights');return
   }
  }
  const sailing=['departing','running','buoys'].includes(r.phase);
@@ -19763,7 +19763,7 @@ function riverView(r,p,yaw,dt){
   // 选航道前朝船头看，画面左右与左右浮标保持一致。
   const eye=localEye(p,yaw,-9,5.2,0);
   const aim=localEye(p,yaw,2,1,0);
-  projectView(eye,aim,dt,2*Math.atan(.47/Math.min(ratio,1))*180/PI,false,true);
+  projectView(eye,aim,dt,2*Math.atan(.47/Math.min(ratio,1))*180/PI,false,'riverBuoys');
   return
  }
  const east=slot===1,bank=east?new V(107.5,0,69):new V(48,0,65);
@@ -19773,7 +19773,7 @@ function riverView(r,p,yaw,dt){
  eye.x=clamp(eye.x,53,102);eye.y=3.8;
  const pitch=east?.25:.16;
  const aim=p.clone();aim.y=eye.y+pitch*Math.hypot(p.x-eye.x,p.z-eye.z);
- projectView(eye,aim,dt,east?98:83,false,true)
+ projectView(eye,aim,dt,east?98:83,false,'riverBank')
 }
 function trolleyStreets(c){
  c.trolley=true;
@@ -26812,15 +26812,15 @@ function trainPose(dt){
   if(moving&&part.entrance&&run>=part.entrance-1&&run<part.exit){
    // 固定看整圈，列车绕过镜头一次。手柄保持在原处。
    const x=loopX*U+(ratio<.8?4.7:0),z=loopZ*U;
-   projectView(new V(x,44,z+24),new V(x,2,z-1.9),dt,ratio<.55?77:ratio<.8?63:48,false,true);
+   projectView(new V(x,44,z+24),new V(x,2,z-1.9),dt,ratio<.55?77:ratio<.8?63:48,false,'bayLoop');
    return
   }
   if(moving&&(part.entrance||part===r.line.parts[1])&&r.d>r.line.stations[2].d-30&&r.d<r.line.stations[2].d-9){
-   projectView(new V(117,5,85),new V(116,3.3,105),dt,ratio<.8?63:48,false,true);
+   projectView(new V(117,5,85),new V(116,3.3,105),dt,ratio<.8?63:48,false,'bayBridge');
    return
   }
   if(moving&&st.id==='odaiba'&&r.sign>0&&r.d>=st.d-9){
-   projectView(new V(123,12.9,126),new V(128.3,1.1,110.5),dt,ratio<.8?75:62,false,true);
+   projectView(new V(123,12.9,126),new V(128.3,1.1,110.5),dt,ratio<.8?75:62,false,'bayDaiba');
    return
   }
  }
@@ -26842,7 +26842,7 @@ function trainPose(dt){
    const aim=dock?new V(67,1,67):new V(117,1,117);
    const target=center.clone().lerp(aim,.28);
    const eye=center.clone().sub(aim).setY(0).normalize().multiplyScalar(16).add(center);eye.y=19;
-   projectView(eye,target,dt,ratio<.55?90:ratio<.8?81:55,false,true);
+   projectView(eye,target,dt,ratio<.55?90:ratio<.8?81:55,false,'negishiView');
    return
   }
  }
@@ -26921,7 +26921,7 @@ function trainPose(dt){
   const length=trainSpan(r)+(r.cityRail&&r.crossing?1.68:0);
   fov=2*Math.atan(length/(.86*ratio*2*eye.distanceTo(target)))*180/PI
  }
- projectView(eye,target,dt,fov,onBridge||platformView,front||scenic,!r.cameraReady,!!r.scene||shinjukuEntry||!!r.access&&platformView);
+ projectView(eye,target,dt,fov,onBridge||platformView,scenic?'bayTower':front,!r.cameraReady,!!r.scene||shinjukuEntry||!!r.access&&platformView);
  r.cameraReady=true;
  world.fog.near=scenic||onBridge||!moving?102:45;world.fog.far=scenic||onBridge||!moving?167:112;
  if(beachWalk)return;
@@ -27126,7 +27126,8 @@ document.addEventListener('pointerdown',e=>{
  // 只挡刚才触点下立即换上的另一种按钮。空点、动画中误点都不延长保护。
  const replaced=b&&lastTap&&lastTap.id!==b.id&&performance.now()-lastTap.t<200&&
   Math.hypot(e.clientX-lastTap.x,e.clientY-lastTap.y)<28;
- if(ui.classList.contains('switching')&&!b?.closest('#exitPrompt,.tools,.railExit')){
+ // 观景切换时列车仍在行驶，手柄留在原位，刹车提示出现后仍能按下。
+ if(ui.classList.contains('switching')&&!b?.closest('#exitPrompt,.tools,.railExit')&&!e.target.closest('#railLever')){
   pressed=null;e.stopPropagation();return
  }
  // 行驶目标各自锁定指针，另一根手指仍能按住手柄或鸣笛。
@@ -27415,7 +27416,7 @@ function frame(){
  const leaving=train?.exitToMenu||(mode==='arrive'&&(!outing.bus||slot===3)&&t-arrivedAt>trip.stampDuration-.3)||
   (mode==='matStamp'&&train&&trip.kind!=='rickshaw'&&!localChange()&&t-arrivedAt>trip.stampDuration-.3);
  const driving=!leaving&&(mode==='heli'||mode==='drive'||mode==='arrive'||mode==='claim'||train&&mode!=='activity');
- const scene=driving?(base.userData.camera.front?'front':base.userData.camera):
+ const scene=driving?(base.userData.camera.shot||base.userData.camera):
   mode==='activity'?(activity.curb?base.userData.camera:activity.scene):mode==='title'||mode==='parent'?cover:'menu';
  if(showScene(scene,dt)){
   if(driving){
