@@ -1174,6 +1174,7 @@ const routes=[
  {color:'#6a46ae',places:[69,8,70,8,69],via:[[5,4,5,5],[8,5,9,5],[9,6,10,6],[9,5,8,5],[5,5,5,4]]},
  {color:'#a74b00',places:[9,21,1,25,9],via:[[4,4],[5,1],[8,5],[3,6]]}
 ];
+const busStopDistance=8.6;
 // 普通表面共用一张图集。透明投影、遮挡渐隐和可变站名另画。
 const diecast=(()=>{
  const atlas=document.createElement('canvas'),a=atlas.getContext('2d')
@@ -5393,6 +5394,30 @@ for(const [id,key] of cityStops){
  if(!n.curb)throw Error('No curb at '+key)
 }
 for(const obj of land.children){obj.position.multiplyScalar(U);obj.scale.multiplyScalar(U)}
+// 日比谷去程站。中央降缘对准短车的中门。雨棚在车门和乘客队列的前方。
+{
+ const [x,z,u,v]=routes[1].via[1];
+ const point=lanePoint(at(x,z),at(u,v),busStopDistance);
+ const p=group(land,point.x,point.y,point.z),stone=0xd4d8d9,frame=0x536e81;
+ p.rotation.y=point.yaw;
+ for(const side of [-1,1]){
+  box(p,stone,side*1.46,.104,-2.39,1.96,.16,.34);
+  box(p,0xf5ead7,side*1.46,.189,-2.28,1.96,.027,.13)
+ }
+ box(p,0xa6b6bf,0,.074,-2.43,.96,.103,.42);
+ box(p,0xf7ca68,0,.137,-2.31,.92,.023,.1);
+ for(const x of [-.31,0,.31])box(p,0xffe5a0,x,.154,-2.48,.17,.014,.1);
+ const shelter=group(p,2.08,0,-3);
+ for(const x of [-.81,.81]){
+  box(shelter,frame,x,.99,-.01,.085,1.81,.09);
+  box(shelter,frame,x,.29,.1,.074,.39,.27)
+ }
+ box(shelter,frame,0,1.89,0,1.95,.12,.87);
+ box(shelter,0xc35a57,0,1.98,-.03,2.01,.095,.94);
+ box(shelter,0xf3e7cd,0,1.824,.31,1.76,.029,.12);
+ box(shelter,0xb9754d,0,.49,.11,1.49,.09,.34);
+ box(shelter,0xb9754d,0,.7,-.018,1.49,.22,.055);
+}
 land.scale.setScalar(1);world.add(land);batch(land,true);
 // 航站楼保留在场景中，机场巴士直接用它的坐标，东京路口不通往它。
 function cityExit(n){return n.place!==49}
@@ -7515,7 +7540,7 @@ function startBus(route,offset,plan){
   const [x,z,u,v]=route.via[i%route.via.length];
   const from=at(x,z),to=outing.job==='tour'?lots[id].dest:at(u,v);
   // 站台避开横道，给后车厢留出驶离弯道和靠边的距离。
-  const d=outing.job==='tour'?roadEdge(from,to).length-6.5:8.6;
+  const d=outing.job==='tour'?roadEdge(from,to).length-6.5:busStopDistance;
   return {from,to,d,point:lanePoint(from,to,d)}
  });
  outing.home=route.places[0];
@@ -7575,18 +7600,40 @@ function routeBus(line,live=false){
    b(gold,mid,.58,k*.997,.15,.07,.023)
   }
   if(right===half){
-   b(glass,half+.022,1.81,0,.044,.86,1.72);
-   busDriver(p,half+.048,1.81);
-   b(0x9ee6ff,half+.048,1.88,-.48,.016,.52,.074).rotation.x=.47;
-   b(ink,half+.05,.56,0,.07,.21,1.46);
+   const nose=half+.063,glassY=long?1.79:1.81,paneH=long?.77:.78;
+   const split=green?-.08:long?0:.105;
+   b(ink,nose-.022,glassY+.105,0,.125,1.14,1.91).userData.cabShell=true;
+   for(const k of [-1,1]){
+    const outer=k*(long?.91:.855),inner=split+k*.027;
+    const center=(outer+inner)/2,width=Math.abs(outer-inner);
+    b(glass,nose+.045,glassY,center,.028,paneH,width);
+    b(0x9bd4ea,nose+.065,glassY+paneH*.37,center,.015,.048,width*.85);
+    b(ink,nose+.067,glassY-paneH*.35,center,.02,.041,width*.58).rotation.x=k*.14
+   }
+   busDriver(p,nose+.071,glassY-.032);
+   const signWidth=long?1.63:green?1.28:1.42;
+   b(0x0f1d25,nose+.058,2.337,0,.046,.188,signWidth);
+   // 用抽象的琥珀色段表示方向幕。车身上无文字。
+   for(const [z,w] of [[-.48,.18],[-.17,.25],[.19,.28],[.51,.15]]){
+    b(0xffc96c,nose+.086,2.346,z,.012,.046,w);
+    b(0xb48342,nose+.086,2.299,z,.013,.018,w*.92)
+   }
+   b(long?ink:green?0x007455:0x61778a,nose-.016,.535,0,.152,.247,1.92).userData.cabShell=true;
+   b(long?0x596877:green?0x8dcc87:0xc2d1da,nose+.067,.579,0,.038,.066,1.65);
+   b(ink,nose+.065,.461,0,.036,.075,long?1.35:.91);
    if(long){
-    b(ink,half+.021,1.14,0,.055,.36,1.62);
+    b(ink,nose-.021,1.15,0,.026,.36,1.87);
     endPaint(1)
    }
    for(const k of [-1,1]){
-    b(ink,half+.04,.84,k*.67,.07,.29,.4);
-    b(headlight,half+.086,.85,k*.67,.038,.16,.28);
-    b(gold,half+.064,1.34,k*.83,.038,.084,.106)
+    const y=green?.88:long?.817:.887;
+    const lamp=group(p,nose,y,k*.704);
+    if(long)lamp.rotation.x=k*.18;
+    box(lamp,ink,0,0,0,.15,long?.245:.29,.45).userData.cabShell=true;
+    box(lamp,0x889fac,.083,0,0,.032,.174,.37);
+    box(lamp,headlight,.11,.015,-k*.068,.039,long?.077:.101,long?.21:.174);
+    box(lamp,gold,.11,.015,k*.136,.039,.096,.066);
+    box(lamp,long?headlight:0xc5dce3,.115,-.067,-k*.047,.029,.033,.233)
    }
   }
   if(left===-half){
@@ -7608,6 +7655,9 @@ function routeBus(line,live=false){
     triangle(p,color,a,c,b);triangle(p,color,a,d,c)
    }
   }
+  b(ink,doorX,.355,-1.009,1.06,.22,.105);
+  b(0x889faa,doorX,.415,-1.05,1.02,.071,.14);
+  b(0xf5c974,doorX,.452,-1.109,.95,.024,.034);
   if(live){
    const axlesHere=wheels.filter(w=>w.parent===p);
    p.remove(...axlesHere);batch(p);p.add(...axlesHere)
@@ -7623,7 +7673,9 @@ function routeBus(line,live=false){
   tube(root,ink,0,.396,0,.65,.1);
   for(let i=-5;i<=5;i++){
    const rib=i%2===0;
-   box(joint,rib?0x88959e:0x344456,i*.113,1.49,0,.117,rib?2.26:2.15,rib?1.97:1.82)
+   const foldBox=box(joint,rib?0x687b88:0x263544,i*.113,1.49,0,
+    rib?.117:.127,rib?2.27:2.11,rib?1.97:1.8);
+   if(rib)foldBox.userData.cabShell=true
   }
   if(live){
    batch(joint);
@@ -7796,7 +7848,14 @@ function rideAction(action,words,number){
 function showBusStop(index){
  const {point:p}=outing.bus.stops[index],a=p.yaw;
  ride.x=p.x;ride.z=p.z;ride.yaw=a;ride.side=-1;ride.curb=2.75;ride.door=0;
- busPole.position.copy(localEye(p,a,player.userData.bend?3.18:2.33,.15,-ride.curb));busPole.visible=true;
+ busPole.userData.hibiya=outing.job==='bus'&&outing.line===2&&index===1;
+ busPole.position.copy(localEye(p,a,busPole.userData.hibiya?.88:player.userData.bend?3.18:2.33,.15,-ride.curb));busPole.visible=true;
+ if(busPole.userData.hibiya){
+  platformSign(boardCanvas.getContext('2d'),{color:routes[1].color,code:'バス',name:busNames[68][0],prev:'',next:''});
+  boardTexture.needsUpdate=true;
+  hibiyaBoard.position.copy(localEye(busPole.position,a,0,2.02,-.052));
+  hibiyaBoard.rotation.y=a+PI
+ }
  const id=outing.bus.route.places[index];
  $('#busSign').innerHTML=outing.job==='bus'?busBoard(outing.line,id):routeBadge()+stopIcon(id,29)
 }
@@ -12803,6 +12862,8 @@ const stopStyle={
 const boardCanvas=document.createElement('canvas');boardCanvas.width=576;boardCanvas.height=148;
 const boardTexture=new T.CanvasTexture(boardCanvas);boardTexture.colorSpace=T.SRGBColorSpace;
 const boardMaterial=new T.MeshBasicMaterial({map:boardTexture});
+const hibiyaBoard=mesh(world,new T.PlaneGeometry(1.03,.265),boardMaterial,0,0,0);
+hibiyaBoard.visible=false;
 function clearPlatform(r){
  r.access=null;
  r.platform.traverse(disposeBatch);
@@ -15734,6 +15795,7 @@ function enterCity(id){
  return city
 }
 function renderDrive(){
+ hibiyaBoard.visible=busPole.visible&&!!busPole.userData.hibiya&&!train;
  if(outing?.ticket&&train)festivalSky(train,now());
  if(train?.walks)walkPlatform(train);
  const scene=train?.scene||(trip?.flight&&city.root);
