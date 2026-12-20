@@ -12931,7 +12931,7 @@ function daibaPlatform(r,floor,edge,side){
  const pitch=r.length+carGap,doors=r.roots.map((_,i)=>side*((1-i)*pitch+r.door.position.x));
  const leaves=[];
  for(const x of doors){
-  box(p,mark,x,floor+.009,edge+.37,.57,.015,.095);
+  platformDoorMark(p,mark,x,floor,edge+.37);
   for(const k of [-1,1]){
    const post=x+k*.37,queue=x+k*.53;
    box(p,frame,post,floor+.29,z,.095,.58,.14);
@@ -12951,14 +12951,19 @@ function daibaPlatform(r,floor,edge,side){
   box(p,gleam(0xfff5d7,0xffe8a8),x,floor+2.256,edge+.38,.86,.058,.194)
  }
  for(const gap of [-.5,.5]){
-  const x=doors[1]+gap*pitch,z=edge+1.93;
-  box(p,0xc38b61,x,floor+.31,z,1.09,.103,.37);
-  box(p,0xd6a678,x,floor+.56,z+.154,1.09,.115,.078);
-  for(const k of [-1,1])box(p,frame,x+k*.41,floor+.285,z+.13,.065,.57,.13)
+  platformBench(p,frame,doors[1]+gap*pitch,floor,edge+1.93)
  }
  batch(p);
  for(const {leaf} of leaves)p.add(leaf);
  return f=>leaves.forEach(({leaf,x,k})=>leaf.position.x=x+k*(.15+.30*f))
+}
+function platformDoorMark(p,color,x,floor,z){
+ box(p,color,x,floor+.009,z,.57,.015,.095)
+}
+function platformBench(p,frame,x,floor,z){
+ box(p,0xc38b61,x,floor+.31,z,1.09,.103,.37);
+ box(p,0xd6a678,x,floor+.56,z+.154,1.09,.115,.078);
+ for(const k of [-1,1])box(p,frame,x+k*.41,floor+.285,z+.13,.065,.57,.13)
 }
 function smallStationHall(hall,color){
  box(hall,0xffedcb,0,.75,0,3.68,1.5,2.54);
@@ -13036,11 +13041,12 @@ function stationAccess(p,street,floor,dir,color,tokyo,span,edge,local=null,groun
  return [new V(gate,street,depth+.24),new V(gate,street,z),new V(start,street,z),
   new V(top,floor,z),new V(landing,floor,z),new V(landing,floor,edge+1.14)]
 }
+const stationRoofHeight=2.47,stationColumnInset=.22;
 // 雨棚立柱留在端部，避开车门与楼梯出口。
 function stationCanopy(p,floor,span,edge,depth,color){
- const roof=floor+2.47;
+ const roof=floor+stationRoofHeight;
  for(const k of [-1,1]){
-  const x=k*(span/2-.22);
+  const x=k*(span/2-stationColumnInset);
   box(p,navy,x,floor+1.23,edge+1.24,.11,2.46,.13);
   box(p,color,x,floor+.46,edge+1.24,.16,.92,.18);
   for(const s of [-1,1])harborBeam(p,navy,[x,roof-.65,edge+1.24],[x,roof,edge+1.24+s*.94],.072)
@@ -13048,6 +13054,33 @@ function stationCanopy(p,floor,span,edge,depth,color){
  box(p,0xe2ecf2,0,roof,edge+1.26,span,.14,2.49);
  box(p,color,0,roof,depth,span,.21,.11);
  for(let k=-1;k<=1;k++)box(p,gleam(white,0xffecb5),k*span*.32,roof-.11,edge+1.8,span*.27,.079,.14);
+}
+function commuterFurniture(r,side,floor,edge,span,landing){
+ const p=r.platform,frame=0x536b7f,roof=floor+stationRoofHeight;
+ for(const k of [-1,1]){
+  const x=k*(span/2-stationColumnInset);
+  box(p,frame,x,floor+1.78,edge+1.35,.22,.29,.13);
+  box(p,gleam(white,0xffecb5),x,floor+1.77,edge+1.42,.15,.20,.05)
+ }
+ for(const f of [-.36,-.18,0,.18,.36]){
+  const x=f*span;
+  harborBeam(p,0x83aeba,[x,roof-.14,edge+.09],[x,roof-.14,edge+2.5],.09,.16)
+ }
+ const pitch=r.length+carGap;
+ // 长凳对准楼梯另一侧的车厢接缝，稍向站台中点收进，留出车门视线。
+ const bench=group(p,-side*(pitch*.5-.32),floor,edge+2.05);
+ bench.scale.setScalar(.72);
+ platformBench(bench,frame,0,0,0);
+ for(let i=0;i<r.roots.length;i++){
+  const x=side*((1-i)*pitch+r.door.position.x);
+  platformDoorMark(p,0x348393,x,floor,edge+.66)
+ }
+ for(const k of [-1,1]){
+  const x=landing.x+k*.54,z=landing.z-.19,color=k<0?0x348393:0xb8464c;
+  box(p,frame,x,floor+.18,z,.18,.36,.46);
+  box(p,color,x,floor+.36,z,.24,.14,.54);
+  box(p,gleam(white,0xffecb5),x,floor+.434,z+.13,.105,.015,.14)
+ }
 }
 function shonanCanopy(p,floor,span,ofuna){
  const trim=ofuna?0xb8464c:0x348393,frame=ofuna?0x536b7f:0x527984;
@@ -13142,6 +13175,8 @@ function accessPlatform(r,st,span,edge,floor,color,subway){
  box(p,0xffebc9,0,floor-.075,edge+1.26,span,.15,2.54);
  box(p,gold,0,floor+.01,edge+.22,span,.02,.23);
  for(let x=-span/2+.23;x<span/2;x+=.43)box(p,0xffe88c,x,floor+.023,edge+.22,.22,.012,.13);
+ if((r.line.key==='inner'||r.line.key==='outer')&&['tokyo','ueno','ike','hara'].includes(st.id))
+  commuterFurniture(r,side,floor,edge,span,points.at(-2));
  box(p,color,0,floor-.26,edge+2.54,span,.19,.06);
  if(!subway)stationBackdrop(p,st.id,0,span,color);
  if(r.harborRail&&subway){
