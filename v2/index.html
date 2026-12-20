@@ -1177,6 +1177,11 @@ const routes=[
 ];
 const busStopDistance=8.6;
 // 普通表面共用一张图集。透明投影、遮挡渐隐和可变站名另画。
+// 图集首格在换乘灯箱下方保留车站牌面与中心白点。
+const mountainSigns={
+ deyama:[85,'でやま'],ohiradai:[138,'おおひらだい'],
+ kami:[174,'かみおおひらだい'],gora:[210,'ごうら']
+};
 const diecast=(()=>{
  const atlas=document.createElement('canvas'),a=atlas.getContext('2d')
  atlas.width=atlas.height=1024
@@ -1193,7 +1198,12 @@ const diecast=(()=>{
   a.textAlign='center';a.textBaseline='middle';a.font='bold 55px sans-serif';a.fillStyle='#108744';a.fillText('2',41,44);
   a.fillStyle='#fff';a.font='bold 32px sans-serif';a.fillText('ちかてつ',142,43,129);
   fill('#fff',224,18,9,39);
-  a.beginPath();a.moveTo(209,42);a.lineTo(248,42);a.lineTo(228,65);a.fill()
+  a.beginPath();a.moveTo(209,42);a.lineTo(248,42);a.lineTo(228,65);a.fill();
+  for(const [row,name] of Object.values(mountainSigns)){
+   a.save();a.translate(4,row);a.scale(.40,.21);
+   platformSign(a,{color:'#467d7c',code:'えき',name,prev:'',next:''});
+   a.restore()
+  }
  })
  function frame(c,p,w){
   a.strokeStyle=c;a.lineWidth=w;a.strokeRect(p,p,256-2*p,256-2*p)
@@ -1380,7 +1390,7 @@ const diecast=(()=>{
   }else if(o.userData.cabDots)t=10;
   else if(g===lifeRing)g=ring;
   else if(g===disk)g=footprint
-  const {position,normal,uv}=g.attributes,base=data.vertices.length/stride;
+  const {position,normal,uv}=g.attributes,base=data.vertices.length/stride,row=o.userData.mountainSignRow;
   const dark=o.material.color.night||(o.material===pane?houseLight:t===1||t===12?litWindow:o.material.isMeshBasicMaterial?o.material.color:bare);
   normalMatrix.getNormalMatrix(matrix);
   for(let i=0;i<position.count;i++){
@@ -1402,8 +1412,9 @@ const diecast=(()=>{
    let u=tile&&uv?uv.getX(i):.5,y=tile&&uv?uv.getY(i):.5;
    if(o.userData.metro){u=uv.getX(i);y=.7+.29*uv.getY(i)}
    if(tile===10)y=y*.48+(o.userData.cabDots==='loop'?.51:.01);
-   data.vertices.push(v.x,v.y,v.z,color.r,color.g,color.b,(tile%4*256+3+u*250)/1024,
-    1-(Math.floor(tile/4)*256+253-y*250)/1024,dark.r,dark.g,dark.b)
+   const atlasX=row?5+uv.getX(i)*228:tile%4*256+3+u*250;
+   const atlasY=row?row+30-uv.getY(i)*29:Math.floor(tile/4)*256+253-y*250;
+   data.vertices.push(v.x,v.y,v.z,color.r,color.g,color.b,atlasX/1024,1-atlasY/1024,dark.r,dark.g,dark.b)
   }
   // 盒体按 X、Y、Z 排列三对面。薄板只取表面和背面。
   const start=axis<0?0:axis*12,end=axis<0?(g.index?.count??position.count):start+12;
@@ -24130,6 +24141,70 @@ function mountainTracks(c){
   points.forEach((p,i)=>p.yaw=facing(points[Math.max(0,i-1)],points[Math.min(points.length-1,i+1)]))
  }
 }
+function switchStation(p,point,id,side,signal){
+ const g=group(p,...point);g.rotation.y=point.yaw+(side<0?PI:0);
+ const frame=0x467d7c,floor=.135;
+ if(signal)box(g,0xf4d9a3,0,-.31,1.9,7.72,.89,1.87);
+ // 换端贴着车身走，长椅和支柱留在黄线外。
+ box(g,frame,0,.014,.96,7.22,.027,.31);
+ box(g,0x79a49a,0,floor+.009,1.53,7.18,.012,.45);
+ for(const x of [-mountainPitch/2,mountainPitch/2])platformDoorMark(g,white,x,floor+.007,1.53);
+ const x=id==='ohiradai'?-1.94:1.85;
+ const shelter=group(g,x,floor,-1.44);shelter.scale.set(.69,.94,.48);
+ stationCanopy(shelter,0,2.74,-1.24,1.14,frame);
+ const bench=group(g,Math.sign(x)*3.02,floor,2.57);
+ bench.scale.setScalar(.68);
+ platformBench(bench,frame,0,0,0);
+ const sign=mesh(g,harborBoardGeometry,white,x,2.38,-.85,1.7,1.7,1);
+ sign.userData.mountainSignRow=mountainSigns[id][0];
+ // 台阶靠外缘，站台内侧保留直通车门的平地。
+ if(!signal){
+  box(g,0xb49778,-x,-1.37,3.54,1.17,1.69,1.02);
+  for(let i=0;i<4;i++){
+   const top=floor-i*.175;
+   box(g,i%2?0xe9c89e:0xf6dbaf,-x,top-.355,3.18+i*.3,1.27,.71,.32);
+   box(g,white,-x,top+.007,3.31+i*.3,1.22,.018,.045)
+  }
+ }
+ batch(g)
+}
+function inclineStation(p,point,color){
+ const g=group(p,...point);g.rotation.y=point.yaw;
+ for(let i=-5;i<=5;i++){
+  const x=i*inclineStep,y=inclineFloor(x);
+  box(g,i%2?0xe7c196:0xf2d5a9,x,y-.095,3.236,inclineStep-.025,.186,.075);
+  box(g,0xc98656,x,y-.005,3.242,inclineStep-.02,.064,.113)
+ }
+ for(const x of [-inclineCenter,inclineCenter])platformDoorMark(g,0x467d7c,x,inclineFloor(x),2.48);
+ // 楔形檐沿坡上升，支柱在轨道远侧，前方完整露出两道门。
+ const roof=group(g,0,2.67,-1.84);roof.rotation.z=Math.atan(inclineGrade);
+ box(roof,0x677d87,0,0,0,6.55,.16,1.47);
+ const lid=box(roof,color,0,.235,0,6.7,.15,1.56);
+ lid.rotation.x=-.26;
+ for(const x of [-3.28,3.28]){
+  const a=new V(x,.08,-.72),b=new V(x,.48,-.72),c=new V(x,.08,.75);
+  triangle(roof,color,a,b,c);triangle(roof,color,b,a,c)
+ }
+ box(roof,0x81949b,0,.27,-.75,6.58,.4,.12);
+ for(const x of [-2.9,2.9])box(g,navy,x,(2.67+x*inclineGrade)/2,-2.41,.16,2.67+x*inclineGrade,.19);
+ batch(g)
+}
+function ropeStation(p,point,color){
+ const g=group(p,...point);g.rotation.y=point.yaw;
+ // 站台在轨道另一侧，门架和轮罩都立在吊厢后面。
+ for(const x of [-2.74,2.74]){
+  box(g,0x677d87,x,1.59,1.74,.32,3.18,.5);
+  box(g,color,x,.48,1.74,.46,.96,.64)
+ }
+ box(g,color,0,3.1,1.74,5.86,.41,.71);
+ box(g,white,0,3.36,1.71,6,.13,.82);
+ const wheel=tube(g,navy,1.72,3.42,1.73,.88,.66);
+ wheel.rotation.x=PI/2;
+ const hub=tube(g,silver,1.72,3.42,1.38,.75,.12);
+ hub.rotation.x=PI/2;hub.userData.rim=true;
+ platformDoorMark(g,color,0,.137,-1.36);
+ batch(g)
+}
 function* layTracks(c){
  const {root,tracks,incline,ropes}=c;
  for(const [index,points] of [...tracks,...incline].entries()){
@@ -24212,10 +24287,17 @@ function* layTracks(c){
   if(roofGroup!==g){batch(roofGroup);c.yumotoRoof=roofGroup}
  }
  const end=a=>a[a.length-1];
+ // 站台近景独立合批，巴士与湖船继续使用原有场景。
+ const details=c.stationDetails=group(root);details.visible=false;
+ for(const [i,id] of ['deyama','ohiradai','kami','gora'].entries())
+  switchStation(details,end(tracks[i]),id,i%2?1:-1,i%2===0);
+ for(const [i,point] of [incline[0][0],end(incline[0])].entries())
+  inclineStation(details,point,i?0x386877:0xa65440);
+ for(const line of ropes)for(const point of [line[0],end(line)])ropeStation(details,point,0x477a92);
  platform(tracks[0][0],-1,0xb14830,observationLength+1.44);platform(end(tracks[1]),1,blue,8.5);platform(end(tracks[3]),1,red,8.5);
  platformSign(boardCanvas.getContext('2d'),{code:hakoneCode('yumoto'),color:lineStyles.hakone[1],name:stationName('yumoto'),prev:stationName('odawara'),next:stationName('ohiradai')});
  boardTexture.needsUpdate=true;boardMaterial.color.setHex(white);
- const board=mesh(root,new T.PlaneGeometry(4.6,1.18),boardMaterial,161.1,3.46,63.8);
+ const board=c.yumotoBoard=mesh(root,new T.PlaneGeometry(4.6,1.18),boardMaterial,161.1,3.46,63.8);
  board.geometry.userData.baked=true;
  for(const x of [159.1,163.1])box(sites,navy,x,1.43,63.74,.12,3.14,.12);
  // 上层折返站的石砌挡墙沿坡落地，从汤本站台也能看见。
@@ -24974,6 +25056,10 @@ function mountainPose(r,dt){
  if(r.port==='kisarazu'){kisarazuView(r,p,yaw,dt);return}
  if(r.port==='kamakura'){kamakuraView(r,p,yaw,dt);return}
  if(city.yumotoRoof)city.yumotoRoof.visible=r.stage!=='bus';
+ if(city.stationDetails){
+  city.stationDetails.visible=['switch','incline','steam','ridge'].includes(r.stage);
+  city.yumotoBoard.visible=r.stage!=='switch'||r.index===0
+ }
  if(city.busScenery?.visible)city.animateBusScenery?.(now(),r);
  r.traffic?.();
  for(const [i,g] of city.steam.entries())g.scale.y=g.scale.x*(1+.12*sin(now()*2+i));
