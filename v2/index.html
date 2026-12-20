@@ -5548,12 +5548,25 @@ function pictureUrl(id,place,line,card){
   else obj=place?building(id):vehicle(id);
   if(coach)coachEntrance(obj,false,id===airportCoach);
   else if(streetBus&&!bus&&!portBus)busEntrance(obj,id,false);
-  const bounds=new T.Box3().setFromObject(obj),center=bounds.getCenter(new V());
+  const aircraft=line==='airport:bayFlight'||line==='airport:longJet'||line==='airport:freighter';
+  const bounds=new T.Box3().setFromObject(obj,aircraft),center=bounds.getCenter(new V());
   thumbScene.add(obj);thumbCam.position.copy(center).add(streetBus?new V(12,6,line==='harbor:trolley20'?22:-22):heli?new V(8,8,24):card?new V(27,11,19):new V(place?6:14,line?5:place?12:9,22));thumbCam.lookAt(center);thumbCam.updateMatrixWorld();
-  let b=new T.Box3();obj.updateMatrixWorld(true);
-  obj.traverse(o=>{if(o.isMesh){o.geometry.computeBoundingBox();b.expandByPoint(new V());let ext=o.geometry.boundingBox.clone().applyMatrix4(new T.Matrix4().multiplyMatrices(thumbCam.matrixWorldInverse,o.matrixWorld));b.union(ext)}});
-  let r=Math.max(b.max.x,-b.min.x,aspect*b.max.y,-aspect*b.min.y)*1.06;
-  Object.assign(thumbCam,{left:-r,right:r,top:r/aspect,bottom:-r/aspect});thumbCam.updateProjectionMatrix();
+  const b=new T.Box3();obj.updateMatrixWorld(true);
+  const point=new V(),project=new T.Matrix4();
+  obj.traverse(o=>{
+   if(!o.isMesh)return;
+   project.multiplyMatrices(thumbCam.matrixWorldInverse,o.matrixWorld);
+   if(aircraft){
+    const vertices=o.geometry.attributes.position;
+    for(let i=0;i<vertices.count;i++)b.expandByPoint(point.fromBufferAttribute(vertices,i).applyMatrix4(project))
+   }else{
+    o.geometry.computeBoundingBox();b.expandByPoint(point.set(0,0,0));
+    b.union(o.geometry.boundingBox.clone().applyMatrix4(project))
+   }
+  });
+  const {x,y}=aircraft?b.getCenter(point):point.set(0,0,0);
+  const r=(aircraft?Math.max((b.max.x-b.min.x)/2,aspect*(b.max.y-b.min.y)/2):Math.max(b.max.x,-b.min.x,aspect*b.max.y,-aspect*b.min.y))*1.06;
+  Object.assign(thumbCam,{left:x-r,right:x+r,top:y+r/aspect,bottom:y-r/aspect});thumbCam.updateProjectionMatrix();
   const size=renderer.getSize(new T.Vector2()),pixelRatio=renderer.getPixelRatio();
   // 直升机、登山缆车和渡轮的活动部件已经分别合批。
   if(!heli&&line!=='incline'&&line!=='ferry')batch(obj);
@@ -10192,7 +10205,7 @@ function drive(departing=false){
  ui.classList.add('switching');
  mode='drive';const {car}=trip;
  removePlayer();player=outing.airDay?airportModel(outing.airDay):outing.job==='bus'?routeBus(outing.line,true):outing.job==='container'?freightShip(onboard()):vehicle(car,false,outing.job==='aircargo');base=group(world);base.add(player);
- player.userData.bounds=new T.Box3().setFromObject(player);
+ player.userData.bounds??=new T.Box3().setFromObject(player);
  let s=cars[car].network==='water'?.73:car===13?.67:car===11?.78:car===9||car===10||car===31?.84:1;
  network=cars[car].network;
  if(network==='road'){
@@ -14205,35 +14218,52 @@ function apronTug(carts){
  }
  return g
 }
-// 机身全长 6，约合 37 米。机翼和尾翼按翼根、转折和翼尖三个截面收窄。
+// 三款飞机共用门、前轮和停机位坐标。机翼和尾翼分段收窄。
 function airportModel(id,fixedDoors=false){
  if(id==='hill')return hillBus();
  if(id==='apron')return apronTug(true);
  if(id==='push')return pushTractor();
- const g=new T.Group(),cargo=id==='freighter',large=cargo||id==='longJet',paint=cargo?0x496798:0x0077a6;
+ const g=new T.Group(),cargo=id==='freighter',wide=id==='longJet',large=cargo||wide;
+ const paint=cargo?0x243e62:wide?0x136c70:0x0077b8,skinWhite=0xf6fafb;
+ const belly=cargo?0x577896:wide?0x4ea29d:0xdbe6eb;
+ const wingSpan=cargo?1.13:wide?1.10:.78,tailHeight=cargo?1.22:wide?1.04:.66;
+ const rearScale=large?1.22:.74;
+ const bodyX=x=>x<.3?.3+(x-.3)*rearScale:x;
  const gear=group(g),{smoothstep:smooth}=T.MathUtils;
  Object.assign(g.userData,{style:13,l:6,w:.78,wheels:[],gear});
+ // 沿用原停机与追拍取景范围。扩大的翼尖和上层舱仍落在这个范围内。
+ g.userData.bounds=new T.Box3(new V(-3.732,0,-4.6),new V(cargo?3.08:5.33,2.68,4.6));
  function panel(c,a,b,d,e){
   triangle(g,c,a,d,b);triangle(g,c,a,e,d)
  }
- // 机尾上收，驾驶窗贴合变窄的机头。环从顶部往右舷排列。
- const hull=[[-3,.99,.025],[-2.86,.97,.092],[-2.54,.92,.189],[-2.04,.86,.32],[-1.63,.82,.387],[1.85,.82,.387],[2.2,.81,.369],[2.41,.78,.335],[2.65,.74,.268],[2.86,.7,.18],[2.97,.69,.083],[3,.69,.008]];
+ // 宽体在门后加宽。货机的上层舱从翼根前抬起，延伸到驾驶窗上方。
+ const hull=[[-3,.99,.025],[-2.86,.97,.092],[-2.54,.92,.189],[-2.04,.86,.32],[-1.63,.82,.387],
+  [-.08,.82,.387],[.46,.82,.387],[.83,.82,.387],[1.18,.82,.387],[1.85,.82,.387],
+  [2.2,.81,.369],[2.41,.78,.335],[2.65,.74,.268],[2.71,.729,.243],[2.86,.7,.18],[2.97,.69,.083],[3,.69,.008]];
  function skin([x,y,r],i){
-  const a=i*TAU/24,top=Math.max(0,cos(a));
-  const hump=cargo?.41*smooth(x,-.51,1.19)*(1-smooth(x,1.85,2.93))*top*top:0;
-  return new V(x,y+r*cos(a)+hump,r*sin(a))
+  const a=i*TAU/24,top=Math.max(0,cos(a)),nose=smooth(x,1.85,2.86)*(1-smooth(x,2.86,3));
+  const body=1-smooth(x,.46,1.18);
+  const hump=cargo?.79*smooth(x,-.08,.83)*(1-smooth(x,2.2,2.93))*smooth(top,.10,.93):0;
+  const breadth=1+(wide?.65:cargo?.43:-.20)*body+(large?.30:-.08)*nose;
+  const height=1+(wide?.37:cargo?.24:-.12)*body+(wide?.28:0)*nose;
+  return new V(bodyX(x),y+r*cos(a)*height+hump,r*sin(a)*breadth)
  }
- if(cargo)hull.splice(5,0,[-.51,.82,.387],[.34,.82,.387],[1.19,.82,.387]);
- for(let j=1;j<hull.length;j++)for(let i=0;i<24;i++){
-  const a=hull[j-1],b=hull[j],k=i<12?i:23-i;
-  const window=a[0]===2.41&&k>=1&&k<=4||a[0]===2.2&&k===4;
-  const c=window?0x193853:k>=9?0xd5e1e7:white;
-  panel(c,skin(a,i),skin(a,i+1),skin(b,i+1),skin(b,i))
+ const arc=[0,.19,1,2,2.66,2.96,4,4.76,5,6,7,8,9,10,11,12];
+ const angles=[...arc,...arc.slice(0,-1).reverse().map(i=>24-i)];
+ for(let j=1;j<hull.length;j++)for(let i=1;i<angles.length;i++){
+  const a=hull[j-1],b=hull[j],u=angles[i-1],v=angles[i],mid=(u+v)/2,k=Math.min(mid,24-mid);
+  const frontPane=k>.19&&k<2.66,sidePane=k>2.96&&k<4.76;
+  const window=a[0]===2.41&&(frontPane||sidePane)||a[0]===2.2&&sidePane;
+  const noseDoor=cargo&&a[0]===2.65;
+  const bellyLine=cargo?6:wide?7:9;
+  const c=noseDoor?0x627c95:window?(frontPane?0x193853:0x2f576f):
+   k>=bellyLine?(large&&k<bellyLine+1?paint:belly):skinWhite;
+  panel(c,skin(a,u),skin(a,v),skin(b,v),skin(b,u))
  }
  function foil(rows,c,fin=false){
   let prev;
   for(const [span,lead,back,y,h] of rows){
-   const v=(x,d)=>fin?new V(x,span,d):new V(x,y+d,span);
+   const v=(x,d)=>fin?new V(bodyX(x),.91+(span-.91)*tailHeight,d):new V(bodyX(x),y+d,span);
    const row=[v(lead,0),v(lead-(lead-back)*.2,h),v(back,h*.13),v(back,-h*.32),v(lead-(lead-back)*.22,-h*.64)];
    if(prev)for(let i=0;i<5;i++){
     const next=(i+1)%5,a=prev[i],b=prev[next],u=row[next],w=row[i];
@@ -14244,25 +14274,36 @@ function airportModel(id,fixedDoors=false){
  }
  foil([[.91,-1.73,-2.82,0,.052],[1.28,-2.15,-2.86,0,.044],[1.98,-2.71,-2.95,0,.023]],paint,true);
  for(const s of [-1,1]){
-  foil([[s*.22,.63,-.93,.675,.097],[s*1.16,.16,-1,.748,.069],[s*2.88,-.79,-1.14,.91,.026]],0xe5edf1);
-  foil([[s*2.86,-.78,-1.14,.91,.024],[s*2.98,-1.01,-1.17,1.19,.012]],white);
-  foil([[s*.07,-2.13,-2.83,.99,.047],[s*1.05,-2.7,-2.99,1.11,.022]],0xe8f2f7);
-  bar(g,silver,[.6,.69,s*.37],[-.8,.92,s*2.88],.017);
-  for(const z of [1.31,1.79,2.25])oval(g,silver,-1,.75+(z-1)*.094,s*z,.32,.033,.044);
-  oval(g,s<0?red:mint,-.89,1.04,s*2.94,.04,.044,.026);
-  for(const z of cargo?[1.06,2.02]:[1.15]){
-   const x=.34-(z-1.15)*.53,y=.437+(z-1.15)*.09,r=cargo?.196:large?.265:.224;
-   box(g,silver,x-.15,y+.22,s*z,.48,.26,.085);
-   for(const [dx,rad,len,c] of [[-.33,.61,.22,navy],[-.24,.84,.24,silver],[0,1,.55,white],[.261,1.02,.066,silver],[.299,.84,.021,navy],[.318,.24,.039,silver]]){
-    tube(g,c,x+dx,y,s*z,r*rad,len).rotation.z=PI/2
+  const root=large?.74:.63,elbow=large?.24:.16;
+  foil([[s*.22,root,large?-1.12:-.93,.675,.097],[s*1.16*wingSpan,elbow,large?-1.1:-1,.748,.069],
+   [s*2.88*wingSpan,-.79,-1.14,.91,.026]],0xbacdd8);
+  foil([[s*2.86*wingSpan,-.78,-1.14,.91,.024],[s*2.98*wingSpan,-1.01,-1.17,large?1.19:1.29,.012]],paint);
+  foil([[s*.07,-2.13,-2.83,.99,.047],[s*(large?.92:.80),-2.53,-2.82,1.11,.022]],0xe8f2f7);
+  bar(g,silver,[bodyX(.6),.69,s*.37],[bodyX(-.8),.92,s*2.88*wingSpan],.017);
+  for(const z of [1.31,1.79,2.25])oval(g,silver,bodyX(-1),.75+(z-1)*.094,s*z*wingSpan,.32,.033,.044);
+  oval(g,s<0?red:mint,bodyX(-.89),1.10,s*2.94*wingSpan,.04,.044,.026);
+  for(const z of cargo?[1.90,2.81]:[wide?1.38:.89]){
+   const x=bodyX(cargo?.63-(z-1.90)*.68:(wide?.45:.29)-(z-1.15)*.40);
+   const y=cargo?.385+(z-1.90)*.09:wide?.45:.437+(z-1.15)*.09;
+   const r=cargo?(z>2?.252:.287):wide?.396:.202,length=wide?1.31:cargo?1.23:.88;
+   box(g,silver,x-(cargo?.34:.18),y+(cargo?.27:.22),s*z,cargo?.70:.54,cargo?.36:.26,.105);
+   for(const [dx,rad,len,c] of [[-.33,.61,.22,navy],[-.24,.84,.24,silver],[0,1,.55,large?paint:0xe4eef3],
+    [.264,.83,.033,navy],[.282,.22,.038,silver]]){
+    tube(g,c,x+dx*length,y,s*z,r*rad,len*length).rotation.z=PI/2
    }
+   const inlet=(i,inner)=>new V(x+(inner?.279:.31)*length,y+r*(inner?.81:1.025)*cos(i*TAU/12),s*z+r*(inner?.81:1.025)*sin(i*TAU/12));
    for(let k=0;k<8;k++){
     const a=k*PI/4;
-    box(g,0x627587,x+.313,y+.104*sin(a),s*z+.104*cos(a),.012,.024,.107).rotation.x=-a+.25
+    box(g,0x7490a2,x+.285*length,y+r*.46*sin(a),s*z+r*.46*cos(a),.012,r*.096,r*.57).rotation.x=-a+.35
    }
+   for(let k=0;k<12;k++)panel(0xa5b9c8,inlet(k,false),inlet(k,true),inlet(k+1,true),inlet(k+1,false));
   }
   if(!cargo){
-   for(let k=0;k<18;k++)oval(g,navy,-1.54+k*.151,.91,s*.374,.043,.061,.015);
+   const count=wide?18:12;
+   for(let k=0;k<count;k++){
+    const pos=skin([-1.61+k*2.65/(count-1),.82,.387],s*5.1);
+    oval(g,navy,pos.x,pos.y,pos.z+s*.009,wide?.066:.055,wide?.081:.063,.026)
+   }
    if(fixedDoors){
     // 远侧舱门顺着机身弧面，俯视时不露出方形背板。
     for(const [color,w,r,a,b] of [[navy,.219,.391,4,8],[white,.201,.394,4.12,7.88]]){
@@ -14283,13 +14324,16 @@ function airportModel(id,fixedDoors=false){
     g.userData.cabin.push(leaf)
    }
   }
-  for(const [x,z,r] of [[2.08,.067,.097],[-.43,.56,.132]]){
+  for(const [x,z,r] of [[2.08,.067,.097],[bodyX(-.43),large?.77:.42,large?.159:.124]]){
    bar(gear,silver,[x,r,s*z],[x,.71,s*z*.76],.041);
    bar(gear,navy,[x,r+.04,s*z],[x+.19,.53,s*z*.76],.022);
-   for(const dx of large&&x<0?[0,-.29]:[0]){
-    if(dx)box(gear,silver,x-.14,r,s*z,.33,.053,.048);
+   box(gear,0x8da4b2,x-.035,r+.19,s*z,.13,.11,.064);
+   const axles=x>0||!large?[0]:wide?[.26,0,-.26]:[.19,-.19];
+   if(axles.length>1)box(gear,silver,x,r,s*z,.59,.075,.086);
+   for(const dx of axles){
     tube(gear,tire,x+dx,r,s*z,r,.115).rotation.x=PI/2;
     tube(gear,silver,x+dx,r,s*(z+.059),r*.53,.014).rotation.x=PI/2
+    if(x<0&&large)tube(gear,tire,x+dx,r,s*(z-.147),r,.115).rotation.x=PI/2
    }
   }
  }
@@ -14367,7 +14411,15 @@ function flightAirport(away){
   }
  }
  for(let j=-3;j<=3;j++)box(g,white,pudong?85:65,.05,j*.86,4,.03,.43);
- airportTerminal(g,0,-12);
+ const terminal=airportTerminal(g,0,-12);
+ if(!away){
+  gateWindows(terminal,overseas?-4:4,2.54,2.82,7,11.4,2.36);
+  apronGate(g,overseas?-4:4,-9.16,overseas);
+  const cart=apronTug(true);
+  cart.position.set(overseas?-7.6:9.7,.026,-5.4);
+  cart.scale.setScalar(.27);g.add(cart);
+  cartBay(g,cart.position.x-.55,-5.4,2.42,.89);
+ }
  for(let i=0;i<5;i++){
   const x=20+i*11;
   if(pudong)continue;
@@ -14442,6 +14494,12 @@ function airportLandscape(id){
    for(let i=0;i<3;i++)apronCone(pad,s*(3.5+i*.35),2.96,.77)
   }
   const train=apronTug(true);train.scale.setScalar(.207);train.position.set(5.6,.027,4.47);pad.add(train);
+  cartBay(pad,4.93,4.47,2.25,1.08);
+  const gateX=west?4.8:-5.2;
+  box(pad,0xe7eff2,gateX,1.62,-9.53,8.3,3.24,2.26);
+  gateWindows(pad,gateX,2.04,-8.38,5,7.85,1.55);
+  box(pad,0xf7f9ed,gateX,3.3,-9.4,8.71,.22,2.66);
+  apronGate(pad,gateX,-8.31,!west);
   if(!west){
    for(let i=0;i<8;i++){
     const x=-11+i*2;
@@ -14736,7 +14794,10 @@ function bayDeck(g){
  const beacon=group(g,-36,-.1,-19);beacon.scale.setScalar(.66);lighthouse(beacon);
  box(g,0x95aab4,26,-.68,-26.5,32,1.34,15);
  for(let i=0;i<8;i++)box(g,lamp,12+4*i,.07,-20,.15,.17,.15);
- airportTerminal(g,26,-29);
+ const terminal=airportTerminal(g,26,-29);
+ gateWindows(terminal,-3.85,2.54,2.83,3,5.64,2.36);
+ box(terminal,0x354e61,-3.85,.86,2.87,1.66,1.72,.21);
+ for(const s of [-1,1])box(terminal,glass,-3.85+s*.38,.94,3,.68,1.43,.076);
  box(g,white,0,.47,7,49,3.38,8);
  for(let i=-24;i<=24;i++)box(g,i%2?0xebc285:0xffd8a1,i,2.2,7,.98,.14,8);
  observationRail(g,2.27,3.29,24);
@@ -14756,6 +14817,60 @@ function apronCone(p,x,z,s=1){
  box(g,navy,0,.022,0,.21,.042,.21);
  tip(g,0xff571c,0,.172,0,.098,.3);tube(g,white,0,.19,0,.052,.052)
 }
+function gateWindows(g,x,y,z,count,width,height){
+ box(g,0x354e61,x,y,z,width,height,.09);
+ const pane=width/count;
+ for(let i=0;i<count;i++)box(g,glass,x+(i+.5-count/2)*pane,y,z+.051,pane-.083,height-.14,.027)
+}
+function gateNumber(g,x,y,z,narita){
+ const p=group(g,x,y,z);
+ box(p,0x21445d,0,0,0,1.68,.98,.13);
+ box(p,0xffc85c,0,-.395,.073,1.52,.081,.026);
+ // 积木数字与廊桥一起合批。
+ const strokes=[[-.2,.29,.4,.087],[0,.132,.087,.29],[-.4,.132,.087,.29],
+  [-.2,0,.4,.087],[0,-.15,.087,.29],[-.4,-.15,.087,.29],[-.2,-.309,.4,.087]];
+ const digits={1:[1,4],2:[0,1,3,5,6],3:[0,1,3,4,6]};
+ for(const [column,digit] of (narita?[3,2]:[2,1]).entries())
+  for(const i of digits[digit]){
+   const [px,py,w,h]=strokes[i];
+   box(p,white,px+.48+column*.63-.6,py+.027,.082,w,h,.024)
+  }
+}
+function cartBay(g,x,z,w,d){
+ box(g,0x566e7e,x,.035,z,w,.025,d);
+ for(const s of [-1,1]){
+  box(g,gold,x,.055,z+s*d/2,w,.016,.066);
+  box(g,gold,x+s*w/2,.055,z,.066,.016,d)
+ }
+}
+function apronGate(g,x,z,narita){
+ // 羽田的独立入口留在楼下。成田保留通往停机位的连续玻璃廊桥。
+ const p=group(g,x,0,z),length=narita?4.12:2.32;
+ const arm=group(p,0,0,0,1,-PI/2);
+ box(arm,0xe6eef0,length/2,2.23,0,length,1.13,1.23);
+ box(arm,0x92aabd,length/2,1.66,0,length,.18,1.34);
+ box(arm,0x477187,length/2,2.85,0,length,.12,1.32);
+ for(const side of [-1,1]){
+  const windows=group(arm,length/2,2.3,side*.629,1,side<0?PI:0);
+  gateWindows(windows,0,0,0,narita?6:3,length-.14,.62)
+ }
+ const head=group(p,0,0,length);
+ box(head,0xdbe6ea,0,2.25,0,1.63,1.24,1.19);
+ gateWindows(head,0,2.31,.605,3,1.36,.64);
+ box(head,0x425e71,0,2.93,0,1.73,.17,1.29);
+ gateNumber(head,0,3.32,.45,narita);
+ tube(head,silver,0,.9,-.17,.15,1.8);
+ for(const side of [-1,1]){
+  tube(head,tire,side*.26,.181,-.17,.18,.18).rotation.z=PI/2;
+  box(head,0xeaaa32,side*1.08,.31,.62,.105,.62,.105);
+  box(head,white,side*1.08,.48,.62,.12,.1,.12)
+ }
+ if(!narita){
+  box(p,0x354e61,-1.9,.9,.22,1.14,1.8,.16);
+  for(const side of [-1,1])box(p,glass,-1.9+side*.268,.96,.32,.47,1.52,.045);
+  box(p,0x42a6b2,-1.9,1.92,.43,1.51,.18,.64)
+ }
+}
 // 以机身轴为 x 轴。机鼻朝航站楼，廊桥接左前门，靠右舷装行李和加油。
 const standScale=2.2,standNose=2.08*standScale,tugX=standNose+2.53;
 function standBridge(g,docked){
@@ -14763,14 +14878,14 @@ function standBridge(g,docked){
  const p=group(g,9,0,-5.45);
  tube(p,silver,0,1.03,0,.56,2.06);tube(p,navy,0,1.45,0,.82,.21);
  tube(p,white,0,2.07,0,.88,1.26);tube(p,0x0c88a8,0,2.77,0,.92,.16);
- box(p,white,1.57,2.08,0,3.12,1.3,1.37);box(p,glass,1.61,2.11,.71,2.58,.65,.05);
+ box(p,white,1.57,2.08,0,3.12,1.3,1.37);
+ gateWindows(p,1.61,2.11,.71,4,2.82,.72);
  const arm=group(g,end,0,z-.55),d=Math.hypot(9-end,-4.9-z);
  arm.rotation.y=-Math.atan2(-4.9-z,9-end);
  box(arm,white,d/2,2.02,0,d,1.17,1.03);
  box(arm,0x126a96,d/2,2.64,0,d,.094,1.14);
  box(arm,0x9bb2c3,d/2,1.36,0,d,.14,1.18);
- const count=Math.ceil(d/.61);
- for(let i=0;i<count;i++)for(const side of [-1,1])box(arm,glass,(i+.5)*d/count,2.1,side*.524,d/count-.052,.58,.034);
+ gateWindows(arm,d/2,2.1,.524,Math.ceil(d/.61),d,.66);
  const hood=group(g,end,0,z);
  box(hood,white,0,2,-.52,1.23,1.19,1.01);box(hood,glass,0,2.08,-.54,1.26,.48,.69);
  for(let k=0;k<5;k++)box(hood,k%2?0x65798a:navy,0,2,.19-k*.084,1.14,1.12,.097);
@@ -14846,6 +14961,8 @@ function apronScene(g){
  for(let k=-6;k<=6;k++)box(g,white,9.41,.043,7.84+k*.194,1.58,.019,.108);
  for(let j=0;j<6;j++)apronCone(g,8.94+j*.39,-2.38);
  standBridge(g,slot<2);
+ const board=group(g,8.89,0,-5.03,1,-.55);
+ gateNumber(board,0,3.32,0,false);
  if(slot<2){
   beltLoader(g);
   for(const s of [-1,1])for(const [x,z] of [[-2.44,6.03],[-1.08,6.03],[2.17,2.62],[2.07,3.15],[-.66,2.6]])apronCone(g,x,z*s,1.26);
@@ -14855,6 +14972,7 @@ function apronScene(g){
   const cart=apronTug(true);cart.position.set(slot===1?5.1:-3,.056,slot===1?7.42:11.8);
   cart.scale.setScalar(.42);g.add(cart)
  }
+ cartBay(g,-3.78,11.86,3.37,1.09);
  const parked=airportModel('bayFlight',true);parked.scale.setScalar(standScale);parked.position.set(0,.051,-26);g.add(parked);
  const other=group(g,0,0,-26);standBridge(other,true);
  box(other,gold,-4.86,.022,0,22.96,.022,.086);box(other,gold,standNose,.025,0,.094,.026,1.85);
