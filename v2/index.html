@@ -5394,29 +5394,37 @@ for(const [id,key] of cityStops){
  if(!n.curb)throw Error('No curb at '+key)
 }
 for(const obj of land.children){obj.position.multiplyScalar(U);obj.scale.multiplyScalar(U)}
-// 日比谷去程站。中央降缘对准短车的中门。雨棚在车门和乘客队列的前方。
-{
- const [x,z,u,v]=routes[1].via[1];
- const point=lanePoint(at(x,z),at(u,v),busStopDistance);
- const p=group(land,point.x,point.y,point.z),stone=0xd4d8d9,frame=0x536e81;
- p.rotation.y=point.yaw;
+function busBoardingCurb(p,door,edge){
+ const stone=0xd4d8d9;
  for(const side of [-1,1]){
-  box(p,stone,side*1.46,.104,-2.39,1.96,.16,.34);
-  box(p,0xf5ead7,side*1.46,.189,-2.28,1.96,.027,.13)
+  box(p,stone,door+side*1.46,.104,edge-.08,1.96,.16,.34);
+  box(p,0xf5ead7,door+side*1.46,.189,edge+.03,1.96,.027,.13)
  }
- box(p,0xa6b6bf,0,.074,-2.43,.96,.103,.42);
- box(p,0xf7ca68,0,.137,-2.31,.92,.023,.1);
- for(const x of [-.31,0,.31])box(p,0xffe5a0,x,.154,-2.48,.17,.014,.1);
- const shelter=group(p,2.08,0,-3);
+ box(p,0xa6b6bf,door,.074,edge-.12,.96,.103,.42);
+ box(p,0xf7ca68,door,.137,edge,.92,.023,.1);
+ for(const x of [-.31,0,.31])box(p,0xffe5a0,door+x,.154,edge-.17,.17,.014,.1)
+}
+function busShelter(p,x,z,roof){
+ const shelter=group(p,x,0,z),frame=0x536e81;
  for(const x of [-.81,.81]){
   box(shelter,frame,x,.99,-.01,.085,1.81,.09);
   box(shelter,frame,x,.29,.1,.074,.39,.27)
  }
  box(shelter,frame,0,1.89,0,1.95,.12,.87);
- box(shelter,0xc35a57,0,1.98,-.03,2.01,.095,.94);
+ box(shelter,roof,0,1.98,-.03,2.01,.095,.94);
  box(shelter,0xf3e7cd,0,1.824,.31,1.76,.029,.12);
  box(shelter,0xb9754d,0,.49,.11,1.49,.09,.34);
  box(shelter,0xb9754d,0,.7,-.018,1.49,.22,.055);
+ return shelter
+}
+// 日比谷去程站。中央降缘对准短车的中门。雨棚在车门和乘客队列的前方。
+{
+ const [x,z,u,v]=routes[1].via[1];
+ const point=lanePoint(at(x,z),at(u,v),busStopDistance);
+ const p=group(land,point.x,point.y,point.z);
+ p.rotation.y=point.yaw;
+ busBoardingCurb(p,0,-2.31);
+ busShelter(p,2.08,-3,0xc35a57)
 }
 land.scale.setScalar(1);world.add(land);batch(land,true);
 // 航站楼保留在场景中，机场巴士直接用它的坐标，东京路口不通往它。
@@ -12864,6 +12872,7 @@ const boardTexture=new T.CanvasTexture(boardCanvas);boardTexture.colorSpace=T.SR
 const boardMaterial=new T.MeshBasicMaterial({map:boardTexture});
 const hibiyaBoard=mesh(world,new T.PlaneGeometry(1.03,.265),boardMaterial,0,0,0);
 hibiyaBoard.visible=false;
+const harborBoardGeometry=new T.PlaneGeometry(1,1/3.89);
 function clearPlatform(r){
  r.access=null;
  r.platform.traverse(disposeBatch);
@@ -15843,13 +15852,33 @@ function enterCity(id){
  }
  return city
 }
+function harborStopBoard(r){
+ const board=city.stopBoard,id=r?.busService&&r.stage==='road'&&r.stations[r.index].id;
+ const style=harborStopStyles[id],stop=style&&city.stops[id];
+ const show=!!stop&&base.position.distanceToSquared(stop.p)<.04&&!['running','departing','turn','look','approach'].includes(r.phase);
+ if(!show){if(board)board.visible=false;return}
+ const sign=board||(city.stopBoard=mesh(city.root,harborBoardGeometry,boardMaterial));
+ // 站牌共用站台画布。重新出现时重画，因为上一段铁路可能写过画布。
+ if(!board?.visible||sign.userData.stop!==id){
+  platformSign(boardCanvas.getContext('2d'),{color:'#'+style.color.toString(16),code:'バス',name:style.name,prev:'',next:''});
+  boardMaterial.color.setHex(white);boardTexture.needsUpdate=true;
+  sign.userData.stop=id
+ }
+ sign.visible=true;
+ const yaw=stop.yaw+(style.angle||0),normal=new V(sin(yaw),0,cos(yaw));
+ const center=localEye(stop.p,stop.yaw,style.x,style.y,style.z);
+ const side=normal.dot(driveCam.position.clone().sub(center))<0?-1:1;
+ sign.position.copy(center).addScaledVector(normal,side*.045);
+ sign.rotation.y=yaw+(side<0?PI:0);
+ sign.scale.setScalar(style.width)
+}
 function renderDrive(){
  hibiyaBoard.visible=busPole.visible&&!!busPole.userData.hibiya&&!train;
  if(outing?.ticket&&train)festivalSky(train,now());
  if(train?.walks)walkPlatform(train);
  const scene=train?.scene||(trip?.flight&&city.root);
  if(!scene){cull(driveCam);renderActors();renderer.render(world,driveCam);return}
- if(city.id==='yokohama')harborCull(city,driveCam);
+ if(city.id==='yokohama'){harborCull(city,driveCam);harborStopBoard(train)}
  if(city.walkBridge)city.walkBridge(now());
  const visible=[];
  for(const {obj,parts} of city.actors)if(obj.visible){obj.updateMatrixWorld();visible.push(...parts)}
@@ -15865,6 +15894,7 @@ const portGuests=moving.filter(({obj})=>obj===driverFigure.obj||guests.some(g=>g
 function releasePort(r){
  for(const obj of [r.platform,...r.roots])obj.removeFromParent();
  if(r.passSign){r.passSign.map.dispose();r.passSign.dispose();r.passSign=null}
+ if(city.stopBoard)city.stopBoard.visible=false;
  if(r.crowd){
   r.crowd.removeFromParent();r.crowd.geometry.dispose();city.actors=[];city.events=[]
  }
@@ -16667,6 +16697,14 @@ Object.assign(stationNames,{
  fishHall:['さかな いちば','鱼市'],storehouse:['みなとの そうこ','港仓']
 });
 function harborPoint(id){return new V((id.charCodeAt(0)-65)*18,0,Number(id.slice(1))*18)}
+// 站牌尺寸和朝向同时用于合批背板和站名贴面。
+const harborStopStyles={
+ bricks:{type:'shelter',name:'あかレンガ',color:0xb85a48,x:-2.96,z:-1.06,y:1.1,width:1.38},
+ hillZoo:{type:'pole',name:'のげやま',color:0x387c59,x:2.22,z:-1.42,y:1.1,width:1.1,angle:PI/8},
+ sakura:{type:'bay',name:'さくらぎちょう',color:0x30758d,x:-1.58,z:-2.65,y:1.32,width:1.7,angle:-PI/3}
+};
+// 停车坐标和车身比例共用于中门、降缘和候车线。
+const harborBusScale=.58,harborDoorX=-.16,harborDeckDoorX=2.86;
 function harborGrid(c){
  const rows=['ABCDEFGHIKL','ABCDEFGHKL','ABCDEFKL','ABCDEFKL','ABCDGHL','ABCDEGH','ABCDEFGHI','ABCDEFGHIJ','ABCDEFGHIJKL'];
  const roads=c.roads;
@@ -17432,7 +17470,7 @@ function harborBus(kind,live=false,paint){
  const scarlet=0xd9303c,hullBlue=0x175ba4,ink=0x17293a;
  const [body,belt,skirt]=paint??harborPaints[kind]??[scarlet,white];
  const skirtY=.33,skirtH=.29;
- const half=swim?3.28:deck?3.48:retro?2.84:3.17,doorX=swim?-2.51:deck?2.86:-.16;
+ const half=swim?3.28:deck?3.48:retro?2.84:3.17,doorX=swim?-2.51:deck?harborDeckDoorX:harborDoorX;
  const b=(...a)=>box(bus,...a);
  bus.userData.style=deck?9:10;
  const seats=(rows,y,step,color)=>{
@@ -18060,6 +18098,40 @@ function harborBlock(g,t){
   box(g,gleam(0xffe7a3),-3.98*k,3.04,4.88*k,.32,.17,.53)
  }
 }
+function harborBusStop(p,s,style){
+ const {type,color,x,z,y,width}=style,edge=-.72,door=harborDoorX*harborBusScale;
+ p.position.copy(s.p);p.rotation.y=s.yaw;
+ // 站台薄面接在既有路缘上，坡顶站台沿用停车带高度。
+ box(p,0xcdac8b,0,-.006-s.p.y/2,-1.94,8.6,.17+s.p.y,2.41);
+ box(p,0xf1dfc3,0,.087,-1.94,8.48,.036,2.34);
+ if(type==='pole'){
+  busBoardingCurb(p,door,edge)
+ }else{
+  // 连续上客边容纳停在同一位置、车门位置不同的普通车和双层车。
+  box(p,0xd4d8d9,0,.11,edge-.11,7.6,.1,.29);
+  const deck=harborDeckDoorX*harborBusScale;
+  for(const x of [door,deck]){
+   box(p,0xf7ca68,x,.17,edge,.69,.02,.12);
+   for(const dx of [-.22,0,.22])box(p,0xffe5a0,x+dx,.178,edge-.15,.15,.015,.12)
+  }
+ }
+ if(type==='shelter')busShelter(p,x,-1.43,color).scale.setScalar(.82);
+ if(type==='bay'){
+  // 转乘区用两端斜线和短柱标出，中央留给上下客。
+  box(p,0xa6b6bf,0,.111,-1.69,6.36,.022,1.24);
+  for(const k of [-1,1]){
+   box(p,0xfff3d5,k*3.21,.127,-1.67,.1,.018,1.34).rotation.y=k*.36;
+   tube(p,color,k*3.5,.34,-2.56,.076,.48);
+   tube(p,white,k*3.5,.49,-2.56,.079,.068)
+  }
+  box(p,0xfff3d5,0,.127,-2.31,5.91,.018,.071)
+ }
+ if(type!=='shelter'){
+  tube(p,navy,x,.19,z,.135,.17);
+  tube(p,color,x,y/2,z,.06,y)
+ }
+ box(p,color,x,y,z,width+.1,width/3.89+.08,.085).rotation.y=style.angle||0
+}
 function* buildHarbor(c){
  const land=c.ground=group(c.root);
  // 隧道口留出路堑。水面只跨封闭的隧道顶。
@@ -18145,7 +18217,10 @@ function* buildHarbor(c){
   if(id!=='sakuraWest'){harborSite(p,id,tracks);add(p,id)}
   if(tracks)add(tracks,id,true);
   // 近景会隐藏车门背后的建筑，路牌必须单独保留。
-  const s=c.stops[id],sign=new T.Group();
+  const s=c.stops[id],sign=new T.Group(),style=harborStopStyles[id];
+  if(style){
+   harborBusStop(sign,s,style);add(sign);yield;continue
+  }
   sign.position.copy(localEye(s.p,s.yaw,-1.84,0,-1.52));sign.rotation.y=s.yaw;
   // 站台独立于背后的建筑。近景隐藏建筑时保留候车区和路缘。
   box(sign,0xcdac8b,1.84,-.006-s.p.y/2,-.83,8.6,.17+s.p.y,2.41);
@@ -24620,7 +24695,7 @@ function harborVehicle(r){
  }else{
   const coach=r.highway||r.coachLine;
   player=r.free||r.work||coach?vehicle(r.car,false,false,coachLiveries[r.coachLine]):harborBus(r.swim?'swim':r.car===9?'deck':r.busKind||harborBusKind(r.port),true);
-  player.scale.setScalar(coach?coachScale:.58);base.add(player);
+  player.scale.setScalar(coach?coachScale:harborBusScale);base.add(player);
   if(r.swim){
    const cabin=group(r.effects,...cablePoint(.54,1));
    cabin.rotation.y=facing(...cableEnd);harborCabin(cabin);batch(cabin);
@@ -27051,11 +27126,13 @@ function neighborhoodWalk(r){
 }
 function harborStroll(r){
  const at=(x,y,z)=>base.localToWorld(new V(x,y,z));
- const door=at(player.userData.entry.x*player.scale.x,.26,-.61);
+ const doorX=player.userData.entry.x*player.scale.x,door=at(doorX,.26,-.61);
  const party=[driverFigure,...r.lineBus.seats.filter(Boolean).map(v=>guests[v.id])];
  return party.map((figure,i)=>{
   const x=(i-(party.length-1)/2)*.61;
-  const points=[door,at(0,.12,-1.66),at(x,.12,-2.46)];
+  // 野毛山从车门正对的降缘走上人行道，再沿人行道朝入口走。
+  const curbX=r.walkSite==='hillZoo'?doorX:0;
+  const points=[door,at(curbX,.12,-1.66),at(x,.12,-2.46)];
   if(r.walkSite==='roses')points.push(at(x,.27,-6),at(6+x,.27,-6));
   else points.push(at(x+(r.walkSite==='hillZoo'?1.64:0),.12,-2.96));
   return {figure,path:mountainPath(points)}
