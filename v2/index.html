@@ -16036,6 +16036,8 @@ function portRail(changed=false){
  launchTrain()
 }
 function portState(r,phase){
+ // 折返后仍沿用同一列车，发车时结束本站的下车步行队列。
+ if(phase==='departing')r.walks=null;
  const i=r.index,last=i===r.stations.length-1,id=r.stations[i].id,next=r.stations[last?i:i+1].id;
  const moving=['departing','running','braking','journey','red','turn','look','approach','rest'].includes(phase)||r.highway&&phase==='cue'&&r.cue!=='walkCar';
  let action='',words='';
