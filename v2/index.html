@@ -7818,7 +7818,7 @@ function dockBus(index){
  $('#request').textContent=index===4?tr('しゅうてん','终点站'):'';
  rideAction('openDoor',(index===4?busWords.last:!index&&network==='road'?busWords.line[outing.job==='tour'?3:outing.line-1]:'')+(ride.gangway?cruiseWords.lower:busWords.open))
 }
-const boardingTime=.56;
+const boardingTime=.56,departureTime=.73;
 function boardBus(){
  const p=ride.platform;
  if(!p.index)countAloud(passengers,p.moved+1,p.queue.length===1);
@@ -19087,6 +19087,9 @@ function bosoVisitPose(r,eye,aim){
  const blend=smooth(t,0,1.6)*(1-smooth(t,end-1.6,end)),close=smooth(t,1.4,4)*(1-smooth(t,14,16.6));
  const lead=driverFigure.obj.position;
  eye.lerp(new V(195,5,8.01).lerp(new V(x,farm?2.42:3.28,farm?7.32:8.18),close),blend);
+ // 从队伍侧面绕到车门，避免镜头正下方的领队跨过视轴。
+ const walk=back?end-t:t;
+ eye.x+=(back?-3:3)*smooth(walk,0,1.1)*(1-smooth(walk,1.1,3.4));
  aim.lerp(new V(lead.x,.94,lead.z-.8).lerp(new V(x,farm?1.41:1.82,1.49),close),blend);
  r.slide(smooth(t,0,.45)*(1-smooth(t,end-.37,end)))
 }
@@ -19888,7 +19891,7 @@ function trolleyView(r,p,yaw,dt){
  if(f){
   const cab=localEye(p,yaw,2.48,1.21,-.32),ahead=mountainPoint(r.path,r.d+6.4);
   ahead.y+=1.32;
-  toDriverView(cab,ahead,yaw,f,3)
+  toDriverView(cab,ahead,yaw,f,3,1)
  }
 }
 function jiujiangWalk(r){
@@ -20001,18 +20004,25 @@ function airportTrainPose(r,dt){
  const target=localEye(p,yaw,0,1.07,.4*r.side),eye=market?localEye(p,yaw,1,3.33,7*r.side):localEye(p,yaw,4.52,5.05,12*r.side);
  const fov=2*Math.atan((base.userData.bounds.max.x+1.18)/(Math.min(ratio,1.14)*eye.distanceTo(target)))*180/PI;
  projectView(eye,target,dt,fov,false,false,false,true);
- const f=Math.min(T.MathUtils.smoothstep(r.d,0,trip.from==='oMakishi'?3:13),T.MathUtils.smoothstep(r.length-r.d,5,22));
+ // 牧志在发车提示时就开始回望，留出看屋脊的时间，不随加速突然转头。
+ const roof=trip.from==='oMakishi'&&r.d<14;
+ const elapsed=r.phase==='departing'?r.age:r.phase==='running'?departureTime+r.age:0;
+ const depart=roof?T.MathUtils.smoothstep(elapsed,0,1.2):T.MathUtils.smoothstep(r.d,0,13);
+ const f=Math.min(depart,T.MathUtils.smoothstep(r.length-r.d,5,22));
  if(f){
+  if(roof){
+   eye.set(-6.45*cos(yaw)-1.03*sin(yaw),1.55,6.45*sin(yaw)-1.03*cos(yaw)).add(p);
+   if(r.d<=6){toDriverView(eye,city.shisa,yaw,f,4,r.side);return}
+  }
   const nose=base.userData.bounds.max.x+.25;
   const cab=mountainPoint(r.path,r.d+nose),ahead=mountainPoint(r.path,r.d+nose+9);
   cab.y+=1.53;ahead.y-=.34;
-  if(trip.from==='oMakishi'&&r.d<14){
-   // 靠街的车窗先回望屋脊，再转向前方。
-   const view=T.MathUtils.smoothstep(r.d,0,3)*(1-T.MathUtils.smoothstep(r.d,6,14));
-   const side=localEye(p,yaw,-6.45,1.55,-1.03);
-   cab.lerp(side,view);ahead.lerp(city.shisa,view)
+  if(roof){
+   const view=1-T.MathUtils.smoothstep(r.d,6,14);
+   cab.lerp(eye,view);ahead.lerp(city.shisa,view)
   }
-  toDriverView(cab,ahead,yaw,f,4)
+  // 站棚和隧道里的常规进出站仍以车身为取景中心。
+  toDriverView(cab,ahead,yaw,f,4,r.stage==='maglev'?r.side:0)
  }
 }
 function islandWalkPaths(r){
@@ -20491,7 +20501,7 @@ function islandView(r,p,yaw,dt){
    cab.y+=1.36;ahead.y+=.39;
    if(!slot)ahead.x-=4.8*T.MathUtils.smoothstep(p.z,-29,3)*(1-T.MathUtils.smoothstep(p.z,14,39));
    if(slot===1)ahead.x-=7.7*(1-T.MathUtils.smoothstep(p.z,-123,-92));
-   toDriverView(cab,ahead,yaw,f,4)
+   toDriverView(cab,ahead,yaw,f,4,park?-1:0)
   }
   return
  }
@@ -21487,7 +21497,8 @@ function kamakuraDriverView(r,p,yaw,dt){
  if(!f)return;
  const cab=tram?r.path.at(r.d+4.19):localEye(p,yaw,2.05,1.36,.18);
  if(tram)cab.y+=1.48;
- const ahead=r.path.at(r.d+(tram?8.5:6));
+ // 进站时沿末段继续向前看，避免前窗和视点同时停在轨道终点。
+ const ahead=tram?mountainPoint(r.path,r.d+8.5):r.path.at(r.d+6);
  const bridge=!tram&&slot===(outing.coastDay?0:1)?T.MathUtils.smoothstep(p.z,82,90)*(1-T.MathUtils.smoothstep(p.z,108,118)):0;
  ahead.y+=tram?1.32:1.07+bridge*.79;
  if(outing.ticket==='kamakura'){
@@ -21511,13 +21522,25 @@ function kamakuraDriverView(r,p,yaw,dt){
   city.catchBoats(r.age);
   if(r.age>1.5&&!r.catchSeen){r.catchSeen=true;sayNext('しらすの ふねだよ！')}
  }
- toDriverView(cab,ahead,yaw,f,1.25);
+ toDriverView(cab,ahead,yaw,f,1.25,tram?r.side:0);
  if(r.visitor)flyPast(r.visitor)
 }
-function toDriverView(cab,ahead,yaw,f,arc){
- driveCam.position.lerp(cab,f);
- driveCam.position.addScaledVector(new V(cos(yaw),0,-sin(yaw)),arc*sin(PI*f));
- driveCam.lookAt(look.lerp(ahead,f));
+const cabDirection=new V();
+function toDriverView(cab,ahead,yaw,f,arc,door=0){
+ const eye=driveCam.position,offset=arc*sin(PI*f);
+ const turn=door&&f<1;
+ if(turn){
+  // 分别从车头方向量出两个视角。即使弯道两端的夹角跨过半圈，也沿车门这一侧转动。
+  const across=door*PI/2,side=across+turnDelta(yaw+across,facing(eye,look));
+  const front=turnDelta(yaw,facing(cab,ahead));
+  const heading=yaw+T.MathUtils.lerp(side,front,f);
+  look.sub(eye);cabDirection.subVectors(ahead,cab);
+  const pitch=T.MathUtils.lerp(Math.atan2(look.y,Math.hypot(look.x,look.z)),Math.atan2(cabDirection.y,Math.hypot(cabDirection.x,cabDirection.z)),f);
+  look.setFromSphericalCoords(T.MathUtils.lerp(look.length(),cabDirection.length(),f),PI/2-pitch,PI/2+heading)
+ }
+ eye.lerp(cab,f);eye.x+=cos(yaw)*offset;eye.z-=sin(yaw)*offset;
+ if(turn)look.add(eye);else look.lerp(ahead,f);
+ driveCam.lookAt(look);
  const m=driveCam.projectionMatrix.elements;
  m[5]=T.MathUtils.lerp(m[5],1/Math.tan((ratio<.8?91:64)*PI/360),f);
  m[0]=m[5]/ratio;m[8]*=1-f;m[9]*=1-f;
@@ -27069,7 +27092,7 @@ function tickTrain(dt){
    if(exiting&&!outing.ticket&&(r.harborRail?slot<2&&r.index===r.stations.length-1:slot===1)&&(r.bayDay||r.cityRail&&walkWords[r.platformId]))walkChoice(r);
    else exchangePassengers(r)
   }
- }else if(r.phase==='departing'&&t>=.73){
+ }else if(r.phase==='departing'&&t>=departureTime){
   r.speed=0;railState('running')
  }else if(r.phase==='running'||r.phase==='braking'){
   if(r.highway&&r.stage!=='road'){tickHighway(r,dt);return}
