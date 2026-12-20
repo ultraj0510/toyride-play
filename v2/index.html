@@ -5499,7 +5499,7 @@ function pictureUrl(id,place,line,card){
   const cargoShip=line.startsWith('freightShip'),cargoPlane=line==='aircargo',freightTrain=id===32&&!place;
   const portBus=line.startsWith('harbor:'),bus=line.startsWith('bus'),coach=!place&&isCoach(id);
   const streetBus=line!=='rickshaw'&&!place&&(id>=9&&id<=11||id===31||coach);
-  const aspect=line==='family'||line==='ferry'||line==='rickshaw'||bus||portBus||coach||line==='lake'||line==='dongjin'||line==='tokashiki'||line==='enoshimaBoat'?1.36:card||line==='yui'||line==='maglev'||line==='metro2'?1.55:line&&!cargoShip&&!cargoPlane&&!freightTrain?3.4:1.36;
+  const aspect=line==='family'||line==='ferry'||line==='rickshaw'||bus||portBus||coach||line==='lake'||line==='dongjin'||line==='tokashiki'||line==='enoshimaBoat'?1.36:card||line==='yui'||line==='skyRail'||line==='maglev'||line==='metro2'?1.55:line&&!cargoShip&&!cargoPlane&&!freightTrain?3.4:1.36;
   let obj;
   const heli=id===33&&!place;
   if(line==='family')obj=familyCar();
@@ -12949,7 +12949,7 @@ function smallStationHall(hall,color){
  box(hall,gleam(white),0,1.42,1.36,1.34,.12,.15)
 }
 // 楼梯和步行共用两端的世界高度。站台局部 +Z 朝街道，X 沿轨道。
-function stationAccess(p,street,floor,dir,color,tokyo,span,edge,local=null,ground=false){
+function stationAccess(p,street,floor,dir,color,tokyo,span,edge,local=null,ground=false,shonan=false){
  const small=!!local,ofuna=local==='ofuna'&&trip.intercity,mm=local==='mm',haneda=local==='haneda';
  // 京急羽田的楼梯从站台端部向外上行，给列车和乘降区留出完整视线。
  const depth=edge+2.52,z=depth+.72,top=dir*(haneda?span/2-1.55:mm?-1.84:ofuna?2.92:small?1.45:tokyo?3.1:Math.min(3.1,span*.25));
@@ -12967,6 +12967,11 @@ function stationAccess(p,street,floor,dir,color,tokyo,span,edge,local=null,groun
   const rail=z+side*.61,h=side>0?(ofuna?.19:.36):.49;
   for(let j=0;j<=6;j++)box(p,navy,start+climb*run*j/6,street+height*j/6+h/2-.04,rail,.045,h+.08,.045);
   harborBeam(p,color,[start,street+h,rail],[top,floor+h,rail],.066)
+  if(shonan){
+   harborBeam(p,0xe5eff3,[start,street+h*.48,rail],[top,floor+h*.48,rail],.046);
+   harborBeam(p,0x657e8c,[start,street-.14,rail],[top,floor-.14,rail],.14,.11);
+   box(p,0x657e8c,top,(street+floor)*.5-.19,rail,.17,height-.38,.15)
+  }
  }
  for(const [x,y] of [[gate,street],[landing,floor]])box(p,0xf3dbb7,x,y-.15,z-.39,1.46,.3,2.15);
  const hall=group(p,gate,street,depth-1.38);
@@ -13002,7 +13007,13 @@ function stationAccess(p,street,floor,dir,color,tokyo,span,edge,local=null,groun
   box(p,0xf4d9af,0,street-.06,1.6,span+2,.12,3.42);
   if(haneda)box(p,0xf4d9af,gate+dir*1.45,street-.06,depth-.39,4.36,.12,4.36)
  }
- // 雨棚立柱留在端部，避开车门与楼梯出口。
+ if(shonan)shonanCanopy(p,floor,span,local==='ofuna');
+ else stationCanopy(p,floor,span,edge,depth,color);
+ return [new V(gate,street,depth+.24),new V(gate,street,z),new V(start,street,z),
+  new V(top,floor,z),new V(landing,floor,z),new V(landing,floor,edge+1.14)]
+}
+// 雨棚立柱留在端部，避开车门与楼梯出口。
+function stationCanopy(p,floor,span,edge,depth,color){
  const roof=floor+2.47;
  for(const k of [-1,1]){
   const x=k*(span/2-.22);
@@ -13013,8 +13024,29 @@ function stationAccess(p,street,floor,dir,color,tokyo,span,edge,local=null,groun
  box(p,0xe2ecf2,0,roof,edge+1.26,span,.14,2.49);
  box(p,color,0,roof,depth,span,.21,.11);
  for(let k=-1;k<=1;k++)box(p,gleam(white,0xffecb5),k*span*.32,roof-.11,edge+1.8,span*.27,.079,.14);
- return [new V(gate,street,depth+.24),new V(gate,street,z),new V(start,street,z),
-  new V(top,floor,z),new V(landing,floor,z),new V(landing,floor,edge+1.14)]
+}
+function shonanCanopy(p,floor,span,ofuna){
+ const trim=ofuna?0xb8464c:0x348393,frame=ofuna?0x536b7f:0x527984;
+ const roof=ofuna?3.85:3.13,inner=ofuna?.8:1.33,outer=3.55;
+ const deck=group(p,0,roof,(inner+outer)/2);
+ deck.rotation.x=ofuna?0:.16;
+ box(deck,0xe2ecf2,0,.012,0,span,.16,outer-inner);
+ for(const k of [-1,1]){
+  const x=k*(span/2-(ofuna?1.6:.29));
+  box(deck,trim,k*(span/2-.05),0,0,.1,.24,outer-inner+.12);
+  box(deck,trim,0,0,k*(outer-inner)/2,span,.24,.11);
+  box(p,frame,x,(floor+roof)/2,outer-.31,.18,roof-floor,.19);
+  box(p,0xd6e5e9,x,floor+.25,outer-.31,.25,.5,.27);
+  if(ofuna){
+   // 大船的横梁越过悬挂轨道，列车和步行区共用高位门架。
+   box(p,frame,x,roof-.17,1.14,.23,.28,4.39);
+   box(p,frame,x,roof*.52,-1.05,.24,roof-.27,.22)
+  }else{
+   // 江之岛的斜棚只挑向站台，轨道梁在檐外露出。
+   harborBeam(p,frame,[x,roof-.78,outer-.31],[x,roof-.1,inner+.15],.13)
+  }
+  box(deck,gleam(white,0xffecb5),k*span*.26,-.096,.24,span*.35,.037,.12)
+ }
 }
 function startAccess(points,door,platform){
  const wait=new V(door.x,door.y,door.z+1.06);
@@ -19353,41 +19385,81 @@ function monoDoor(g,x,side,shonan,live,golden=false){
  if(side<0)door.rotation.y=PI;
  return slidingLeaves(door,1.08,1.41,golden?goldBody:shonan?0xe1e6ea:0x123865,.95,.6,golden?goldRibbon:shonan?0xe51c34:0x1060db,.38,.15,false,live)
 }
+function shonanCab(g,paint,ribbon,end){
+ // 三片前窗顺着车头的圆角折面，两道红带从车侧绕到端面。
+ const ring=(y,x,w)=>[[1.85,y,-w],[x-.19,y,-w],[x-.056,y,-w*.84],[x,y,-w*.66],
+  [x,y,w*.66],[x-.056,y,w*.84],[x-.19,y,w],[1.85,y,w]];
+ const sill=ring(.33,2.05,.65),waist=ring(.585,2.211,.76),glassBase=ring(.735,2.211,.76);
+ const glassTop=ring(1.688,2.139,.76),brow=ring(1.751,2.134,.76),roof=ring(1.858,2.006,.69);
+ harborShell(g,paint,sill,waist,true);
+ harborShell(g,ribbon,waist,glassBase);
+ harborShell(g,0x111e2b,glassBase,glassTop);
+ harborShell(g,ribbon,glassTop,brow);
+ harborShell(g,paint,brow,roof,true);
+ const face=group(g,2.179,1.21,0);face.rotation.z=.075;
+ box(face,gleam(0x245374,0xffdf90),.012,.065,0,.02,.68,.235);
+ box(face,0x5a7688,.021,-.25,.112,.024,.035,.045);
+ for(const k of [-1,1]){
+  box(face,gleam(0x245374,0xffdf90),.012,.079,k*.324,.02,.71,.362);
+  box(face,0x6da9b8,.023,.398,k*.324,.009,.039,.307);
+  harborBeam(face,0x172b3b,[.027,-.238,k*.445],[.027,.06,k*.258],.026);
+  const lamp=group(g,2.178,.507,k*.481);lamp.rotation.y=k*.27;lamp.rotation.z=-.38;
+  box(lamp,0x899eaa,0,0,0,.076,.213,.34);
+  box(lamp,0x101b2e,.042,0,0,.019,.164,.284);
+  for(const a of [-1,1])box(lamp,gleam(end>0?0xfff2bd:0xe52c44),.056,0,a*.068,.023,.104,.107);
+  // 驾驶室侧门和扶手沿用车身的银面。
+  box(g,0x899ba8,1.13,.96,k*.762,.026,1.09,.025);
+  box(g,0x899ba8,1.46,.416,k*.762,.66,.027,.025);
+  box(g,0xb4c6d1,1.19,.86,k*.789,.033,.16,.036)
+ }
+ box(g,0x4e6171,2.055,.338,0,.22,.105,.57)
+}
+function shonanHanger(g,x){
+ box(g,0xa7b7c3,x,1.93,0,.87,.14,.62);
+ box(g,0x364a60,x,2.075,0,.68,.19,.48);
+ for(const k of [-1,1]){
+  harborBeam(g,0x576f82,[x+k*.245,2.12,0],[x+k*.155,2.72,0],.145,.25);
+  box(g,0x8fa6b1,x+k*.2,2.35,.137,.12,.35,.055)
+ }
+ box(g,0x3d5164,x,2.714,0,.63,.18,.43);
+ box(g,0x24384c,x,2.859,0,.84,.19,.63)
+}
 function monoCar(shonan,end=1,side=0,golden=false){
  const g=new T.Group(),paint=golden?goldBody:shonan?0xe5ebee:0x125de0,ink=0x101b2e;
  const ribbon=golden?goldRibbon:0xe51c34;
  g.userData.style='rail';
  if(end<0)g.rotation.y=PI;
  box(g,0x485665,0,.244,0,4,.22,1.33);
- box(g,paint,0,1,0,4.16,1.46,1.5);
- box(g,golden?goldRibbon:shonan?0xaebdca:0x214abe,0,1.79,0,4.14,.16,1.52);
+ const cab=shonan&&end,bodyLen=cab?3.98:4.16,bodyX=cab?-.09:0;
+ box(g,paint,bodyX,1,0,bodyLen,1.46,1.5);
+ box(g,golden?goldRibbon:shonan?0xaebdca:0x214abe,bodyX,1.79,0,bodyLen-.02,.16,1.52);
  for(const k of [-1,1]){
-  box(g,navy,k*1.24,2.36,0,.24,1.03,.19);
-  box(g,0x53708a,k*1.24,2.08,0,.79,.21,.47);
-  box(g,navy,k*1.24,2.88,0,.84,.19,.59);
+  if(shonan)shonanHanger(g,k*1.24);
+  else{
+   box(g,navy,k*1.24,2.36,0,.24,1.03,.19);
+   box(g,0x53708a,k*1.24,2.08,0,.79,.21,.47);
+   box(g,navy,k*1.24,2.88,0,.84,.19,.59)
+  }
   if(k!==side*(end||1))monoDoor(g,0,k,shonan,false,golden);
   if(shonan){
-   box(g,ribbon,0,.66,k*.76,4.17,.15,.035);
-   box(g,ribbon,0,1.72,k*.76,4.17,.065,.035)
+   box(g,ribbon,bodyX,.66,k*.76,bodyLen+.01,.15,.035);
+   box(g,ribbon,bodyX,1.72,k*.76,bodyLen+.01,.065,.035)
   }
   for(const j of [-1,1]){
-   const cab=end&&j>0,w=cab&&!shonan?.82:1.32,x=j*(.62+w/2);
+   const w=end&&j>0?(shonan?1.24:.82):1.32,x=j*(.62+w/2);
    box(g,ink,x,1.24,k*.755,w,.76,.042);
    for(const a of [-1,1])box(g,gleam(0x245374,0xffdf90),x+a*w*.24,1.24,k*.779,w*.44,.65,.018)
   }
  }
  if(!end)return g;
- // 千叶的黑色驾驶室在侧面向下收尖，湘南的红带从侧窗上下绕过前窗。
+ if(shonan){shonanCab(g,paint,ribbon,end);return g}
+ // 千叶的黑色驾驶室在侧面向下收尖。
  const ring=(y,x)=>[[x,y,-.79],[2.06,y,-.79],[2.18,y,-.64],[2.18,y,.64],[2.06,y,.79],[x,y,.79]];
- harborShell(g,ink,ring(shonan?.74:.31,shonan?1.97:1.44),ring(shonan?1.7:1.85,shonan?1.97:2.02),true);
- if(shonan){
-  box(g,paint,2.1,.47,0,.16,.4,1.49);
-  for(const y of [.66,1.72])box(g,ribbon,2.128,y,0,.13,y<1?.15:.065,1.55)
- }
+ harborShell(g,ink,ring(.31,1.44),ring(1.85,2.02),true);
  for(const k of [-1,1]){
   box(g,0x1c4059,2.184,1.22,k*.339,.022,.8,.61);
   harborBeam(g,navy,[2.202,.87,k*.56],[2.202,1.16,k*.18],.029);
-  if(!shonan)harborBeam(g,0xe1f4ff,[1.43,.32,k*.796],[2,1.84,k*.796],.062);
+  harborBeam(g,0xe1f4ff,[1.43,.32,k*.796],[2,1.84,k*.796],.062);
   box(g,ink,2.186,.461,k*.479,.061,.214,.349);
   for(const a of [-1,1])tube(g,gleam(end>0?white:red,end>0?0xfff5bf:red),2.221,.46,k*.479+a*.079,.061,.03).rotation.z=PI/2
  }
@@ -20918,19 +20990,32 @@ function chibaRailCars(r,stops,mono){
 }
 function localPlatforms(r,stops,yaw,color){
  r.decks={};
- const span=r.coastCars?15:monoSpan,edge=.95,floor=r.localDoor.y+.005;
+ const span=r.coastCars?15:monoSpan,edge=.95,floor=r.localDoor.y+.005,shonan=r.stage==='skyRail';
  for(const [id,stop] of Object.entries(stops)){
   const p=group(r.effects,...stop);p.rotation.y=yaw;
   const street=id==='ofuna'&&trip.intercity?.55:.12;
-  const pts=stationAccess(p,street-stop.y,floor,id==='ofuna'||id==='zooGate'?-1:1,color,false,span,edge,id);
+  const pts=stationAccess(p,street-stop.y,floor,id==='ofuna'||id==='zooGate'?-1:1,color,false,span,edge,id,false,shonan);
   box(p,0xffe3af,0,floor-.19,edge+1.26,span,.38,2.52);
   box(p,gold,0,floor+.01,1.14,span-.04,.021,.19);
   for(let j=1-span;j<span;j++)box(p,white,j*.51,floor+.024,1.14,.23,.009,.08);
   box(p,color,0,floor-.12,edge+2.52,span,.12,.06);
+  if(shonan)shonanQueueMarks(p,floor,r.localDoor.x);
   const door=new V(r.side*r.localDoor.x,floor,Math.abs(r.localDoor.z));
   r.decks[id]=startAccess(pts,door,p)
  }
  batch(r.effects)
+}
+function shonanQueueMarks(p,floor,doorX){
+ for(const x of [-doorX,doorX]){
+  box(p,0xb8464c,x,floor+.015,1.415,1.12,.018,.18);
+  box(p,white,x,floor+.029,1.415,.88,.007,.041);
+  for(const side of [-1,1]){
+   const lane=x+side*.74;
+   box(p,0xf6efd9,lane,floor+.014,2.27,.5,.016,1.36);
+   box(p,0x348393,lane+side*.22,floor+.025,2.27,.056,.012,1.38);
+   for(const z of [1.62,2.22,2.86])box(p,0x348393,lane,floor+.025,z,.49,.012,.054)
+  }
+ }
 }
 function localPlatformView(r,p,yaw,dt){
  // 连续换乘走原有跨线步道。其余出入口沿本站楼梯往返。
@@ -20938,15 +21023,16 @@ function localPlatformView(r,p,yaw,dt){
  const stop=trip.travel&&r.coastCars?'makuhari':r.stations[index].id;
  const reboard=stop==='makuhari'&&(trip.travel||!slot||slot===3);
  r.access=reboard||trip.intercity||index&&localChange()?null:r.decks[stop];
- const mono=!r.coastCars;
+ const mono=!r.coastCars,shonan=r.stage==='skyRail';
  if(!mono&&(r.phase==='running'||r.phase==='departing'))return false;
  portRiders(r);
  const width=mono?monoSpan+1:r.bodyLength+2;
  const target=localEye(p,yaw,0,mono?-.73:.12,r.side*1.7);
- const eye=localEye(target,yaw,mono?1.8:.36,3.71,r.side*(mono?10.4:9.5));
+ // 湘南站台从车头斜前方取景，风挡与乘降侧同时入画。
+ const eye=localEye(target,yaw,shonan?9.5:mono?1.8:.36,3.71,r.side*(mono?10.4:9.5));
  if(stop==='ofuna'&&trip.intercity){
   target.copy(p);target.y-=.32;target.z-=.8;
-  eye.copy(p).add(new V(12,3.46,1.73))
+  eye.copy(localEye(p,yaw,9.5,3.46,r.side*12))
  }
  const fov=2*Math.atan(width/(Math.min(ratio,1.03)*2*eye.distanceTo(target)))*180/PI;
  projectView(eye,target,dt,fov,false,false,false,true);
