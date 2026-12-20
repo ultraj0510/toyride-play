@@ -19270,39 +19270,109 @@ function yuiCar(end,slides,golden=false){
  if(slides)batch(shell);
  return g
 }
-// 两端驾驶室共用车门尺度。磁浮的蓝橙腰线随车鼻向下收窄，裙板包住导向梁。
-function shanghaiCar(kind,end,slides,golden=false){
- const g=new T.Group(),shell=group(g),mag=kind==='maglev';
+// 两端共用车鼻，镜像后仍由原先的站台一侧开门。
+function shanghaiMaglev(end,slides,golden){
+ const g=new T.Group(),shell=group(g);
  g.userData.style='rail';
- const body=golden?goldBody:white,belt=golden?goldRibbon:mag?0x087bc1:0x41b34a,trim=golden?goldRibbon:0xff8d24;
  if(end<0)shell.rotation.y=PI;
- const cut=mag&&end?1.04:0,w=4.2-cut;
- box(shell,body,-cut/2,1,0,w,1.53,1.52);
- box(shell,body,-cut/2,1.79,0,w-.08,.12,1.39);
- box(shell,navy,-cut/2,.17,0,w,.16,mag?.78:1.32);
+ const body=golden?goldBody:white,belt=golden?goldRibbon:0x087bc1,trim=golden?goldRibbon:0xff8d24;
+ const skirt=0x285983,cab=0x183952,lamp=gleam(end>0?white:red);
+ // 从导向梁上方的车底中心绕过裙板，再沿侧壁到车顶中心。颜色用于每条边的外表面。
+ const section=[
+  [.14,0,navy],[.14,.46,skirt],[-.12,.46,skirt],[-.12,.66,skirt],
+  [.02,.75,skirt],[.29,.768,body],[.52,.773,belt],[.76,.771,body],
+  [.78,.769,trim],[.86,.766,body],[1.015,.751,body],[1.58,.724,body],
+  [1.72,.653,body],[1.81,.54,body],[1.85,.315,body],[1.86,0]
+ ];
+ // 每一圈的长度位置、车顶降幅、收窄比例、两侧后掠距离和裙板抬升比例。
+ const stations=end?[
+  [-2.1,0,0,0],[.9,0,0,0],[1.27,.015,.008,.025],[1.57,.055,.025,.29],
+  [1.9,.14,.055,.23],[2.2,.275,.089,.16],[2.5,.445,.13,.12],
+  [2.78,.635,.17,.14,.1],[3.07,.88,.24,.22,.36],[3.29,1.11,.38,.29,.65],
+  [3.43,1.34,.55,.27,.87],[3.49,1.5,.76,.22,.98]
+ ]:[[-2.1,0,0,0],[2.1,0,0,0]];
+ const rings=stations.map(([x,drop,taper,sweep,lift=0])=>section.map(([y,z])=>{
+  const lower=y<.29,level=lower?T.MathUtils.lerp(y,.29,lift):y-drop*(y-.29)/1.57;
+  return new V(x-sweep*(z/.773)**2,level,z*(1-taper*(lower?T.MathUtils.lerp(.35,1,lift):1)))
+ }));
+ const normals=rings.map((ring,i)=>ring.map((v,j)=>{
+  const along=rings[Math.min(i+1,rings.length-1)][j].clone().sub(rings[Math.max(i-1,0)][j]);
+  const around=ring[Math.min(j+1,ring.length-1)].clone().sub(ring[Math.max(j-1,0)]);
+  const normal=along.cross(around);
+  if(v.z===0)normal.z=0;
+  return normal.normalize()
+ }));
+ const faces=new Map();
+ function triangle(color,points,directions,side){
+  if(!faces.has(color))faces.set(color,{positions:[],normals:[]});
+  const {positions,normals}=faces.get(color);
+  for(const i of side>0?[0,1,2]:[0,2,1]){
+   const p=points[i],n=directions[i];
+   positions.push(p.x,p.y,side*p.z);
+   normals.push(n.x,n.y,side*n.z)
+  }
+ }
+ for(let i=1;i<rings.length;i++)for(let j=0;j<section.length-1;j++){
+  const a=rings[i-1],b=rings[i],u=normals[i-1],v=normals[i];
+  const color=end&&i>=4&&i<=7&&j>=10?cab:end&&i===9&&j===13?lamp:section[j][2];
+  for(const side of [1,-1]){
+   triangle(color,[a[j],b[j],b[j+1]],[u[j],v[j],v[j+1]],side);
+   triangle(color,[a[j],b[j+1],a[j+1]],[u[j],v[j+1],u[j+1]],side)
+  }
+ }
  for(const side of [-1,1]){
-  if(mag)box(shell,0x285983,-cut/2,.12,side*.61,w,.48,.31);
-  else for(const x of [-1.44,1.44])tube(shell,tire,x,.15,side*.6,.18,.16).rotation.x=PI/2;
-  box(shell,belt,-cut/2,.64,side*.77,w,mag?.24:.42,.03);
-  if(mag)box(shell,trim,-cut/2,.82,side*.774,w,.09,.032);
-  for(const k of [-1,1]){
-   const span=k===1?1.42-cut:1.42;
-   box(shell,navy,k*(.59+span/2),1.28,side*.764,span,.78,.046);
-   box(shell,gleam(0x244965),k*(.59+span/2),1.29,side*.79,span-.1,.64,.018);
-   if(span>1)box(shell,body,k*1.3,1.28,side*.81,.062,.8,.03)
+  const ring=rings[side<0?0:rings.length-1];
+  const rim=ring.concat(ring.slice(1,-1).reverse().map(v=>new V(v.x,v.y,-v.z)));
+  const normal=new V(side,0,0);
+  const cap=T.ShapeUtils.triangulateShape(rim.map(v=>new T.Vector2(v.y,v.z)),[]);
+  for(const [a,b,c] of cap){
+   const color=side>0&&end&&rim[a].y+rim[b].y+rim[c].y>.87?body:skirt;
+   triangle(color,[rim[a],rim[side>0?b:c],rim[side>0?c:b]],[normal,normal,normal],1)
+  }
+ }
+ for(const [color,data] of faces){
+  const geo=new T.BufferGeometry();
+  geo.setAttribute('position',new T.Float32BufferAttribute(data.positions,3));
+  geo.setAttribute('normal',new T.Float32BufferAttribute(data.normals,3));
+  mesh(shell,geo,color,0,0,0)
+ }
+ for(const side of [-1,1]){
+  for(const [x,width] of end?[[-1.3,1.42],[.86,.41]]:[[-1.3,1.42],[1.3,1.42]]){
+   box(shell,navy,x,1.29,side*.747,width,.56,.026).rotation.x=-side*.048;
+   box(shell,gleam(0x244965),x,1.29,side*.763,width-.09,.44,.012).rotation.x=-side*.048;
+   if(width>1)box(shell,body,x,1.29,side*.773,.055,.56,.013).rotation.x=-side*.048
   }
   const door=group(slides?g:shell,0,.29,side*.81);
   if(side<0)door.rotation.y=PI;
-  const slide=slidingLeaves(door,1.04,1.43,body,.98,.64,belt,.35,mag?.24:.42,false,!!slides);
+  const slide=slidingLeaves(door,1.04,1.43,body,.98,.64,belt,.35,.24,false,!!slides);
   if(slides)slides.push({side,slide})
  }
- if(end&&mag){
-  const profile=(x,y,z)=>[[1,y,-.76],[x-.32,y,-z],[x,y,-z*.58],[x,y,z*.58],[x-.32,y,z],[1,y,.76]];
-  const bands=[[3.28,.17,.52],[3.48,.33,.56,body],[3.49,.42,.57,belt],[3.38,.53,.62,trim],
-   [2.67,.91,.72,body],[2.44,1.04,.74,navy],[1.83,1.64,.76,0x183952],[1.48,1.83,.73,body]];
-  for(let i=1;i<bands.length;i++)harborShell(shell,bands[i][3],profile(...bands[i-1]),profile(...bands[i]),true);
-  for(const k of [-1,1])box(shell,gleam(end>0?white:red),2.95,.78,k*.39,.22,.07,.19).rotation.z=-.49
- }else if(end){
+ if(slides)batch(shell);
+ return g
+}
+function shanghaiCar(kind,end,slides,golden=false){
+ if(kind==='maglev')return shanghaiMaglev(end,slides,golden);
+ const g=new T.Group(),shell=group(g);
+ g.userData.style='rail';
+ const body=golden?goldBody:white,belt=golden?goldRibbon:0x41b34a;
+ if(end<0)shell.rotation.y=PI;
+ box(shell,body,0,1,0,4.2,1.53,1.52);
+ box(shell,body,0,1.79,0,4.12,.12,1.39);
+ box(shell,navy,0,.17,0,4.2,.16,1.32);
+ for(const side of [-1,1]){
+  for(const x of [-1.44,1.44])tube(shell,tire,x,.15,side*.6,.18,.16).rotation.x=PI/2;
+  box(shell,belt,0,.64,side*.77,4.2,.42,.03);
+  for(const k of [-1,1]){
+   box(shell,navy,k*1.3,1.28,side*.764,1.42,.78,.046);
+   box(shell,gleam(0x244965),k*1.3,1.29,side*.79,1.32,.64,.018);
+   box(shell,body,k*1.3,1.28,side*.81,.062,.8,.03)
+  }
+  const door=group(slides?g:shell,0,.29,side*.81);
+  if(side<0)door.rotation.y=PI;
+  const slide=slidingLeaves(door,1.04,1.43,body,.98,.64,belt,.35,.42,false,!!slides);
+  if(slides)slides.push({side,slide})
+ }
+ if(end){
   box(shell,navy,2.1,1.26,0,.12,.96,1.5);
   box(shell,belt,2.11,.59,0,.12,.42,1.52);
   for(const k of [-1,1]){
