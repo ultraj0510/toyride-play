@@ -20794,7 +20794,7 @@ function nahaStreet(c,asahi){
  const bridge=[new V(82,.43,27),new V(88,.43,27),new V(95.6,4,25),new V(102.6,4,25),new V(103.3,.65,28.6)];
  c.transfers={streetDay:{1:up,3:down},islandDay:{1:port,3:bridge}};
  batch(g);
- for(const points of [up,down,port,bridge.slice(1)])transferSteps(c.root,mountainPath(points));
+ for(const points of [up,down,bridge.slice(1)])transferSteps(c.root,mountainPath(points));
  const rails=group(c.root);
  for(const [a,b] of [[up[0],up[1]],[down[1],down[2]],...bridge.slice(1,-1).map((p,i)=>[p,bridge[i+2]])]){
   const yaw=facing(a,b);
@@ -20809,37 +20809,123 @@ function nahaStreet(c,asahi){
  }
  batch(rails)
 }
-function islandFerry(){
- const g=new T.Group(),blue=0x153972;
+function islandFerryDoor(g,side){
+ const door=group(g,0,1.49,side*.945);
+ box(door,0xe0e9e9,0,-.36,0,1.22,.74,.067);
+ for(const x of [-.29,.29])box(door,0x29465c,x,-.26,side*.04,.39,.19,.024);
+ box(door,0x6d8b9a,0,-.61,side*.042,1.08,.05,.027);
+ return door
+}
+function islandFerry(playable=false){
+ const g=new T.Group(),blue=0x153972,whiteHull=0xfff7e8;
  g.userData.style=21;
- mesh(g,hullGeometry,blue,0,-.24,0,6.35,.69,2.27);
- mesh(g,hullGeometry,white,0,.46,0,6.36,.24,2.28);
- box(g,white,-.27,.95,0,4.76,.63,1.89);
- box(g,navy,-.27,1.34,0,4.74,.51,1.87);
- box(g,white,-.26,1.66,0,5,.18,2.15);
- box(g,white,.58,2.03,0,2.97,.7,1.83);
- box(g,navy,1.28,2.31,0,1.64,.45,1.91);
- box(g,white,1.26,2.59,0,1.89,.13,2.04);
- box(g,blue,-1.25,2.35,0,.65,1.24,.93);
- box(g,red,-1.25,2.56,0,.67,.23,.95);
- tube(g,white,.88,3.05,0,.059,1.06);
- box(g,white,.88,3.32,0,.09,.08,1.01);
- lump(g,gleam(gold),.88,3.63,0,.1,.11,.1);
+ // 艏部抬高。相邻三圈沿同一条轮廓拼出收窄的水线、舷侧和甲板。
+ const shape=[[-3.07,-.88,0],[-2.82,-1.04,0],[1.5,-1.12,0],[2.34,-.91,.1],[2.97,-.46,.26],[3.29,0,.32],
+  [2.97,.46,.26],[2.34,.91,.1],[1.5,1.12,0],[-2.82,1.04,0],[-3.07,.88,0]];
+ const ring=(y,w,l,rise)=>shape.map(([x,z,h])=>[x*l,y+h*rise,z*w]);
+ const keel=ring(-.24,.73,.94,.38),belt=ring(.43,.985,1,.83),rub=ring(.5,1.012,1,1),deck=ring(.72,1,1,1);
+ harborShell(g,blue,keel,belt);
+ harborShell(g,navy,belt,rub);
+ harborShell(g,whiteHull,rub,deck,true);
+ // 下层留出贯通的登船口，楼上的连续窗带跨过门楣。
+ for(const [x,w] of [[-1.63,2.02],[1.48,1.72]])box(g,whiteHull,x,1.13,0,w,.85,1.86);
+ box(g,0x415b72,0,.746,0,1.24,.05,1.94);
+ box(g,whiteHull,-.17,1.59,0,4.98,.18,2.12);
+ const cabin=[[-2.53,-.77],[-2.4,-.92],[1.58,-.92],[2.1,-.65],[2.2,-.38],[2.2,.38],[2.1,.65],[1.58,.92],[-2.4,.92],[-2.53,.77]];
+ const cabinRing=(y,w,dx)=>cabin.map(([x,z])=>[x+dx,y,z*w]);
+ const sill=cabinRing(1.99,1,0),top=cabinRing(2.41,.97,-.09);
+ harborShell(g,whiteHull,cabinRing(1.67,.98,0),sill);
+ harborShell(g,navy,sill,top);
+ harborShell(g,whiteHull,top,cabinRing(2.54,1.04,-.03),true);
+ box(g,blue,-1.47,2.69,0,.63,.46,.8);
+ box(g,red,-1.47,2.92,0,.64,.13,.8);
+ tube(g,white,.8,3.03,0,.052,.91);
+ box(g,white,.8,3.28,0,.067,.06,.87);
+ lump(g,gleam(gold),.8,3.52,0,.095,.096,.095);
+ box(g,glass,2.18,2.21,0,.039,.27,.64).rotation.z=.21;
+ // 船尾保留装载门的整片轮廓，追拍时仍能认出渡轮。
+ box(g,blue,-2.655,1.12,0,.061,.7,1.59);
+ box(g,0xd9e4e8,-2.69,1.12,0,.048,.60,1.45);
+ for(const y of [.91,1.1,1.29])box(g,0xaabec7,-2.719,y,0,.027,.023,1.37);
+ for(const z of [-.455,0,.455])box(g,glass,-2.596,2.2,z,.04,.285,.338);
  for(const k of [-1,1]){
-  for(let i=0;i<10;i++)box(g,white,-2.58+.51*i,1.32,k*.94,.077,.57,.065);
-  for(let i=0;i<5;i++)box(g,glass,-.64+.39*i,2.11,k*.92,.29,.32,.04);
-  for(let i=0;i<7;i++)box(g,white,-2.54+i*.16,1.79+i*.13,k*.69,.2,.1,.41);
-  box(g,navy,0,1.11,k*.96,.69,.92,.06);
-  box(g,0xff732b,1.43,1.01,k*.974,.76,.22,.12);
-  box(g,white,-.33,1.89,k*1.02,4.62,.06,.056);
-  for(let j=-3;j<=3;j++)box(g,white,-.33+j*.75,1.8,k*1.02,.04,.22,.04)
+  for(let i=0;i<8;i++){
+   const x=-2.17+.5*i;
+   box(g,glass,x,2.195,k*.914,.418,.288,.029).rotation.x=k*.07;
+   box(g,0x90c0d5,x,2.294,k*.928,.376,.049,.012)
+  }
+  for(const x of [-2.31,-1.76,-1.21,.99,1.54,2.09])
+   box(g,navy,x,1.18,k*.935,.41,.35,.042);
+  for(const x of [-.65,.65])box(g,whiteHull,x,1.17,k*.964,.12,.9,.1);
+  box(g,blue,0,1.53,k*.979,1.32,.1,.075);
+  if(!playable)islandFerryDoor(g,k);
+  for(const x of [-2.24,1.83])box(g,navy,x,.62,k*1.065,.42,.20,.15);
+  mesh(g,lifeRing,0xff732b,1.49,1.18,k*.978,.73,.73,.73);
+  box(g,whiteHull,-1.53,1.86,k*1.021,1.99,.052,.052);
+  for(const x of [-2.49,-1.54,-.57])box(g,whiteHull,x,1.75,k*1.021,.055,.23,.055);
+  const rail=[new V(2.14,1.17,k*.93),new V(2.72,1.24,k*.62),new V(3.14,1.31,k*.19)];
+  for(const [i,v] of rail.entries()){
+   box(g,whiteHull,v.x,v.y-.17,v.z,.043,.33,.043);
+   if(i)harborBeam(g,whiteHull,rail[i-1].toArray(),v.toArray(),.046)
+  }
  }
  return g
 }
+function keramaDocks(g,[shore,berth]){
+ const edge=0x5e7685,deck=0xedcc95,rubber=0x25394d,rail=0xf7eee0;
+ // 坡桥沿原有接岸步线抬高，候船棚和护栏给登船口留出空间。
+ box(g,edge,83,.12,27.12,10,.5,2.66);
+ box(g,0xc69e63,83,.393,27.13,9.98,.075,2.59);
+ for(let i=0;i<14;i++)box(g,deck,78.39+i*.708,.434,27.13,.67,.025,2.53);
+ const ends=[berth,shore].map(p=>[p.x,p.z,p.y]);
+ drawSpan(g,edge,...ends,1.78,.16,-.12);
+ drawSpan(g,deck,...ends,1.72,.04,-.02);
+ const yaw=facing(berth,shore);
+ for(const side of [-.82,.82]){
+  drawSpan(g,rail,...ends,.08,.08,.52,side);
+  for(let j=0;j<=4;j++){
+   const foot=berth.clone().lerp(shore,j/4);
+   const post=localEye(foot,yaw,0,.25,side);
+   box(g,edge,...post,.09,.5,.09)
+  }
+ }
+ for(const [x,w] of [[79.11,2.14],[84.72,1.8]]){
+  box(g,0xe4ae46,x,.78,28.33,w,.086,.092);
+  for(const k of [-1,1])box(g,edge,x+k*w*.46,.61,28.33,.087,.37,.087)
+ }
+ const shed=group(g,85.08,.446,26.39);
+ shed.scale.y=.88;
+ for(const x of [-.8,.8]){
+  for(const z of [-.36,.36])box(shed,edge,x,.71,z,.09,1.42,.09);
+  box(shed,edge,x*.75,.2,-.12,.11,.4,.41)
+ }
+ box(shed,deck,0,.41,-.12,1.46,.11,.45);
+ box(shed,deck,0,.64,-.33,1.46,.27,.075);
+ box(shed,rail,0,1.43,0,1.86,.16,1.03).rotation.x=-.11;
+ box(shed,0x307990,0,1.52,0,1.93,.11,1.09).rotation.x=-.11;
+ for(const x of [80,84]){
+  tube(g,rubber,x,.49,28.19,.18,.12);
+  tube(g,edge,x,.632,28.19,.096,.28);
+  tube(g,rubber,x,.762,28.19,.15,.082)
+ }
+ // 渡嘉敷：低浮台接原有上岸步道。两根导桩的橡胶面朝船。
+ box(g,edge,14,.09,69.15,7.88,.44,2.67);
+ box(g,rubber,14,.237,70.49,7.76,.13,.086);
+ box(g,0xb18455,14,.398,69.05,7.86,.075,2.86);
+ for(let i=0;i<11;i++)box(g,deck,10.45+i*.71,.441,69.05,.67,.024,2.8);
+ for(const x of [12,16]){
+  tube(g,edge,x,.44,70.23,.144,1.24);
+  tube(g,rail,x,1.02,70.23,.151,.12);
+  box(g,rubber,x,.28,70.47,.32,.66,.29);
+  for(const y of [.08,.48])box(g,edge,x,y,70.626,.33,.04,.026)
+ }
+ for(const x of [16.52,16.96])box(g,edge,x,.20,70.57,.076,.69,.09);
+ for(const y of [-.1,.08,.26,.44])box(g,rail,16.74,y,70.62,.48,.049,.068)
+}
 function keramaSea(c){
  c.piers={oTomari:[82,30,PI,1,null],oTokashiki:[14,72,PI,1,null]};
- lakeDocks(c.root,c.piers,0);
  const g=group(c.root);
+ keramaDocks(g,c.transfers.islandDay[1]);
  for(const k of [-1,1]){
   const z=30+k*10;
   box(g,coastPaint(0x9eafba,0x304c70),76,.42,z,24,1,1.58);
@@ -23934,11 +24020,21 @@ function launchFerry(r,path,y){
  r.path=mountainPath(samples);r.gate=r.path.length*.28;
  r.side=lakeSide(trip.from,r.path,0);
  base=new T.Group();r.roots=[base];r.effects=new T.Group();
- player=r.port==='shanghai'?dongjinFerry():r.port==='okinawa'?islandFerry():r.port==='hakone'?lakeShip():vessel(21,true,r.port==='kamakura');player.scale.setScalar(.77);player.userData.entry={x:0};batch(player);base.add(player);
+ player=r.port==='shanghai'?dongjinFerry():r.port==='okinawa'?islandFerry(true):r.port==='hakone'?lakeShip():vessel(21,true,r.port==='kamakura');player.scale.setScalar(.77);player.userData.entry={x:0};batch(player);base.add(player);
  base.userData.bounds=new T.Box3().setFromObject(player);
  r.plank=box(base,0xffd054,0,.49,0,.85,.12,1.2);r.plank.visible=false;
+ const doors=r.port==='okinawa'?[-1,1].map(side=>{
+  const door=islandFerryDoor(player,side);
+  batch(door);
+  return {side,door}
+ }):[];
  r.slide=f=>{
   r.plank.visible=f>0;r.plank.scale.z=f*1.2;r.plank.position.z=r.side*(.74+.6*f)
+  for(const {side,door} of doors){
+   const open=side===r.side?f:0;
+   door.visible=open<1;
+   door.scale.y=1-open
+  }
  };
  r.rope=group(base);
  for(const k of [-1,1])harborBeam(r.rope,0xffc84a,[k*1.37,.56,.62],[k*2,.73,1.81],.085);
