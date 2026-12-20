@@ -3561,7 +3561,7 @@ const commuterLiveries={
  coastal:[0xa12244]
 };
 const commuterSteel=0xd5e0e4,loopGreen=0x8cd32b,commuterBeltY=1.95;
-const bayBody=0xe4edf0,bayBand=0x4b61a8,bayBandY=1.64,bayBandH=.15;
+const bayBody=0xe4edf0,bayBand=0x4b61a8,bayBandY=1.64,bayBandH=.15,bayDoorX=1.61;
 function commuterBelt(p,[upper,lower],width,y,z,scale=1,depth=.04){
  box(p,upper,0,y,z,width,(lower ? .19 : .48)*scale,depth);
  if(lower)box(p,lower,0,y-.25*scale,z,width,.31*scale,depth)
@@ -3888,12 +3888,74 @@ function commuterCab(p,role,color,seaside){
   box(p,frame,k*.66,2.151,.477,.55,.03,.022).rotation.z=.32
  }
 }
+function bayCab(p,role){
+ const g=group(p,7.97,0,0,1,PI/2),frame=0x152c43;
+ // 风挡中间略凸。蓝色眉线和车侧窗框在角部接合。
+ const profile=[[-1.49,0],[-1.13,.27],[-.46,.43],[.46,.43],[1.13,.27],[1.49,0]];
+ const levels=[
+  [1.09,0,0,0],[1.39,.025,0,0xa6becd],[2.15,.17,0,bayBody],
+  [2.31,.148,0,frame],[3.46,.025,0,0x304e67],[3.62,.009,0,frame],
+  [3.88,0,.063,bayBand],[4.065,0,.14,bayBody]
+ ];
+ function point(i,j){
+  const [x,z]=profile[i],[y,depth,taper]=levels[j];
+  return new V(x*(1-taper),y,z+(i===0||i===profile.length-1?0:depth))
+ }
+ for(let j=1;j<levels.length;j++)for(let i=1;i<profile.length;i++){
+  const a=point(i-1,j-1),b=point(i,j-1),c=point(i,j),d=point(i-1,j);
+  const color=j===4&&i%2===0?0x426e8e:levels[j][3];
+  triangle(g,color,a,c,b);triangle(g,color,a,d,c)
+ }
+ const top=levels.length-1;
+ for(let i=1;i<profile.length;i++){
+  const a=point(i-1,top),b=point(i,top);
+  const backA=new V(profile[i-1][0],a.y,0),backB=new V(profile[i][0],b.y,0);
+  if(a.z)triangle(g,bayBody,backA,b,a);
+  if(b.z)triangle(g,bayBody,backA,backB,b)
+ }
+ for(const k of [-1,1]){
+  const lamp=group(g,k*.97,2.12,.47,1,k*.26);
+  box(lamp,frame,0,0,0,.59,.22,.1);
+  box(lamp,light(role==='tail'?0xff5765:0xc4efff),0,.009,.057,.49,.089,.022);
+  box(lamp,light(role==='tail'?0xff3545:0x65bfff),k*.14,-.076,.055,.25,.046,.022)
+ }
+ box(g,0x6a879c,0,1.18,.38,1.04,.17,.14)
+}
+function bayCar(p,role,openSide){
+ const cab=role!=='middle',frame=0x152c43,cabGlass=0x365b77;
+ const doorX=role==='tail'?-bayDoorX:bayDoorX;
+ box(p,bayBody,cab?-.0475:0,2.57,0,cab?16.035:16.13,2.99,2.98);
+ box(p,0xa8c2d0,0,1.235,0,15.92,.42,2.81);
+ for(const k of [-1,1]){
+  bogies(p,k*5.9);
+  box(p,steel,k*2.9,4.12,0,3.76,.37,1.92);
+  for(const j of [-1,1]){
+   const end=j*7.99,edge=doorX+j*.74,center=(end+edge)/2,width=Math.abs(end-edge);
+   box(p,bayBand,center,bayBandY,k*1.503,width,bayBandH,.026);
+   box(p,frame,center,2.96,k*1.5,width,1.32,.08)
+  }
+  for(const x of [-6.89,-4.6,-2.24,0,2.24,4.6,6.89]){
+   const offset=Math.abs(x-doorX);
+   if(offset<.85)continue;
+   const width=offset<1.75?1.04:2.08;
+   box(p,cab&&x>6?cabGlass:light(0x376784,0xffdf8b),x,2.94,k*1.55,width,1.06,.038)
+  }
+  if(openSide===k)continue;
+  const door=group(p,doorX,1.25,k*1.57);
+  box(door,0x7893a6,0,1.06,0,1.57,2.18,.064);
+  box(door,bayBody,0,1.06,k*.039,1.42,2.12,.038);
+  box(door,bayBand,0,bayBandY-1.25,k*.064,1.42,bayBandH,.024);
+  for(const j of [-1,1])box(door,0x395f7d,j*.35,1.51,k*.068,.53,.95,.031);
+  box(door,frame,0,1.06,k*.07,.035,2.11,.018)
+ }
+ if(cab)bayCab(p,role)
+}
 function commuter(p,role,car,openSide,livery){
- const bay=car===30,tram=car===12;
+ const tram=car===12;
  const loop=car===28&&!livery,seaside=livery===commuterLiveries.seaside,modern=loop||seaside;
- const accent=livery?.[0]??(bay?bayBand:tram?0x168764:loopGreen),black=0x122636;
+ const accent=livery?.[0]??(tram?0x168764:loopGreen),black=0x122636;
  const doors=[-5.33,-1.86,1.61,5.08];
- round(p,steel,0,1.21,0,15.92,.43,2.72,.18);round(p,tram?0xffebbe:bay?bayBody:commuterSteel,0,2.57,0,16.13,2.99,2.98,.34);
+ round(p,steel,0,1.21,0,15.92,.43,2.72,.18);round(p,tram?0xffebbe:commuterSteel,0,2.57,0,16.13,2.99,2.98,.34);
  if(modern){
   box(p,steel,0,4.13,0,5.7,.38,1.95);
   if(role==='middle'){
@@ -3923,17 +3985,15 @@ function commuter(p,role,car,openSide,livery){
  }else if(loop){
   box(p,accent,0,1.9,j*1.495,15.63,.34,.024)
  }else{
-  if(!bay)box(p,livery?.[1]??accent,0,3.54,j*1.495,15.63,livery?.16:.102,.024);
-  if(bay)box(p,bayBand,0,bayBandY,j*1.495,15.63,bayBandH,.024);
-  else if(livery)commuterBelt(p,livery,15.63,commuterBeltY,j*1.495);
+  box(p,livery?.[1]??accent,0,3.54,j*1.495,15.63,livery?.16:.102,.024);
+  if(livery)commuterBelt(p,livery,15.63,commuterBeltY,j*1.495);
   else box(p,accent,0,1.64,j*1.495,15.63,.285,.024);
  }
  for(let x of doors){
  if(loop)box(p,accent,x,3.695,j*1.495,1.54,.445,.028);
  if(openSide===j&&x===1.61)continue;
  let q=group(p,x,1.25,j*1.511);
- box(q,steel,0,1,0,1.59,2.16,.043);box(q,bay?bayBody:livery?commuterSteel:accent,0,1.07,0,1.387,2.11,.061);
- if(bay)box(q,bayBand,0,bayBandY-1.25,j*.04,1.387,bayBandH,.024);
+ box(q,steel,0,1,0,1.59,2.16,.043);box(q,livery?commuterSteel:accent,0,1.07,0,1.387,2.11,.061);
  if(livery&&!seaside)commuterBelt(q,livery,1.56,commuterBeltY-1.25,j*.039,1,.016);
  for(let k of [-1,1])round(q,light(black,0xffd993),k*.35,1.52,0,.51,.95,.099,.046);
  box(q,dark,0,1.06,0,.032,2.13,.112);box(q,gold,0,.036,0,1.42,.072,.13)
@@ -3956,19 +4016,6 @@ function commuter(p,role,car,openSide,livery){
  }
  for(let j of tram?[-1,1]:role==='middle'?[]:[1]){
  let g=group(p,j*7.99,0,0,1,j*PI/2);
- if(bay){
-  // 用对称折面保留中央凸起的风挡和收窄的黑色下脸。
-  const profile=[[-1.49,.067],[-1.22,.35],[-.54,.53],[.54,.53],[1.22,.35],[1.49,.067]];
-  const levels=[[1.1,-.08],[1.28,.03],[2.15,.17],[3.58,.03],[4.04,-.15]];
-  for(let i=1;i<profile.length;i++)for(let j=1;j<levels.length;j++){
-   const point=(k,l)=>new V(profile[k][0],levels[l][0],profile[k][1]+levels[l][1]);
-   const a=point(i-1,j-1),b=point(i,j-1),c=point(i,j),d=point(i-1,j);
-   const color=j===4?bayBody:j===3?light(0x183743,0x405567):0x17232c;
-   triangle(g,color,a,c,b);triangle(g,color,a,d,c)
-  }
-  for(const k of [-1,1])box(g,light(role==='tail'?red:W),k*.93,1.60,.584,.27,.13,.06).rotation.y=k*.26;
-  continue
- }
  if(modern)commuterCab(g,role,accent,seaside);
  else{
   round(g,livery?commuterSteel:accent,0,2.57,0,3.063,3.09,.56,.255);round(g,black,0,2.9,.173,2.77,2.128,.469,.225);
@@ -4210,7 +4257,7 @@ function homeStreet(p){
  glyphs.forEach((segments,i)=>segments.forEach(([a,b,c,d])=>rod(p,W,[1+.39*a,.123,4.69+i*.827-.33*b],[1+.39*c,.123,4.69+i*.827-.33*d],.042)))
 }
 
- return {tower,skyTree,station,gate,scramble,odaiba,commuter,hanedaCar,airportExpress,bullet,homeStreet,liberty,highrise}
+ return {tower,skyTree,station,gate,scramble,odaiba,bayCar,commuter,hanedaCar,airportExpress,bullet,homeStreet,liberty,highrise}
 })();
 function exhibit(id,model,scale=1,angle=0,dy=0){
  const [x,z]=id,g=group(land,x,dy,z);g.scale.setScalar(scale);g.rotation.y=angle;
@@ -4505,6 +4552,7 @@ function railCar(car,role,openSide=0,lineKey='south',thumbnail=false){
  }else if(car===29)models.bullet(shell,role,side,lineKey,thumbnail);
  else if(lineKey==='tokyoMono'||lineKey==='keikyu')models.hanedaCar(shell,role,side,lineKey==='tokyoMono');
  else if(lineKey==='airportExpress')models.airportExpress(shell,role,side);
+ else if(car===30)models.bayCar(shell,role,side);
  else models.commuter(shell,role,car,side,car===28?commuterLiveries[lineKey]:null);
  if((car===28||car===30)&&role!=='lead'){
   const gap=carGap/railScale[car];
@@ -12794,6 +12842,41 @@ function screenDoors(r,floor,edge,span,side){
  batch(p);p.add(...leaves);
  return f=>leaves.forEach((leaf,i)=>leaf.position.x=x+(i?1:-1)*(.143+.32*f))
 }
+function daibaPlatform(r,floor,edge,side){
+ const p=r.platform,frame=0x476d84,mark=0x238cb2,z=edge+.09;
+ // 站台原点在三节编组中点，门位取自车厢节距与实际门槛。
+ const pitch=r.length+carGap,doors=r.roots.map((_,i)=>side*((1-i)*pitch+r.door.position.x));
+ const leaves=[];
+ for(const x of doors){
+  box(p,mark,x,floor+.009,edge+.37,.57,.015,.095);
+  for(const k of [-1,1]){
+   const post=x+k*.37,queue=x+k*.53;
+   box(p,frame,post,floor+.29,z,.095,.58,.14);
+   box(p,0xd3e8ef,post,floor+.3,z+.059,.075,.52,.066);
+   box(p,mark,queue,floor+.009,edge+.71,.052,.015,.57);
+   box(p,mark,queue+k*.13,floor+.009,edge+.97,.29,.015,.049);
+   const leaf=new T.Group();
+   leaf.position.set(x+k*.15,floor,z+.048);
+   box(leaf,0xf5f9fa,0,.24,0,.29,.48,.066);
+   box(leaf,frame,0,.33,0,.23,.24,.083);
+   box(leaf,0x93cddc,0,.33,0,.184,.184,.097);
+   box(leaf,mark,0,.143,0,.29,.068,.084);
+   batch(leaf);
+   leaves.push({leaf,x,k})
+  }
+  box(p,frame,x,floor+2.32,edge+.38,.92,.083,.19);
+  box(p,gleam(0xfff5d7,0xffe8a8),x,floor+2.256,edge+.38,.86,.058,.194)
+ }
+ for(const gap of [-.5,.5]){
+  const x=doors[1]+gap*pitch,z=edge+1.93;
+  box(p,0xc38b61,x,floor+.31,z,1.09,.103,.37);
+  box(p,0xd6a678,x,floor+.56,z+.154,1.09,.115,.078);
+  for(const k of [-1,1])box(p,frame,x+k*.41,floor+.285,z+.13,.065,.57,.13)
+ }
+ batch(p);
+ for(const {leaf} of leaves)p.add(leaf);
+ return f=>leaves.forEach(({leaf,x,k})=>leaf.position.x=x+k*(.15+.30*f))
+}
 function smallStationHall(hall,color){
  box(hall,0xffedcb,0,.75,0,3.68,1.5,2.54);
  box(hall,color,0,1.61,0,3.92,.24,2.99);
@@ -12978,7 +13061,7 @@ function accessPlatform(r,st,span,edge,floor,color,subway){
    for(const k of [-1,1])box(p,0x6da948,k*(span*.5+1),street-.038,edge+3.9,3,.08,2.77)
   }
  }
- if(outing.job==='bayline')r.screenSlide=screenDoors(r,floor,edge,span,side);
+ if(outing.job==='bayline')r.screenSlide=st.id==='odaiba'?daibaPlatform(r,floor,edge,side):screenDoors(r,floor,edge,span,side);
  else batch(p);
  r.platformLight=box(p,warm,0,floor+.03,edge+.44,span,.055,.11);
  r.platformLight.visible=false;
@@ -26417,7 +26500,7 @@ function railCars(r){
  const {roles}=formation(golden?29:car,r.line.key);
  const paint=golden?'gold':outing?.ticket==='tokyo'?'yellow':r.line.key;
  for(let [i,role] of roles.entries()){
-  const root=group(world),g=railCar(car,role,i?0:stations[0].platformSide,paint);
+  const root=group(world),g=railCar(car,role,i&&car!==30?0:stations[0].platformSide,paint);
   root.add(g);root.userData.bounds=new T.Box3().setFromObject(g);batch(g);
   shadow(root,0,.014,0,length*.55,railWidth[car]*1.94);
   roots.push(root);
@@ -26425,7 +26508,7 @@ function railCars(r){
  }
  if(car===32)return;
  const bullet=car===29,s=railScale[car],h=railHeight[car],w=railWidth[car];
- r.door=group(base,(bullet?.943:1.61)*s,(bullet?1.12:.8)*h,(bullet?1.69:1.52)*w);
+ r.door=group(base,(bullet?.943:car===30?bayDoorX:1.61)*s,(bullet?1.12:.8)*h,(bullet?1.69:1.52)*w);
  r.door.scale.set(s,h,w);
  if(golden){
   r.door.position.x=1.61*player.scale.x*(bullet?20/16.13:1);
@@ -26440,7 +26523,17 @@ function railCars(r){
  }
  const color=paint==='yellow'?0xffdb13:bullet?white:livery?commuterSteel:car===28?loopGreen:0x168764;
  if(car===30){
-  r.slide=slidingLeaves(r.door,1.42,2.14,bayBody,1.51,.95,bayBand,bayBandY-1.25,bayBandH);return
+  const slides=roots.map((root,i)=>{
+   const door=i?group(root,...r.door.position):r.door;
+   if(i)door.scale.copy(r.door.scale);
+   const slide=slidingLeaves(door,1.42,2.14,bayBody,1.51,.95,bayBand,bayBandY-1.25,bayBandH);
+   // 门槛和门洞共用一个静态批次，门叶保留独立变换。
+   const leaves=door.children.filter(o=>o.isGroup);
+   for(const leaf of leaves)door.remove(leaf);
+   batch(door);door.add(...leaves);
+   return slide
+  });
+  r.slide=f=>slides.forEach((slide,i)=>slide(i&&r.platformId!=='odaiba'?0:f));return
  }
  if(r.cityRail){
   const light=gleam(0xfff4d4,0xffe686);
