@@ -15,6 +15,7 @@
 body{font-family:"Hiragino Maru Gothic ProN","Hiragino Sans","Yu Gothic",system-ui,sans-serif;font-weight:900;margin:0;color:var(--ink);background:linear-gradient(#51c4fc,#caf6ff 41%,#fff8c7);overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 body,main,#world,#ui,#sky,.shade,.middle{position:fixed;top:0;right:0;bottom:0;left:0;inset:0;overflow:hidden;touch-action:none}
 #world{width:100%;height:100%}#sky,#ui,.middle{pointer-events:none}
+#sky.passage::after{content:"";position:absolute;inset:0;background:#fff1cb}
 button,select{pointer-events:auto;cursor:pointer;font:inherit;color:inherit;border:none;min-height:64px;min-width:64px;border-radius:32px;background:var(--paper);box-shadow:0 5px 0 #b6d4df,0 9px 14px #12385e30;display:inline-flex;align-items:center;justify-content:center;gap:9px}
 #ui,#quiz,button{word-break:keep-all}
 .parent,.parent button{word-break:normal}
@@ -1185,7 +1186,15 @@ const diecast=(()=>{
  function fill(c,x=0,y=0,w=256,h=256){a.fillStyle=c;a.fillRect(x,y,w,h)}
  function gradient(...colors){let g=a.createLinearGradient(0,0,0,256);colors.forEach((c,i)=>g.addColorStop(i/(colors.length-1),c));return g}
  function disc(c,x,y,r){a.fillStyle=c;a.beginPath();a.arc(x,y,r,0,PI*2);a.fill()}
- tile(0,()=>fill('#fff'))
+ // 纯色面只取中心白点。上沿空白区留给换乘灯箱。
+ tile(0,()=>{
+  fill('#fff');fill('#108744',0,0,256,82);
+  disc('#fff',41,41,33);
+  a.textAlign='center';a.textBaseline='middle';a.font='bold 55px sans-serif';a.fillStyle='#108744';a.fillText('2',41,44);
+  a.fillStyle='#fff';a.font='bold 32px sans-serif';a.fillText('ちかてつ',142,43,129);
+  fill('#fff',224,18,9,39);
+  a.beginPath();a.moveTo(209,42);a.lineTo(248,42);a.lineTo(228,65);a.fill()
+ })
  function frame(c,p,w){
   a.strokeStyle=c;a.lineWidth=w;a.strokeRect(p,p,256-2*p,256-2*p)
  }
@@ -1391,6 +1400,7 @@ const diecast=(()=>{
     color.addScalar(.21*Math.pow(dot,20)+.025*Math.pow(Math.max(0,n.y),6)).multiplyScalar(grad)
    }
    let u=tile&&uv?uv.getX(i):.5,y=tile&&uv?uv.getY(i):.5;
+   if(o.userData.metro){u=uv.getX(i);y=.7+.29*uv.getY(i)}
    if(tile===10)y=y*.48+(o.userData.cabDots==='loop'?.51:.01);
    data.vertices.push(v.x,v.y,v.z,color.r,color.g,color.b,(tile%4*256+3+u*250)/1024,
     1-(Math.floor(tile/4)*256+253-y*250)/1024,dark.r,dark.g,dark.b)
@@ -11084,7 +11094,7 @@ function changeVehicle(launch){
   const x=-5*inclineStep;
   via=[base.localToWorld(new V(x-.7,inclineFloor(x),3.65)),base.localToWorld(new V(x,inclineFloor(x),2.12))]
  }
- if(r.port==='shanghai')via=city.transfers[slot];
+ if(city.trolley||city.river)via=city.transfers[slot];
  if(r.port==='okinawa')via=city.transfers[outing.localDay][slot];
  if(trip.from==='canal'&&r.cable)via=[new V(103.8,.96,90.95)];
  const path=mountainPath([mid,...via,goal]);
@@ -11097,6 +11107,7 @@ function changeVehicle(launch){
  const lead=party[0].path,cab=cabPath(r,lead.at(lead.length));
  const curb=shared&&city.id==='yokohama'&&r.stage==='road'&&(trip.from==='yokohama'||trip.from==='sakura');
  r.change={old,from,to,party,ofuna,shared,curb,sameTrain,stairs,coach,rail,platform,lead,cab,end,elapsed:0,duration:shared?5.1:Math.max(4.1,2+path.length/(trip.from==='kama'?4.3:3.1))};
+ if(city.longyang)longyangWalk(r.change);
  if(!r.work&&!r.free)driverCall(r);
  tickChange(r,0)
 }
@@ -11115,9 +11126,87 @@ function transferSteps(parent,path){
  }
  batch(way);return way
 }
+// 把两段步道分别按里程取样。门内外以司机为基准，保留队尾到门槛的距离。
+function longyangWalk(c){
+ const {stairs,lip,door,hall,platform,cover,board}=city.longyang,down=slot===1;
+ // 司机在驾驶室门槛交接，乘客门仍由孩子打开。
+ const cab=c.cab;
+ c.cab=mountainPath([cab.at(0),cab.at(cab.miles[1]),cab.at(cab.length-.36)]);
+ const cut=down?3:1.6;
+ for(const g of c.party){
+  const goal=g.path.at(g.path.length);
+  const street=[down?g.start:goal,...stairs,lip,door];
+  const subway=[hall,platform,down?goal:g.start];
+  g.outside=mountainPath(down?street:street.reverse());
+  g.inside=mountainPath(down?subway:subway.reverse())
+ }
+ // 两向都从敞开侧拍。翻到远侧时把牌面转正。
+ cover.scale.z=board.scale.x=down?1:-1;
+ cover.position.z=down?0:2*door.z;
+ c.cut=cut;c.duration=5
+}
+function longyangPose(c){
+ const {old,elapsed:s,cut,party,duration}=c,down=slot===1;
+ const outside=(s<cut)===down;
+ city.surface.visible=city.stairs.visible=(down?old:base).visible=outside;
+ city.station.visible=city.tunnel.visible=(down?base:old).visible=!outside;
+ const {top,foot,hall}=city.longyang;
+ const enter=duration-.54;
+ const times=down?[0,.54,.96,1.12,1.54,2.26,cut]:[cut,2.27,2.95,3.35,3.51,3.91,enter];
+ function move(figure,g,i){
+  const path=outside?g.outside:g.inside;
+  const delay=i*.61;
+  let d;
+  if(outside){
+   const points=path.miles;
+   let j=0;
+   while(j<times.length-2&&s>times[j+1])j++;
+   d=T.MathUtils.lerp(!j&&down&&!i?.54:points[j],points[j+1],clamp((s-times[j])/(times[j+1]-times[j]),0,1))
+  }else{
+   d=path.length*clamp(down?(s-cut)/(enter-cut):s/cut,0,1);
+   if(!down&&!i)d+=.54*(1-d/path.length)
+  }
+  const gap=delay*T.MathUtils.smoothstep(s,0,.48)*(1-T.MathUtils.smoothstep(s,enter,duration));
+  d-=gap;
+  walkFigure(figure,path,Math.max(0,d));
+  if(d<0)figure.obj.position.x+=down?d:-d
+ }
+ for(const [i,g] of party.entries())move(guests[g.id],g,i+1);
+ if(s<enter){
+  move(driverFigure,party[0],0);
+  driverFigure.obj.scale.setScalar(.54)
+ }else enterCab(c.cab,T.MathUtils.smoothstep(s,enter,duration));
+ const center=driverFigure.obj.position.clone().lerp(guests[party.at(-1).id].obj.position,.44);
+ center.y+=.57;
+ const leaving=outside===down,pose=leaving?c.from:c.to;
+ const weight=leaving?T.MathUtils.smoothstep(s,0,.66):1-T.MathUtils.smoothstep(s,3.9,duration);
+ const eye=center.clone();
+ if(outside){
+  const approach=T.MathUtils.smoothstep(center.x,top.x+4,foot.x+2);
+  const side=down?-1:1;
+  eye.add(new V(2.6,4.3,side*7).lerp(new V(-4.7,3.22,side*2.52),approach));
+  center.y+=.33*approach;
+  center.x+=T.MathUtils.lerp(1.45,1.16,approach)
+ }else{
+  const pan=down?0:PI*(1-T.MathUtils.smoothstep(center.x,hall.x+2,hall.x+8.4));
+  eye.add(new V(-5.2*cos(pan),2.3,down?.77:-4.2*sin(pan)-.85));
+  eye.x=Math.max(hall.x-5.2,eye.x);
+  center.y+=.35
+ }
+ const pivot=leaving?old.position:c.end;
+ driveCam.position.setFromSphericalCoords(pose.length,PI/2-pose.pitch,pose.yaw).add(pivot).lerp(eye,weight);
+ look.copy(pivot).add(pose.offset).lerp(center,weight);
+ driveCam.lookAt(look);driveCam.updateMatrixWorld();
+ const m=driveCam.projectionMatrix.elements;
+ m[5]=T.MathUtils.lerp(pose.scale,Math.min(1.6,ratio*2.48),weight);
+ m[0]=m[5]/ratio;m[8]=pose.x*(1-weight);m[9]=pose.y*(1-weight);
+ driveCam.projectionMatrixInverse.copy(driveCam.projectionMatrix).invert()
+}
 function tickChange(r,dt){
- const c=r.change,{old,from,to,party,duration}=c;
- c.elapsed+=Math.min(dt,1/30);
+ const c=r.change,{old,duration}=c;
+ const elapsed=c.elapsed+Math.min(dt,1/30);
+ // 即使帧率波动也在过门的那一帧完全透明。
+ c.elapsed=c.cut&&c.elapsed<c.cut&&elapsed>=c.cut?c.cut:elapsed;
  const t=clamp(c.elapsed/duration,0,1),f=t*t*(3-2*t),arc=sin(PI*f),rise=c.ofuna?0:arc;
  // 汤本两站背靠背。列车驶离后，镜头跟随司机转向进站的巴士。
  if(r.observation){
@@ -11151,6 +11240,21 @@ function tickChange(r,dt){
   const color=i=>'#'+new T.Color(themes[prevTheme][i]).lerp(new T.Color(themes[theme][i]),f).getHexString();
   sky.style.background='linear-gradient('+color(4)+','+color(5)+')'
  }
+ if(c.cut)longyangPose(c);
+ else changePose(r,t,f,arc,rise);
+ if(t===1){
+  if(c.shared||r.observation||r.port==='okinawa'||r.port==='shanghai'){old.removeFromParent();old.traverse(disposeBatch)}
+  if(r.driver)r.driver.visible=true;
+  r.change=null;
+  if(r.work||r.free){
+   for(const g of guests)g.obj.visible=false;
+   if(r.work&&!slot)jobBase(outing.localDay);
+   else if(r.work)startHarborWork()
+  }else portRiders(r,r.stations[0])
+ }
+}
+function changePose(r,t,f,arc,rise){
+ const c=r.change,{old,from,to,party,duration}=c;
  const enter=duration-(c.ofuna?1.32:1.16);
  for(const [i,{id,path}] of party.entries()){
   const d=path.length*T.MathUtils.smoothstep(c.elapsed,.55+i*.22,duration-.74+i*.22);
@@ -11196,11 +11300,6 @@ function tickChange(r,dt){
   const camera=center.clone().add(offset);
   driveCam.position.lerp(camera,follow);
   look.lerp(center,follow)
- }else if(r.port==='shanghai'){
-  city.surface.visible=city.station.visible=true;
-  city.stairs.visible=slot===1?t<.81:t>.19;
-  driveCam.position.lerp(center.clone().add(new V(1,4,10)),rise);
-  look.lerp(center,rise)
  }
  if(r.port==='okinawa'){
   const side=trip.from==='oAsahi'?(slot===1?-1:1):0;
@@ -11222,16 +11321,6 @@ function tickChange(r,dt){
  const wide=trip.from==='oTakahashi'?T.MathUtils.smoothstep(arc,0,.45):c.ofuna||c.curb?arc:0;
  m[5]=mix('scale')*(1-.26*wide);m[0]=m[5]/ratio;m[8]=mix('x')*(1-rise);m[9]=mix('y')*(1-rise);
  driveCam.projectionMatrixInverse.copy(driveCam.projectionMatrix).invert();
- if(t===1){
-  if(c.shared||r.observation||r.port==='okinawa'||r.port==='shanghai'){old.removeFromParent();old.traverse(disposeBatch)}
-  if(r.driver)r.driver.visible=true;
-  r.change=null;
-  if(r.work||r.free){
-   for(const g of guests)g.obj.visible=false;
-   if(r.work&&!slot)jobBase(outing.localDay);
-   else if(r.work)startHarborWork()
-  }else portRiders(r,r.stations[0])
- }
 }
 function advanceDay(){
  if(outing.bus&&base)outing.bus.camera=base.userData.camera;
@@ -16139,7 +16228,8 @@ function enterCity(id){
  const north=id==='okinawa'&&outing?.localDay==='aquariumDay';
  const river=id==='shanghai'&&(outing?.localDay==='riverDay'||outing?.ticket==='shanghai');
  const trolley=id==='shanghai'&&outing?.localDay==='trolleyDay';
- if(city?.id===id&&!!city.north===north&&!!city.river===river&&!!city.trolley===trolley)return city;
+ const transfer=id==='shanghai'&&outing?.localDay==='maglevDay'&&!outing.ticket;
+ if(city?.id===id&&!!city.longyang===transfer&&!!city.north===north&&!!city.river===river&&!!city.trolley===trolley)return city;
  if(city===tokyo)parkTokyo();
  else if(city){
   city.queue?.return();
@@ -16162,7 +16252,7 @@ function enterCity(id){
  }else{
   const root=new T.Scene();root.fog=world.fog;lighting(root);
   city={id,root,roads:new Map(),rails:{},partitions:[],occluders:[],actors:[],events:[],queue:null};
-  if(id==='shanghai')buildShanghai(city,river,trolley);
+  if(id==='shanghai')buildShanghai(city,river,trolley,transfer);
   else if(id==='okinawa'){
    if(north){city.north=true;buildMotobu(city)}else buildOkinawa(city)
   }else if(id==='kominato'){
@@ -20216,7 +20306,123 @@ function shanghaiCar(kind,end,slides,golden=false){
  if(slides)batch(shell);
  return g
 }
-function buildShanghai(c,river,trolley){
+// 两层共用一个门洞。门框内省略地下楼梯的中段，地面和站厅分别合批。
+function longyangStation(c,high,low,metroPanel){
+ const g=c.stairs,h=c.station,green=0x159852,cream=0xfff2d7;
+ const top=new V(high.x+4,high.y+.29,high.z),foot=new V(top.x+12,.09,top.z);
+ const lip=new V(foot.x+6,foot.y,foot.z),door=new V(lip.x+2,-.79,lip.z);
+ const hall=new V(low.x-12,low.y+.29,low.z),platform=new V(low.x-4,hall.y,hall.z);
+ const landing=top.clone().lerp(foot,.5);
+ const stairs=[top,landing.clone().add(new V(-.8,0,0)),landing.clone().add(new V(.8,0,0)),foot];
+ c.longyang={top,foot,lip,door,hall,platform,stairs};
+ const z=top.z;
+ const cover=c.longyang.cover=new T.Group();
+ function sign(parent,x,y,z,yaw,w){
+  const board=group(parent,x,y,z);board.rotation.y=yaw;
+  soft(board,green,0,0,0,w+.18,w*.36,.18,.08);
+  box(board,white,0,0,.1,w,w*.31,.03).userData.metro=true;
+  return board
+ }
+ // 扶梯顶棚由远侧立柱支承，近侧敞开，留出侧后跟拍的视线。
+ const angle=Math.atan2(foot.y-top.y,foot.x-top.x);
+ for(const j of [0,2]){
+  const a=stairs[j],b=stairs[j+1],mid=a.clone().lerp(b,.5);
+  box(g,0x547485,mid.x,mid.y-.38,z,a.distanceTo(b),.4,3.26).rotation.z=Math.atan2(b.y-a.y,b.x-a.x);
+  for(let i=0;i<13;i++){
+   const p=a.clone().lerp(b,(i+.5)/13);
+   box(g,0x99adbc,p.x,p.y-.18,z,.41,.36,3.2);
+   box(g,cream,p.x,p.y,z,.39,.035,3.12);
+   box(g,gold,p.x+.16,p.y+.02,z,.055,.015,3.1)
+  }
+ }
+ box(g,cream,landing.x,landing.y-.21,z,1.61,.42,3.26);
+ const rail=mountainPath(stairs);
+ for(const k of [-1,1]){
+  const edge=z+k*1.58;
+  for(let i=1;i<stairs.length;i++){
+   const a=stairs[i-1],b=stairs[i];
+   bar(g,navy,[a.x,a.y+.59,edge],[b.x,b.y+.59,edge],.065)
+  }
+  for(let i=0;i<=6;i++){
+   const p=rail.at(rail.length*i/6);
+   box(g,white,p.x,p.y+.26,edge,.09,.59,.09);
+   if(k>0){
+    const roof=top.clone().lerp(foot,i/6);
+    box(cover,0x478ca3,roof.x,roof.y+1.56,edge+.32,.16,3.12,.16)
+   }
+  }
+ }
+ for(const [dy,depth,color] of [[3.15,2.25,0x68c7d9],[3.02,.16,white]]){
+  box(cover,color,(top.x+foot.x)/2,(top.y+foot.y)/2+dy,z+1.99-depth/2,top.distanceTo(foot)+.4,.18,depth).rotation.z=angle
+ }
+ batch(cover);
+ const board=c.longyang.board=sign(cover,top.x+.97,top.y+.94,z+1.74,PI,2.65);
+ batch(board);
+ // 街面在第一级踏步处断开。四级深踏步进入门框，左右留出整条队列的宽度。
+ const x=lip.x;
+ box(g,0xb7c9bb,x-12,-.2,z,24,.42,23);
+ for(const k of [-1,1]){
+  box(g,0x97ce80,x+5,-.15,z+k*6.85,10,.35,10);
+  box(g,asphalt,x-8,.035,z+k*8,32,.05,4);
+  for(let i=0;i<9;i++)box(g,cream,x-21+i*3.5,.07,z+k*8,1.8,.02,.12);
+  for(const dx of [-5,-1,3])tree(g,x+dx,z+k*5,.78);
+  for(let j=0;j<4;j++)box(g,white,x-4+j,.37,z+k*2.35,.09,.66,.09);
+  bar(g,green,[x-4,.71,z+k*2.35],[x-1,.71,z+k*2.35],.065);
+  soft(g,cream,door.x,1.05,z+k*1.93,.68,3.83,.49);
+  box(g,green,door.x-.35,1.29,z+k*1.93,.05,.26,.48);
+  box(g,0x98d2d2,door.x+1,1,z+k*2,2,3.76,.14);
+  box(g,0xc8dfdb,x+1,-.46,z+k*1.78,2,.98,.15);
+  bar(g,green,[x,.79,z+k*1.67],[door.x,-.09,z+k*1.67],.069)
+ }
+ for(let i=0;i<6;i++)for(let j=-2;j<=2;j++)box(g,(i+j)%2?0xffe7bb:cream,x-i-.5,.05,z+j, .987,.08,.99);
+ for(let i=0;i<4;i++){
+  const p=lip.clone().lerp(door,(i+.5)/4);
+  box(g,cream,p.x,p.y-.18,z,.51,.36,3.7);
+  box(g,gold,p.x+.19,p.y+.01,z,.09,.03,3.67)
+ }
+ box(g,0x254560,door.x+2,1,z,.28,4,4.2);
+ box(g,green,door.x+1,-.93,z,2,.26,4);
+ soft(g,green,door.x+.22,3.08,z,3.86,.29,5.2);
+ soft(g,cream,door.x+.22,2.86,z,3.64,.23,5);
+ sign(g,door.x-.48,2.19,z,-PI/2,4.06);
+ // 站台和短厅共用吊顶。北端仅留轨道口，直接对接第一段弯道隧道。
+ const y=hall.y;
+ box(h,0xd4e2e1,hall.x+1,y-.26,z,14,.51,24);
+ for(let i=-5;i<=7;i++)for(let j=-5;j<=5;j++)
+  box(h,(i+j)%2?0xe7e6d9:0xf9f2e3,hall.x+i,y-.02,z+j*2,.985,.04,1.98);
+ box(h,0xa6bbc4,low.x-8,y+4.97,z,25,.42,25);
+ box(h,0xd6e7e5,hall.x-6,y+2,z,.36,6,25);
+ for(const k of [-1,1]){
+  const wall=z+k*12;
+  box(h,0xd7e8e8,low.x-11,y+2,wall,16,6,.35);
+  box(h,green,low.x-11,y+1.61,wall-k*.21,16,.44,.1);
+  box(h,0x35465c,low.x,y+4.41,wall,7,1.1,.4);
+  if(k===1){
+   box(h,0x658394,low.x,y+1.8,wall,7,5,.4);
+   box(h,green,low.x,y+1.61,wall-.26,7,.44,.12);
+   const panel=group(h,low.x,y+1.85,wall-.4);panel.rotation.y=PI;metroPanel(panel);
+   for(const side of [-1,1])box(h,gleam(white),low.x+side*1.71,y+3.35,wall-.29,2.4,.18,.16)
+  }
+  for(const [dx,dz] of [[2,8.6],[1.25,1.75]]){
+   const px=hall.x+dx,pz=z+k*dz;
+   soft(h,0xe2edec,px,y+2.36,pz,.7,4.85,.73);
+   for(const dy of [.22,2.1,4.21])box(h,green,px,y+dy,pz,.74,.29,.77)
+  }
+ }
+ for(let i=0;i<5;i++)for(let j=-4;j<=4;j++){
+  const px=hall.x-4+i*3.35,pz=z+j*2.65;
+  box(h,0x8195a2,px,y+4.68,pz,2.56,.18,.85);
+  box(h,gleam(0xfff7cd,0xfff4d8),px,y+4.56,pz,2.44,.09,.74)
+ }
+ for(const k of [-1,1]){
+  box(h,0xc5dedf,hall.x-3,y+2,z+k*6,5.5,4.8,.23);
+  box(h,green,hall.x-3,y+1.52,z+k*5.86,5.5,.35,.09);
+  const panel=group(h,hall.x-1,y+2.3,z+k*5.77);panel.rotation.y=k===1?PI:0;metroPanel(panel)
+ }
+ box(h,gleam(0xfff9cf,0xffdfa6),hall.x-5.7,y+2,z,.1,4.6,6);
+ for(let i=0;i<5;i++)box(h,cream,hall.x-3.2-i*.5,y+.19*i,z,.51,.38,5.7)
+}
+function buildShanghai(c,river,trolley,transfer){
  const surface=c.surface=group(c.root),station=c.station=group(c.root),tunnel=c.tunnel=group(c.root);
  const airport=new V(208,6,138),high=new V(153,6,93),low=new V(165,-4,93),lujia=new V(112,-4,37);
  // 从局部 +Z 看正面。两侧站牌都转向轨道，数字只画正面。
@@ -20294,11 +20500,14 @@ function buildShanghai(c,river,trolley){
    if(mag){
     if(i%5===2)box(g,white,u.x,2.72,u.z,.72,5.42,.75)
    }else{
+    if(transfer&&i<=2)continue;
     const deep=u.y<-5;
-    span(tunnel,deep?0x0d1830:0x35455d,u,v,7,.3,4.4);
+    const roof=span(tunnel,deep?0x0d1830:0x35455d,u,v,7,.3,4.4);
+    if(transfer)roof.scale.x+=.4;
     span(tunnel,0x374353,u,v,7,.22,-.44);
     for(const k of [-1,1]){
-     span(tunnel,deep?0x18253d:0x465875,u,v,.26,5,2,k*3.2);
+     const wall=span(tunnel,deep?0x18253d:0x465875,u,v,.26,5,2,k*3.2);
+     if(transfer)wall.scale.x+=.4;
      span(tunnel,deep?0x227d8d:0x48b45d,u,v,.11,.24,1.38,k*3);
      if(i%(deep?6:3)===0)span(tunnel,gleam(deep?0x83ccff:white),u,v,.24,.08,4.2,k*2)
     }
@@ -20333,19 +20542,25 @@ function buildShanghai(c,river,trolley){
   if(trolley)trolleyStreets(c);else huangpu(c);
   return
  }
- const bridge=[new V(156.6,6.29,89),new V(161.5,-3.71,89)];
- c.transfers={1:bridge,3:bridge.slice().reverse()};
- for(let i=0;i<36;i++){
-  const p=bridge[0].clone().lerp(bridge[1],i/35);
-  box(stairs,i%2?0xefcb9d:0xffe6bd,p.x,p.y-.17,p.z,.23,.34,2.08)
- }
- for(const z of [87.94,90.06]){
-  bar(stairs,blue,[156.6,7,z],[161.5,-3,z],.08);
-  for(let i=0;i<=5;i++)box(stairs,white,156.6+.98*i,6.61-2*i,z,.09,.81,.09)
+ if(transfer)longyangStation(c,high,low,metroPanel);
+ else{
+  const bridge=[new V(156.6,6.29,89),new V(161.5,-3.71,89)];
+  // 金车只走一条线，保留原站台外观。
+  for(let i=0;i<36;i++){
+   const p=bridge[0].clone().lerp(bridge[1],i/35);
+   box(stairs,i%2?0xefcb9d:0xffe6bd,p.x,p.y-.17,p.z,.23,.34,2.08)
+  }
+  for(const z of [87.94,90.06]){
+   bar(stairs,blue,[156.6,7,z],[161.5,-3,z],.08);
+   for(let i=0;i<=5;i++)box(stairs,white,156.6+.98*i,6.61-2*i,z,.09,.81,.09)
+  }
  }
  box(surface,0x92cd78,190,-.23,152,180,.42,96);
  box(surface,0x92cd78,126,-.23,84,50,.42,40);
- box(surface,0x92cd78,207,-.23,84,70,.42,40);
+ if(transfer){
+  box(surface,0x92cd78,212,-.23,84,60,.42,40);
+  box(surface,0x92cd78,166.5,-.23,72,31,.42,16)
+ }else box(surface,0x92cd78,207,-.23,84,70,.42,40);
  // 龙阳路北墙给弯道和出站侧视镜头留出洞口，横梁与墙饰一起避开。
  box(station,0x708698,141.5,1.5,76,29,13,.54);
  box(station,0x708698,171.5,1.5,76,7,13,.54);
@@ -20373,6 +20588,7 @@ function buildShanghai(c,river,trolley){
   box(surface,white,196+i*6,6,146,6,.48,8).rotation.z=.13
  }
  batch(surface);batch(station);batch(stairs);batch(tunnel);tunnel.visible=false;
+ if(transfer)stairs.add(c.longyang.cover);
  c.plaza=pearlPlaza(c.root,false);c.plaza.visible=false
 }
 function pearlPlaza(root,river){
@@ -20814,10 +21030,14 @@ function airportTrainPose(r,dt){
  if(['walkOut','beach','walkBack'].includes(r.phase)){beachPose(r,dt);return}
  if(r.port==='shanghai'){
   city.plaza.visible=false;
-  city.tunnel.visible=r.stage==='metro2'&&r.d>13&&r.length-r.d>22;
-  city.surface.visible=r.stage==='maglev';
-  city.stairs.visible=city.surface.visible;
-  city.station.visible=r.stage==='metro2'||r.d>r.length-24||slot===3&&r.d<24
+  city.surface.visible=city.stairs.visible=r.stage==='maglev';
+  if(city.longyang){
+   city.station.visible=!city.surface.visible;
+   city.tunnel.visible=city.station.visible&&(slot===1?r.length-r.d>22:r.d>13)
+  }else{
+   city.tunnel.visible=r.stage==='metro2'&&r.d>13&&r.length-r.d>22;
+   city.station.visible=r.stage==='metro2'||r.d>r.length-24||slot===3&&r.d<24
+  }
  }
  // 旭桥两侧都是左门。驶向牧志和县厅前时在前视机位下切到右门。
  if(r.stage==='yui'&&r.d>r.length/2&&trip.end!=='oAsahi'){r.side=1;r.localDoor.z=.8}
@@ -20832,13 +21052,17 @@ function airportTrainPose(r,dt){
  }
  const market=(r.d<r.length/2?trip.from:trip.end)==='oMakishi';
  const target=localEye(p,yaw,0,1.07,.4*r.side),eye=market?localEye(p,yaw,1,3.33,7*r.side):localEye(p,yaw,4.52,5.05,12*r.side);
+ const distanceToHall=slot===1?r.d:r.length-r.d;
+ const longyang=city.longyang&&r.stage==='metro2'&&distanceToHall<32;
+ if(longyang)eye.y=p.y+3.48;
  const fov=2*Math.atan((base.userData.bounds.max.x+1.18)/(Math.min(ratio,1.14)*eye.distanceTo(target)))*180/PI;
  projectView(eye,target,dt,fov,false,false,false,true);
  // 牧志在发车提示时就开始回望，留出看屋脊的时间，不随加速突然转头。
  const roof=trip.from==='oMakishi'&&r.d<14;
  const elapsed=r.phase==='departing'?r.age:r.phase==='running'?departureTime+r.age:0;
  const depart=roof?T.MathUtils.smoothstep(elapsed,0,1.2):T.MathUtils.smoothstep(r.d,0,13);
- const f=Math.min(depart,T.MathUtils.smoothstep(r.length-r.d,5,22));
+ const f=longyang?T.MathUtils.smoothstep(distanceToHall,0,6):
+  Math.min(depart,T.MathUtils.smoothstep(r.length-r.d,5,22));
  if(f){
   if(roof){
    eye.set(-6.45*cos(yaw)-1.03*sin(yaw),1.55,6.45*sin(yaw)-1.03*cos(yaw)).add(p);
@@ -20852,7 +21076,7 @@ function airportTrainPose(r,dt){
    cab.lerp(eye,view);ahead.lerp(city.shisa,view)
   }
   // 站棚和隧道里的常规进出站仍以车身为取景中心。
-  toDriverView(cab,ahead,yaw,f,4,r.stage==='maglev'?r.side:0)
+  toDriverView(cab,ahead,yaw,f,longyang?0:4,r.stage==='maglev'?r.side:0)
  }
 }
 function islandWalkPaths(r){
@@ -28383,11 +28607,17 @@ let shownScene,sceneFade=1;
 function showScene(next,dt){
  if(!shownScene)shownScene=next;
  const previous=sceneFade;
- if(next!==shownScene){
+ const walk=train?.change;
+ if(walk?.cut&&next===shownScene){
+  sceneFade=Math.min(1,Math.abs(walk.elapsed-walk.cut)/.16)
+ }else if(next!==shownScene){
   sceneFade=Math.max(0,sceneFade-dt/.26);
   if(!sceneFade)shownScene=next
  }else sceneFade=Math.min(1,sceneFade+dt/.4);
- if(sceneFade!==previous)canvas.style.opacity=T.MathUtils.smoothstep(sceneFade,0,1);
+ if(sceneFade!==previous){
+  sky.classList.toggle('passage',!!walk?.cut&&sceneFade<1);
+  canvas.style.opacity=T.MathUtils.smoothstep(sceneFade,0,1)
+ }
  return shownScene===next
 }
 let last=now(),exitAt=null;
