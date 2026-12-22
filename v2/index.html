@@ -831,7 +831,8 @@ summary{line-height:64px;color:#056698;cursor:pointer;touch-action:pan-y}
 .portSeats i{width:30px;height:30px;border:2px dashed #9ab8bf;border-radius:50%}
 .busBoard{position:absolute;display:flex;align-items:center;justify-content:center;gap:3px;transform:translate(-50%,-100%);border:3px solid white;border-radius:10px;padding:4px 6px;white-space:nowrap;font-size:clamp(12px,3.35vw,20px);background:#162c42;color:#ffda69;box-shadow:0 3px #16395b55}
 .busBoard.stop{background:#fffdf4;color:var(--ink);border-color:#10a492}
-.switching .busBoard,.busBoard[hidden]{display:none}
+.switching .busBoard{visibility:hidden}
+.busBoard[hidden]{display:none}
 .harborTools{bottom:calc(var(--bottom) + 108px);flex-direction:column;gap:8px}
 .harborTools #siren{position:static}
 .harborTools~#extraQuiz{left:14px;right:auto}
@@ -1057,7 +1058,7 @@ summary{line-height:64px;color:#056698;cursor:pointer;touch-action:pan-y}
  #line3.tokyoCard .busDest svg{display:none}
  #line3.tokyoCard .busDest strong{min-width:0;white-space:normal;font-size:clamp(13px,2.5vw,15px);text-wrap:balance}
  #line3.tokyoCard .busDest strong::first-line{font-size:1em}
- #line3.tokyoCard .busDest strong span{color:var(--line)}
+ #line3.tokyoCard .busDest strong span{color:var(--line);word-break:keep-all;overflow-wrap:normal}
  #busSign:has(.busDest){padding:0;border-radius:10px}
  #busFront{position:absolute;pointer-events:none;transform:translate(-50%,-100%);z-index:2}
  #busFront .busDest{background:#162c42;color:#ffe282;border:2px solid white}
@@ -8150,7 +8151,8 @@ function startBus(route,offset,plan){
 }
 function busBoard(line,id){
  const name=lineJobs['line'+line];
- return '<b class="busDest" style="--line:'+routes[line-1].color+'">'+stopIcon(id,27,true)+'<strong><span>'+tr(name[1],name[2])+'</span><br>'+tr(...busNames[id])+'</strong></b>'
+ const ja=line===3?name[1].replace('とうきょう','とうきょう<wbr>'):name[1];
+ return '<b class="busDest" style="--line:'+routes[line-1].color+'">'+stopIcon(id,27,true)+'<strong><span>'+tr(ja,name[2])+'</span><br>'+tr(...busNames[id])+'</strong></b>'
 }
 function routeBadge(line=outing.line){
  if(outing.job==='bus')return busBoard(line,routes[line-1].places[slot<2?2:4]);
@@ -28378,7 +28380,7 @@ function shuttlePose(r,dt){
    roses:[new V(129,5,130),new V(143,1.64,120)],
    // 压低机位，让索道站和出站的吊厢露在顶栏下方。
    sakura:[new V(35,2.6,68.8),new V(50,4.4,72)],
-   hillZoo:[at(1.26,3.1,7.36),at(1.08,1.74,-3.5)],
+   hillZoo:[at(1.26,3.6,9.8),at(1.49,4.25,-3.5),1.09],
    garden:[at(-1.2,5.11,8.72),at(0,1.82,-3.74)],
    bigWheel:[at(7,7.28,12.7),at(1,4.17,-4)]
   };
@@ -28395,14 +28397,21 @@ function shuttlePose(r,dt){
  // 横滨按街区隐藏遮挡物，取景和车身投影仍由东京的镜头统一处理。
  projectView(eye,target,dt,fov,false,false,r.cityBus&&r.steady,true);
  if(r.boards){
-  r.boards.forEach((board,i)=>{
-   if(board.hidden!==moving)board.hidden=moving;
-   if(moving)return;
-   const v=(i?localEye(p,yaw,-1.84,2.22,-1.52):localEye(p,yaw,1.52,1.46,-.54)).project(driveCam);
-   const margin=Math.min(innerWidth*.24,132);
-   board.style.left=clamp((1+v.x)*innerWidth/2,margin,innerWidth-margin)+'px';
-   board.style.top=Math.max(156,(1-v.y)*innerHeight/2)+'px'
-  })
+  for(const board of r.boards)if(board.hidden!==moving)board.hidden=moving;
+  if(moving)return;
+  const [front,sign]=r.boards;
+  const anchor=(board,x,y,z)=>{
+   const v=localEye(p,yaw,x,y,z).project(driveCam),half=board.offsetWidth/2;
+   return {x:clamp((1+v.x)*innerWidth/2,half+4,innerWidth-half-4),y:(1-v.y)*innerHeight/2,half}
+  };
+  const a=anchor(front,1.52,1.46,-.54),b=anchor(sign,-1.84,2.22,-1.52);
+  // 斜看车尾时两块牌会投到同一处。让站牌排在车头牌上方。
+  const gap=front.offsetHeight+5;
+  const top=$('.railStatus').getBoundingClientRect().bottom+sign.offsetHeight+6;
+  b.y=Math.max(top,Math.min(b.y,a.y-gap));
+  if(Math.abs(a.x-b.x)<a.half+b.half+4)a.y=Math.max(a.y,b.y+gap);
+  front.style.left=a.x+'px';front.style.top=a.y+'px';
+  sign.style.left=b.x+'px';sign.style.top=b.y+'px'
  }
 }
 function localApproach(r,len){
@@ -28774,9 +28783,10 @@ function harborStroll(r){
   const x=(i-(party.length-1)/2)*.61;
   // 野毛山从车门正对的降缘走上人行道，再沿人行道朝入口走。
   const curbX=r.walkSite==='hillZoo'?doorX:0;
-  const points=[door,at(curbX,.12,-1.66),at(x,.12,-2.46)];
-  if(r.walkSite==='roses')points.push(at(x,.27,-6),at(6+x,.27,-6));
-  else points.push(at(x+(r.walkSite==='hillZoo'?1.64:0),.12,-2.96));
+  const points=[door,at(curbX,.12,-1.66)];
+  if(r.walkSite==='roses')points.push(at(x,.12,-2.46),at(x,.27,-6),at(6+x,.27,-6));
+  // 沿站台走到栅栏或池塘边，避开高出路面的草坡和水边石块。
+  else points.push(at(x+1.06,.12,-2.21));
   return {figure,path:mountainPath(points)}
  })
 }
@@ -28817,9 +28827,10 @@ function beachPose(r,dt){
  }else if(r.cityBus){
   const at=(x,y,z)=>base.localToWorld(new V(x,y,z));
   const zoo=r.walkSite==='hillZoo',ship=r.walkSite==='roses';
-  const eye=ship?at(2.2,2.27,-4.6):at(zoo?1.6:-.8,zoo?2.18:3.04,.8);
-  const target=ship?new V(151,1.05,116):at(zoo?1.83:0,zoo?2.04:2.49,-6.15);
-  projectView(eye,target,dt,ratio<.55?88:ratio<.8?79:59,false,true)
+  const eye=ship?at(2.2,2.27,-4.6):at(.65,zoo?3.22:3.04,zoo?1.15:1.46);
+  const target=ship?new V(151,1.05,116):at(zoo?1.63:.47,zoo?2.65:3.19,-6.15);
+  const fov=ship?(ratio<.55?88:ratio<.8?79:59):ratio<.8?104:88;
+  projectView(eye,target,dt,fov,false,true)
  }else if(sand&&r.harborRail){
   r.street=true;
   r.platform.visible=false;
