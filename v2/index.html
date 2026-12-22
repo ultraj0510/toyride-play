@@ -17027,6 +17027,8 @@ function harborStopBoard(r){
  sign.scale.setScalar(style.width)
 }
 function renderDrive(){
+ // 高速巴士会在本帧更新途中切入横滨，等分帧建城完成后再裁剪和绘制。
+ if(city.queue)return;
  hibiyaBoard.visible=busPole.visible&&!!busPole.userData.hibiya&&!train;
  if(outing?.ticket&&train)festivalSky(train,now());
  if(train?.walks)walkPlatform(train);
