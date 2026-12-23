@@ -1026,8 +1026,12 @@ summary{line-height:64px;color:#056698;cursor:pointer;touch-action:pan-y}
 .chart button svg{border:2px solid #fff;border-radius:10px;background:#fffdf6;box-shadow:0 3px #25475858;padding:4px}
 .chart .place:not(.closed) svg{border:3px solid #ec9f29}
 .chart .place:not(.closed) b{background:#ffe085}
-#place-hokkaido{width:100px;height:86px;border:2px solid #568998;border-radius:0;background:#b2e2e8;font-size:14px}
-#place-hokkaido:before{content:"";position:absolute;inset:6px;z-index:-1;background:#bde199;clip-path:polygon(28% 0,56% 35%,76% 41%,93% 26%,88% 45%,100% 55%,84% 67%,68% 65%,54% 88%,30% 70%,16% 78%,24% 93%,9% 100%,0 72%,17% 54%,30% 52%)}
+.chart .mapName{position:absolute;top:4%;left:3%;font-size:clamp(14px,3.7vw,21px);padding:5px 6px;background:#fff9e7;border-radius:10px;box-shadow:0 3px #28729452}
+.chart #japan,.chart #kantoBack{left:75%;top:89%;width:110px;background:#fff8dd;box-shadow:0 4px #388fad;border:3px solid white;border-radius:22px;font-size:17px}
+.chart #kantoBack{left:25%;top:25%}
+.chart #japan svg{border:0;box-shadow:none;background:#a6e5fa;padding:1px}
+.chart .soon small{font-size:12px;line-height:1.2;background:#fff8dd;border-radius:8px;padding:1px 5px}
+.chart .soon.building small{background:#fff;color:#935900}
 .chart .closed{color:#526372}
 .chart .closed svg{filter:grayscale(1);background:#e6eaec}
 .chart .closed b{background:#f0f2f2}
@@ -7814,7 +7818,7 @@ function planLabels(kind,car,back,choices,tr,stopName){
 }
 function planSlot(){
  mode='planning';setTime(slot);
- if(outing.port==='hokkaido'||outing.port==='okinawa'||outing.port==='shanghai'){islandTrip();return}
+ if(farRegions[outing.port]){islandTrip();return}
  if(outing.port==='kominato'){kominatoTrip();return}
  if(outing.port==='kanaya'){kanayaTrip();return}
  if(outing.port==='chiba'){chibaTrip();return}
@@ -7927,7 +7931,7 @@ function choosePlan(i){
  else if(trip.segments)launchTrain();
  else drive()
 }
-function title(){
+function title(japan=false){
  outing=null;
  enterCity('tokyo');
  ui.classList.remove('switching');
@@ -7938,7 +7942,7 @@ function title(){
  diecast.night.value=0;diecast.tone.value.setScalar(1);
  cancelSpeech();stopEngine();stopEffects();mode='title';slot=0;sky.innerHTML=skyArt();sky.style.background='linear-gradient(#47b9ff,#98e6ff 30%,#fff5ce 58%)';
  document.documentElement.lang=tr('ja','zh-CN');document.title=tr('うんてんごっこ','开车去兜风');
- worldMap();
+ worldMap(japan);
  const gear=$('#gear');
  let hintTimer;
  gear.oncontextmenu=e=>e.preventDefault();
@@ -8007,7 +8011,7 @@ function journey(active){
  return trip.steps.map(({place},i)=>'<figure class="'+(i===active?'current':i<active?'visited':'')+'">'+picture(place,true)+'<span>'+(i<active?icon('yes',19):i+1+' ')+placeName(place)+'</span></figure>').join(icon('arrow',30))
 }
 function routeMap(){
- if(outing.port==='hokkaido'||outing.port==='shanghai'||outing.port==='okinawa'||outing.port==='kominato'||outing.port==='kanaya'||outing.port==='hakone'||outing.port==='chiba'||outing.port==='kamakura'||outing.port==='kisarazu')return mountainMap();
+ if(farRegions[outing.port]||outing.port==='kominato'||outing.port==='kanaya'||outing.port==='hakone'||outing.port==='chiba'||outing.port==='kamakura'||outing.port==='kisarazu')return mountainMap();
  if(outing.port)return harborMap();
  const paths=day.map(t=>t.path),points=paths.flat();
 
@@ -8072,7 +8076,7 @@ function recapCar(v,i){
   return picture(13,false,'airport:'+model,true)
  }
  if(job==='bus')return picture(10,false,'bus'+outing.line);
- if(port==='hokkaido'||port==='okinawa'||port==='shanghai')return picture(v.car,false,islandModels[v.kind]);
+ if(farRegions[port])return picture(v.car,false,islandModels[v.kind]);
  if(harborTracks[v.kind])return picture(v.car,false,v.kind);
  if(v.segments)return picture(v.car,false,v.segments[0].line.key);
  if(port==='kanaya')return picture(v.car,false,v.kind==='family'?'family':'harbor:nokogiri');
@@ -14558,7 +14562,7 @@ function portPic(id,n,cls=''){
  return svg('<circle cx="24" cy="24" r="30" fill="#fff3c7" stroke="white"/><g class="ink">'+image+'</g>',n,'-9 -9 66 66','sticker '+cls)
 }
 // 地图位置用 360 × 600 的图纸坐标。机场和市区共用东京场景。
-const tripCities={
+const kantoCities={
  tokyo:{name:['とうきょう','东京'],x:145,y:58,art:25,home:9},
  yokohama:{name:['よこはま','横滨'],x:169,y:315,art:'bigWheel'},
  hakone:{name:['はこね','箱根'],x:57,y:316,art:'mountain'},
@@ -14568,20 +14572,31 @@ const tripCities={
    '<path d="M13 13H36L31 20H18Z" fill="#7ed7e8"/><path d="M20 22L29 30M28 22L19 30M3 43Q9 39 16 43T30 43T45 43" stroke="#228ec0"/>'},
  chiba:{name:['ちば','千叶'],x:304,y:165,mapArt:chibaArt.chibaPort},
  haneda:{name:stationNames.haneda,x:194,y:205,art:26,scene:'tokyo'},
- narita:{name:stationNames.narita,x:304,y:55,art:13,scene:'tokyo'},
- okinawa:{name:['おきなわ','冲绳'],x:296,y:546,
+ narita:{name:stationNames.narita,x:304,y:55,art:13,scene:'tokyo'}
+};
+const kanto={name:['かんとう','关东'],x:300,y:229,mapArt:iconArt.house};
+// plane 指向实际航线，arcX 控制虚线弧度。北海道只画新干线，避免两线重叠。
+// shinkansen 记录上一站，按两站坐标连线。
+const farRegions={
+ okinawa:{name:['おきなわ','冲绳'],x:110,y:534,plane:'islandFlight',arcX:385,
   mapArt:'<path d="M4 42H44L39 36H9Z" fill="#c47452"/><path d="M13 39V42M24 39V42M35 39V42"/>'+
    '<path d="M10 15 7 7 17 9 21 5H27L31 9 41 7 38 15Q45 22 39 28L40 33 32 35Q24 40 16 35L8 33 9 28Q3 22 10 15Z" fill="#ffd084"/>'+
    '<path d="M12 19Q15 15 19 19M29 19Q33 15 36 19M21 23H27L24 26Z" fill="#314151"/>'+
    '<path d="M16 27Q24 31 32 27Q30 34 24 34T16 27Z" fill="white"/>'},
- hokkaido:{name:['ほっかいどう','北海道'],x:51,y:61,
+ hokkaido:{name:['ほっかいどう','北海道'],x:282,y:78,plane:'snowFlight',shinkansen:'kanto',
   mapArt:'<path d="M2 30L19 4L28 17L34 10L46 30Z" stroke-width="1.6" fill="#86b9df"/><path d="M10 18L19 4L27 16L20 13L16 18Z" fill="white"/>'+
    '<path d="M13 33V22H23V16H34V33Z" fill="white"/><path d="M18 26H29M26 20H31"/><path d="M5 30H33L45 24L38 41H10Z" stroke-width="1.4" fill="#ed4635"/><path d="M3 44Q8 40 14 44T26 44T38 44L45 42" stroke="#138fc5"/>'},
- shanghai:{name:['シャンハイ','上海'],x:64,y:546,
+ shanghai:{name:['シャンハイ','上海'],x:57,y:420,plane:'overseasFlight',arcX:330,
   mapArt:'<path d="M24 2V8M21 13H27V33L34 44H14L21 33Z" fill="#dbe5ed"/>'+
    '<circle cx="24" cy="13" r="5" fill="#ffa6ae"/><circle cx="24" cy="29" r="9" fill="#dd7b91"/>'+
-   '<path d="M17 28H31M8 44H40"/>'}
+   '<path d="M17 28H31M8 44H40"/>'},
+ nagoya:{name:['なごや','名古屋'],x:214,y:337,shinkansen:'kanto',soon:true,
+  mapArt:'<path fill="white" d="M8 43V30H14V17H19V9H29V17H34V30H40V43Z"/><path fill="#7bc5ae" d="M4 32L14 22H34L44 32ZM9 19L24 5L39 19Z"/><path d="M19 38H29"/>'},
+ kyoto:{name:['きょうと','京都'],x:102,y:292,shinkansen:'nagoya',soon:true,
+  mapArt:'<path d="M24 3V12M15 43V18H33V43" fill="#f38b68"/><path fill="#6995aa" d="M5 37L24 25L43 37ZM7 27L24 16L41 27ZM9 17L24 8L39 17Z"/>'}
 };
+const japanRegions={kanto,...farRegions};
+const tripCities={...kantoCities,...farRegions};
 const tripModes={
  rail:{name:['でんしゃ','电车'],art:iconArt.train},
  expressway:{name:['こうそく','高速'],art:'<path d="M4 43L16 5H32L44 43Z" fill="#93aec1"/><path d="M24 11V17M24 27V36" stroke="white"/>'},
@@ -14676,7 +14691,7 @@ function railMap(keys){
   const color=mapColors[keys.indexOf(key)];
   return '<path data-track="'+key+'" d="'+path+'" stroke="'+(color||'#6b989f')+'" stroke-width="'+(color?11:5)+'"/>'
  }).join('');
- const pins=Object.values(tripCities).filter(c=>c.y<450).map(c=>'<circle cx="'+c.x+'" cy="'+c.y+'" r="9" fill="white"/>').join('');
+ const pins=Object.values(kantoCities).map(c=>'<circle cx="'+c.x+'" cy="'+c.y+'" r="9" fill="white"/>').join('');
  const shanghai=tripLinks.overseasFlight.open?'<rect data-inset="maglev" x="229" y="250" width="128" height="95" rx="12" fill="#bde199" stroke="#fff4cd" stroke-width="4"/><path d="M262 252Q233 287 263 302T265 343" stroke="#93dae9" stroke-width="10"/>':'';
  const inset=shanghai+'<rect data-inset="yui" x="229" y="360" width="128" height="95" rx="12" fill="#93dae9" stroke="#fff4cd" stroke-width="4"/><path d="M242 446L254 415L284 388L340 371L337 397L299 417L274 440Z" fill="#bde199"/>';
  return '<svg viewBox="0 0 360 458" fill="none" aria-hidden="true">'+mapBackground()+inset+'<g stroke="#175678" stroke-width="6" stroke-linejoin="round" stroke-linecap="round">'+paths+pins+'</g></svg>'
@@ -14794,7 +14809,7 @@ function drivenLines(){
  }
  return [...keys]
 }
-function mapBackground(trail=''){
+function mapBackground(){
  // 岸线、填海区、跑道和半岛都沿方格画。
  const west='M0 0H360V75H292V86H242V94H205V105H190V152H182V185H202V201H235V225H222V236H194V264H182V286H202V313H170V321H153V344H160V367H181V404H166V422H141V435H112V429H73V437H50V450H28V465H0Z';
  const east='M360 75V422H323V430H297V418H280V394H268V360H280V330H294V300H284V269H277V246H290V223H303V188H316V150H321V119H307V101H292V75Z';
@@ -14813,26 +14828,16 @@ function mapBackground(trail=''){
   '<path d="M192 203H231M225 201V230" stroke="#89989a" stroke-width="5"/><path d="M193 203H229M225 204V227" stroke="white" stroke-width="1" stroke-dasharray="3 3"/>';
  const trees=blocks([[8,19,9,9],[23,33,12,12],[16,48,10,10],[10,195,12,12],[76,220,12,12],[77,239,10,10],[82,254,12,12],[103,362,11,11],[111,371,10,10],[10,416,12,12],[30,421,9,9],[337,231,11,11],[328,247,9,9],[310,354,12,12],[326,365,11,11]],'#589b76');
  const water=blocks([[223,108,13,2],[264,156,18,2],[245,217,13,2],[261,320,12,2],[211,343,13,2],[194,384,13,2],[237,417,11,2],[90,454,14,2],[141,472,20,2],[262,490,15,2],[319,455,18,2],[114,572,20,2]],'#c3edf0');
- const insets='<path d="M5 501H123V594H5ZM237 501H355V594H237Z" fill="#b2e2e8" stroke="#568998" stroke-width="2"/>'+
-  '<path d="M7 503H103V520H91V543H83V560H66V592H7ZM259 558H273V549H282V536H291V529H306V521H322V512H340V528H325V537H314V544H304V556H293V566H278V576H259Z" fill="#bde199"/>'+
-  blocks([[13,514,11,11],[24,522,13,15],[92,518,8,7],[94,566,16,2],[245,526,15,2],[323,567,18,2]],'#dff5e8');
  const labels='<text x="32" y="229" text-anchor="middle">'+tr('ふじさん','富士山')+'</text>'+
   '<text x="219" y="135" text-anchor="middle">'+tr('とうきょうわん','东京湾')+'</text>'+
   '<text x="104" y="490" text-anchor="middle">'+tr('さがみわん','相模湾')+'</text>'+
-  '<text x="279" y="485" text-anchor="middle">'+tr('たいへいよう','太平洋')+'</text>';
- return grid+terrain+parks+city+streets+buildings+mountains+airport+trees+water+insets+trail+labels
+  '<text x="279" y="461" text-anchor="middle">'+tr('たいへいよう','太平洋')+'</text>';
+ return grid+terrain+parks+city+streets+buildings+mountains+airport+trees+water+labels
 }
 const fitChart=new ResizeObserver(([{target,contentRect:{width,height}}])=>{
  // 按图纸比例缩放。至少保留 270 × 450 CSS 像素，容纳互不相叠的 80 像素触区。
  const chart=target.firstElementChild,size=Math.max(270,Math.min(width,height*3/5));
  chart.style.width=size+'px';
- // 短屏借用图纸左侧的留白，给北海道插图和东京按钮各留完整触区。
- const north=chart.querySelector('#place-hokkaido');
- if(north){
-  const x=Math.min(size*tripCities.hokkaido.x/360,size*tripCities.tokyo.x/360-95);
-  north.style.left=x+'px';
-  chart.style.marginLeft=Math.max((width-size)/2,50-x)+'px'
- }
 });
 function mapIcon(place,size){
  return place.art==='bigWheel'?portPic(place.art,size):svg(place.mapArt||stickerArt.art[place.art]||stickerArt.stations[place.art],size)
@@ -14929,7 +14934,7 @@ function dayFace({place,id}){
   const [ja,zh]=airportDays[id];
   return [picture(13,false,'airport:'+id,true),tr(ja,zh),ja]
  }
- if(place==='okinawa'||place==='shanghai'||place==='hokkaido'){
+ if(farRegions[place]){
   const {name,kinds,stops}=flightDays(place)[id],kind=id==='maglevDay'?kinds[0]:kinds[1];
   return [picture(islandCars[kind],false,islandModels[kind])+stampArt(stops[2],72),tr(...name),name[0]]
  }
@@ -14971,27 +14976,54 @@ function rollDay(previous){
   }
  },flipTime*3)
 }
-function worldMap(){
+function japanBackground(cities){
+ const land='M252 14L293 42H315L338 28V49L350 63L324 79H311L292 107L257 90L243 105L254 118L232 126L222 106L236 82L251 75Z'+
+  'M242 137L260 130L267 143L280 133L292 156L286 180L301 211L317 231L326 257L304 277L300 252L286 265L276 284L258 281L246 314L223 326L214 351L195 334L177 349L159 336L145 363L122 352L117 327L93 319L63 330L45 312L69 287L99 276L125 286L158 269L172 241L161 223L181 219L195 243L223 226L243 195L237 175Z'+
+  'M69 349L101 336L118 350L98 361L86 375L62 365ZM28 338L46 333L58 349L51 389L37 406L24 383L29 366L15 358Z'+
+  'M90 544L108 518L125 513L136 494L148 502L132 526L114 530L104 553ZM156 476H166V487H156ZM169 449H181V461H169Z'+
+  'M0 201L26 226L18 262L32 274L11 305L6 358L28 414L14 443L23 465L0 501Z';
+ const point=p=>p.x+' '+p.y;
+ const rails=cities.filter(p=>p.shinkansen).map(p=>'M'+point(japanRegions[p.shinkansen])+'L'+point(p)).join('');
+ const flights=cities.filter(p=>p.open&&p.arcX).map(p=>'M'+point(kanto)+'Q'+p.arcX+' '+(p.y+55)+' '+point(p)).join('');
+ return '<path d="'+land+'" fill="#bde199" stroke="#b4edf1" stroke-width="9" stroke-linejoin="round"/>'+
+  '<path fill="#86bf83" d="M252 150H265V173H252ZM257 180H271V199H257ZM219 251H239V268H219ZM153 288H175V308H153ZM57 302H73V312H57ZM32 355H45V377H32Z"/>'+
+  '<path stroke="#c3edf0" stroke-width="4" d="M42 90H63M107 156H130M63 196H76M186 76H198M315 144H334M308 355H328M213 464H233M49 529H63M180 566H193"/>'+
+  '<path d="'+rails+'" stroke="#fff9df" stroke-width="11"/><path d="'+rails+'" stroke="#1689db" stroke-width="6"/>'+
+  '<path d="'+flights+'" stroke="#146891" stroke-width="4" stroke-linecap="round" stroke-dasharray="6 9"/>'
+}
+function worldMap(japan){
  storyLine='';
  const links=Object.values(tripLinks);
- const cities=Object.entries(tripCities).filter(([id])=>!mat||id!=='haneda'&&id!=='narita'&&id!=='hokkaido');
- const active=airways.map(key=>tripLinks[key]).filter(f=>!mat&&f.open&&tripCities[f.to]&&links.some(l=>l.from==='tokyo'&&l.to===f.from&&l.open));
- const trail=active.map(f=>'<path d="'+(f.to==='hokkaido'?'M194 205Q67 208 51 61':f.to==='shanghai'?'M304 55Q15 87 30 327T64 546':'M194 205Q252 271 248 376T296 546')+'" stroke="#146891" stroke-width="4" stroke-linecap="round" stroke-dasharray="6 9"/>').join('');
- const pins=cities.map(([id,place])=>{
-  const open=id==='tokyo'||active.some(f=>f.to===id)||links.some(link=>link.from==='tokyo'&&link.to===id&&link.open);
-  const art=mapIcon(place,46);
+ const direct=id=>links.some(link=>link.from==='tokyo'&&link.to===id&&link.open);
+ const cities=Object.entries(japan?japanRegions:kantoCities)
+  .filter(([id])=>!mat||id!=='haneda'&&id!=='narita'&&id!=='hokkaido')
+  .map(([id,place])=>{
+   const flight=tripLinks[place.plane];
+   const open=id==='tokyo'||id==='kanto'||direct(id)||!mat&&flight?.open&&direct(flight.from);
+   return {id,...place,open}
+  });
+ const pins=cities.map(place=>{
+  const {id}=place;
+  const art=mapIcon(place,place.soon?36:46);
   const position='left:'+place.x/360*100+'%;top:'+place.y/600*100+'%';
-  return '<button style="'+position+'" id="place-'+id+'" data-place="'+id+'" class="place'+(open?'':' closed')+'">'+art+(id==='tokyo'?icon('house',26):'')+'<b>'+tr(...place.name)+'</b></button>'
+  const tag=place.soon?'<small>'+tr('もうすぐ','即将开放')+'</small>':'';
+  const cls=place.soon?' closed soon':place.open?'':' closed';
+  return '<button style="'+position+'" id="place-'+id+'" data-place="'+id+'" class="place'+cls+'">'+art+(id==='tokyo'?icon('house',26):'')+'<b>'+tr(...place.name)+'</b>'+tag+'</button>'
  }).join('');
+ const heading=japan?['にっぽんちず','日本地图']:kanto.name;
+ const nav=japan?button('kantoBack',tr('← かんとう','← 关东')):button('japan',
+  svg('<path d="M31 4L43 10L34 16L28 12ZM28 18L34 19L30 30L18 35L11 32L23 27ZM7 34L14 37L10 44L5 40Z" fill="#96cf71" stroke="#307859" stroke-width="2"/>',46)+tr('にっぽん','日本'));
  const tools=button('lang',icon('globe',28)+tr('にほんご','中文'),'lang')+musicButton()+mute()+
   button('gear',icon('gear',30)+'<span>'+tr('2びょう','2秒')+'</span>','circle gear',tr('保護者設定、2秒長押し','长按两秒进入家长设置'));
  ui.innerHTML=sheet('<div class="mapTools">'+tools+'</div><header><h1>'+tr('おでかけちず','出游地图')+'</h1>'+bookCover()+garageDoor()+button('work',icon('case',45)+tr('おしごと','工作'))+(mat?'':button('omakase',dice(46)+tr('おまかせ','帮我选')))+'</header><div class="go"></div>'+
-  '<div class="chartWindow"><div class="chart"><svg viewBox="0 0 360 600" fill="none" aria-hidden="true">'+mapBackground(trail)+'</svg>'+pins+'</div></div>','atlas');
+  '<div class="chartWindow"><div class="chart"><svg viewBox="0 0 360 600" fill="none" aria-hidden="true">'+(japan?japanBackground(cities):mapBackground())+'</svg><strong class="mapName">'+tr(...heading)+'</strong>'+pins+nav+'</div></div>','atlas');
  fitChart.disconnect();
  fitChart.observe($('.chartWindow'));
- const line=speak(['おでかけちず',...cities.map(([,city])=>city.name[0]),'おしごと'].join('\n'));
- // 地图清单包含上海。等整份清单和固定配对播完，仍停在地图时才单独认图。
- if(line)line.onComplete=()=>nameEvent(['W31'],()=>mode==='title'&&!!$('.atlas'));
+ const names=cities.map(city=>city.name[0]);
+ if(!japan)names.push('にっぽん','おしごと');
+ const line=speak([japan?heading[0]:'おでかけちず',...names].join('\n'));
+ // 两层都在整份清单和固定配对播完、仍停在同一层时才单独认「地图」。
+ if(line)line.onComplete=()=>nameEvent(['W31'],()=>mode==='title'&&!!$(japan?'#kantoBack':'#japan'));
 }
 // 换行分隔独立录音，不把相邻的按钮文字拼成一句。
 function readMenu(title,items,ids=[]){
@@ -15045,9 +15077,11 @@ function construction(b){
  chart.querySelector('.building')?.classList.remove('building');
  chart.querySelector('output')?.remove();
  const note=document.createElement('output');
- note.textContent=tr('こうじちゅう','施工中');
+ const soon=b.classList.contains('soon');
+ note.textContent=soon?tr('もうすぐ','即将开放'):tr('こうじちゅう','施工中');
  chart.appendChild(note);b.classList.add('building');
- speak(tripCities[b.dataset.place].name[0]);sayNext('こうじちゅう');
+ if(soon)sound([[587,0,.17],[784,.13,.28]]);
+ else{speak(tripCities[b.dataset.place].name[0]);sayNext('こうじちゅう')}
  setTimeout(()=>{if(note.isConnected){note.remove();b.classList.remove('building')}},1200)
 }
 function snowDeparture(){
@@ -31425,7 +31459,7 @@ ui.addEventListener('click',e=>{
   b.remove();if(train){tramBell();wave()}else $('#horn').click();
   return
  }
- if(id==='lang'){lang=1-lang;save('language',lang);title()}
+ if(id==='lang'){lang=1-lang;save('language',lang);title(!!$('#kantoBack'))}
  if(id==='cancel'){if(train){clearTrain();removePlayer()}title()}
  if(id==='mute'){
   muted=!muted;if(mode==='title')save('muted',muted);if(fxBus)level(fxBus.gain,muted?0:.85,.018);
@@ -31440,7 +31474,7 @@ ui.addEventListener('click',e=>{
   sirenOn=!sirenOn;nextSiren=0;b.outerHTML=sirenButton();soundtrack()
  }
 
- if(id==='again')title();
+ if(id==='again')title(!!farRegions[outing.port]);
  if(mode==='title'&&id==='omakase'){rollDay();return}
  if(mode==='title'&&id==='work'){if(mat)tokyoMenu(true);else workCards();return}
  if(id==='workBack'){workCards(workPage);return}
@@ -31468,14 +31502,15 @@ ui.addEventListener('click',e=>{
  }
  if(mode==='jobs'&&b.classList.contains('harborCard')){localOuting(id);return}
  if(mode==='planning'&&b.classList.contains('harborDest')){harborTrip('roam',id);return}
- if(mode==='jobs'&&id==='backToMap'){title();return}
+ if(mode==='jobs'&&id==='backToMap'){title(!!(outing?.flight||outing?.snow||farRegions[outing?.destination]));return}
  if(mode==='title'&&b.closest('.chart')){
-  if(b.classList.contains('closed'))construction(b);
+  if(id==='japan'||id==='kantoBack'||id==='place-kanto')title(id==='japan');
+  else if(b.classList.contains('closed'))construction(b);
   else if(b.dataset.place==='tokyo'){if(mat)tokyoMenu();else tokyoCards()}
-  else if(b.dataset.place!=='hokkaido'&&airways.some(key=>tripLinks[key].to===b.dataset.place)){
+  else if(farRegions[b.dataset.place]?.plane&&!farRegions[b.dataset.place].shinkansen){
    const chart=b.closest('.chart');
-   const flight=tripLinks[airways.find(key=>tripLinks[key].to===b.dataset.place)];
-   for(const id of [flight.from,flight.to])$('#place-'+id).classList.add('paired');
+   $('#place-kanto').classList.add('paired');
+   b.classList.add('paired');
    chart.classList.add('lit');mode='connecting';
    setTimeout(()=>{if(chart.isConnected&&mode==='connecting')beginDay('worldMap',b.dataset.place)},380)
   }else beginDay('worldMap',b.dataset.place);
@@ -31605,7 +31640,7 @@ function frame(){
   if(outing.ticket){
    const id=outing.ticket;
    leaveDay();openAlbum();
-   if(id==='okinawa'||id==='shanghai'||id==='hokkaido'||!finaleReady()){region=stampRegions.findIndex(p=>p.id===id);detail='';fold=0;showBook()}
+   if(farRegions[id]||!finaleReady()){region=stampRegions.findIndex(p=>p.id===id);detail='';fold=0;showBook()}
    else if(id!=='gold')speak('ぜんぶ そろったね！')
   }else if(train?.brush&&slot===3){
    mode='rail';train.phase='cleared';train.age=0;
