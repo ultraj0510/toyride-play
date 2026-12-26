@@ -522,7 +522,33 @@ summary{line-height:64px;color:#056698;cursor:pointer;touch-action:pan-y}
 .northWays{display:flex;gap:10px;width:min(100%,540px);margin:auto}
 .northWays .snowWay{flex:1;flex-direction:column;min-width:0;padding:10px 4px}
 .northWays img{width:96%;height:min(12vh,94px)}
-.northWays svg{transform:rotate(90deg)}
+.atlasLine{fill:none;stroke-linejoin:round;stroke-linecap:round;stroke:#106cc5;pointer-events:none}
+.atlasLine.express{stroke:#174986}
+.atlasLine.air path:last-child{stroke:#123d75;stroke-dasharray:8 8;stroke-width:4}
+.coastZoom{stroke:#ef9616;stroke-width:3;stroke-linejoin:round;vector-effect:non-scaling-stroke;pointer-events:none}
+.tripInset{stroke:none;display:inline-block;vertical-align:middle;background:#a9e6f4;border:2px solid #ffb32b;border-radius:13px;flex:none;pointer-events:none;overflow:hidden}
+h1 .tripInset{margin-right:7px;width:clamp(39px,8vh,60px);height:clamp(39px,8vh,60px)}
+h1 .tripInset.route{width:clamp(64px,12vh,94px)}
+h1 .tripInset.north{width:46px}
+button .tripInset.route{height:60px;width:110px;border:2px solid white}
+button .tripInset.north{height:88px;width:70px}
+.northWays svg:not(.tripInset){transform:rotate(90deg)}
+.northWays:has(.tripInset) img{height:clamp(35px,10vh,80px)}
+.kyushuWays .snowWay:has(.tripInset){display:grid;grid-template-columns:32% minmax(0,1fr);grid-template-rows:56px auto;gap:2px}
+.kyushuWays .tripInset.route{width:100%;height:56px}
+.kyushuWays .snowWay b{grid-column:1/-1}
+.snowWay:has(>.tripInset):not(.kyushuWays *,.northWays *){gap:4px;padding-inline:4px}
+.snowWay:has(>.tripInset):not(.kyushuWays *,.northWays *) img{width:26%}
+.snowWay:has(>.tripInset):not(.kyushuWays *,.northWays *) .tripInset{width:26%}
+.airJob .jobScene .tripInset{width:48%;height:52%;top:4%;left:3%;border-radius:8px}
+.airJob .jobScene:has(.tripInset) img{height:67%;bottom:0}
+.airJob .jobScene .tripInset+svg{left:auto;right:3%;width:36%;height:48%}
+@media(max-height:490px){
+ .northWays:has(.tripInset) .snowWay{gap:1px;padding-block:3px;margin-block:2px}
+ .northWays .tripInset.north{height:61px}
+ .northWays:has(.tripInset) img{height:30px}
+ .northWays .snowWay b{font-size:15px}
+}
 .snowGround img{width:25%;height:60px;object-fit:contain}
 .snowGround small{width:100%;justify-content:center;display:flex;align-items:center;gap:4px}
 .snowGround:first-of-type,#snowPlane{background:#fff0af}
@@ -1066,6 +1092,45 @@ summary{line-height:64px;color:#056698;cursor:pointer;touch-action:pan-y}
 .atlas .chart #place-shanghai>svg:first-child{margin-right:20px}
 .atlas .chart #place-shanghai svg+svg{position:absolute;right:5px;top:7px;width:20px;height:20px;padding:0;border:none;background:none;box-shadow:none}
 .atlas .chart .place:has(small)>svg:first-child{width:32px;height:32px;padding:0}
+/* 地名牌内的航班角标与地标分开，留出底部读音。 */
+.atlas .chart .place>svg.flightMark{position:absolute;top:3px;left:3px;width:18px;height:18px;background:#c0ecff;border-radius:50%;border:none;box-shadow:none;padding:1px}
+.atlas .chart .place:has(.flightMark)>svg:first-child{margin-left:8px}
+.sheet.snowChoice .actions{gap:10px}
+.cityPage:has(.shonanWays) h1:has(.tripInset){font-size:clamp(16px,5.3vw,24px)}
+@media(max-height:600px){
+ .fleet:has(.tripInset) .jobShelf{margin-top:8px}
+}
+@media(max-width:350px){
+ .sheet.fleet:has(.tripInset){padding-inline:4px}
+ .fleet:has(.tripInset) :is(.actions,.pager){gap:8px}
+ .fleet:has(.tripInset) .pager small{font-size:12px}
+}
+.snowChoice:has(.northWays) h1{font-size:clamp(19px,5.6vw,30px)}
+.snowChoice .snowWay:has(.tripInset):not(.kyushuWays *,.northWays *)>svg:not(.tripInset){max-width:15%}
+@media(max-width:600px) and (min-height:540px) and (max-height:650px){
+ .sheet.cityPage:has(>h1>.tripInset){padding-block:8px}
+ .cityPage:has(>h1>.tripInset) .jobShelf{gap:10px;margin-bottom:10px}
+ .cityPage:has(>h1>.tripInset) .portTrain{height:96px;min-height:96px}
+ .cityPage:has(>h1>.tripInset) .chibaWays .portTrain{height:80px;min-height:80px}
+ .cityPage:has(>h1>.tripInset) .harborPair img{height:44px}
+ .cityPage:has(>h1>.tripInset) #observationExpress{gap:0;padding-block:1px}
+ .cityPage:has(>h1>.tripInset) #observationExpress img{height:42px}
+ .cityPage:has(>h1>.tripInset) .shonanWays .portTrain{font-size:16px}
+ .snowChoice #kyotoTrain>svg:not(.tripInset){max-width:12%}
+ .snowChoice #kyotoTrain img{width:21%}
+ .northWays:has(.tripInset) .snowWay{gap:4px;margin-block:8px;font-size:16px}
+}
+@media(max-height:490px) and (orientation:landscape){
+ .sheet.snowChoice:has(.tripInset) h1{font-size:19px}
+ .sheet.snowChoice:has(.tripInset) h2{font-size:17px}
+ .fleet:has(.tripInset) .jobShelf{grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:minmax(80px,1fr)}
+ .sheet.snowChoice:has(.tripInset) .snowWay{margin-block:9px}
+ .sheet.snowChoice:has(.tripInset){padding-block:5px}
+ .sheet.snowChoice:has(.tripInset) .actions{margin:9px 0 0}
+ .sheet.snowChoice.kyushuWays:has(.tripInset) .snowWay{min-height:88px;padding-block:2px}
+ .cityPage:has(>h1>.tripInset) .shonanWays{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .cityPage:has(>h1>.tripInset) .shonanWays .portTrain{width:100%;height:120px;font-size:14px}
+}
 .atlas .chart .place small,.chart output{font-size:12px;line-height:14px;border-radius:5px;padding:0 2px;background:#fff8dd}
 .chart .place.building{border-color:#e09420}
 .chart .building small{visibility:hidden}
@@ -8135,6 +8200,7 @@ function bindMap(toolsAt){
   pointer=null
  }
  function release(){
+  closeZoom();
   origin.x=view.scrollLeft;origin.y=view.scrollTop;
   cancelGear();clearTimeout(hintTimer);
   gear.querySelector('span').textContent=tr('にびょう','2秒');
@@ -8143,6 +8209,7 @@ function bindMap(toolsAt){
   start=null
  }
  releaseMapInput=release;
+ stage.addEventListener('pointerdown',closeZoom,true);
  // 只在开面板时决定是否显示更新行。中途就绪只亮角标，别把启动键移到手指下面。
  function openTools(showUpdate){
   panel.classList.toggle('showUpdate',showUpdate);
@@ -15296,8 +15363,9 @@ function bayBackground(){
  return town+airports+hills+sea
 }
 function pinLines(cities,layout){
- return cities.map(({id})=>{
+ return cities.map(({id,open})=>{
   const [x,y,a,b]=layout[id];
+  if(!open&&layout===japanPins&&(id==='nagoya'&&tripLinks.kyotoTrain.open||['nagoya','kyoto'].includes(id)&&tripLinks.hakataTrain.open))return '';
   if(a===undefined)return '';
   return '<g data-pin="'+id+'"><line class="pinLine" x1="'+a+'" y1="'+b+'" x2="'+x+'" y2="'+y+'"/><circle class="pinDot" cx="'+a+'" cy="'+b+'" r="4"/></g>'
  }).join('')
@@ -15329,7 +15397,8 @@ const fitChart=new ResizeObserver(([{target,contentRect:{width,height}}])=>{
   const pin=chart.querySelector('#place-'+origin.place);
   if(pin)pin.scrollIntoView({block:'nearest',inline:'nearest'})
  }
- mapHints(view)
+ mapHints(view);
+ if(pendingZoom)coastZoom(chart)
 });
 function mapIcon(place,size){
  return place.art==='bigWheel'?portPic(place.art,size):svg(place.mapArt||stickerArt.art[place.art]||stickerArt.stations[place.art],size)
@@ -15508,10 +15577,145 @@ function seaLand(japan){
  return '<svg class="mapLand seaLand" fill="none" aria-hidden="true"><g>'+waves+
   (japan?japanLand():kyushuLand())+'</g></svg>'
 }
+// 切图前记下图窗内的实测范围。缩放只移动岸线，牌与点仍属于新图。
+const coastBox={
+ kanto:{japan:[235,187,25,29],local:[95,85,229,277]},
+ kyushu:{japan:[118,222,35,53],local:[106,45,248,354]}
+};
+const bayShape='M66 26H339V286'+bayCoast+'H66Z';
+let pendingZoom=null;
+function coastFrame(region,local=false){
+ const [x,y,w,h]=coastBox[region][local?'local':'japan'];
+ if(local&&region==='kanto')return '<path class="regionFrame" d="M105 125v-14h14M243 111h14v14M257 293v14h-14M119 287h-14v-14"/>';
+ if(local)return '<path class="regionFrame" d="M'+x+' '+(y+14)+'v-14h14M'+(x+w-14)+' '+y+'h14v14M'+(x+w)+' '+(y+h-14)+'v14h-14M'+(x+14)+' '+(y+h)+'h-14v-14"/>';
+ return '<rect class="regionFrame" x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="5"/>'
+}
+function locateCoast(region,japan){
+ const chart=$('.chart'),view=chart.parentElement.getBoundingClientRect();
+ const paper=chart.getBoundingClientRect(),unit=paper.width/360;
+ const [x,y,w,h]=coastBox[region][japan?'japan':'local'];
+ const left=paper.left+x*unit,top=paper.top+y*unit;
+ if(left<view.left||top<view.top||left+w*unit>view.right||top+h*unit>view.bottom)return null;
+ return {x:left+w*unit/2,y:top+h*unit/2,w:w*unit,h:h*unit}
+}
+function closeZoom(){
+ pendingZoom=null;
+ const copy=$('.coastZoom');
+ if(copy){for(const a of copy.getAnimations())a.cancel();copy.remove()}
+}
+function coastZoom(chart){
+ const {region,source}=pendingZoom;
+ pendingZoom=null;
+ const end=locateCoast(region,mapPage==='japan');
+ if(!end||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+ const paper=chart.getBoundingClientRect(),unit=paper.width/360;
+ const [x,y,w,h]=coastBox[region].local;
+ const transform=box=>'translate('+(box.x-paper.left)/unit+'px,'+(box.y-paper.top)/unit+'px) scale('+Math.min(box.w/w,box.h/h)/unit+') translate('+(-x-w/2)+'px,'+(-y-h/2)+'px)';
+ const copy=document.createElementNS('http://www.w3.org/2000/svg','path');
+ copy.setAttribute('class','coastZoom');copy.setAttribute('aria-hidden','true');
+ copy.setAttribute('fill',region==='kyushu'?'#b9e694':'none');
+ copy.setAttribute('d',region==='kyushu'?islandShape:'M324 286'+bayCoast);
+ const layer=chart.firstElementChild;
+ layer.insertBefore(copy,layer.querySelector('[data-pin]'));
+ const motion=copy.animate([{transform:transform(source),opacity:1},{transform:transform(end),opacity:0}],{duration:450,easing:'ease-in-out'});
+ motion.onfinish=()=>copy.remove()
+}
+// 全国图和去法卡都用 Natural Earth 的投影。折点是沿线地名，不增加停车站。
+const atlasPoint=(lon,lat)=>[244.4+(lon-139.7494616)*12.15,196.6-(lat-35.6869628)*16.22];
+const atlasPin=id=>japanPins[id].slice(2);
+const islandPoint=(lon,lat)=>[190+(lon-130.4080679)*98,89-(lat-33.5969611)*98/.82];
+const atlasLegs={
+ nagoya:[atlasPin('kanto'),atlasPoint(139.16,35.26),atlasPoint(138.385,34.986),atlasPin('nagoya')],
+ kyoto:[atlasPin('nagoya'),atlasPoint(136.29,35.31),atlasPin('kyoto')],
+ hakata:[atlasPin('kyoto'),atlasPoint(135.504,34.691),atlasPoint(133.917,34.672),atlasPoint(132.441,34.39),
+  atlasPoint(130.945,33.965),atlasPoint(130.82,33.87),atlasPin('kyushu')],
+ bullet:[atlasPin('kanto'),atlasPoint(139.87,36.55),atlasPoint(140.87,38.268),atlasPoint(141.13,39.72),
+  atlasPoint(141.54,40.51),atlasPoint(140.71,40.825),atlasPoint(140.52,41.15),atlasPoint(140.43,41.68),atlasPoint(140.65,41.905)],
+ express:[atlasPoint(140.65,41.905),atlasPoint(140.28,42.51),atlasPoint(140.98,42.35),atlasPoint(141.55,42.65),atlasPin('hokkaido')],
+ bayWest:[bayPins.tokyo.slice(2),[128,96],[104,100],[0,100]],
+ bayNorth:[bayPins.tokyo.slice(2),[145,0]],
+ strait:[islandPoint(130.945,33.965),islandPoint(130.82,33.87),kyushuPins.hakata.slice(2)]
+};
+const atlasAir={
+ haneda:atlasPoint(139.786958,35.549678),narita:atlasPoint(140.388714,35.76858),
+ hokkaido:atlasPoint(141.690414,42.774753),hakata:atlasPoint(130.451004,33.585899),
+ okinawa:atlasPin('okinawa'),shanghai:japanPins.shanghai
+};
+function westPath(to){
+ const {nagoya,kyoto,hakata}=atlasLegs;
+ if(to==='nagoya')return nagoya;
+ const main=nagoya.concat(kyoto.slice(1));
+ return to==='kyoto'?main:main.concat(hakata.slice(1))
+}
+function atlasLine(points,kind='rail'){
+ const path='d="M'+points.join('L')+'"';
+ return '<g class="atlasLine '+kind+'"><path '+path+' stroke="white" stroke-width="6"/><path '+path+' stroke-width="3"/></g>'
+}
+function atlasPlane(a,b,scale){
+ const angle=Math.atan2(b[0]-a[0],a[1]-b[1])*180/Math.PI;
+ return '<g transform="translate('+((a[0]+b[0])/2)+' '+((a[1]+b[1])/2)+') rotate('+angle+') scale('+scale+') translate(-24 -24)" stroke="#154771" stroke-width="3">'+iconArt.plane+'</g>'
+}
+// 车头顺着所在区间，换特急后从尖头改为方头。车身不画站点圆环。
+function atlasTrain(points,index,express=false){
+ const [x,y]=points[index],[u,v]=points[index+1];
+ const angle=Math.atan2(v-y,u-x)*180/Math.PI;
+ const body=express?'M-5 -3H4L5 -1V3H-5Z':'M-6 -3H1L7 2V3H-6Z';
+ return '<g transform="translate('+((x+u)/2)+' '+((y+v)/2)+') rotate('+angle+')" stroke="#123e69" stroke-width="1.2" stroke-linejoin="round">'+
+  '<path d="'+body+'" fill="white"/><path d="M-4 0H1" stroke="'+(express?'#16885f':'#1077d3')+'" stroke-width="2"/></g>'
+}
+function atlasRoutes(page,cities){
+ if(mat)return '';
+ const open=id=>cities.some(c=>c.id===id&&c.open);
+ const west=['hakata','kyoto','nagoya'].find(id=>tripLinks[id+'Train'].open);
+ if(page==='kyushu')return west==='hakata'?atlasLine(atlasLegs.strait)+atlasTrain(atlasLegs.strait,1):'';
+ if(page==='kanto'){
+  // 开机仍是原来的东京湾。主动从全国图进入后才显示接续方向。
+  if(!mapViews.japan.visited)return '';
+  let ink=west?atlasLine(atlasLegs.bayWest)+atlasTrain(atlasLegs.bayWest,2):'';
+  if(open('haneda')&&tripLinks.snowFlight.open)ink+=atlasLine(atlasLegs.bayNorth)+atlasTrain(atlasLegs.bayNorth,0);
+  if(open('haneda')&&hasAirportFlight('haneda'))ink+=atlasPlane([182,126],[168,140],.36);
+  if(open('narita')&&hasAirportFlight('narita'))ink+=atlasPlane([237,77],[215,85],.36);
+  return ink
+ }
+ const {nagoya,bullet,express}=atlasLegs;
+ return (west?atlasLine(westPath(west))+atlasTrain(nagoya,2):'')+
+  (open('hokkaido')?atlasLine(bullet)+atlasLine(express,'express')+atlasTrain(bullet,1)+atlasTrain(express,1,true):'')
+}
+// 去法小图没有引线。裁到本次行程附近，金圈标行先，返程翻转飞机和起终点。
+function tripInset(place,kind='',back=false){
+ const local=bayPins[place]||kyushuPins[place];
+ const bay=!!bayPins[place],air=kind==='air',north=place==='hokkaido';
+ const land=local&&!kind?'<path class="shore" d="'+(bay?bayShape:islandShape)+'" stroke-width="6"/>':japanLand();
+ // 小图裁切框与点半径一起定，防止短途的点环盖住中停。
+ const [frame,r]=!kind?(local?['0 0 360 420',29]:['80 13 253 265',21]):
+  north?['205 45 104 177',7]:place==='hakata'?['106 174 164 83',7]:
+  place==='shanghai'?['14 125 269 176',15]:place==='okinawa'?['64 155 213 196',15]:['177 166 88 67',4];
+ const dot=([x,y],r,color)=>'<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+color+'" stroke="white" stroke-width="'+r*.42+'"/>';
+ let ink='',end=local?local.slice(2):atlasPin(place),start=atlasPin('kanto');
+ if(air){
+  start=atlasAir[tripLinks[farRegions[place].plane].from];end=atlasAir[place];
+  ink=atlasLine([start,end],'air')+atlasPlane(back?end:start,back?start:end,place==='shanghai'||place==='okinawa'?1.6:.64);
+  if(north){
+   ink+=atlasLine([end,atlasPin(place)],'express')+dot(end,2,'#125b8b');
+   end=atlasPin(place)
+  }
+ }else if(kind){
+  if(north)ink=atlasLine(atlasLegs.bullet)+atlasLine(atlasLegs.express,'express')+dot(atlasLegs.bullet.at(-1),5,'#135e8a');
+  else{
+   ink=atlasLine(westPath(place));
+   if(place==='hakata')end=atlasPin('kyushu');
+   if(place!=='nagoya')ink+=dot(atlasPin('nagoya'),2.5,'#125b8b');
+   if(place==='hakata')ink+=dot(atlasPin('kyoto'),2.5,'#125b8b')
+  }
+ }
+ if(kind)ink+=dot(back?end:start,r*.65,'#14426b');
+ const to=back?start:end;
+ return svg(land+ink+dot(to,r,'#ffa51a')+dot(to,r*.42,'#123c67'),60,frame,'tripInset seaLand'+(kind?' route '+(north?'north':''):''))
+}
 function regionArt(id){
  const glass='<g stroke="#154369" stroke-width="3"><circle cx="38" cy="10" r="7" fill="#e4faff"/><path d="M43 15l5 5M35 10h6M38 7v6"/></g>';
  const art=id==='kyushu'?'<path d="'+islandShape+'" transform="translate(-4 -3) scale(.122)" stroke="#237667" stroke-width="12" fill="#91d283"/>':
-  '<path fill="#9cd77c" stroke="#43896e" stroke-width="10" transform="translate(-7 -5) scale(.14)" d="M66 68H339V286'+bayCoast+'H66Z"/>'+
+  '<path fill="#9cd77c" stroke="#43896e" stroke-width="10" transform="translate(-7 -5) scale(.14)" d="'+bayShape+'"/>'+
   '<g transform="translate(2 3) scale(.48)">'+iconArt.house+'</g>';
  return svg(art+glass,48)
 }
@@ -15580,13 +15784,19 @@ function mapButton(place,pins){
  const cls=(open?'':' closed')+(soon?' soon':'')+(striped?' striped':'');
  const label=soon?tr('もうすぐ','即将开放'):overseas?tr('かいがい','海外'):'';
  const art=region?regionArt(id):mapIcon(place,46);
- const extra=id==='tokyo'?icon('house',21):overseas?icon('globe',20):'';
+ const flies=open&&!mat&&(id==='kyushu'||id==='hakata'?fukuokaFlightOpen():tripLinks[place.plane]?.open);
+ const extra=(id==='tokyo'?icon('house',21):overseas?icon('globe',20):'')+
+  (flies?svg(iconArt.plane,22,'0 0 48 48','flightMark'):'');
  return '<button style="'+position+'" id="place-'+id+'" '+target+' class="place'+cls+'">'+art+extra+
   '<b>'+tr(...place.name).replace('・','<br>')+'</b>'+(label?'<small>'+label+'</small>':'')+'</button>'
 }
 function worldMap(page,from=null,toolsAt=null){
  leaveMap();
  if(page==='kyushu'&&mat)page='kanto';
+ if(from){
+  const region=page==='japan'?from:page,source=locateCoast(region,from==='japan');
+  if(source)pendingZoom={region,source}
+ }
  mapPage=page;
  const japan=page==='japan',view=mapViews[page],layout=regionPins[page];
  document.documentElement.lang=tr('ja','zh-CN');document.title=tr('うんてんごっこ','开车去兜风');
@@ -15609,9 +15819,9 @@ function worldMap(page,from=null,toolsAt=null){
  const hints=['up','down','left','right'].map((side,i)=>'<span hidden aria-hidden="true" class="panHint '+side+'">'+'↑↓←→'[i]+guideHand.innerHTML+'</span>').join('');
  const panel='<div class="toolPanel" hidden><div class="toolCard"><div class="go"></div><div class="toolGrid">'+cards+tools+
   button('closeTools',icon('close',36)+tr('とじる','关闭'))+'</div></div></div>';
- const frame=focus?'<rect class="regionFrame" '+(focus.id==='kyushu'?'x="118" y="222" width="35" height="53"':'x="235" y="187" width="25" height="29"')+' rx="5"/>':'';
+ const frame=focus?coastFrame(focus.id):!japan&&mapViews.japan.visited?coastFrame(page,true):'';
  const chart='<div class="chartWindow"><div class="chart"><svg viewBox="0 0 360 420" fill="none" aria-hidden="true">'+
-  (page==='kanto'?bayBackground():'')+frame+pinLines(cities,layout)+'</svg>'+pins+'</div></div>';
+  (page==='kanto'?bayBackground():'')+frame+atlasRoutes(page,cities)+pinLines(cities,layout)+'</svg>'+pins+'</div></div>';
  ui.innerHTML=sheet('<div class="mapStage">'+bar+'<div class="mapWindow">'+chart+hints+'</div></div>'+panel,
   'atlas '+(japan?'japanAtlas':page==='kanto'?'bayMap':'kyushuMap'));
  bindMap(toolsAt);
@@ -15655,7 +15865,7 @@ function tokyoCards(index=0){
   return button(id,'<span class="dayScene">'+art(from)+pic+art(sight)+'</span>'+label,'jobCard tokyoCard')
  }).join('');
  const free=index===count-1;
- ui.innerHTML=sheet('<h1>'+tr(free?busWords.browse:'とうきょう',free?'自由玩':'东京')+replay()+'</h1><div class="jobShelf" data-page="'+index+'">'+cards+'</div><div class="actions">'+homeButton()+pager('tokyo',index,count)+'</div>','fleet');
+ ui.innerHTML=sheet('<h1>'+(free?'':tripInset('tokyo'))+tr(free?busWords.browse:'とうきょう',free?'自由玩':'东京')+replay()+'</h1><div class="jobShelf" data-page="'+index+'">'+cards+'</div><div class="actions">'+homeButton()+pager('tokyo',index,count)+'</div>','fleet');
  $('#tokyoBack').disabled=!index;$('#tokyoNext').disabled=free;
  readMenu(free?busWords.browse:'とうきょう',names,['P11'])
 }
@@ -15684,9 +15894,9 @@ function construction(b){
 function snowDeparture(){
  mode='jobs';
  const {snowOut,flyOut,railOut}=railPilotWords;
- const routes=button('flyNorth',picture(airportCoach)+icon('arrow',24)+picture(13,false,'airport:bayFlight',true)+'<b>'+tr(flyOut,'坐飞机去')+'</b>','snowWay')+
-  button('rideNorth',picture(29,false,'hSnowBullet')+icon('arrow',24)+picture(28,false,'hBayExpress')+'<b>'+tr(railOut,'坐新干线去')+'</b>','snowWay');
- ui.innerHTML=sheet('<h1>'+mapIcon(tripCities.hokkaido,60)+tr(snowOut,'去北海道')+'</h1><div class="northWays">'+routes+'</div><div class="actions">'+button('backToMap',icon('map',44),'circle',tr('ちずに もどる','返回地图'))+replay()+'</div>','snowChoice');
+ const routes=button('flyNorth',tripInset('hokkaido','air')+picture(airportCoach)+icon('arrow',24)+picture(13,false,'airport:bayFlight',true)+'<b>'+tr(flyOut,'坐飞机去')+'</b>','snowWay')+
+  button('rideNorth',tripInset('hokkaido','rail')+picture(29,false,'hSnowBullet')+icon('arrow',24)+picture(28,false,'hBayExpress')+'<b>'+tr(railOut,'坐新干线去')+'</b>','snowWay');
+ ui.innerHTML=sheet('<h1>'+tripInset('hokkaido')+tr(snowOut,'去北海道')+'</h1><div class="northWays">'+routes+'</div><div class="actions">'+button('backToMap',icon('map',44),'circle',tr('ちずに もどる','返回地图'))+replay()+'</div>','snowChoice');
  readMenu(snowOut,[flyOut,railOut],['W441'])
 }
 function westDeparture(id,back=false){
@@ -15695,9 +15905,9 @@ function westDeparture(id,back=false){
  const name=link.name;
  const via=link===tripLinks.kyotoTrain?portPic('nagoya',32)+icon('arrow',24):'';
  const label=back?tr(railPilotWords.trainHome,'坐新干线回家！'):tr('しゅっぱつ','出发');
- const card=button(back?'westHome':id,picture(29,false,'south')+icon('arrow',24)+via+portPic(to,58)+'<b>'+label+'</b>',back?'snowWay':'snowWay portTrain');
+ const card=button(back?'westHome':id,tripInset(link.to,'rail',back)+picture(29,false,'south')+icon('arrow',24)+via+portPic(to,58)+'<b>'+label+'</b>',back?'snowWay':'snowWay portTrain');
  const map=back?'':button('backToMap',icon('map',44),'circle',tr('ちずに もどる','返回地图'));
- ui.innerHTML=sheet('<h1>'+portPic(link.to,60)+stationName(link.to)+'</h1><h2>'+tr(...name)+'</h2>'+card+'<div class="actions">'+map+replay()+'</div>','snowChoice');
+ ui.innerHTML=sheet('<h1>'+tripInset(link.to)+stationName(link.to)+'</h1><h2>'+tr(...name)+'</h2>'+card+'<div class="actions">'+map+replay()+'</div>','snowChoice');
  readMenu(stationReading(link.to),[name[0],back?railPilotWords.trainHome:'しゅっぱつ'])
 }
 // 博多去回分开选。先用图标说明机场线，选定福冈后才绘制地铁车图。
@@ -15712,17 +15922,17 @@ function kyushuWays(back,ground=false){
    const label=back?'ひこうきで かえろう！':railPilotWords.flyOut;
    const way=[portPic('haneda',40),picture(13,false,'airport:bayFlight',true),icon('train',38)];
    names.push(label);
-   cards+=button(back?'planeHome':'flyFukuoka',hops(back?way.reverse():way)+'<b>'+tr(label,back?'坐飞机回家！':'坐飞机去')+'</b>','snowWay')
+   cards+=button(back?'planeHome':'flyFukuoka',tripInset('hakata','air',back)+hops(back?way.reverse():way)+'<b>'+tr(label,back?'坐飞机回家！':'坐飞机去')+'</b>','snowWay')
   }
   if(tripLinks.hakataTrain.open){
    const label=back?railPilotWords.trainHome:railPilotWords.railOut;
    const way=back?['kyoto','nagoya','tokyo']:['nagoya','kyoto','hakata'];
    names.push(back?railPilotWords.sanyo:tripLinks.hakataTrain.name[0],label);
-   cards+=button(back?'westHome':'hakataTrain',hops([picture(29,false,'south'),...way.map((id,i)=>portPic(id,i===2?43:30))])+
+   cards+=button(back?'westHome':'hakataTrain',tripInset('hakata','rail',back)+hops([picture(29,false,'south'),...way.map((id,i)=>portPic(id,i===2?43:30))])+
     '<b>'+tr(label,back?'坐新干线回家！':'坐新干线去')+'</b>','snowWay'+(back?'':' portTrain'))
   }
  }
- const heading=ground?stationName('hanedaAirport'):back?tr(title,'怎么回家？'):portPic('hakata',48)+stationName('hakata');
+ const heading=ground?stationName('hanedaAirport'):back?tr(title,'怎么回家？'):tripInset('hakata')+stationName('hakata');
  const exit=ground?button('kyushuWays',icon('prev',44),'circle',tr('もどる','返回')):button('backToMap',icon('map',44),'circle',tr('ちずに もどる','返回地图'));
  ui.innerHTML=sheet('<h1>'+heading+'</h1>'+cards+'<div class="actions">'+exit+replay()+'</div>','snowChoice kyushuWays');
  readMenu(title,names)
@@ -15778,7 +15988,8 @@ function destination(to){
   const art=link.car===airportCoach?link.to:link.to==='hakone'?'yumoto':link.mode==='expressway'?'bayBridge':'bigWheel';
   return button(id,'<span class="jobScene harbor">'+portPic(art,42)+picture(link.car,false,link.line)+'</span>'+tr(...link.name),'jobCard portTrain')
  }).join('');
- ui.innerHTML=sheet('<h1>'+tr(tripCities[to].name[0]+'へ いく','去'+tripCities[to].name[1])+(outing.flight?icon('plane',32)+tr(...flightName(outing.flight)):'')+'</h1><div class="jobShelf'+(to==='kamakura'?' shonanWays':to==='chiba'?' chibaWays':'')+'">'+cards+'</div>'+
+ const locator=outing.pendingJob?'':outing.flight?tripInset(outing.flight.to,'air'):tripInset(to);
+ ui.innerHTML=sheet('<h1>'+locator+tr(tripCities[to].name[0]+'へ いく','去'+tripCities[to].name[1])+(outing.flight?icon('plane',32)+tr(...flightName(outing.flight)):'')+'</h1><div class="jobShelf'+(to==='kamakura'?' shonanWays':to==='chiba'?' chibaWays':'')+'">'+cards+'</div>'+
   '<div class="actions">'+(outing.pendingJob?workBack():'')+button('backToMap',icon('map',44),'circle',tr('ちずに もどる','返回地图'))+'</div>','daily portDay cityPage');
  const place=outing.flight?.to==='okinawa'?'W218':{hakone:'P01',chiba:'P02',kamakura:'P03',yokohama:'P05',narita:'P06',haneda:'P07'}[to];
  readMenu(tripCities[to].name[0]+'へ いく',outing.flight?[outing.flight.label[0],...names]:names,place?[place]:[])
@@ -16059,7 +16270,7 @@ function airportMenu(boarding=false){
  const label=flights.length===1?flightName(tripLinks[flights[0]]):['ひこうきに のる','乘飞机'];
  const cards=boarding?flights.map(key=>{
   const flight=tripLinks[key];
-  return button(key,'<span class="jobScene harbor">'+picture(flight.car,false,'airport:'+flight.model,true)+stampArt(flight.terminus,48)+'</span>'+tr(...flight.label),'jobCard airJob')
+  return button(key,'<span class="jobScene harbor">'+picture(flight.car,false,'airport:'+flight.model,true)+tripInset(flight.to,'air')+stampArt(flight.terminus,48)+'</span>'+tr(...flight.label),'jobCard airJob')
  }).join(''):airportCards(port,station,flights.length?label:null);
  if(boarding)readMenu(stationReading(station),flights.map(key=>tripLinks[key].label[0]));
  const next=!flights.length?'':boarding?button('airportBack',icon('prev',32)+tr('もどる','返回')):button('airportNext',icon('plane',34)+tr(...label)+icon('more',28));
@@ -18021,8 +18232,8 @@ function sapporoReturn(ground=false){
   cards=hanedaChoices(outing.snow.outbound[0].link,names);
  }else{
   names.push('ひこうきで かえろう！',railPilotWords.trainHome);
-  cards=button('snowPlane',picture(28,false,'hRapid')+icon('arrow',26)+picture(13,false,'airport:bayFlight',true)+'<b>'+tr(names[0],'坐飞机回家！')+'</b>','snowWay')+
-   button('snowTrain',picture(28,false,'hBayExpress')+icon('arrow',26)+picture(29,false,'hSnowBullet')+'<b>'+tr(names[1],'坐新干线回家！')+'</b>','snowWay')
+  cards=button('snowPlane',tripInset('hokkaido','air',true)+picture(28,false,'hRapid')+icon('arrow',26)+picture(13,false,'airport:bayFlight',true)+'<b>'+tr(names[0],'坐飞机回家！')+'</b>','snowWay')+
+   button('snowTrain',tripInset('hokkaido','rail',true)+picture(28,false,'hBayExpress')+icon('arrow',26)+picture(29,false,'hSnowBullet')+'<b>'+tr(names[1],'坐新干线回家！')+'</b>','snowWay')
  }
  ui.innerHTML=sheet('<h1>'+tr(title,ground?'羽田机场':'怎么回家？')+'</h1>'+cards+
   '<div class="actions">'+button(ground?'snowWays':'backToMap',ground?icon('prev',44):icon('map',44),'circle',ground?tr('もどる','返回'):tr('ちずに もどる','返回地图'))+replay()+'</div>','snowChoice');
