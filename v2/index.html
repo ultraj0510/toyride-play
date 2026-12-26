@@ -957,26 +957,11 @@ summary{line-height:64px;color:#056698;cursor:pointer;touch-action:pan-y}
 #place-tokyo svg+svg{position:absolute;top:-4px;right:0;padding:1px;border-radius:50%}
 .tokyoMenu .ports{display:grid;width:100%;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-bottom:26px}
 .tokyoMenu .ports:has(>:last-child:nth-child(2)){grid-template-columns:repeat(2,minmax(0,1fr))}
-.sheet.atlas{animation:pageIn .3s both}
-.atlas{position:relative;width:min(96vw,570px);height:100%;padding:0;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto auto minmax(0,1fr);background:#fff9e7}
-.mapTools,.atlas header{display:flex;align-items:center;justify-content:space-around}
-.mapTools{padding:2px 0 4px;background:#c9efff}
-.mapTools .gear{touch-action:none}
-.mapTools .lang{min-width:80px;height:80px;flex-direction:column;padding:0;font-size:15px}
-.atlas header{gap:10px;padding:2px 8px 4px}
-@media(max-width:550px),(max-height:580px) and (orientation:landscape){.atlas header h1{position:absolute;clip-path:inset(100%)}}
 .atlas #album,.atlas #myGarage,.atlas #work,.atlas #omakase{flex:1;flex-direction:column;min-height:80px;min-width:80px;gap:2px;padding:2px 0 4px;font-size:clamp(14px,3.7vw,16px);line-height:1.2}
 .atlas #omakase{background:#ffe36b;box-shadow:0 5px #e89531}
-.atlas header:has(#omakase){gap:6px;padding-inline:4px}
 .atlas:has(#omakase) #album{font-size:12px}
 .atlas:has(#omakase) #myGarage{font-size:11px}
 .atlas:has(#omakase) .bayDoor{height:42px}
-@media(max-width:365px) and (orientation:portrait){
- .atlas header:has(#omakase){display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
-}
-@media(max-height:580px) and (orientation:landscape){
- .atlas header:has(#omakase){display:grid;grid-template-columns:repeat(2,80px)}
-}
 .sheet.surprise{width:min(450px,95vw);padding:18px 12px 24px;background:#fff9e7}
 .surprise h1,.surprise .via,.prize{display:flex;justify-content:center;align-items:center;gap:10px}
 .surprise h1{font-size:clamp(20px,5.5vw,28px)}
@@ -1026,27 +1011,45 @@ summary{line-height:64px;color:#056698;cursor:pointer;touch-action:pan-y}
 .atlas .go #pagesUpdate:not(.ready){position:absolute;inset:2px 3px auto auto;z-index:2;margin:0;border:0;padding:3px;box-shadow:none;background:#e4f8ff}
 .atlas .go #pagesUpdate:not(.ready) svg{width:21px;height:21px}
 .atlas .go #pagesUpdate:not(.ready) div,.parent #pagesUpdate button{display:none}
-.atlas h1{margin:0;font-size:clamp(20px,5vw,27px)}
-.atlas header button{background:#def4ff;box-shadow:0 4px #98cddd}
-@media(orientation:portrait){
- .atlas{grid-template-rows:auto auto minmax(0,1fr) auto}
- .atlas header{grid-row:4;padding-block:6px 8px}
-}
-@media(max-height:570px) and (orientation:portrait){
- .atlas{border-width:3px}
- .atlas .mapTools,.atlas header{padding-block:0}
-}
-.chartWindow{min-width:0;min-height:0;overflow:auto;display:flex;flex-direction:column}
-.chartWindow,.chartWindow *{touch-action:pan-x pan-y}
-.chart{position:relative;flex:none;width:270px;aspect-ratio:3/5;margin:auto;border-radius:20px;background:#8ed8eb}
-@media(max-width:347px),(max-height:580px) and (orientation:landscape){
- .atlas .mapTools{display:grid;grid-template-columns:repeat(2,80px);gap:4px;padding:4px}
-}
+/* 关东的工具栏在图窗外，地图拖动时仍能回到全国。 */
+.middle:has(> .atlas){padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+.sheet.atlas{position:relative;width:100%;height:100%;overflow:hidden;border:0;border-radius:0;padding:0;box-shadow:none;animation:none;background:#8ed8eb}
+.middle:has(> .bayMap){background:#8ed8eb}
+.sheet.japanAtlas{width:min(100%,570px)}
+.mapStage{width:100%;height:100%;display:grid;grid-template:minmax(0,1fr)/minmax(0,1fr);place-content:center}
+.bayMap .mapStage{isolation:isolate;grid-template:120px var(--paper-h)/min(100%,570px);justify-items:center}
+.bayMap.side .mapStage{grid-template:min(100%,var(--paper-h))/120px var(--paper-w);align-items:center}
+.bayBar{width:100%;height:100%;overflow:auto;touch-action:pan-x pan-y;overscroll-behavior:contain}
+.bayBar>div{position:relative;min-width:264px;height:120px;display:flex;justify-content:space-between;padding:4px}
+.bayBar button{position:relative;flex:none;width:80px;height:80px;flex-direction:column;padding:0;gap:2px;font-size:14px;border:3px solid white;border-radius:22px;box-shadow:inset 0 -4px #cfdfdf;background:#fff9e7}
+.bayBar #omakase{position:absolute;left:calc(50% - 40px);box-shadow:inset 0 -4px #ffb733}
+.bayBar .mapName{position:absolute;inset:92px 8px auto;display:flex;align-items:center;justify-content:center;gap:8px;font-size:18px;line-height:24px}
+.bayBar .mapName small{display:flex;align-items:center;font-size:12px}
+.side .bayBar>div{flex-direction:column;align-items:center;min-width:0;height:336px;padding:4px 0 32px}
+.side .bayBar #omakase{left:20px;top:114px}
+.side .bayBar .mapName{inset:312px 4px auto;gap:4px;font-size:15px;background:#fff9e7eb;border-radius:12px}
+.mapWindow{position:relative;min-width:0;min-height:0;width:100%;height:100%}
+.bayMap .mapWindow{max-width:var(--paper-w)}
+.chartWindow{width:100%;height:100%;overflow:auto;display:flex;flex-direction:column;overscroll-behavior:contain;overflow-anchor:none}
+.chartWindow,.chartWindow *{touch-action:none}
+.chart{position:relative;flex:none;width:var(--paper-w,320px);aspect-ratio:3/5;margin:auto;background:#8ed8eb}
+.bayLand{position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
+.bayMap .chart{aspect-ratio:360/420;background:none}
+.bayMap .chart .place{background:#fff9e7;border:2px solid #fff;border-radius:18px;gap:2px;box-shadow:inset 0 -4px #e4d8b6,inset 0 0 0 1px #e2b764;font-size:13px}
+.bayMap .chart .place b{line-height:16px;padding:0 3px;box-shadow:none;border-radius:5px}
+.bayMap .chart .place>svg:first-child{width:46px;height:46px;background:none;border:0;box-shadow:none;padding:2px}
+.bayMap .chart #place-kamakura>svg:first-child{width:36px;height:36px}
+.bayMap .chart #place-tokyo svg+svg{top:3px;right:3px;width:21px;height:21px;border-radius:50%;padding:1px;border:1px solid #d68c1c;box-shadow:none}
+.bayMap .chart .place:active{background:#ffe478;border-color:#e39112}
+.bayMap .chart text{font-size:12px;stroke-width:3px}
+.bayMap .chart .bayLabel{font-size:14px;letter-spacing:1px;writing-mode:vertical-rl}
+.bayLand .shore{stroke:#65b8ae;stroke-width:2;stroke-linejoin:round}
+.bayMap:has(.place:active) .shore{stroke:#167f83}
+.bayMap .chart .pinLine{stroke:#4a6372;stroke-width:1.5;stroke-linecap:round}
+.bayMap .chart .pinDot{fill:#153f64;stroke:#fff;stroke-width:2}
+.bayMap .chart .pointed :is(.pinLine,.pinDot){stroke:#c86112}
+.bayMap .chart .pointed .pinDot{fill:#ffe054}
 @media(max-height:580px) and (orientation:landscape){
- .atlas{grid-template-columns:172px minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr)}
- .atlas header{flex-direction:column;gap:10px}
- .atlas header button{width:100%}
- .atlas .chartWindow{grid-area:1/2/4/3}
  .tokyoMenu .ports{gap:12px;margin-bottom:12px}
 }
 .chart>svg{position:absolute;inset:0;width:100%;height:100%;border-radius:inherit;pointer-events:none}
@@ -1057,9 +1060,7 @@ summary{line-height:64px;color:#056698;cursor:pointer;touch-action:pan-y}
 .chart .place:not(.closed) svg{border:3px solid #ec9f29}
 .chart .place:not(.closed) b{background:#ffe085}
 .chart .mapName{position:absolute;top:4%;left:3%;font-size:clamp(14px,3.7vw,21px);padding:5px 6px;background:#fff9e7;border-radius:10px;box-shadow:0 3px #28729452}
-.chart #japan,.chart #kantoBack{left:75%;top:89%;width:110px;background:#fff8dd;box-shadow:0 4px #388fad;border:3px solid white;border-radius:22px;font-size:17px}
-.chart #kantoBack{left:25%;top:25%}
-.chart #japan svg{border:0;box-shadow:none;background:#a6e5fa;padding:1px}
+.chart #kantoBack{left:25%;top:25%;width:110px;background:#fff8dd;box-shadow:0 4px #388fad;border:3px solid white;border-radius:22px;font-size:17px}
 .chart .soon small{font-size:12px;line-height:1.2;background:#fff8dd;border-radius:8px;padding:1px 5px}
 .chart .soon.building small{background:#fff;color:#935900}
 .chart .closed{color:#526372}
@@ -1072,16 +1073,11 @@ summary{line-height:64px;color:#056698;cursor:pointer;touch-action:pan-y}
 @media(prefers-reduced-motion:reduce){.chart .building{animation:none}}
 .chart output{pointer-events:none;position:absolute;left:73%;top:69%;transform:translate(-50%,-50%);white-space:nowrap;font-size:18px;border-radius:20px;padding:6px 12px;background:#ffdf71;box-shadow:0 4px #99622055}
 /* 日本图的按钮按纸面坐标摆放，触区保持 CSS 像素大小。 */
-.middle:has(> .atlas.japanAtlas){padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
-.atlas.japanAtlas{grid-template:minmax(0,1fr)/minmax(0,1fr);width:min(100%,570px);border:0;padding:0;box-shadow:none;border-radius:0;animation:none;overflow:hidden;background:#8ed8eb}
-.atlas.japanAtlas .chartWindow{grid-area:1/1;overscroll-behavior:contain}
-.atlas.japanAtlas .chart{border-radius:0}
-.atlas.japanAtlas .chartWindow,.atlas.japanAtlas .chartWindow *{touch-action:none}
 .atlas.japanAtlas .mapName{display:grid;place-items:center;left:60.555556%;top:25%;transform:translate(-50%,-50%);width:96px;height:28px;font-size:14px;padding:0;box-shadow:none;pointer-events:none}
 .atlas.japanAtlas #omakase,.atlas.japanAtlas #mapTools{top:8.333333%;left:15.555556%;box-shadow:none;border:3px solid white;border-radius:23px;padding:0;font-size:14px;overflow:hidden}
 .atlas.japanAtlas #mapTools{left:48.055556%;background:#fff9e7}
 .atlas.japanAtlas :is(#omakase,#mapTools) svg{padding:0;border:0;box-shadow:none;background:none}
-.atlas.japanAtlas:has(.go #pagesUpdate.ready) #mapTools:after{content:"";position:absolute;top:3px;right:5px;width:14px;height:14px;border:2px solid white;border-radius:50%;background:#e94838}
+.atlas:has(.go #pagesUpdate.ready) #mapTools:after{content:"";position:absolute;top:3px;right:5px;width:14px;height:14px;border:2px solid white;border-radius:50%;background:#e94838}
 .atlas.japanAtlas .place b,.atlas.japanAtlas .soon small{font-size:13px;line-height:16px;padding:0 3px;margin:0;box-shadow:none}
 .atlas.japanAtlas #place-hokkaido b{font-size:12px}
 .atlas.japanAtlas #place-shanghai{justify-content:flex-end;padding-bottom:2px}
@@ -1094,26 +1090,26 @@ summary{line-height:64px;color:#056698;cursor:pointer;touch-action:pan-y}
 .atlas.japanAtlas .soon.building{animation:none;background:none}
 .atlas.japanAtlas .soon.building small{visibility:hidden}
 .atlas.japanAtlas .soon output{inset:auto 13px 7px;transform:none;padding:0;box-shadow:none;width:54px;font-size:12px;line-height:14px;color:#573900}
-.atlas.japanAtlas .toolPanel{position:absolute;inset:0;overflow:auto;overscroll-behavior:contain;background:#183c60a6;padding:12px;display:flex;touch-action:pan-y}
-.atlas.japanAtlas .toolPanel[hidden],.atlas.japanAtlas .go:not(:has(#pagesUpdate.ready)){display:none}
-.atlas.japanAtlas .toolCard{width:min(100%,354px);margin:auto;background:#fff9e7;padding:12px;border-radius:26px}
-.atlas.japanAtlas .toolGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(80px,1fr));gap:12px 8px}
-.atlas.japanAtlas .toolGrid button{width:100%;min-height:80px;padding:0;flex-direction:column;font-size:13px}
-.atlas.japanAtlas .toolGrid .lang svg{display:block;width:28px}
-.atlas.japanAtlas .toolGrid #album{font-size:12px}
-.atlas.japanAtlas .toolGrid #myGarage{font-size:11px}
-.atlas.japanAtlas .toolGrid #closeTools{background:#bfeaff}
-.atlas.japanAtlas .go #pagesUpdate.ready{flex-wrap:wrap;justify-content:center;word-break:normal;margin:0 auto 12px}
-.atlas.japanAtlas .go #pagesUpdate div{flex:1 1 90px}
-.atlas.japanAtlas .go #pagesUpdate button{min-width:80px;min-height:80px}
-.atlas.japanAtlas .panHint{position:absolute;pointer-events:none;display:flex;align-items:center;justify-content:center;width:46px;height:30px;background:#fff9e7ed;border-radius:15px;color:#16527b;font-size:23px;line-height:1}
-.atlas.japanAtlas .panHint.slim{width:20px;font-size:18px}
-.atlas.japanAtlas .panHint.slim svg{display:none}
-.atlas.japanAtlas .panHint[hidden]{display:none}
-.atlas.japanAtlas .panHint svg{width:23px;height:25px}
-.atlas.japanAtlas .panHint.down svg{transform:rotate(180deg)}
-.atlas.japanAtlas .panHint.right svg{transform:rotate(90deg)}
-.atlas.japanAtlas .panHint.left svg{transform:rotate(-90deg)}
+.atlas .toolPanel{position:absolute;inset:0;overflow:auto;overscroll-behavior:contain;background:#183c60a6;padding:12px;display:flex;touch-action:pan-y}
+.atlas .toolPanel[hidden],.atlas .toolPanel:not(.showUpdate) .go,.atlas .go:not(:has(#pagesUpdate.ready)){display:none}
+.atlas .toolCard{width:min(100%,354px);margin:auto;background:#fff9e7;padding:12px;border-radius:26px}
+.atlas .toolGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(80px,1fr));gap:12px 8px}
+.atlas .toolGrid button{width:100%;min-height:80px;padding:0;flex-direction:column;font-size:13px}
+.atlas .toolGrid .lang svg{display:block;width:28px}
+.atlas .toolGrid #album{font-size:12px}
+.atlas .toolGrid #myGarage{font-size:11px}
+.atlas .toolGrid #closeTools{background:#bfeaff}
+.atlas .go #pagesUpdate.ready{flex-wrap:wrap;justify-content:center;word-break:normal;margin:0 auto 12px}
+.atlas .go #pagesUpdate div{flex:1 1 90px}
+.atlas .go #pagesUpdate button{min-width:80px;min-height:80px}
+.atlas .panHint{position:absolute;pointer-events:none;display:flex;align-items:center;justify-content:center;width:46px;height:30px;background:#fff9e7ed;border-radius:15px;color:#16527b;font-size:23px;line-height:1}
+.atlas .panHint.slim{width:20px;font-size:18px}
+.atlas .panHint.slim svg{display:none}
+.atlas .panHint[hidden]{display:none}
+.atlas .panHint svg{width:23px;height:25px}
+.atlas .panHint.down svg{transform:rotate(180deg)}
+.atlas .panHint.right svg{transform:rotate(90deg)}
+.atlas .panHint.left svg{transform:rotate(-90deg)}
 .atlas.japanAtlas .locating .islandCopy{animation:locateIsland .7s .14s ease-in-out both}
 .atlas.japanAtlas .locating .northRing{animation:lightRing .85s ease-out}
 @keyframes locateIsland{from{transform:translate(0,0) scale(1);opacity:.8}to{transform:translate(218px,-253px) scale(2);opacity:0}}
@@ -1128,9 +1124,9 @@ summary{line-height:64px;color:#056698;cursor:pointer;touch-action:pan-y}
  .railStatus{transform:scale(1.22);transform-origin:top left}
  .railStatus~.railExit{top:147px}
  .railHead{font-size:18px}
- .mapTools button,.mapTools .lang,.railExit,#portHorn,#skipView,.controls .horn{min-width:94px;min-height:94px}
+ .railExit,#portHorn,#skipView,.controls .horn{min-width:94px;min-height:94px}
  .tools button{min-width:86px;min-height:86px}
- .tools .audioSwitch,.mapTools .audioSwitch{font-size:15px}
+ .tools .audioSwitch{font-size:15px}
  .coreAction{font-size:26px;height:98px;width:218px}
  .coreAction>svg{width:48px;height:48px}
  .harborTurns .turn{width:106px;height:106px}
@@ -5948,7 +5944,7 @@ function skyArt(){
  for(let x of [99,132,813,773])p+='<path stroke="white" stroke-width="5" fill="none" stroke-linecap="round" d="M'+x+' '+(x%2?122:102)+'q9 -2 15 8q5 -11 15 -11"/>';
  return '<svg style="width:100%;height:44%" viewBox="0 0 1000 260" preserveAspectRatio="none">'+p+'</svg>'
 }
-let lang=0,muted=false,mode='title',slot=0,day=[],holdTimer,voice,audio,voiceReady=false;
+let lang=0,muted=false,mode='title',slot=0,day=[],voice,audio,voiceReady=false;
 const tr=(a,b)=>lang?b:a,carName=i=>!lang&&mode!=='parent'?readCar[i]:cars[i][lang],placeName=i=>!lang&&mode!=='parent'?readPlace[i]:places[i][lang],timeName=i=>!lang&&mode!=='parent'?readTime[i]:times[i][lang];
 function read(key){try{return JSON.parse(localStorage.getItem('toyride.v2.'+key))}catch{return null}}
 function save(key,value){try{localStorage.setItem('toyride.v2.'+key,JSON.stringify(value));return true}catch{return false}}
@@ -8129,7 +8125,7 @@ function choosePlan(i){
  else if(trip.segments)launchTrain();
  else drive()
 }
-function title(japan=false,locate=false,toolsAt=null){
+function title(){
  outing=null;
  enterCity('tokyo');
  ui.classList.remove('switching');
@@ -8139,54 +8135,93 @@ function title(japan=false,locate=false,toolsAt=null){
  duck(false);
  diecast.night.value=0;diecast.tone.value.setScalar(1);
  cancelSpeech();stopEngine();stopEffects();mode='title';slot=0;sky.innerHTML=skyArt();sky.style.background='linear-gradient(#47b9ff,#98e6ff 30%,#fff5ce 58%)';
- document.documentElement.lang=tr('ja','zh-CN');document.title=tr('うんてんごっこ','开车去兜风');
- clearTimeout(holdTimer);
- worldMap(japan,locate);
- const gear=$('#gear');
- let hintTimer,pointer;
+ worldMap(mapPage);resize()
+}
+// 来处独立于当天行程。换车、翻书、抽签都不会覆盖它，刷新后回关东。
+const mapViews={kanto:{height:420,x:0,y:0},japan:{height:600,x:0,y:0}};
+let mapPage='kanto',releaseMapInput=null;
+function bindMap(toolsAt){
+ const gear=$('#gear'),panel=$('.toolPanel'),stage=$('.mapStage'),view=$('.chartWindow'),chart=$('.chart');
+ const origin=mapViews[mapPage];
+ let holdTimer,hintTimer,pointer,start,active;
  function cancelGear(){
   clearTimeout(holdTimer);gear.classList.remove('holding');
   if(pointer!=null&&gear.hasPointerCapture(pointer))gear.releasePointerCapture(pointer);
   pointer=null
  }
- if(japan){
-  const panel=$('.toolPanel'),view=$('.chartWindow');
-  const openTools=()=>{panel.hidden=false;view.inert=true};
-  $('#mapTools').onclick=openTools;
-  if(toolsAt){openTools();requestAnimationFrame(()=>view.scrollTo(...toolsAt))}
-  $('#closeTools').onclick=()=>{cancelGear();panel.hidden=true;view.inert=false};
-  panel.onpointermove=e=>{
-   if(e.pointerId!==pointer)return;
-   const b=gear.getBoundingClientRect();
-   if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)cancelGear()
-  };
-  panel.onpointerleave=e=>{if(e.pointerId===pointer)cancelGear()};
-  // 拖过针时把指针交给图窗，松手不能再触发原来的按钮。
-  let start;
-  view.onpointerdown=e=>{
-   if(e.isPrimary)start={x:e.clientX,y:e.clientY,left:view.scrollLeft,top:view.scrollTop}
-  };
-  view.onpointermove=e=>{
-   if(!start||!e.isPrimary)return;
-   const dx=start.x-e.clientX,dy=start.y-e.clientY;
-   if(!start.dragging&&Math.hypot(dx,dy)<8)return;
-   if(!start.dragging){start.dragging=true;pressed=null;view.setPointerCapture(e.pointerId)}
-   view.scrollTo(start.left+dx,start.top+dy)
-  };
-  view.onpointerup=view.onpointercancel=e=>{if(e.isPrimary)start=null};
-  view.onscroll=()=>mapHints(view)
+ function release(){
+  origin.x=view.scrollLeft;origin.y=view.scrollTop;
+  cancelGear();clearTimeout(hintTimer);
+  gear.querySelector('span').textContent=tr('にびょう','2秒');
+  active?.classList.remove('pointed');active=null;
+  if(start&&view.hasPointerCapture(start.id))view.releasePointerCapture(start.id);
+  start=null;chart.classList.remove('locating')
+ }
+ releaseMapInput=release;
+ // 只在开面板时决定是否显示更新行。中途就绪只亮角标，别把启动键移到手指下面。
+ function openTools(showUpdate){
+  panel.classList.toggle('showUpdate',showUpdate);
+  panel.hidden=false;stage.inert=true
+ }
+ $('#mapTools').onclick=()=>{release();openTools(!!panel.querySelector('.go #pagesUpdate.ready'))};
+ $('#closeTools').onclick=()=>{release();panel.hidden=true;stage.inert=false};
+ if(toolsAt!==null){
+  openTools(toolsAt.showUpdate);panel.scrollTop=toolsAt.top;
+  $('#lang').scrollIntoView({block:'nearest'})
  }
  gear.oncontextmenu=e=>e.preventDefault();
- gear.onpointerdown=e=>{if(!e.isPrimary)return;pointer=e.pointerId;gear.setPointerCapture(pointer);gear.classList.add('holding');holdTimer=setTimeout(parentSettings,2000)};
- gear.onpointercancel=gear.onlostpointercapture=gear.onpointerup=e=>{
+ gear.onpointerdown=e=>{
   if(!e.isPrimary)return;
+  pointer=e.pointerId;gear.setPointerCapture(pointer);gear.classList.add('holding');
+  holdTimer=setTimeout(()=>{leaveMap();parentSettings()},2000)
+ };
+ panel.onpointerleave=e=>{if(e.pointerId===pointer)cancelGear()};
+ panel.onpointermove=e=>{
+  if(e.pointerId!==pointer)return;
+  const b=gear.getBoundingClientRect();
+  if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)cancelGear()
+ };
+ gear.onpointercancel=gear.onlostpointercapture=gear.onpointerup=e=>{
+  if(e.pointerId!==pointer)return;
   cancelGear();
-  if(e.type!=='pointerup'||mode!=='title')return;
+  if(e.type!=='pointerup')return;
   const hint=gear.querySelector('span');
   hint.textContent=tr('ながおし','请长按');clearTimeout(hintTimer);
-  hintTimer=setTimeout(()=>{hint.textContent=tr('2びょう','2秒')},1600)
+  hintTimer=setTimeout(()=>{hint.textContent=tr('にびょう','2秒')},1600)
  };
- resize()
+ view.onpointerdown=e=>{
+  if(!e.isPrimary)return;
+  const place=e.target.closest('.place');
+  if(place){
+   active=place.dataset.place&&chart.querySelector('[data-pin="'+place.dataset.place+'"]');
+   active?.classList.add('pointed');
+   chart.classList.remove('locating');cancelSpeech()
+  }
+  start={id:e.pointerId,x:e.clientX,y:e.clientY,left:view.scrollLeft,top:view.scrollTop}
+ };
+ // 拖过牌时把指针交给图窗，松手不能触发原来的按钮。
+ view.onpointermove=e=>{
+  if(e.pointerId!==start?.id)return;
+  const dx=start.x-e.clientX,dy=start.y-e.clientY;
+  if(!start.dragging&&Math.hypot(dx,dy)<8)return;
+  if(!start.dragging){
+   start.dragging=true;pressed=null;view.setPointerCapture(e.pointerId);
+   active?.classList.remove('pointed');origin.place=null;
+   chart.classList.remove('locating');cancelSpeech()
+  }
+  view.scrollTo(start.left+dx,start.top+dy)
+ };
+ view.onpointerup=view.onpointercancel=e=>{
+  if(e.pointerId===start?.id){start=null;active?.classList.remove('pointed');active=null}
+ };
+ view.onscroll=()=>{
+  if(!view.isConnected)return;
+  origin.x=view.scrollLeft;origin.y=view.scrollTop;mapHints(view)
+ };
+ fitChart.observe($('.atlas'))
+}
+function leaveMap(){
+ releaseMapInput?.();releaseMapInput=null;fitChart.disconnect();cancelSpeech()
 }
 function preferences(){
  return '<details><summary>'+tr('あそび方と声の設定','玩法和语音设置')+'</summary>'+
@@ -8395,6 +8430,7 @@ function layoutSheets(){
  const viewport=window.visualViewport;
  const style=document.documentElement.style;
  const height=viewport?.height||innerHeight,width=viewport?.width||innerWidth;
+ if(style.getPropertyValue('--visible-height')!==height+'px'||style.getPropertyValue('--visible-width')!==width+'px')releaseMapInput?.();
  style.setProperty('--visible-height',height+'px');
  style.setProperty('--visible-width',width+'px');
  style.setProperty('--visible-top',(viewport?.offsetTop||0)+'px');
@@ -15237,11 +15273,67 @@ function mapBackground(){
   '<text x="279" y="461" text-anchor="middle">'+tr('たいへいよう','太平洋')+'</text>';
  return grid+terrain+parks+city+streets+buildings+mountains+airport+trees+water+labels
 }
+// 车库选线图仍用原 360 × 600 的线路坐标。这里单列关东牌中心和湾区地理点，顺序即朗读顺序。
+const bayPins={
+ tokyo:[52,50,144,62],haneda:[52,150,159,150],yokohama:[52,250,147,245],hakone:[52,350,118,321],
+ kamakura:[200,370,161,314],chiba:[308,150,246,138],narita:[308,50,246,60]
+};
+// 岸线与方格画到视口外，只让地标和牌受图窗裁切。西边接相模湾，东边接房总海岸。
+function bayLand(){
+ // 东京湾朝南开口。西岸三浦半岛较细，东岸房总半岛更宽。
+ const shore='M-2048 -2048H2408V286H324V306H290V320H262V340H230V330H213V308H222V284H236V262H229V240H221V218H234V192H244V162H251V138H237V124H222V108H195V97H177V85H155V111H143V137H166V160H154V175H139V199H156V220H144V235H156V250H146V266H158V284H176V300H182V317H170V330H158V316H142V324H122V339H110V355H95V362H-2048Z';
+ const land='<defs><pattern id="bayGrid" width="12" height="12" patternUnits="userSpaceOnUse"><path d="M0 12V0H12" stroke="#558868" opacity=".18"/></pattern></defs>'+
+  '<path d="'+shore+'" stroke="#b9eeeb" stroke-width="9"/><path class="shore" d="'+shore+'" fill="#bbe297"/><path d="'+shore+'" fill="url(#bayGrid)"/>';
+ const hills='<path fill="#82bf83" d="M-102 226H42V233H76V255H104V278H135V293H145V315H121V337H98V355H-38V340H-94V306H-134V255H-102ZM260 211H394V240H432V261H401V280H310V293H273V313H238V286H253V255H260Z"/>';
+ return '<svg class="bayLand" fill="none" aria-hidden="true"><g>'+land+hills+'</g></svg>'
+}
+function bayBackground(cities){
+ const town='<path fill="#ebdfb5" d="M82 24H190V72H144V120H96V96H72V48H82ZM96 165H133V204H144V228H137V252H96ZM251 92H312V174H260V132H251Z"/>'+
+  '<path stroke="#fff7d9" stroke-width="3" d="M82 49H184M105 25V108M132 26V119M95 83H143M113 173V249M95 208H141M97 228H137M262 107V171M252 119H300"/>'+
+  '<path fill="#cd9e7b" d="M112 33h12v10h-12ZM139 28h16v14h-16ZM111 62h11v12h-11ZM111 92h13v9h-13ZM119 182h9v14h-9ZM121 214h11v9h-11ZM251 101h8v8h-8Z"/>';
+ const runway=(x,y)=>'<g transform="translate('+x+' '+y+')"><path fill="#dce5da" stroke="#fff4d4" stroke-width="2" d="M-19 -11H13V-5H19V10H-19Z"/><path d="M-15 -5H10M-6 5H15" stroke="#718c94" stroke-width="5"/><path d="M-15 -5H10M-6 5H15" stroke="#fff" stroke-dasharray="3 3"/></g>';
+ const airports=runway(151,150)+runway(240,60);
+ const hills='<path fill="#539a78" d="M109 5h10v9h-10ZM201 38h10v11h-10ZM213 52h8v9h-8ZM162 13h12v10h-12ZM101 305h8v8h-8ZM133 307h9v8h-9ZM264 222h9v10h-9ZM280 239h12v13h-12ZM248 274h11v9h-11ZM291 261h9v9h-9ZM258 294h10v10h-10Z"/>'+
+  '<g class="fuji"><path d="M-12 9V6H-9V3H-6V-3H-3V-9H3V-3H6V3H9V6H12V9Z" fill="#568197"/><path d="M-6 -3H-3V-9H3V-3H6V0H1V-3Z" fill="#fff"/></g>'+
+  '<path d="M103 317H110V312H116V319H113V325H103Z" fill="#5dbcd9" stroke="#daf7ff" stroke-width="2"/>';
+ const sea='<path d="M166 115h13M208 137h13M173 188h10M206 225h12M173 247h13M191 284h18M192 321h9M273 362h17M315 375h12M270 405h14M112 362h13M114 391h19M58 408h13" stroke="#c6f5fb" stroke-width="2" stroke-linecap="round"/>'+
+  '<text x="130" y="303" text-anchor="middle">'+tr('ふじさん','富士山')+'</text><text class="bayLabel" x="193" y="190" text-anchor="middle">'+tr('とうきょうわん','东京湾')+'</text>';
+ const pins=cities.map(({id})=>{
+  const [x,y,a,b]=bayPins[id];
+  return '<g data-pin="'+id+'"><line class="pinLine" x1="'+a+'" y1="'+b+'" x2="'+x+'" y2="'+y+'"/><circle class="pinDot" cx="'+a+'" cy="'+b+'" r="4"/></g>'
+ }).join('');
+ return town+airports+hills+sea+pins
+}
 const fitChart=new ResizeObserver(([{target,contentRect:{width,height}}])=>{
- // 按图纸比例缩放。至少保留 270 × 450 CSS 像素，容纳互不相叠的 80 像素触区。
- const chart=target.firstElementChild,japan=target.parentElement.classList.contains('japanAtlas');
- chart.style.width=Math.max(japan?320:270,Math.min(width,height*3/5))+'px';
- if(japan){target.scrollTo(0,0);mapHints(target)}
+ if(!target.isConnected)return;
+ const japan=mapPage==='japan',side=!japan&&width>=480&&height<494;
+ const w=width-(side?120:0),h=height-(japan||side?0:120),paper=mapViews[mapPage].height;
+ const size=Math.max(320,Math.min(w,570,h*360/paper));
+ target.classList.toggle('side',side);
+ target.style.setProperty('--paper-w',Math.min(w,size)+'px');
+ target.style.setProperty('--paper-h',Math.min(h,size*paper/360)+'px');
+ const view=target.querySelector('.chartWindow'),chart=view.firstElementChild;
+ chart.style.width=size+'px';
+ if(!japan){
+  // 地名牌固定 80 方，引线沿圆心方向截在真实牌边。点环外径固定 10 像素。
+  const scale=360/size;
+  // 富士山在横滨和箱根两牌之间，按实际净空缩小雪顶，位置不变。
+  const mountain=Math.min(1,(100-80*scale-2)/18);
+  chart.querySelector('.fuji').setAttribute('transform','translate(85 300) scale('+mountain+')');
+  for(const g of chart.querySelectorAll('[data-pin]')){
+   const [x,y,a,b]=bayPins[g.dataset.pin],line=g.firstElementChild,dot=g.lastElementChild;
+   const cut=40*scale/Math.max(Math.abs(x-a),Math.abs(y-b));
+   line.setAttribute('x2',x+(a-x)*cut);line.setAttribute('y2',y+(b-y)*cut);
+   dot.setAttribute('r',4*scale);dot.style.strokeWidth=2*scale
+  }
+ }
+ const origin=mapViews[mapPage];
+ view.scrollTo(origin.x,origin.y);
+ if(origin.place){
+  const pin=chart.querySelector('#place-'+origin.place);
+  if(pin)pin.scrollIntoView({block:'nearest',inline:'nearest'})
+ }
+ mapHints(view)
 });
 function mapIcon(place,size){
  return place.art==='bigWheel'?portPic(place.art,size):svg(place.mapArt||stickerArt.art[place.art]||stickerArt.stations[place.art],size)
@@ -15421,66 +15513,85 @@ function mapHints(view){
  const {scrollLeft:x,scrollTop:y,clientWidth:w,clientHeight:h}=view;
  const edges=[y>1,y+h<view.scrollHeight-1,x>1,x+w<view.scrollWidth-1];
  const bounds=view.getBoundingClientRect();
- const occupied=[...view.querySelectorAll('button,.mapName')].map(b=>b.getBoundingClientRect());
+ const land=$('.bayLand');
+ if(land){
+  const paper=view.firstElementChild.getBoundingClientRect(),scale=paper.width/360;
+  land.firstElementChild.setAttribute('transform','translate('+paper.left+' '+paper.top+') scale('+scale+')')
+ }
+ const occupied=[...view.querySelectorAll('button,.mapName,.chart text,.pinDot')].map(b=>b.getBoundingClientRect());
  for(const [i,hint] of view.parentElement.querySelectorAll('.panHint').entries()){
   hint.hidden=true;
   if(!edges[i])continue;
   const vertical=i<2;
-  // 320 宽的图刚刚上移时，骰子和工具之间只剩 24 像素。
-  for(const width of [46,20]){
+  // 关东西岸四牌之间放不下横箭头，沿最靠边一列的内缘再找一次。
+  const leftEdge=i===2;
+  const candidates=vertical?[0]:[0, ...new Set(occupied.map(r=>Math.ceil(leftEdge?r.right-bounds.left:bounds.right-r.left))
+   .filter(n=>n>0&&n<=80).sort((a,b)=>a-b))];
+  search:for(const inset of candidates)for(const width of [46,20]){
    const space=vertical?w-width:h-30;
    for(let n=0;n<=space;n++){
     const offset=Math.floor(space/2)+Math.ceil(n/2)*(n%2?1:-1);
-    const left=vertical?offset:i===2?0:w-width,top=vertical?i===0?0:h-30:offset;
+    const left=vertical?offset:leftEdge?inset:w-width-inset,top=vertical?i===0?0:h-30:offset;
     const a=bounds.left+left,b=bounds.top+top;
     if(occupied.some(r=>a<r.right&&a+width>r.left&&b<r.bottom&&b+30>r.top))continue;
     hint.classList.toggle('slim',width===20);
-    hint.style.left=left+'px';hint.style.top=top+'px';hint.hidden=false;occupied.push(hint.getBoundingClientRect());break
+    hint.style.left=left+'px';hint.style.top=top+'px';hint.hidden=false;
+    occupied.push(hint.getBoundingClientRect());break search
    }
-   if(!hint.hidden)break
   }
  }
 }
-function worldMap(japan,locate){
- storyLine='';
+function mapCities(page,mat){
+ const japan=page==='japan';
  const links=Object.values(tripLinks);
  const direct=id=>links.some(link=>link.from==='tokyo'&&link.to===id&&link.open);
- const cities=Object.entries(japan?japanRegions:kantoCities)
-  .filter(([id])=>!mat||id!=='haneda'&&id!=='narita'&&id!=='hokkaido'&&id!=='nagoya'&&id!=='kyoto'&&id!=='hakata'&&id!=='kagoshima')
-  .map(([id,place])=>{
-   const flight=tripLinks[place.plane];
+ return Object.keys(japan?japanRegions:bayPins)
+  .filter(id=>!mat||id!=='haneda'&&id!=='narita'&&id!=='hokkaido'&&id!=='nagoya'&&id!=='kyoto'&&id!=='hakata'&&id!=='kagoshima')
+  .map(id=>{
+   const place=japan?japanRegions[id]:kantoCities[id],flight=tripLinks[place.plane];
    const open=id==='tokyo'||id==='kanto'||direct(id)||!mat&&flight?.open&&direct(flight.from);
    return {id,...place,open,soon:place.soon&&!open}
   });
+}
+function worldMap(page,locate=false,toolsAt=null){
+ leaveMap();mapPage=page;
+ const japan=page==='japan',{height}=mapViews[page];
+ document.documentElement.lang=tr('ja','zh-CN');document.title=tr('うんてんごっこ','开车去兜风');
+ storyLine='';
+ const cities=mapCities(page,mat);
  const pins=cities.map(place=>{
-  const {id}=place;
+  const {id}=place,[x,y]=japan?[place.x,place.y]:bayPins[id];
   const art=mapIcon(place,place.soon?36:46);
-  const position='left:'+place.x/360*100+'%;top:'+place.y/600*100+'%';
+  const position='left:'+x/360*100+'%;top:'+y/height*100+'%';
   const tag=place.soon?'<small>'+tr('もうすぐ','即将开放')+'</small>':'';
   const cls=place.soon?' closed soon':place.open?'':' closed';
-  return '<button style="'+position+'" id="place-'+id+'" data-place="'+id+'" class="place'+cls+'">'+art+(id==='tokyo'?icon('house',26):'')+'<b>'+tr(...place.name)+'</b>'+tag+'</button>'
+  const name=tr(...place.name).replace('・','<br>'),target=id==='kanto'?'':' data-place="'+id+'"';
+  return '<button style="'+position+'" id="place-'+id+'"'+target+' class="place'+cls+'">'+
+   art+(id==='tokyo'?icon('house',21):'')+'<b>'+name+'</b>'+tag+'</button>'
  }).join('');
  const heading=japan?['にっぽんちず','日本地图']:kanto.name;
  const nav=japan?button('kantoBack',tr('← かんとう','← 关东')):button('japan',
-  svg('<path d="M31 4L43 10L34 16L28 12ZM28 18L34 19L30 30L18 35L11 32L23 27ZM7 34L14 37L10 44L5 40Z" fill="#96cf71" stroke="#307859" stroke-width="2"/>',46)+tr('にっぽん','日本'));
+  svg('<path d="M31 4L43 10L34 16L28 12ZM28 18L34 19L30 30L18 35L11 32L23 27ZM7 34L14 37L10 44L5 40Z" fill="#96cf71" stroke="#307859" stroke-width="2"/><rect x="22" y="20" width="15" height="14" rx="3" fill="none" stroke="#ed9516" stroke-width="2.5"/><circle cx="29" cy="27" r="2.6" fill="#184363" stroke="none"/>',46)+tr('にっぽん','日本'));
  const tools=button('lang',icon('globe',28)+tr('にほんご','中文'),'lang')+musicButton()+mute()+
-  button('gear',icon('gear',30)+'<span>'+tr('2びょう','2秒')+'</span>','circle gear',tr('保護者設定、2秒長押し','长按两秒进入家长设置'));
+  button('gear',icon('gear',30)+'<span>'+tr('にびょう','2秒')+'</span>','circle gear',tr('おうちの ひとへ','长按两秒进入家长设置'));
  const cards=bookCover()+garageDoor()+button('work',icon('case',45)+tr('おしごと','工作'));
  const roll=mat?'':button('omakase',dice(46)+tr('おまかせ','帮我选'));
- const bars=japan?'':'<div class="mapTools">'+tools+'</div><header><h1>'+tr('おでかけちず','出游地图')+'</h1>'+cards+roll+'</header><div class="go"></div>';
- const panel=japan?['up','down','left','right'].map((side,i)=>'<span hidden aria-hidden="true" class="panHint '+side+'">'+'↑↓←→'[i]+guideHand.innerHTML+'</span>').join('')+
-  '<div class="toolPanel" hidden><div class="toolCard"><div class="go"></div><div class="toolGrid">'+cards+tools+
-  button('closeTools',icon('close',36)+tr('とじる','关闭'))+'</div></div></div>':'';
- ui.innerHTML=sheet(bars+'<div class="chartWindow"><div class="chart'+(locate&&!mat?' locating':'')+'"><svg viewBox="0 0 360 600" fill="none" aria-hidden="true">'+
-  (japan?japanBackground(cities):mapBackground())+'</svg><strong class="mapName">'+tr(...heading)+'</strong>'+pins+nav+(japan?roll+japanTools():'')+'</div></div>'+panel,japan?'atlas japanAtlas':'atlas');
- fitChart.disconnect();
- fitChart.observe($('.chartWindow'));
+ const controls=nav+roll+japanTools();
+ const north='<small><svg width="15" height="20" viewBox="0 0 16 22" aria-hidden="true"><path d="M8 1L15 20L8 16L1 20Z" fill="#fff" stroke="#164665"/><path d="M8 1L8 16L1 20Z" fill="#e64d36"/></svg>'+tr('きた','北')+'</small>';
+ const name='<strong class="mapName">'+tr(...heading)+(japan?'':north)+'</strong>';
+ const bar=japan?'':bayLand()+'<div class="bayBar"><div>'+controls+name+'</div></div>';
+ const hints=['up','down','left','right'].map((side,i)=>'<span hidden aria-hidden="true" class="panHint '+side+'">'+'↑↓←→'[i]+guideHand.innerHTML+'</span>').join('');
+ const panel='<div class="toolPanel" hidden><div class="toolCard"><div class="go"></div><div class="toolGrid">'+cards+tools+
+  button('closeTools',icon('close',36)+tr('とじる','关闭'))+'</div></div></div>';
+ const chart='<div class="chartWindow"><div class="chart'+(japan&&locate&&!mat?' locating':'')+'"><svg viewBox="0 0 360 '+height+'" fill="none" aria-hidden="true">'+
+  (japan?japanBackground(cities):bayBackground(cities))+'</svg>'+(japan?name:'')+pins+(japan?controls:'')+'</div></div>';
+ ui.innerHTML=sheet('<div class="mapStage">'+bar+'<div class="mapWindow">'+chart+hints+'</div></div>'+panel,japan?'atlas japanAtlas':'atlas bayMap');
+ bindMap(toolsAt);
+ if(toolsAt!==null)return;
  const names=cities.map(city=>city.name[0]);
- if(locate&&cities.some(c=>(c.id==='hakata'||c.id==='kagoshima')&&c.open))names.unshift(railPilotWords.kyushu);
- if(!japan)names.push('にっぽん','おしごと');
- const line=speak([japan?heading[0]:'おでかけちず',...names].join('\n'));
- // 两层都在整份清单和固定配对播完、仍停在同一层时才单独认「地图」。
- if(line)line.onComplete=()=>nameEvent(['W31'],()=>mode==='title'&&!!$(japan?'#kantoBack':'#japan'));
+ if(japan&&locate&&cities.some(c=>(c.id==='hakata'||c.id==='kagoshima')&&c.open))names.unshift(railPilotWords.kyushu);
+ const node=$('.chart'),line=speak([heading[0],...names].join('\n'));
+ if(line)line.onComplete=()=>nameEvent(['W31'],()=>mode==='title'&&mapPage===page&&node.isConnected)
 }
 // 换行分隔独立录音，不把相邻的按钮文字拼成一句。
 function readMenu(title,items,ids=[]){
@@ -34539,6 +34650,8 @@ tapMark.id='tapMark';document.body.append(tapMark);
 document.addEventListener('pointerdown',e=>{
  touches.add(e.pointerId);
  const b=e.target.closest('button');
+ // Chromium 可能把两牌空隙里的触点吸附到邻牌，按下和松开都以实际命中为准。
+ if(b?.closest('.atlas')&&!hitsButton(e,b)){pressed=null;e.stopPropagation();return}
  if(b&&!b.closest('.parent,.album')){
   tapMark.style.left=e.clientX+'px';tapMark.style.top=e.clientY+'px';
   const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -34561,10 +34674,18 @@ document.addEventListener('pointerdown',e=>{
  pressed=replaced||b?.matches(':disabled,[aria-disabled="true"]')?null:b;
  if(b&&!pressed)e.stopPropagation()
 },true);
+function hitsButton(e,b){
+ return document.elementFromPoint(e.clientX,e.clientY)?.closest('button')===b
+}
 function guardTap(e){
+ // 长按换页后，Chromium 还会把松手的点击送给原位置的设置折叠栏。
+ if(mode==='parent'&&pressed?.id==='gear'){e.preventDefault();e.stopPropagation();return}
  const b=e.target.closest('button');
  if(b?.closest('#findTask'))return;
- if(b?.matches('.pressKey,.guideKey')&&e.type==='pointerup'&&document.elementFromPoint(e.clientX,e.clientY)?.closest('button')!==b)pressed=null;
+ if(e.type==='pointerup'&&b?.matches('.pressKey,.guideKey,.atlas button')&&!hitsButton(e,b)){
+  pressed=null;
+  if(b.closest('.atlas'))releaseMapInput?.()
+ }
  if(b&&b!==pressed)e.stopPropagation();
  else if(b&&e.type==='pointerup')lastTap={id:b.id,t:performance.now(),x:e.clientX,y:e.clientY}
 }
@@ -34615,6 +34736,7 @@ ui.addEventListener('click',e=>{
   ui.insertAdjacentHTML('beforeend','<div id="exitPrompt" role="dialog" aria-modal="true">'+sheet('<h1>'+tr('おしまいに する？','结束今天的游戏？')+'</h1><div class="actions">'+actions+'</div>')+'</div>');
   return
  }
+ if(mode==='title'&&['album','myGarage','work','omakase'].includes(id))leaveMap();
  if(id==='myGarage'||mode==='myGarage'){garageInput(id);return}
  if(id==='album'){openAlbum();speak(finaleReady()?'ぜんぶ そろったね！':lines.openBook);return}
  if(mode==='book'){
@@ -34652,10 +34774,9 @@ ui.addEventListener('click',e=>{
   return
  }
  if(id==='lang'){
-  const view=$('.chartWindow');
   lang=1-lang;save('language',lang);
-  title(!!$('#kantoBack'),false,b.closest('.toolPanel')?[view.scrollLeft,view.scrollTop]:null);
-  return
+  const panel=b.closest('.toolPanel');
+  worldMap(mapPage,false,{top:panel.scrollTop,showUpdate:panel.classList.contains('showUpdate')});return
  }
  if(id==='cancel'){if(train){clearTrain();removePlayer()}title()}
  if(id==='mute'){
@@ -34671,7 +34792,7 @@ ui.addEventListener('click',e=>{
   sirenOn=!sirenOn;nextSiren=0;b.outerHTML=sirenButton();soundtrack()
  }
 
- if(id==='again')title(!!farRegions[outing.port]);
+ if(id==='again'){title();return}
  if(mode==='title'&&id==='omakase'){rollDay();return}
  if(mode==='title'&&id==='work'){if(mat)tokyoMenu(true);else workCards();return}
  if(id==='workBack'){workCards(workPage);return}
@@ -34701,13 +34822,15 @@ ui.addEventListener('click',e=>{
  if(mode==='planning'&&b.classList.contains('harborDest')){harborTrip('roam',id);return}
  if(mode==='jobs'&&id==='backToMap'){
   if(outing?.kyushu&&train){clearTrain();removePlayer();trip=null}
-  title(!!(outing?.kyushu||outing?.port==='nagoya'||outing?.port==='kyoto'||outing?.flight||outing?.snow||farRegions[outing?.destination]));return}
- if(mode==='title'&&b.closest('.chart')){
-  if(id==='mapTools')return;
-  if(b.closest('.japanAtlas')){b.closest('.chart').classList.remove('locating');cancelSpeech()}
-  if(id==='japan'||id==='kantoBack'||id==='place-kanto')title(id==='japan',id==='japan');
-  else if(b.classList.contains('closed'))construction(b);
-  else if(b.dataset.place==='tokyo'){if(mat)tokyoMenu();else tokyoCards()}
+  title();return
+ }
+ if(mode==='title'&&(id==='japan'||id==='kantoBack'||id==='place-kanto')){
+  worldMap(id==='japan'?'japan':'kanto',id==='japan');return
+ }
+ if(mode==='title'&&b.dataset.place){
+  if(b.classList.contains('closed')){construction(b);return}
+  mapViews[mapPage].place=b.dataset.place;leaveMap();
+  if(b.dataset.place==='tokyo'){if(mat)tokyoMenu();else tokyoCards()}
   else if(farRegions[b.dataset.place]?.plane&&!farRegions[b.dataset.place].shinkansen){
    const chart=b.closest('.chart');
    $('#place-kanto').classList.add('paired');
@@ -34803,7 +34926,7 @@ function showScene(next,dt){
 let last=now(),exitAt=null;
 document.addEventListener('visibilitychange',()=>{
  if(document.hidden){
-  touches.clear();endFinding();pausedAt=performance.now();audio?.suspend();cancelSpeech()
+  releaseMapInput?.();pressed=null;touches.clear();endFinding();pausedAt=performance.now();audio?.suspend();cancelSpeech()
  }else{
   if(pausedAt)hiddenDuration+=performance.now()-pausedAt;
   pausedAt=0;last=now();if(audio&&exitAt===null)audio.resume()
