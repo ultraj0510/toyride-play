@@ -272,7 +272,7 @@ summary{line-height:64px;color:#056698;cursor:pointer;touch-action:pan-y}
 .status img{display:block;width:75px;object-fit:contain}
 @media(max-width:680px){
  .port img{height:clamp(62px,11vh,137px)}
- .sheet .actions{gap:6px}.birthday .actions,.surprise .actions{gap:8px}
+ .sheet .actions{gap:6px}.birthday .actions,.surprise .actions,#exitPrompt .actions{gap:8px}
  .shelf{gap:12px}.chooser .either{gap:10px}.chooser .planOption{padding:5px 4px 12px}.planOption div{height:16vh}
  .stamps{gap:6px;grid-template-columns:repeat(2,minmax(0,1fr))}.stamps article div{height:7vh}.routeMap{height:24vh}
  .status{padding:2px;max-width:calc(100vw - 230px)}.status img{width:68px}.status svg{display:none}
@@ -621,6 +621,20 @@ button .tripInset.north{height:88px;width:70px}
  .busCabin~.controls{right:5px}
  .busCabin #seats i.filled{min-width:42px}
 }
+/* 矮横屏的选路键放在座位与喇叭之间，给路线牌和街景留出中间一行。 */
+@media(min-width:647px) and (max-width:680px) and (height > 440px) and (max-height:510px){
+ .busCabin~.turns{left:298px;right:93px;bottom:10px;gap:8px}
+ .cockpit:has(.busCabin~.turns:not(:empty))~#routeStrip{left:calc(50% - 24px);top:14px;width:calc(100vw - 496px)}
+ .busCabin~.turns .busDest strong{font-size:10px;line-height:1.1;word-break:normal}
+ .busCabin~.turns .busDest strong span,.busCabin~.turns .busDest br{display:none}
+ .busCabin~.turns .roadChoice{min-width:80px}
+ .status:has(~.cockpit .busCabin~.turns:not(:empty)){max-width:208px}
+ .cockpit:has(.busCabin~.turns:not(:empty))~#routeStrip span svg{max-width:100%}
+ .cockpit:has(.busCabin~.turns:not(:empty))~#request:has(.stopLamp){top:96px;left:auto;right:8px;transform:none}
+ .cockpit:has(.busCabin)~#crossLight{top:96px;bottom:auto;left:100px;transform:none}
+ .cockpit:has(.busCabin)~.seaPins .roadPin{top:8px;--pin-x:calc(50vw + 92px)}
+ .cockpit:has(.busCabin)~.seaPins .roadPin:first-child{--pin-x:calc(50vw - 172px)}
+}
 .busCabin~#bubbles{inset:0;display:block;transform:none;pointer-events:none}
 .busCabin~#bubbles span{position:absolute;transform:translate(-50%,-100%)}
 .busCabin #seats i.filled{position:relative}
@@ -862,14 +876,16 @@ button .tripInset.north{height:88px;width:70px}
  .railStatus.lava .railHead svg{flex-shrink:0;width:27px;height:29px}
  .railStatus.lava .portSeats svg{width:24px;height:24px}
 }
-@media(min-width:600px) and (max-height:440px){
+@media(min-width:560px) and (max-height:440px){
  .railStatus.lava~#doors:has(.tramLight,#swap){left:auto;right:max(12px,env(safe-area-inset-right));transform:none}
+}
+@media(min-width:600px) and (max-height:440px){
  .railStatus.lava~#doors #swap{width:230px;font-size:18px;white-space:normal}
  #doors:has(#watchRunway){width:100%;padding:0 max(16px,env(safe-area-inset-right)) 0 max(16px,env(safe-area-inset-left))}
  #doors:has(#watchRunway) .actions{justify-content:space-between}
 }
 /* 横屏把站名放进返回和声音键之间，给会船、靠岸和小树留出视野。 */
-@media(min-width:600px) and (max-width:680px) and (max-height:440px){
+@media(min-width:560px) and (max-width:680px) and (max-height:440px){
  .railStatus.lava{top:max(8px,env(safe-area-inset-top));left:98px;transform:none;max-width:calc(100vw - 370px)}
  .railStatus.lava .railHead{font-size:clamp(12px,calc((100vw - 444px)/17),15px);white-space:normal}
 }
@@ -1019,6 +1035,13 @@ button .tripInset.north{height:88px;width:70px}
  .cityPage:has(#bayFlight,#islandFlight,#kagoshimaFlight) .airJob{height:80px;min-height:80px}
  .sheet.cityPage:has(#kagoshimaFlight){padding-block:4px}
  #airportNext,#airportBack{padding-inline:3px;gap:3px;font-size:15px}
+}
+@media(max-width:392px){
+ .cityPage:has(#airportNext,#airportBack) .transfer{gap:4px;font-size:min(5.6vw,21px)}
+ .cityPage:has(#airportNext,#airportBack) .transfer>svg{max-width:13vw;max-height:13vw}
+ #airportNext{flex-direction:column;gap:0;font-size:15px;padding:2px}
+ #airportNext svg:first-child{height:28px}
+ #airportNext svg:last-child{display:none}
 }
 .platformDays{display:flex;gap:8px;width:min(96vw,510px)}
 .platformDays button{flex:1;min-width:80px;min-height:100px;padding:5px 2px;gap:3px;font-size:clamp(13px,3.5vw,18px);line-height:1.2}
@@ -1342,6 +1365,65 @@ button .tripInset.north{height:88px;width:70px}
  .roadChoice .busDest svg{height:22px;width:24px}
  .turn.roadChoice:has(.busDest){width:clamp(105px,33vw,152px);height:100px}
  .roadChoice:has(.busDest)>svg{height:33%}
+/* 矮横屏上排留给目的地、路线和工具，下排在座位与喇叭之间至少留出三个 80px 键。 */
+@media(min-width:560px) and (max-width:960px) and (max-height:440px){
+ #ui:has(.busCabin){--cabin-w:clamp(180px,65vw - 180px,330px);--status-w:clamp(124px,100vw - 456px,230px)}
+ .status:has(~.cockpit .busCabin){left:6px;width:var(--status-w);height:78px;padding:2px;gap:2px}
+ .status:has(~.cockpit .busCabin) span{font-size:14px;min-width:0;word-break:normal}
+ .status:has(~.cockpit .busCabin) img{width:clamp(38px,20vw - 74px,68px)}
+ .status:has(~.cockpit .busCabin) svg{display:none}
+ .tools:has(~.cockpit .busCabin){right:6px;gap:8px}
+ .cockpit:has(.busCabin)~#routeStrip{top:14px;left:calc(var(--status-w) + 14px);transform:none;width:calc(100vw - var(--status-w) - 284px);padding-inline:6px}
+ .cockpit:has(.busCabin)~#routeStrip span{min-width:0}
+ .cockpit:has(.busCabin)~#routeStrip span :is(svg,img){max-width:100%;object-fit:contain}
+ .cockpit:has(.busCabin)~.railExit{top:94px;width:80px;height:80px}
+ #ui #cabin.busCabin{width:var(--cabin-w);left:6px;bottom:8px;padding:3px 4px 5px}
+ #cabin.busCabin #seats{gap:2px;margin:0 0 4px}
+ #cabin.busCabin #seats i{min-width:0;height:clamp(26px,100vh - 294px,48px)}
+ #cabin.busCabin #seats i svg{height:calc(50% - 1px)}
+ .busCabin .pad{gap:8px}
+ #doors:not(:empty)~.cockpit #cabin.busCabin{width:min(50vw - 110px,330px);bottom:8px}
+ #doors:not(:empty)~.cockpit .busCabin~.controls{bottom:10px}
+ .cockpit:has(.busCabin)~:is(#busSign,#busFront){top:96px!important;transform:none}
+ .cockpit:has(.busCabin)~:is(#busSign,#busFront) .busDest{font-size:12px}
+ .cockpit:has(.busCabin)~#busSign{left:100px!important}
+ .cockpit:has(.busCabin)~#busFront{left:auto!important;right:6px}
+ .busCabin~.turns{left:calc(var(--cabin-w) + 14px);right:94px;bottom:10px;gap:8px}
+ .busCabin~.turns .turn{min-width:80px;height:80px;width:clamp(80px,15vw - 14px,110px)}
+ .busCabin~.turns .roadChoice:has(.busDest){width:150px}
+ /* 选路时只留站名。避开 WebKit 在改宽时重新排版首行伪元素的崩溃。 */
+ .busCabin~.turns .busDest strong{display:flex;color:var(--line);font-size:clamp(9.1px,1.46vw,12px);line-height:1.3;word-break:normal}
+ .busCabin~.turns .busDest strong span,.busCabin~.turns .busDest br{display:none}
+ .busCabin~.turns .busDest{gap:2px}
+ .busCabin~.turns .busDest svg{height:clamp(11px,10vw - 48px,16px)}
+ .busCabin~.turns .roadChoice{gap:0}
+ #ui .busCabin~.controls{right:6px;bottom:10px}
+ .busCabin~.controls .horn{width:80px;height:80px}
+ .cockpit:has(.busCabin)~#crossLight{top:96px;bottom:auto;left:94px;transform:none;font-size:17px}
+ .cockpit:has(.busCabin)~#request:has(.stopLamp){top:96px;right:6px;left:auto;transform:none;padding-inline:6px}
+ .cockpit:has(.busCabin)~#request .stopLamp{font-size:clamp(12px,2vw,16px)}
+ .cockpit:has(.busCabin)~.seaPins .roadPin{top:calc(136px - 34vh);width:80px;height:82px;margin:0;--pin-x:calc(50vw + 92px)}
+ .cockpit:has(.busCabin)~.seaPins .roadPin:first-child{--pin-x:calc(50vw - 172px)}
+ .cockpit:has(.busCabin)~.seaPins .roadPin span{width:80px;height:46px}
+ .cockpit:has(.busCabin)~.seaPins .roadPin>svg{width:36px;height:36px;margin:0}
+ /* 港区与山路的方向牌也可单独点按。停车提示在左上角，返回键移到其下方。 */
+ .railStatus~#railHorn{bottom:min(var(--bottom) + 112px,100vh - 214px)}
+ .harborTurns:not(.northTurns):not(:has(#buoyL)){gap:8px}
+ #doors:has(>.harborTurns>.coreAction:only-child){left:auto;right:12px;transform:none}
+ .harborTurns>div{display:flex;gap:8px}
+ .harborTurns .roadPin{position:static;transform:none;height:80px}
+ .railStatus.roadGuide:has(.stopLamp):not(.hillRide){top:6px;left:6px;transform:none;display:grid;gap:2px;max-width:calc(100vw - 300px)}
+ .roadGuide:has(.stopLamp):not(.hillRide)~.railExit{left:6px;top:120px}
+ .roadGuide:has(.stopLamp):not(.hillRide) .railHead{font-size:13px}
+ .roadGuide:has(.stopLamp):not(.hillRide) .portSeats :is(i,svg){width:22px;height:22px}
+ .roadGuide:has(.stopLamp):not(.hillRide) .stopLamp{font-size:14px;justify-content:center}
+}
+@media(min-width:560px) and (max-width:680px) and (max-height:440px){
+ .railStatus:has(~#railHorn,~#guideDash,~.harborTools,~#doors .harborTurns):not(:has(.stopLamp)){top:6px;left:98px;transform:none;max-width:calc(100vw - 370px)}
+ .railStatus:has(~#railHorn,~#guideDash,~.harborTools,~#doors .harborTurns):not(:has(.stopLamp)) .railHead{font-size:12px;white-space:normal;word-break:normal}
+ .railStatus:has(~#railHorn,~#guideDash,~.harborTools,~#doors .harborTurns):not(:has(.stopLamp)) .portSeats :is(i,svg){width:22px;height:22px}
+ .railStatus~#railHorn{left:6px;bottom:calc(var(--bottom) + 104px)}
+}
 </style>
 <meta name="theme-color" content="#66d1ff">
 <meta name="apple-mobile-web-app-title" content="うんてんごっこ">
@@ -12197,7 +12279,7 @@ function placeArrows(){
   const aim=air&&limit===top?w/2+(i?80:-80):(p.x+1)*w/2;
   const x=clamp(aim,last+gap,right-gap*(pins.length-i-1));
   const y=clamp((1-p.y)*h/2,top,Math.max(top,limit-(gap-92)/2));
-  pins[i].style.transform='translate('+Math.round(x-40)+'px,'+Math.round(y-40)+'px)';last=x
+  pins[i].style.transform='translate(var(--pin-x,'+Math.round(x-40)+'px),'+Math.round(y-40)+'px)';last=x
  }
 }
 function choose(key){
@@ -30742,7 +30824,9 @@ function buildOkinawa(c){
    for(let j=-4;j<=4;j++){
     if(p===b&&j<0)continue;
     const h=2+Math.abs(j%3),z=k*(p===b?23:19);
-    lump(station,j%2?0x54ac61:0x84be5b,5*j,-p.y*.42,z,5.4,p.y*.54+h,5)
+    // 大楼西侧的山脚退到街屋后，避开 99 路回程的跟车视线。
+    const x=p===b&&k<0&&j===0?4:5*j;
+    lump(station,j%2?0x54ac61:0x84be5b,x,-p.y*.42,z,5.4,p.y*.54+h,5)
    }
   }
   if(!i)continue;
