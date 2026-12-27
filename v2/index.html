@@ -15945,7 +15945,7 @@ const tripLinks={
   segments:[{to:'nagoya',window:'fuji'}]},
  kyotoTrain:{from:'tokyo',to:'kyoto',mode:'rail',open:true,driveRail:true,car:29,line:'south',name:['とうかいどう しんかんせん','东海道新干线'],
   segments:[{to:'nagoya',window:'fuji'},{to:'kyoto',window:'fields'}]},
- hiroshimaTrain:{from:'tokyo',to:'hiroshima',railEnd:'sHiro',mode:'rail',open:false,driveRail:true,car:29,line:'south',name:['とうかいどう しんかんせん','东海道新干线'],
+ hiroshimaTrain:{from:'tokyo',to:'hiroshima',railEnd:'sHiro',mode:'rail',open:true,driveRail:true,car:29,line:'south',name:['とうかいどう しんかんせん','东海道新干线'],
   segments:[{to:'nagoya',window:'fuji'},{to:'kyoto',window:'fields'},{to:'sHiro',window:'sHiroshima'}]},
  shikokuTrain:{from:'tokyo',to:'shikoku',railEnd:'tTaka',mode:'rail',open:true,driveRail:true,car:29,line:'south',name:['とうかいどう しんかんせん','东海道新干线'],
   segments:[{to:'nagoya',window:'fuji'},{to:'kyoto',window:'fields'},{to:'tOkayama',window:'tSanyo'}]},
@@ -16002,7 +16002,7 @@ const tripLinks={
   stand:26,terminus:'gAir',car:13,model:'bayFlight',origin:[122,202],arrival:[70,156],label:['かごしまくうこう','鹿儿岛机场']},
  shikokuFlight:{from:'haneda',to:'shikoku',mode:'flight',open:true,
   stand:26,terminus:'tAir',car:13,model:'bayFlight',origin:[122,202],arrival:[98,136],label:['たかまつくうこう','高松机场']},
- hiroshimaFlight:{from:'haneda',to:'hiroshima',mode:'flight',open:false,
+ hiroshimaFlight:{from:'haneda',to:'hiroshima',mode:'flight',open:true,
   stand:26,terminus:'sAir',car:13,model:'bayFlight',origin:[122,202],arrival:[75,128],label:['ひろしまくうこう','广岛机场']},
  overseasFlight:{from:'narita',to:'shanghai',mode:'flight',open:true,
   stand:13,terminus:'shanghai',car:13,model:'longJet',origin:[366,64],arrival:[208,138],label:['シャンハイへ いく','去上海']}
@@ -16375,7 +16375,6 @@ function dayOptions(){
  }
  if(tripLinks.snowFlight.open)for(const [id,day] of Object.entries(snowDays))add('hokkaido',id,day.stops);
  for(const place of connectionCities){
-  if(place==='hiroshima')continue; // 第八批统一开放骰子。
   if(kyushuOpen(place)){
    for(const [id,day] of Object.entries(flightDays(place)))add(place,id,day.stops.slice(1))
   }
@@ -26942,15 +26941,13 @@ const kagoshimaDays={
  sandDay:{name:['うみべの れっしゃと すなむし','海边列车和沙浴'],kinds:['gDiesel','gDiesel','gDiesel','gDiesel'],stops:['gCentral','gKiire','gIbu','gKiire','gCentral'],tasks:'NKOC',frame:'gIbu'},
  hillViewDay:{name:['しろやまから みよう','从城山眺望'],kinds:Array(4).fill('gHillBus'),stops:['gBusFront','gTenBus','gHill','gStone','gBusFront'],tasks:'OKCN',frame:'gHill'}
 };
-// 第八批与广岛入口一同开放。
-const shodoOpen=false;
 const shodoDay={name:['うみに でる すなの みち','海上出现的沙路'],kinds:['sShodoBoat','sOliveBus','sOliveBus','sShodoBoat'],stops:['sTakaPort','sTono','sOlive','sAngel','sTakaPort'],starts:{3:'sTono'},frame:'sAngel',tasks:'NKOC'};
 const shikokuDays={
  bridgeDay:{name:['おおはしを わたろう','过大桥'],kinds:['tMarine','tBridgeBus','tBridgeBus','tMarine'],stops:['tTaka','tSakaide','tYoshima','tSakaide','tTaka'],tasks:'CONK'},
  udonDay:{name:['うどんと こんぴらさん','乌冬面与琴平'],kinds:Array(4).fill('tKoto'),stops:['tChikko','tTakino','tKotohira','tRitsurin','tChikko'],tasks:'NKCO',frame:'tTakino'},
  dogoDay:{name:['どうごおんせんへ いこう','去道后温泉'],kinds:['tExpress','tTram','tTram','tExpress'],stops:['tTaka','tMatsuyama','tDogo','tMatsuFront','tTaka'],starts:{1:'tMatsuFront',3:'tMatsuyama'},tasks:'KNOC'},
  whirlDay:{name:['うずしおを みに いこう','去看鸣门漩涡'],kinds:['tCoach','tWhirlBoat','tWhirlBoat','tCoach'],stops:['tBusFront','tNaruto','tUzu','tNaruto','tBusFront'],tasks:'OCKN'},
- ...(shodoOpen?{shodoDay}:{})
+ shodoDay
 };
 const hiroshimaDays={
  toriiDay:{name:['うみの とりいを みに いこう','去看海上的鸟居'],kinds:['sTram','sMiyaBoat','sMiyaBoat','sTram'],stops:['sTramFront','sMiyaguchi','sMiya','sMiyaguchi','sTramFront'],tasks:'COKN'},
@@ -42047,7 +42044,7 @@ ui.addEventListener('click',e=>{
  if(mode==='jobs'&&id==='westHome'){setTime(3);startTravel(connectionPlan()?tripLinks[connectionPlan().city+'Train']:outing.link,true);return}
  if(mode==='jobs'&&b.classList.contains('portTrain')){
   const place=connectingFlight(outing.flight)?outing.flight.to:tripLinks[id].to;
-  if(place==='hakata'||place==='kagoshima'||place==='shikoku')prepareKyushu(b,place,()=>startTravel(tripLinks[id]));
+  if(place==='hakata'||place==='kagoshima'||place==='shikoku'||place==='hiroshima')prepareKyushu(b,place,()=>startTravel(tripLinks[id]));
   else startTravel(tripLinks[id]);
   return
  }
