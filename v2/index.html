@@ -8207,7 +8207,7 @@ function planDriverTask(r){
    if(tasks.O)tasks.O={key:'Owork',site,answer:'rabbit',choices:mix(['rabbit','deer']),reading:'うさぎ'}
   }
   if(outing.localDay==='toriiDay'){
-   if(tasks.K)tasks.K=kanaBoard('しか','しか');
+   if(tasks.K)tasks.K=outing.ticket?kanaBoard('うみ','うみ'):kanaBoard('しか','しか');
    if(tasks.N)tasks.N.mark='kotoLamp';
    if(tasks.O)tasks.O={key:'Owork',site,answer:'seaGate',choices:mix(['seaGate','setoBeacon']),reading:'とりい'}
   }
@@ -13198,7 +13198,7 @@ function pressStamp(){
  else stick()
 }
 function stampMoment(first,ticket){
- const key=trip.stamp,i=stampRegion(key),page=setouchiStamp(key)?hiroStamp:stampRegions[i];
+ const key=trip.stamp,i=stampRegion(key),page=stampRegions[i];
  const handle=svg('<path d="M16 31Q21 25 14 16A11 11 0 1 1 34 16Q27 25 32 31" fill="#dc5642" stroke="#793523" stroke-width="2"/><path d="M19 9Q21 5 26 6" stroke="white" stroke-width="2"/><rect x="4" y="29" width="40" height="11" rx="4" fill="#fab451" stroke="#864220" stroke-width="2"/><rect x="6" y="39" width="36" height="5" rx="2" fill="#512d2a" stroke="none"/>',132);
  return '<div class="pressScene" style="--stay:'+trip.stampDuration+'s"><div class="pressBook" style="--inkpad:'+page.ink+'"><h2>'+(key==='goal'?goldName:page.name)+'</h2><div class="imprint'+(first?' first':'')+'">'+stampArt(key,190)+'<i>'+timeIcon(outing.ticket?theme:slot,34)+'</i><div class="handle">'+handle+'</div></div><h2>'+stampNames[key]+'</h2></div>'+(ticket?'<div class="pass">'+ticketArt(i)+'</div>':'')+
   (trip.badge?'<div class="badgePrize">'+jobMedal(trip.badge)+workName(trip.badge)+'</div>':'')+'</div>'
@@ -14066,7 +14066,8 @@ const stampRegions=[
  {id:'kyoto',name:'きょうと',ink:'#c33b24',frames:['kShed','kLanding','kInari','kKiyomizu'],event:'よるの きかんしゃ'},
  {id:'hakata',name:'はかた',ink:'#105f88',frames:['fAirRail','fSaito','fMoji','fKiku'],event:'よるの モノレール'},
  {id:'kagoshima',name:'かごしま',ink:'#b32d46',frames:['gIsland','gStation','gIbu','gHill'],event:'あさの さくらじま'},
- {id:'shikoku',name:'しこく',ink:'#087d98',frames:['tYoshima','tKotohira','tDogo','tUzu'],event:'よるの せとおおはし'}
+ {id:'shikoku',name:'しこく',ink:'#087d98',frames:['tYoshima','tKotohira','tDogo','tUzu'],event:'よるの せとおおはし'},
+ {id:'setouchi',name:'せとうち',ink:'#167e73',frames:['sMiya','sUsagi','sInno','sAngel'],event:'よるの とりい'}
 ];
 const stampsByRegion=[
  {
@@ -14141,12 +14142,9 @@ const kyotoStops=['kShed','kLanding','kInari','kKiyomizu','kyoto','kUme','kTable
 const hakataStops=['fAirRail','fSaito','fMoji','fKiku','hakata','fHie','fFront','fWharf','fPier','fKokura','fAir'];
 const kagoshimaStops=['gIsland','gStation','gIbu','gHill','gCentral','gTramFront','gAqua','gPort','gTen','gKiire','gBusFront','gTenBus','gStone','gAir'];
 const shikokuStops=['tYoshima','tKotohira','tDogo','tUzu','tTaka','tChikko','tSakaide','tMatsuyama','tTakino','tRitsurin','tMatsuFront','tNaruto','tBusFront','tAir'];
-for(const stops of [nagoyaStops,kyotoStops,hakataStops,kagoshimaStops,shikokuStops])stampsByRegion.push(Object.fromEntries(stops.map(k=>[k,k==='fAirRail'?'ふくおかくうこうえき':stationReading(k)])));
-// 第七批接入正式分册前，这些章只在独立的濑户内测试行程里出现。
-const hiroStamp={name:'せとうち',ink:'#167e73'};
-const setouchiStops=['sHiro','sAir','sTramFront','sMiyaguchi','sMiya','sTada','sUsagi','sOno','sMukai','sInno','sTakaPort','sTono','sOlive','sAngel'];
-const setouchiStamp=key=>setouchiStops.includes(key);
-const stampNames=Object.assign({goal:'ゴール'},Object.fromEntries(setouchiStops.map(k=>[k,stationReading(k)])),...stampsByRegion);
+const setouchiStops=['sMiya','sUsagi','sInno','sAngel','sHiro','sTramFront','sMiyaguchi','sTada','sOno','sMukai','sTakaPort','sTono','sOlive','sAir'];
+for(const stops of [nagoyaStops,kyotoStops,hakataStops,kagoshimaStops,shikokuStops,setouchiStops])stampsByRegion.push(Object.fromEntries(stops.map(k=>[k,k==='fAirRail'?'ふくおかくうこうえき':stationReading(k)])));
+const stampNames=Object.assign({goal:'ゴール'},...stampsByRegion);
 const stampRegion=key=>key==='goal'?0:stampsByRegion.findIndex(page=>Object.hasOwn(page,key));
 // 纪念站保留原编号和页签，只展示已经取得的印章或贴纸。
 const showStation=(key,cells)=>!!cells[key]||!['p41','sfields','smountain'].includes(key);
@@ -14403,7 +14401,7 @@ const stampInk=(()=>{
 })();
 function stampArt(key,size){
  if(key==='goal')return svg('<g style="color:#c68008" stroke-width="1.6"><circle cx="24" cy="24" r="22" style="fill:#fff3aa"/><circle cx="24" cy="24" r="19" stroke-dasharray="1 2"/><path d="M24 6 27 13 35 14 29 19 30 24 24 21 18 24 19 19 13 14 21 13Z" style="fill:#ffbd24"/><text x="24" y="35" text-anchor="middle" style="font:bold 10px sans-serif;fill:#a45b09;stroke:none">ゴール</text></g>',size,'0 0 48 48','seal');
- const ink=setouchiStamp(key)?hiroStamp.ink:stampRegions[stampRegion(key)].ink;
+ const ink=stampRegions[stampRegion(key)].ink;
  return svg('<g stroke-width="1.3" style="color:var(--stamp-ink,'+ink+')"><circle cx="24" cy="24" r="22"/><circle cx="24" cy="24" r="20" stroke-width=".55" stroke-dasharray=".7 1.45"/><g transform="translate(8 8) scale(.667)" stroke-width="2.55">'+stampInk[key]+'</g></g>',size,'0 0 48 48','seal')
 }
 // 旧书只读。保留原分组和五元组，重访同一时段也不覆盖旧图。
@@ -14494,7 +14492,7 @@ function loadCollection(old,legacy){
  if(valid&&(!Object.hasOwn(b,'completed')||Array.isArray(b.completed)&&b.completed.every(id=>b.rides.includes(id)))&&
   (!Object.hasOwn(b,'paths')||Array.isArray(b.paths)&&b.paths.every(k=>typeof k==='string'))){
   // 试飞版已能取得四框。仅在内存里认票，读档时不改原文。
-  unlockPages(b,stampRegions.filter(page=>page.id==='okinawa'||page.id==='shanghai'||page.id==='hokkaido'||page.id==='nagoya'||page.id==='kyoto'||page.id==='hakata'||page.id==='kagoshima'||page.id==='shikoku'));
+  unlockPages(b,stampRegions.filter(page=>page.id==='okinawa'||page.id==='shanghai'||page.id==='hokkaido'||page.id==='nagoya'||page.id==='kyoto'||page.id==='hakata'||page.id==='kagoshima'||page.id==='shikoku'||page.id==='setouchi'));
   if(Object.hasOwn(b,'jobBadges'))b.jobBadges=readJobBadges(b.jobBadges);
   return b
  }
@@ -14846,10 +14844,10 @@ function showGarage(index){
   const [car,,name]=fleet.get(key);
   storyLine=name;
   const id=fleetWord(key),ids=[id];
-  if(cars[car].network==='road'&&!['V17','W84','W96','W490'].includes(id)){
-   if(car!==1)ids.push('W41','W107');
+  if(cars[car].network==='road'&&!['V17','W84','W96'].includes(id)){
+   if(car!==1&&key!=='road/sBike')ids.push('W41','W107');
    ids.push('W42');
-   if(car===0)ids.push('W187')
+   if(key==='car/0')ids.push('W187')
   }
   if(key.startsWith('rail/'))ids.push('W41');
   if(['W77','W101','W102','W103','W104','W105','W106','W81'].includes(id))ids.push('W118');
@@ -14898,14 +14896,14 @@ let region,fold,detail,oldTab,oldPage,linePage;
 const oldKeys=()=>stickerTabs[oldTab].filter(k=>showStation(k,book.cells));
 function openAlbum(){
  const key=collection.last;
- region=setouchiStamp(key)?0:stampRegion(key);
+ region=stampRegion(key);
  fold=Math.floor(stampKeys(region).indexOf(key)/4)+1;
  oldTab=book.tab;oldPage=Math.max(0,Math.floor(oldKeys().indexOf(book.last)/4));
  detail=finaleReady()?'cover':'';mode='book';showBook()
 }
 function ticketArt(i){
  const id=stampRegions[i].id;
- const mark=id==='kyoto'||id==='hakata'||id==='shikoku'?svg('<path d="M33 3A10 10 0 0 0 45 15A10 10 0 1 1 33 3" fill="#fff3bf" stroke="#273654" stroke-width="2"/><g stroke="#273654" stroke-width="3" transform="translate(0 9) scale(.82)">'+(id==='shikoku'?stampInk.tYoshima:id==='hakata'?stampInk.fKiku:stampInk.kShed)+'</g>',48):
+ const mark=id==='kyoto'||id==='hakata'||id==='shikoku'||id==='setouchi'?svg('<path d="M33 3A10 10 0 0 0 45 15A10 10 0 1 1 33 3" fill="#fff3bf" stroke="#273654" stroke-width="2"/><g stroke="#273654" stroke-width="3" transform="translate(0 9) scale(.82)">'+stampInk[id==='hakata'?'fKiku':stampRegions[i].frames[0]]+'</g>',48):
   id==='nagoya'||id==='kagoshima'?svg('<circle cx="35" cy="12" r="10" fill="#ffb638" stroke="none"/><g stroke="'+stampRegions[i].ink+'" stroke-width="2.5" transform="translate(0 7) scale(.88)">'+stampInk[stampRegions[i].frames[0]]+'</g>',48):
   id==='hokkaido'?svg('<circle cx="13" cy="11" r="9" fill="#ffb638"/>'+bookIcons[2]+'<path d="M4 41L17 37L22 44L30 36L44 41" stroke="#66cdeb" fill="white"/>',48):
   id==='shanghai'?svg(bookIcons[2]+'<g fill="#ff79ae" stroke="#982757" stroke-width="1.5"><circle cx="10" cy="15" r="6"/><circle cx="10" cy="4" r="3"/></g>',48):
@@ -14920,8 +14918,11 @@ function stampGrid(keys){
  return '<div class="pages">'+keys.map(k=>button('tile'+k,tileArt(k),'tile'+(collection.stamps[k]?'':' empty'))).join('')+'</div>'
 }
 function routeHint(key){
- const place=stampRegions[region].id;
- if((kyushuPins[place]||place==='shikoku')&&!kyushuOpen(place))return '';
+ const page=stampRegions[region].id;
+ const island=page==='setouchi'&&shodoDay.stops.includes(key);
+ if(island&&!shikokuDays.shodoDay)return '';
+ const place=page==='setouchi'?(island?'shikoku':'hiroshima'):page;
+ if((kyushuPins[place]||place==='shikoku'||place==='hiroshima')&&!kyushuOpen(place))return '';
  let start='p9',via,mark=0,model;
  if(region===0){
   if(key==='p67')start='p21';
@@ -14964,14 +14965,17 @@ function routeHint(key){
   }
  }else if(key==='gCentral'&&tripLinks.kagoshimaTrain.open){
   start='stokyo';model=picture(29,false,'south')+portPic('hakata',36)+picture(29,false,'gBullet')
- }else if(key==='fAir'||key==='gAir'||key==='tAir'){
+ }else if(key==='fAir'||key==='gAir'||key==='tAir'||key==='sAir'){
   if(!connectingFlightOpen(tripLinks[farRegions[place].plane]))return '';
   start='p26';model=picture(13,false,'airport:bayFlight',true)
+ }else if(key==='sHiro'){
+  if(tripLinks.hiroshimaTrain.open){start='stokyo';model=travelTrainPicture(tripLinks.hiroshimaTrain)}
+  else{start='sAir';model=picture(airportCoach,false,'sAirBus')}
  }else if(key==='hakata'&&!tripLinks.hakataTrain.open){
   start='fAir';model=picture(28,false,'fMetro')
  }else if(key==='nagoya'||key==='kyoto'||key==='hakata'){
   start='stokyo';model=travelTrainPicture(tripLinks[key+'Train'])
- }else if(nagoyaStops.includes(key)||kyotoStops.includes(key)||hakataStops.includes(key)||kagoshimaStops.includes(key)||shikokuStops.includes(key)){
+ }else if(nagoyaStops.includes(key)||kyotoStops.includes(key)||hakataStops.includes(key)||kagoshimaStops.includes(key)||shikokuStops.includes(key)||setouchiStops.includes(key)){
   const {stops,kinds,starts}=Object.values(flightDays(place)).find(d=>d.stops.includes(key,1));
   const i=stops.indexOf(key,1)-1,kind=kinds[i];
   start=stops[i];
@@ -15106,7 +15110,8 @@ function bookInput(id){
  else if(id==='ticket'){detail=id;readMenu('とくべつな きっぷだよ！',[stampRegions[region].event],['W159'])}
  else if(id.startsWith('region')){
   region=Number(id.slice(6));fold=0;detail='';
-  if(stampRegions[region].id==='shikoku')sayEvent('しこく',['W475']);
+  if(stampRegions[region].id==='setouchi')sayEvent('せとうち',['W484']);
+  else if(stampRegions[region].id==='shikoku')sayEvent('しこく',['W475']);
   else if(stampRegions[region].id==='kagoshima')sayEvent('かごしま',['W466']);
   else if(stampRegions[region].id==='hakata')sayEvent('はかた',['W463']);
   else if(stampRegions[region].id==='kyoto')sayEvent('きょうと',['W457']);
@@ -15818,7 +15823,7 @@ function portPic(id,n,cls=''){
  if(id==='sHiro')return mapIcon(farRegions.hiroshima,n);
  if(id==='tOkayama')return icon('feet',n);
  if(id==='tKojima')return icon('train',n);
- if(setouchiStamp(id)||shikokuStops.includes(id)||kagoshimaStops.includes(id))return stampArt(id,n);
+ if(setouchiStops.includes(id)||shikokuStops.includes(id)||kagoshimaStops.includes(id))return stampArt(id,n);
  if(id==='nGarden')return icon('anchor',n);
  if(['fKiku','fKokura','fMoji','fHie','fFront','fWharf','fPier','fSaito'].includes(id))return stampArt(id,n);
  if(id==='fAirRail')return icon('plane',n);
@@ -16117,6 +16122,12 @@ function launchTicket(){
  tripStarts=slot=leg=0;day=[];sky.innerHTML='';
  setTime(ticket==='kamakura'||ticket==='hokkaido'||ticket==='nagoya'||ticket==='kagoshima'?0:3);
  prevTheme=theme;
+ if(ticket==='setouchi'){
+  // 沿用宫岛去程的航道和停船操作，单程票在夜间抵达后直接回册。
+  slot=1;Object.assign(outing,{port:'hiroshima',localDay:'toriiDay',here:'sMiyaguchi',kind:'water'});
+  trip={from:outing.here,end:'sMiya',kind:'sMiyaBoat',car:islandCars.sMiyaBoat,sticker:{port:'sMiya'},path:[]};
+  launchScenic('lake');return
+ }
  if(ticket==='shikoku'){
   const link=tripLinks.shikokuTrain,segments=westRail(link,false,true);
   const {st,to}=segments[0];
@@ -30707,7 +30718,8 @@ function* miyaCoast(c){
  miyaShrine(c.root)
 }
 function miyaShrine(root){
- const g=group(root,222,0,-61),vermilion=0xe84015,roof=0x254045;
+ const g=group(root,222,0,-61),vermilion=gleam(0xe84015,0xff621d),roof=0x254045;
+ const reflection=gleam(0xc97750,0xff9f38),eaves=gleam(0xe84015,0xffda72);
  // 两根主柱和四根袖柱都入水，檐口向两端翘起。
  for(const k of [-1,1]){
   const x=k*3.38;
@@ -30721,14 +30733,14 @@ function miyaShrine(root){
   }
   for(let i=0;i<22;i++){
    const z=2.26+i*.46;
-   box(g,i%3?0xc97750:0x69caca,x+.17*sin(5*i),.016,z,.43+.35*cos(3*i),.014,.119)
+   box(g,i%3?reflection:0x69caca,x+.17*sin(5*i),.016,z,.43+.35*cos(3*i),.014,.119)
   }
  }
  box(g,vermilion,0,5.46,0,10.21,.47,.42);
  box(g,vermilion,0,7.04,0,11.42,.61,.71);
  for(let i=-6;i<=6;i++){
   const y=.016*i*i;
-  box(g,vermilion,i,7.44+y,0,1.09,.42,.86).rotation.z=.032*i;
+  box(g,eaves,i,7.44+y,0,1.09,.42,.86).rotation.z=.032*i;
   box(g,roof,i,7.77+y,0,1.13,.31,1.03).rotation.z=.032*i
  }
  box(g,gold,0,6.23,.32,.99,1.44,.18);
@@ -42159,7 +42171,7 @@ function frame(){
   if(outing.ticket){
    const id=outing.ticket;
    leaveDay();openAlbum();
-   if(farRegions[id]||!finaleReady()){region=stampRegions.findIndex(p=>p.id===id);detail='';fold=0;showBook()}
+   if(id==='setouchi'||farRegions[id]||!finaleReady()){region=stampRegions.findIndex(p=>p.id===id);detail='';fold=0;showBook()}
    else if(id!=='gold')speak('ぜんぶ そろったね！')
   }else if(train?.brush&&slot===3){
    mode='rail';train.phase='cleared';train.age=0;
