@@ -1220,7 +1220,7 @@ button .tripInset.north{height:88px;width:70px}
 .japanAtlas .chartWindow:has(#place-sendai)::-webkit-scrollbar{display:none}
 .atlas .chart .place b{line-height:16px;padding:0 3px;box-shadow:none;border-radius:5px}
 .atlas .chart .place>svg:first-child{width:46px;height:46px;background:none;border:0;box-shadow:none;padding:2px}
-.atlas .chart :is(#place-kamakura,[data-region="setouchi"])>svg:first-child{width:36px;height:36px}
+.atlas .chart #place-kamakura>svg:first-child{width:36px;height:36px}
 .atlas .chart #place-tokyo svg+svg{top:3px;right:3px;width:21px;height:21px;border-radius:50%;padding:1px;border:1px solid #d68c1c;box-shadow:none}
 .atlas .chart .place:active{background:#ffe478;border-color:#e39112}
 .atlas .chart text{font-size:12px;stroke-width:3px}
@@ -1245,11 +1245,13 @@ button .tripInset.north{height:88px;width:70px}
 .atlas .chart .place.closed svg{filter:grayscale(1)}
 .atlas .chart .place.closed b{background:#f8fafb}
 .atlas .chart .place:is(.closed,.striped):after{content:"";position:absolute;top:6px;left:5px;width:16px;height:7px;border:1px solid white;border-radius:3px;background:repeating-linear-gradient(-60deg,#374e63 0 4px,#ffcb42 4px 8px)}
-.atlas .chart .place[data-region]>svg{width:48px;height:48px;padding:0}
+.japanAtlas .chart .place>svg:first-child{width:56px;height:52px;padding:0}
+.japanAtlas .chart .place>svg.zoomMark{position:absolute;right:2px;top:2px;width:17px;height:17px;border:none;box-shadow:none;padding:0;stroke-width:2.4}
+.japanAtlas .chart #place-shikoku>svg:first-child{width:42px;height:39px;margin:0}
 .atlas .chart :is(#place-hokkaido,#place-kyushu) b{font-size:12px}
 .atlas .chart #place-shanghai:not(.closed){background:linear-gradient(145deg,#fff7dc 32%,#f4d395 33% 67%,#fbe8bd 68%)}
-.atlas .chart #place-shanghai>svg:first-child{margin-right:20px}
-.atlas .chart #place-shanghai svg+svg{position:absolute;right:5px;top:7px;width:20px;height:20px;padding:0;border:none;background:none;box-shadow:none}
+.japanAtlas .chart #place-shanghai>svg:first-child{margin:0;width:38px;height:36px}
+.atlas .chart #place-shanghai svg+svg{position:absolute;right:2px;top:3px;width:17px;height:17px;padding:0;border:none;background:none;box-shadow:none}
 .atlas .chart .place:has(small)>svg:first-child{width:32px;height:32px;padding:0}
 /* 地名牌内的航班角标与地标分开，留出底部读音。 */
 .atlas .chart .place>svg.flightMark{position:absolute;top:3px;left:3px;width:18px;height:18px;background:#c0ecff;border-radius:50%;border:none;box-shadow:none;padding:1px}
@@ -17047,14 +17049,42 @@ function tripInset(place,kind='',back=false){
  return svg(land+ink+dot(to,r,'#ffa51a')+dot(to,r*.42,'#123c67'),60,frame,'tripInset seaLand'+(kind?' route '+(north?'north':''):''))
 }
 function regionArt(id){
- const glass='<g stroke="#154369" stroke-width="3"><circle cx="38" cy="10" r="7" fill="#e4faff"/><path d="M43 15l5 5M35 10h6M38 7v6"/></g>';
- const art=id==='setouchi'?'<path fill="#9cd77c" stroke="#43896e" stroke-width="2" d="M2 7H32L28 15L18 17L12 24L2 20ZM6 34L16 27L26 30L38 23L44 31L33 44L23 39L19 44L9 41Z"/>'+
-  '<path stroke="#165a87" stroke-width="3" d="M21 14L25 32M15 22L30 19"/>':
-  id==='kyushu'?'<path d="'+islandShape+'" transform="translate(-4 -3) scale(.122)" stroke="#237667" stroke-width="12" fill="#91d283"/>':
-  '<path fill="#9cd77c" stroke="#43896e" stroke-width="10" transform="translate(-7 -5) scale(.14)" d="'+bayShape+'"/>'+
-  '<g transform="translate(2 3) scale(.48)">'+iconArt.house+'</g>';
- return svg(art+glass,48)
+ const sun=id==='hokkaido'||id==='kyushu'?13:48;
+ return svg('<circle cx="32" cy="31" r="27" fill="#bceaf5" stroke="none"/>'+
+  '<circle cx="'+sun+'" cy="17" r="6" fill="#ffbf38" stroke="none"/>'+japanScenes[id],54,'0 0 64 60')
 }
+// 全国地图使用同一套绘本插画，车站、车票和地方地图仍用各自的图案。
+const japanScenes=(()=>{
+ const path=(d,f='none',w=2.6,s='#204666')=>`<path d="${d}" fill="${f}" stroke="${s}" stroke-width="${w}"/>`;
+ const dot=(x,y,r,c,w=0)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${c}" stroke="#204666" stroke-width="${w}"/>`;
+ const white='#fffdf4',red='#fc6448',gold='#ffbf36',navy='#204666',sea='#43b9dd';
+ const hills=path('M4 45Q12 28 30 40Q48 24 60 45L53 53H11Z','#86ca72',0);
+ const water=path('M5 47Q14 43 23 47T41 47T59 47L52 55H12Z',sea,0)+path('M14 50h9m13 2h9','none',2,white);
+ const nose='M3 0H24Q31 0 39 9L53 15Q58 20 50 21H3Z';
+ const train=color=>path(nose,white,0)+path('M4 1H24Q30 1 38 10L47 14H4Z',color,0)+
+   path('M4 14H48','none',2,color===red?'#efad35':'#fa5191')+path('M23 3Q29 3 35 10H25ZM9 5h7v5H9Z',navy,0)+path(nose);
+ return {
+  hokkaido:path('M3 44L22 11L43 44Z','#69acdf')+path('M13 27L22 11L32 27L25 24L21 29L17 25Z',white,2)+
+   path('M5 46Q24 38 57 45L52 54H12Z',white,0)+dot(42,43,12,white,2.5)+dot(42,26,10,white,2.5)+
+   path('M33 34Q42 37 51 34L51 39Q41 42 33 39Z',red,2)+path('M31 19H53M35 18L36 9H48L50 18Z',red)+dot(39,25,1.6,navy)+dot(46,25,1.6,navy)+
+   path('M42 28l-6 2h6Z','#ff9024',0),
+  sendai:'<g transform="translate(61 9) scale(-.88 .88)">'+train(red)+'</g><g transform="translate(0 30) scale(1.06)">'+train('#00ae94')+'</g>',
+  kanto:hills+path('M7 47V31H18V47M45 47V26H55V47','#72bdde',2)+path('M32 5V15M14 52Q27 33 29 14H35Q37 33 50 52H40Q32 36 24 52Z',red)+
+   path('M27 23H37L38 28H26ZM20 35H44V40H20Z',white,2)+path('M26 14H38V19H26Z',gold,2),
+  nagoya:hills+path('M12 52V35H20V21H44V35H52V52Z',white)+path('M18 21L32 11L46 21ZM7 37L22 26H42L57 37Z','#42b195')+
+   path('M25 43v5m7-5v5m7-5v5M21 9l3 6m19-6-3 6','none',3)+dot(21,10,3,gold,1.6)+dot(43,10,3,gold,1.6),
+  kyoto:hills+path('M32 4V16M19 52L25 16H39L45 52Z',red)+[0,1,2,3,4].map(i=>
+   path(`M${18-i*2} ${18+i*8}L32 ${10+i*8}L${46+i*2} ${18+i*8}Q32 ${21+i*8} ${18-i*2} ${18+i*8}Z`,'#406488',1.9)).join('')+dot(32,6,2.6,gold),
+  kyushu:path('M4 48L22 23H39L59 48Z','#637fa0')+path('M15 33L22 23H39L48 34L36 30L31 37L26 30Z','#ff8051',2)+
+   path('M26 18Q18 11 29 8Q35 0 42 7Q54 6 51 15Q49 20 39 17L34 20Z',white,2.2)+hills,
+  shikoku:hills+path('M4 32L15 14Q32 44 49 14L60 32M23 25V35M32 29V35M41 25V35','none',2.3)+path('M12 47V12H18V47M46 47V12H52V47',white)+
+   path('M3 34H61V40H3Z',gold)+water,
+  okinawa:water+path('M12 26L9 12L23 17Q32 10 41 17L55 12L52 26Q63 40 47 44Q32 56 17 44Q1 40 12 26Z','#f38948')+
+   path('M17 30Q22 21 32 29Q42 21 47 30Q51 44 32 46Q13 44 17 30Z','#ffda87',0)+
+   path('M17 26Q21 20 25 26M39 26Q43 20 47 26M24 36Q32 43 40 36')+path('M28 30H36L32 33Z',navy,2)+dot(32,17,5,gold,2),
+  shanghai:path('M6 46V29H16V46M32 46V22L43 15V46M45 46V29L54 24V46','#63b8de',2)+path('M14 47L21 34V16H26V34L33 47M23 5V16',white)+
+   dot(23,17,5,'#ff8591',2.4)+dot(23,34,9,'#fa6179',2.6)+path('M19 32H26','none',2,white)+water}
+})();
 function japanNav(page){
  if(page==='japan')return button('kantoBack',icon('house',42)+tr('かんとう','关东'));
  const bay=page==='kanto',box=bay?[22,20]:page==='setouchi'?[9,24]:[2,30];
@@ -17117,19 +17147,20 @@ function mapCities(page,mat){
  }
  return cities
 }
-function mapButton(place,pins){
+function mapButton(place,pins,japan){
  const {id,region,open,soon,striped}=place,[x,y]=pins[id],overseas=id==='shanghai';
  const position='left:'+x/360*100+'%;top:'+y/420*100+'%';
  const target=region?'data-region="'+region+'"':'data-place="'+id+'"';
  const cls=(open?'':' closed')+(soon?' soon':'')+(striped?' striped':'');
  const label=soon?tr('もうすぐ','即将开放'):overseas?tr('かいがい','海外'):'';
- const art=region?regionArt(region):mapIcon(place,46);
+ const art=japan?regionArt(id):mapIcon(place,46);
+ const zoom=region?svg('<circle cx="8" cy="8" r="6" fill="white"/><path d="M13 13L18 18M5 8H11M8 5V11"/>',17,'0 0 20 20','zoomMark'):'';
  const flight=tripLinks[place.plane];
  const flies=open&&!mat&&(region?place.flies:
   connectingFlight(flight)?connectingFlightOpen(flight):flight?.open);
  const extra=(id==='tokyo'?icon('house',21):overseas?icon('globe',20):'')+
   (flies?svg(iconArt.plane,22,'0 0 48 48','flightMark'):'');
- return '<button style="'+position+'" id="place-'+id+'" '+target+' class="place'+cls+'">'+art+extra+
+ return '<button style="'+position+'" id="place-'+id+'" '+target+' class="place'+cls+'">'+art+zoom+extra+
   '<b>'+tr(...place.name).replace('・','<br>')+'</b>'+(label?'<small>'+label+'</small>':'')+'</button>'
 }
 function worldMap(page,from=null,toolsAt=null){
@@ -17147,7 +17178,7 @@ function worldMap(page,from=null,toolsAt=null){
  if(japan&&from)view.place=view.focus=from==='setouchi'?'shikoku':from;
  const sendai=japan&&view.place==='sendai'&&cities.some(c=>c.id==='sendai');
  const focus=!sendai&&cities.find(c=>c.id===view.focus);
- const pins=cities.map(place=>mapButton(place,layout)).join('');
+ const pins=cities.map(place=>mapButton(place,layout,japan)).join('');
  const heading=japan?['にっぽんちず','日本地图']:japanRegions[page].name;
  const nav=japanNav(page);
  const tools=button('lang',icon('globe',28)+tr('にほんご','中文'),'lang')+musicButton()+mute()+
