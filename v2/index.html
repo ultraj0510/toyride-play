@@ -1712,11 +1712,14 @@ button .tripInset.north{height:88px;width:70px}
  #ui .neHead~#skipView.legSkip{top:auto;bottom:var(--bottom)}
  #ui .neHead~#neFork{left:96px;top:6px;bottom:auto}
 }
-.rideNote{display:flex;align-items:center;justify-content:center;gap:7px;max-width:96%;padding:4px 10px;border-radius:16px;background:#fff1c6;color:#513821;font-size:clamp(14px,2.2vw,18px);line-height:1.28;white-space:normal}
+.rideNote{word-break:normal;overflow-wrap:anywhere;display:flex;align-items:center;justify-content:center;gap:7px;max-width:96%;padding:4px 10px;border-radius:16px;background:#fff1c6;color:#513821;font-size:clamp(14px,2.2vw,18px);line-height:1.28;white-space:normal}
 .rideNote svg,.stopStory svg{flex:none}
 .depot .large:has(.rideNote){gap:5px;padding-bottom:8px;grid-template-rows:minmax(0,1fr) auto auto auto}
 .coreAction:has(.stopStory){flex-wrap:wrap;align-content:center;gap:1px 6px}
 .stopStory{display:flex;align-items:center;justify-content:center;gap:4px;flex-basis:100%;font-size:15px;line-height:1.1;background:#fff4cf;color:#513821;border-radius:18px}
+.depot .large.localWindow:has(.rideNote){grid-template-rows:minmax(0,1fr) auto auto;background:#fffaf0}
+.windowArt{height:100%;width:100%;min-height:0;background:linear-gradient(#adedff,#fff8da);display:grid;place-items:center;grid-template-rows:minmax(0,1fr)}
+.windowArt svg{width:100%;height:100%;max-height:36vh;filter:drop-shadow(0 3px 0 white)}
 </style>
 <meta name="theme-color" content="#66d1ff">
 <meta name="apple-mobile-web-app-title" content="うんてんごっこ">
@@ -9509,18 +9512,56 @@ const localRides={
  'road/ryukyu99':{name:'99路巴士',art:'oAsahi',look:['ゆいレール','单轨电车'],note:['きゅうじゅうきゅうばん。あさひばしで のりかえ','琉球巴士交通 · 99路天久新都心线。在旭桥可以换单轨。']},
  'rail/yui':{name:'冲绳单轨',art:'oMakishi',look:['シーサー','风狮'],note:['ゆいレール。やねに シーサー！','冲绳都市单轨 · 从高处找屋顶上的风狮。']}
 };
+// 地方卡用已有站章和实录。相同站点可能有几种交通工具，旧存档无法区分时只展示站名。
+function localStop(key,art,ja,name,word,zh,short,detail){
+ localRides[key]={art,ja,name,look:[word,zh],note:[short,detail]}
+}
+localStop('harbor/red','bricks','あかい しバス','红色市营巴士','あかれんがそうこ','红砖仓库','まどを みて。あかい れんがが ずらり！','横滨市营巴士。数数红砖仓库一排有几扇窗。')
+localStop('harbor/bus','garden','よこはましえいバス','横滨市营巴士','いけ','池塘','さんけいえんで いけと とうを さがそう','横滨市营巴士。三溪园的塔倒映在池子里吗？')
+localStop('harbor/island','daibutsu','えのしま バス','江之岛巴士','だいぶつ','大佛','おりたら だいぶつを みあげよう','镰仓去江之岛的巴士。下车仰头找大佛。')
+localStop('harbor/hakone','motohakone','はこねの やまの バス','箱根山路巴士','もとはこね','元箱根','やまみちの さきに みずうみが みえるよ','箱根山路巴士。转过山弯，看看湖边的船。')
+localStop('harbor/kisarazu','clamBeach','きさらづの バス','木更津巴士','かいがら','贝壳','しおが ひいたら すなから かいを さがそう','木更津巴士。退潮时，大家提着小桶来挖贝。')
+localStop('harbor/kominato','farm','ぼうそうの バス','房总接驳巴士','ひつじ','绵羊','きしゃから バスへ。ひつじに あいに いこう','房总接驳巴士。换下柴油小火车，去牧场看羊。')
+localStop('harbor/chiba','lawn','まくはりの バス','幕张巴士','しばふ','草坪','しばふに シートを ひいて おべんとう！','幕张巴士。到草坪上铺好垫子，一起吃便当。')
+localStop('air/hill','hill','なりたの バス','成田观机巴士','さくら','樱花','さくらの やまから ひこうきを さがそう','成田机场旁。站在樱花山上，找一架降落的飞机。')
+localStop('harbor/deck','bigWheel','にかいだてバス','横滨双层巴士','かんらんしゃ','摩天轮','にかいの まどから かんらんしゃを さがそう','坐上双层巴士的二层，找港边的摩天轮。')
+localStop('harbor/swim','canal','すいりくバス','横滨水陆巴士','うんがこうえん','运河公园','タイヤの まま みずに ざぶん！','横滨水陆巴士。车轮还在，巴士已经下水了。')
+localStop('harbor/cable','canal','よこはまの ロープウェイ','横滨缆车','うんがこうえん','运河公园','うんがの うえを そらさんぽ','横滨空中缆车。低头找运河上的小船。')
+localStop('rail/mm','chukagai','みなとみらいせん','港未来线','ちゅうかがい','中华街','ちかから でたら まちの もんを さがそう','港未来线。走出地下车站，找中华街牌楼。')
+localStop('rail/negishi','kannai','ねぎしせん','根岸线','かんない','关内','かんないで おりたら やきゅうじょうへ','根岸线。关内下车，跟着球迷去球场。')
+localStop('rail/seaTram','hase','えのでん','江之电','はせ','长谷','いえの あいだを ぬけて うみへ','江之电。从民居间穿过，找找大海。')
+localStop('rail/skyRail','shonanEnoshima','しょうなん モノレール','湘南单轨','しょうなん えのしま','湘南江之岛','レールは どこかな。あたまの うえ！','湘南单轨。车厢挂在轨道下方，抬头找轨道。')
+localStop('road/rickshaw','dango','じんりきしゃ','镰仓人力车','だんごや','团子摊','くるまを とめて おだんごを ひとくし','镰仓人力车。停在团子摊边，一串有几颗？')
+localStop('lake/enoshima','isle','えのしまの こぶね','江之岛小船','しま','小岛','はしを わたらず ふねで しまへ','江之岛小船。今天从水上看通往岛上的桥。')
+localStop('rail/hakone','gora','はこね とざんでんしゃ','箱根登山电车','ごうら','强罗','むきを かえて じぐざぐ のぼろう','箱根登山电车。换个方向，沿之字形山路爬坡。')
+localStop('rail/incline','sounzan','ケーブルカー','箱根登山缆车','そううんざん','早云山','さかみちでも ゆかは かいだんだよ','箱根登山缆车。停在斜坡上，找找阶梯。')
+localStop('hakone/rope','owaku','はこねの ロープウェイ','箱根空中缆车','おおわくだに','大涌谷','たにから のぼる しろい けむりを さがそう','坐缆车过大涌谷，找山谷里升起的白汽。')
+localStop('lake/boat','southPier','あしのこの ふね','芦之湖游船','はこねまちこう','箱根町港','みずうみから やまを ながめよう','坐芦之湖游船，从水面回望山路。')
+localStop('rail/diesel','nanohana','こみなとてつどう','小凑铁道','なのはな','油菜花','きいろい はなと あかい きしゃ','小凑铁道。红色柴油列车开过春天的油菜花田。')
+localStop('rail/mono','zooGate','ちば モノレール','千叶单轨','どうぶつこうえん','动物公园','レールの したに ぶらさがって どうぶつこうえんへ','千叶都市单轨。挂在轨道下去动物公园。')
+localStop('rail/coastal','inage','けいようせん','京叶线','いなげかいがん','稻毛海岸','でんしゃを おりて うみの ほうへ','京叶线。稻毛海岸下车，找往海边的路。')
+localStop('lake/ferry','nakanoshima','きさらづの こぶね','木更津小船','なかのしま','中之岛','あかい はしを したから みよう','木更津小船。抬头看中之岛的红桥。')
+localStop('bay/nokogiri','nokogiri','のこぎりやまの ロープウェイ','锯山缆车','のこぎりやま','锯山','うみが どんどん ちいさく なるよ','金谷的锯山缆车。往上走，港口里的船变小了。')
+localStop('rail/bay','sdaiba','ゆりかもめ','百合海鸥号','だいば','台场','はしへ ぐるりと のぼろう','百合海鸥号。绕一圈爬高，再过彩虹桥。')
+localStop('rail/tram','sasuka','とでん あらかわせん','都电荒川线','あすかやま','飞鸟山','くるまと ならんで はしる でんしゃだよ','都电荒川线。到飞鸟山看电车与汽车并排走。')
+const busIntros={
+ 'harbor/red':'よこはましえいバス','harbor/bus':'よこはましえいバス',
+ 'harbor/hakone':'はこね\nやまの バス','harbor/kisarazu':'きさらづ\nろせんバス。',
+ 'harbor/kominato':'なのはな\nろせんバス。','harbor/chiba':'かいひんまくはり\nろせんバス。',
+ 'air/hill':'なりたくうこう\nろせんバス。'
+};
 function rideNote(key){
  const info=localRides[key];
  return info?'<span class="rideNote">'+svg(stampInk[info.art],32)+tr(...info.note)+'</span>':''
 }
-function stopStory(key,observe){
+function stopStory(key,observe,action='openDoor'){
  const {art,look,name}=localRides[key];
- const label=observe?tr(...look):tr(key==='bus/3'?'れんせつバス':fleet.get(key)[2].replace(/！$/,''),name);
- $('#openDoor').insertAdjacentHTML('afterbegin','<span class="stopStory">'+(observe?svg(stampInk[art],26):'')+label+'</span>');
+ const label=observe?tr(...look):tr(localRides[key].ja||(key==='bus/3'?'れんせつバス':fleet.get(key)[2].replace(/！$/,'')),name);
+ $('#'+action).insertAdjacentHTML('afterbegin','<span class="stopStory">'+(observe?svg(stampInk[art],26):'')+label+'</span>');
  if(observe)sayNext(look[0])
 }
 function rideReading(key){
- return fleet.get(key)[2]+(key==='bus/3'?'\nれんせつバス':'')+'\n'+localRides[key].look[0]
+ return (busIntros[key]||fleet.get(key)[2])+(key==='bus/3'?'\nれんせつバス':'')+'\n'+localRides[key].look[0]
 }
 function busBoard(line,id){
  const name=lineJobs['line'+line];
@@ -15122,13 +15163,14 @@ function parkedCard(key,index,big=false){
  const {count,night}=collection.garage[key],name=fleet.get(key)[2].replace(/[！。]$/,'');
  const line=key.startsWith('bus/')?Number(key.slice(4)):0;
  const badge=key==='rail/neGreen'?neFlake:key==='rail/neRed'?nePaw:'';
- const label=line?busBoard(line,routes[line-1].places[2]):badge?svg(badge,22)+tr(name,key==='rail/neGreen'?'绿色新干线':'红色新干线'):name;
+ const info=localRides[key];
+ const label=line?busBoard(line,routes[line-1].places[2]):badge?svg(badge,22)+tr(name,key==='rail/neGreen'?'绿色新干线':'红色新干线'):info?.ja?tr(info.ja,info.name):name;
  const wheels=svg('<g fill="#385370" stroke="#183c60" stroke-width="2"><circle cx="14" cy="24" r="11"/><circle cx="35" cy="24" r="11"/></g><path d="M14 24h0M35 24h0" stroke="white" stroke-width="8"/>');
  const marks=[icon('wheel'),count>=2&&wheels,night&&timeIcon(3),key.startsWith('special/')&&'とくべつ'];
  const row=marks.map((m,i)=>'<i'+(m?i===3?' class="earned special"':' class="earned"':'')+'>'+(m||'')+'</i>').join('');
  return button(big?'shrink':'bay'+index,'<span class="parkedToy">'+bayImage(key)+'</span><span>'+label+'</span>'+(big?rideNote(key):'')+'<span class="medals">'+row+'</span>','parked'+(sendaiVehicle(key)?' neCar':'')+(big?' large':''))
 }
-function showGarage(index,together=false){
+function showGarage(index,together=false,windowView=false){
  mode='myGarage';
  const key=parked[index],pages=Math.ceil(parked.length/4);
  let body,nav;
@@ -15137,6 +15179,12 @@ function showGarage(index,together=false){
   body=button('bay'+index,'<span class="parkedToy">'+picture(29,false,'nePair')+'</span><span>'+tr(storyLine,'在一起')+'</span>','parked large coupled');
   nav=button('bayBack',icon('prev')+tr('もどる','返回'))+replay();
   sayEvent(storyLine,['W496'],false,()=>!!$('.coupled'))
+ }else if(windowView){
+  const info=localRides[key];
+  storyLine=info.look[0];
+  body=button('bay'+index,'<span class="windowArt">'+stampArt(info.art,180)+'</span><span>'+tr(...info.look)+'</span><span class="rideNote">'+tr(...info.note)+'</span>','parked large localWindow');
+  nav=button('windowBack'+index,icon('prev')+tr('もどる','返回'))+replay();
+  speak(storyLine)
  }else if(key){
   const [car,,name]=fleet.get(key);
   storyLine=localRides[key]?rideReading(key):name;
@@ -15165,6 +15213,7 @@ function showGarage(index,together=false){
   sayEvent(storyLine,ids,false,()=>!!$('#shrink'))
   body=parkedCard(key,index,true);
   nav=button('bayBack',icon('prev')+'もどる')+replay()+(key==='special/gold'?button('goldTicket',icon('ticket',38)):'')
+  if(localRides[key]&&key!=='rail/neGreen'&&key!=='rail/neRed')nav+=button('window'+index,icon('busLook',32)+tr('みる','看看'),'together');
   if(key==='rail/neGreen'||key==='rail/neRed')nav+=button('pair'+index,neToyNoses()+tr('いっしょ','在一起'),'together')
  }else{
   body=Array.from({length:4},(_,i)=>parkedCard(parked[bayPage*4+i],bayPage*4+i)).join('');
@@ -15182,6 +15231,8 @@ function garageInput(id){
   const pages=Math.ceil(parked.length/4);
   bayPage=(bayPage+pages+(id==='more'?1:-1))%pages
  }
+ if(/^windowBack\d+$/.test(id)){showGarage(Number(id.slice(10)));return}
+ if(/^window\d+$/.test(id)){showGarage(Number(id.slice(6)),false,true);return}
  if(/^pair\d+$/.test(id)){showGarage(Number(id.slice(4)),true);return}
  showGarage(/^bay\d+$/.test(id)?Number(id.slice(3)):undefined)
 }
@@ -15326,7 +15377,12 @@ function stampRide(key){
  if(stickerJobs[job]==='bus'&&key===['','p21','p25','p8'][band])return 'bus/'+band;
  if(car===10&&(key==='kGold'||key==='kKiyomizu'))return 'road/kCityBus';
  if(car===10&&key==='oAsahi')return 'road/ryukyu99';
- if(car===28&&key==='oMakishi')return 'rail/yui'
+ if(car===28&&key==='oMakishi')return 'rail/yui';
+ const matches=Object.keys(localRides).filter(k=>{
+  const info=localRides[k];
+  return info.ja&&info.art===key&&car===(k==='air/hill'?10:k==='hakone/rope'?28:fleet.get(k)[0])
+ });
+ if(matches.length===1)return matches[0]
 }
 function stampDetail(key){
  const c=collection.stamps[key];
@@ -19033,7 +19089,7 @@ function fieldPrompt(r,id){
  else{
   const [mark,ja,zh]=airfieldActions[id];
   $('#doors').innerHTML=button(id,icon(mark,40)+tr(ja,zh),'coreAction mountainAction');
-  r.words=ja
+  r.words=id==='climbHill'?busIntros['air/hill']+'\n'+ja:ja
  }
  const ids={luggage:['W87','W154','W158'],tanker:['W69','W158'],pushJet:['W88','W158','W392','W396'],
   park:['A07'],spotPlane:['V03'],taxiJet:['W128','W155','W427'],landJet:['W127','W111'],climbHill:['W132','W179'],downHill:['W133'],
@@ -19196,7 +19252,7 @@ function startAirfield(){
  }
  const start=hill?slot%2?'downHill':'climbHill':deck?'spotPlane':['luggage','tanker','pushJet','taxiJet'][slot];
  const [ja,zh,mark]=airportDays[id];
- ui.innerHTML='<div class="railStatus"><div class="railHead">'+timeIcon(outing.ticket?theme:slot,30)+icon(mark,28)+tr(ja,zh)+'</div></div>'+
+ ui.innerHTML='<div class="railStatus"><div class="railHead">'+timeIcon(outing.ticket?theme:slot,30)+icon(mark,28)+(hill?tr('なりたの バス','成田观机巴士'):tr(ja,zh))+'</div></div>'+
   '<div class="tools">'+replay()+musicButton()+mute()+'</div><div id="doors"></div>'+exitButton();
  fieldPrompt(r,start);fieldPose(r);
  trip.path.push([base.position.x,base.position.z])
@@ -20115,6 +20171,13 @@ function portState(r,phase){
  if(r.port==='okinawa'&&!i&&phase==='stopped'&&r.stage!=='lake')words=(r.coachLine?'あかい くうこうバス':r.stage==='bus'?'きゅうじゅうきゅうばん バス':'ゆいレール')+'\n'+words;
  if((r.stage==='tTram'||r.stage==='gTram')&&phase==='red')action='chime';
  if((r.stage==='tTram'||r.stage==='gTram'||r.stage==='kRanden')&&phase==='green'){action='chime';words=railWords.green+railWords.bell}
+ // 自动开门的站点等孩子关门时再展示，避免同一站提示两次。
+ const autoDoor=i&&r.busService&&r.port!=='okinawa'&&r.port!=='shanghai';
+ const localKey=action===(autoDoor?'closeDoor':'openDoor')&&!r.connector&&!trip.travel&&outing.localDay?drivenVehicle(r):null;
+ if(!i&&busIntros[localKey]){
+  const intro=busIntros[localKey];
+  words=intro+'\n'+(intro.startsWith(words.split('\n')[0]+'\n')?busWords.open:words)
+ }
  if(words)sayEvent(words,stationWords(r,phase,words),false,()=>train===r&&r.phase===phase);
  if(words)r.words=words;
  const stop=moving||skiff&&phase==='stowOars'?next:id;
@@ -20138,7 +20201,9 @@ function portState(r,phase){
  const prefix=moving?tr('つぎは','下一站'):'';
  $('.railStatus').innerHTML='<div class="railHead">'+(moving&&(nightBridge||r.stage==='gTram'||r.busKind==='gHillBus')?'<span class="nextStop">'+prefix+'</span>':prefix)+badge+'</div><div class="portSeats">'+seats+portPic(r.shuttle?next:r.stations[r.stations.length-1].id,34)+'</div>';
  showAction(action);
- if(action==='openDoor'&&(outing.localDay==='templeDay'||outing.localDay==='streetDay')){
+ if(localRides[localKey]?.ja){
+  if(!i||localRides[localKey].art===id)stopStory(localKey,i>0,action)
+ }else if(action==='openDoor'&&(outing.localDay==='templeDay'||outing.localDay==='streetDay')){
   const key=drivenVehicle(r);
   if(localRides[key]){
    const look=i>0&&(id==='oMakishi'||id==='oAsahi'&&key==='road/ryukyu99');
@@ -44426,6 +44491,10 @@ function railState(phase){
  if(phase==='swap'){mountainState(r,phase);return}
  if(tram&&phase==='departing')return;
  else showAction(action);
+ if(action==='openDoor'&&!outing.ticket&&(r.harborRail||tram||outing.job==='bayline')){
+  const key=drivenVehicle(r),stop=(r.harborRail?'':'s')+r.stations[i].id;
+  if(localRides[key]&&(!i||localRides[key].art===stop))stopStory(key,i>0)
+ }
  if(r.pilot&&['bell','running','braking','perfect'].includes(phase))railPilotState(r,phase);
  if(tram)tramSignal(action,phase);
  $('.railExtra').innerHTML=!r.local&&travel?(r.car===30?button('front',icon('busLook'),'circle',tr('まえを みる','看前方')):r.car===12?button('trainBell',icon('bell'),'circle',tr('ベル','车铃')):''):''
