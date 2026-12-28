@@ -4286,7 +4286,7 @@ function northDoorPaint(p,x,bottom,z,width,beltY,side=1,band=bulletBands.north){
 const commuterLiveries={
  neSenseki:[0x384496,0x0099d6],neLocal:[0xd03b82],
  sRed:[0xd61b37],
- tKoto:[0x1968bd,0x62c7ea],
+ tKoto:[0xffc515,0xffdc49],
  tMarine:[0x1664a5,0xc5a984],
  fRapid:[0x172839],fLocal:[0x27394b],
  fMetro:[0x1866bd,0xffffff],nHigashi:[0xffcc00],nMeijo:[0x9236cc],nMeiko:[0x9236cc],
@@ -9520,150 +9520,154 @@ function localStop(key,art,ja,name,word,zh,short,detail){
 const rideIntros={
  'harbor/bus':'よこはましえいバス','road/ryukyu99':localRides['road/ryukyu99'].ja,
  'harbor/kominato':'なのはな\nろせんバス。',
- 'lake/neBayBoat':'まつしま\nかんこうせん','coach/hakoneCoach':'はこね\nこうそくバス',
+ 'coach/hakoneCoach':'はこね\nこうそくバス',
  'car/35':'よこはま\nこうそくバス'
 };
-function busStop(key,art,ja,...details){
+function namedRide(key,art,ja,...details){
  localStop(key,art,ja,...details);
  rideIntros[key]=ja
 }
-busStop('harbor/red','bricks','よこはましえい あかいバス','横滨市营红巴士','あかれんがそうこ','红砖仓库','あかい バスで あかれんがそうこへ','横滨市营观光巴士。坐红车去看红砖仓库。')
+namedRide('harbor/red','bricks','よこはましえい あかいバス','横滨市营红巴士','あかれんがそうこ','红砖仓库','あかい バスで あかれんがそうこへ','横滨市营观光巴士。坐红车去看红砖仓库。')
 localStop('harbor/bus','garden','よこはましえいバス','横滨市营巴士','いけ','池塘','さんけいえんで いけと とうを さがそう','横滨市营巴士。三溪园的塔倒映在池子里吗？')
-busStop('harbor/island','daibutsu','えのでんバス','江之电巴士','だいぶつ','大佛','かまくらから だいぶつまえへ','江之电巴士。从镰仓站出发，在大佛前下车。')
-busStop('harbor/hakone','motohakone','はこねとざんバス','箱根登山巴士','もとはこね','元箱根','さかを のぼって もとはこねこうへ','箱根登山巴士。沿山路上坡，去元箱根港看湖。')
-busStop('harbor/kisarazu','clamBeach','にっとうこうつう ろせんバス','日东交通公交车','かいがら','贝壳','しおみせんで きさらづこうへ。かいを さがそう','日东交通·潮见线。到木更津港下车，走去海边挖贝。')
+namedRide('harbor/island','daibutsu','えのでんバス','江之电巴士','だいぶつ','大佛','かまくらから だいぶつまえへ','江之电巴士。从镰仓站出发，在大佛前下车。')
+namedRide('harbor/hakone','motohakone','はこねとざんバス','箱根登山巴士','もとはこね','元箱根','さかを のぼって もとはこねこうへ','箱根登山巴士。沿山路上坡，去元箱根港看湖。')
+namedRide('harbor/kisarazu','clamBeach','にっとうこうつう ろせんバス','日东交通公交车','かいがら','贝壳','しおみせんで きさらづこうへ。かいを さがそう','日东交通·潮见线。到木更津港下车，走去海边挖贝。')
 localStop('harbor/kominato','farm','ぼうそうの バス','房总接驳巴士','ひつじ','绵羊','きしゃから バスへ。ひつじに あいに いこう','房总接驳巴士。换下柴油小火车，去牧场看羊。')
-busStop('harbor/chiba','lawn','けいせいバス ちばセントラル','京成巴士千叶中央','しばふ','草坪','かいひんまくはりから いなげかいがんへ','京成巴士千叶中央。海滨幕张和稻毛海岸之间，找找海边的草坪。')
-busStop('air/hill','hill','けいせいバス ちばイースト','京成巴士千叶东','さくら','樱花','くうこうから さくらのやまへ。ひこうき みえた？','京成巴士千叶东·樱花山线。从机场出发，去山上看飞机。')
+namedRide('harbor/chiba','lawn','けいせいバス ちばセントラル','京成巴士千叶中央','しばふ','草坪','かいひんまくはりから いなげかいがんへ','京成巴士千叶中央。海滨幕张和稻毛海岸之间，找找海边的草坪。')
+namedRide('air/hill','hill','けいせいバス ちばイースト','京成巴士千叶东','さくら','樱花','くうこうから さくらのやまへ。ひこうき みえた？','京成巴士千叶东·樱花山线。从机场出发，去山上看飞机。')
 localStop('harbor/deck','bigWheel','にかいだてバス','横滨双层巴士','かんらんしゃ','摩天轮','にかいの まどから かんらんしゃを さがそう','坐上双层巴士的二层，找港边的摩天轮。')
-busStop('harbor/swim','canal','ひのまるの すいりくバス','日之丸水陆巴士','うんがこうえん','运河公园','よこはまの うんがに ざぶん！','日之丸自动车兴业。坐水陆巴士从横滨街头开进水里。')
-localStop('harbor/cable','canal','よこはまの ロープウェイ','横滨缆车','うんがこうえん','运河公园','うんがの うえを そらさんぽ','横滨空中缆车。低头找运河上的小船。')
-localStop('rail/mm','chukagai','みなとみらいせん','港未来线','ちゅうかがい','中华街','ちかから でたら まちの もんを さがそう','港未来线。走出地下车站，找中华街牌楼。')
-localStop('rail/negishi','kannai','ねぎしせん','根岸线','かんない','关内','かんないで おりたら やきゅうじょうへ','根岸线。关内下车，跟着球迷去球场。')
+namedRide('harbor/swim','canal','ひのまるの すいりくバス','日之丸水陆巴士','うんがこうえん','运河公园','よこはまの うんがに ざぶん！','日之丸自动车兴业。坐水陆巴士从横滨街头开进水里。')
+namedRide('harbor/cable','canal','せんようの ロープウェイ','泉阳空中缆车','うんがこうえん','运河公园','うんがの うえを そらさんぽ','泉阳兴业。横滨樱木町到运河公园，从水面上方看小船。')
+namedRide('rail/mm','chukagai','みなとみらいせん','港未来线','ちゅうかがい','中华街','ちかから でたら まちの もんを さがそう','横滨高速铁道·港未来线。到港边找摩天轮。')
+namedRide('rail/negishi','kannai','じぇいあーる ねぎしせん','JR根岸线','かんない','关内','かんないで おりたら やきゅうじょうへ','JR东日本·根岸线。关内站下车，跟着球迷去球场。')
 localStop('rail/seaTram','hase','えのでん','江之电','はせ','长谷','いえの あいだを ぬけて うみへ','江之电。从民居间穿过，找找大海。')
 localStop('rail/skyRail','shonanEnoshima','しょうなん モノレール','湘南单轨','しょうなん えのしま','湘南江之岛','レールは どこかな。あたまの うえ！','湘南单轨。车厢挂在轨道下方，抬头找轨道。')
 localStop('road/rickshaw','dango','じんりきしゃ','镰仓人力车','だんごや','团子摊','くるまを とめて おだんごを ひとくし','镰仓人力车。停在团子摊边，一串有几颗？')
 localStop('lake/enoshima','isle','えのしまの こぶね','江之岛小船','しま','小岛','はしを わたらず ふねで しまへ','江之岛小船。今天从水上看通往岛上的桥。')
 localStop('rail/hakone','gora','はこね とざんでんしゃ','箱根登山电车','ごうら','强罗','むきを かえて じぐざぐ のぼろう','箱根登山电车。换个方向，沿之字形山路爬坡。')
-localStop('rail/incline','sounzan','ケーブルカー','箱根登山缆车','そううんざん','早云山','さかみちでも ゆかは かいだんだよ','箱根登山缆车。停在斜坡上，找找阶梯。')
-localStop('hakone/rope','owaku','はこねの ロープウェイ','箱根空中缆车','おおわくだに','大涌谷','たにから のぼる しろい けむりを さがそう','坐缆车过大涌谷，找山谷里升起的白汽。')
-localStop('lake/boat','southPier','あしのこの ふね','芦之湖游船','はこねまちこう','箱根町港','みずうみから やまを ながめよう','坐芦之湖游船，从水面回望山路。')
+namedRide('rail/incline','sounzan','はこねとざん ケーブルカー','箱根登山缆车','そううんざん','早云山','さかみちでも ゆかは かいだんだよ','从强罗到早云山，箱根登山缆车沿着斜坡上的轨道走。')
+namedRide('hakone/rope','owaku','はこね ロープウェイ','箱根空中缆车','おおわくだに','大涌谷','たにから のぼる しろい けむりを さがそう','箱根空中缆车。早云山换车，吊厢离开地面，前往大涌谷。')
+namedRide('lake/boat','southPier','はこね かんこうせん','箱根观光船','はこねまちこう','箱根町港','みずうみから やまを ながめよう','箱根观光船。坐船横过芦之湖，找岸边的鸟居。')
 localStop('rail/diesel','nanohana','こみなとてつどう','小凑铁道','なのはな','油菜花','きいろい はなと あかい きしゃ','小凑铁道。红色柴油列车开过春天的油菜花田。')
-localStop('rail/mono','zooGate','ちば モノレール','千叶单轨','どうぶつこうえん','动物公园','レールの したに ぶらさがって どうぶつこうえんへ','千叶都市单轨。挂在轨道下去动物公园。')
-localStop('rail/coastal','inage','けいようせん','京叶线','いなげかいがん','稻毛海岸','でんしゃを おりて うみの ほうへ','京叶线。稻毛海岸下车，找往海边的路。')
+namedRide('rail/mono','zooGate','ちばとし モノレール','千叶都市单轨','どうぶつこうえん','动物公园','レールの したに ぶらさがって どうぶつこうえんへ','千叶都市单轨。去动物公园时，找找车顶上方的轨道。')
+namedRide('rail/coastal','inage','じぇいあーる けいようせん','JR京叶线','いなげかいがん','稻毛海岸','でんしゃを おりて うみの ほうへ','JR东日本·京叶线。坐红色带子的电车去海滨幕张。')
 localStop('lake/ferry','nakanoshima','きさらづの こぶね','木更津小船','なかのしま','中之岛','あかい はしを したから みよう','木更津小船。抬头看中之岛的红桥。')
 localStop('bay/nokogiri','nokogiri','のこぎりやまの ロープウェイ','锯山缆车','のこぎりやま','锯山','うみが どんどん ちいさく なるよ','金谷的锯山缆车。往上走，港口里的船变小了。')
 localStop('rail/bay','sdaiba','ゆりかもめ','百合海鸥号','だいば','台场','はしへ ぐるりと のぼろう','百合海鸥号。绕一圈爬高，再过彩虹桥。')
 localStop('rail/tram','sasuka','とでん あらかわせん','都电荒川线','あすかやま','飞鸟山','くるまと ならんで はしる でんしゃだよ','都电荒川线。到飞鸟山看电车与汽车并排走。')
-busStop('road/neZaoBus','neFoot','やまこうバス','山交巴士','ざおう おんせん','藏王温泉','ふゆの せんだいから ざおうおんせんへ','山交巴士·仙台到藏王温泉。冬天坐这班车去换缆车。')
-localStop('harbor/neZaoRope','neIce','ざおうの ロープウェイ','藏王缆车','じゅひょう','树冰','きに ゆきと こおり。どんな かたちかな？','藏王山顶。雪和冰裹住树，像什么动物？')
-localStop('rail/neSenseki','neHon','せんせきせん','仙石线','ほんしおがま','本盐釜','えきを でて ふねの のりばへ あるこう','仙石线。本盐釜站下车，走到港口换船。')
-localStop('lake/neBayBoat','neBay','まつしまの ふね','松岛游船','かもめ','海鸥','まつの しまの うえに かもめは なんわ？','松岛湾。数数松树小岛上空的海鸥。')
-localStop('rail/neLocal','neAomori','あおもりの でんしゃ','青森列车','あおもり','青森','みなとに ついたら おまつりの あかりを さがそう','青森站。往港口走，找睡魔祭的大灯彩。')
+namedRide('road/neZaoBus','neFoot','やまこうバス','山交巴士','ざおう おんせん','藏王温泉','ふゆの せんだいから ざおうおんせんへ','山交巴士·仙台到藏王温泉。冬天坐这班车去换缆车。')
+namedRide('harbor/neZaoRope','neIce','ざおう ロープウェイ','藏王空中缆车','じゅひょう','树冰','きに ゆきと こおり。どんな かたちかな？','藏王空中缆车。到树冰高原换乘山顶线，找找雪怪。')
+namedRide('rail/neSenseki','neHon','じぇいあーる せんせきせん','JR仙石线','ほんしおがま','本盐釜','えきを でて ふねの のりばへ あるこう','JR东日本·仙石线。在本盐釜下车，走去码头。')
+namedRide('lake/neBayBoat','neBay','まるぶん まつしまきせん','丸文松岛汽船','かもめ','海鸥','まつの しまの うえに かもめは なんわ？','丸文松岛汽船。从盐釜港坐到松岛，数一数长着松树的小岛。')
+namedRide('rail/neLocal','neAomori','おううほんせん','奥羽本线','あおもり','青森','みなとに ついたら おまつりの あかりを さがそう','JR东日本·奥羽本线。新青森换车，到青森站下车去看睡魔祭灯彩。')
 localStop('road/nePlow','neLights','あおもりの じょせつしゃ','青森除雪车','みなとの あかり','港口灯彩','みちを あけたら ひかる おまつりの あかりが みえた！','青森。清开积雪，看看港边展示的祭典灯彩。')
-localStop('rail/neGreen','neShin','とうほく しんかんせん','东北新干线','しんあおもり','新青森','しんあおもりで みどりの はなを みよう','东北新干线。找绿色的长车鼻，在新青森换车。')
-localStop('rail/neRed','neTazawa','あきた しんかんせん','秋田新干线','たざわこ','田泽湖站','もりおかで はなれた あかい でんしゃは どっち？','秋田新干线。盛冈解开连结，红车往田泽湖走。')
-busStop('road/neLakeBus','neLake','うごこうつう バス','羽后交通巴士','たざわこはん','田泽湖畔','たざわこえきから みずうみまで はしろう','羽后交通。从田泽湖站出发，坐巴士去湖边。')
-localStop('lake/neLakeBoat','neDog','たざわこの ふね','田泽湖游船','いぬ','秋田犬','しらはまで まっている いぬを さがそう','田泽湖游船。看看白滨岸边有没有秋田犬。')
+namedRide('rail/neGreen','neShin','とうほく しんかんせん','东北新干线 E5系','しんあおもり','新青森','いーごけい。みどりの はなに ピンクの せん！','JR东日本·E5系。看绿色车头和粉色细带，在盛冈和红车分开。')
+namedRide('rail/neRed','neTazawa','あきた しんかんせん','秋田新干线 E6系','たざわこ','田泽湖站','いーろくけい。あかい でんしゃは たざわこへ','JR东日本·E6系。盛冈解开连结，红车往田泽湖走。')
+namedRide('road/neLakeBus','neLake','うごこうつう バス','羽后交通巴士','たざわこはん','田泽湖畔','たざわこえきから みずうみまで はしろう','羽后交通。从田泽湖站出发，坐巴士去湖边。')
+namedRide('lake/neLakeBoat','neDog','たざわこ ゆうらんせん','田泽湖游览船','いぬ','秋田犬','しらはまで まっている いぬを さがそう','田泽湖游览船。从白滨上船，绕湖一圈再回来。')
 localStop('rail/hTram','hRope','さっぽろ しでん','札幌市电','ロープウェイいりぐち','缆车入口','まちを ぐるり。やまへ いく ひとは ここで おりるよ','札幌市电绕城开。去藻岩山的乘客在缆车入口下车。')
-localStop('rail/hBroom','hLibrary','ササラでんしゃ','札幌扫雪电车','ゆき','雪','たけの ブラシで せんろの ゆきを はこう','札幌扫雪电车。转动竹刷，给后面的市电清出轨道。')
-localStop('rail/hRapid','hOtaru','おたるの かいそく','小樽方向快速列车','おたる','小樽','うみを みながら おたるへ。うんがに そうこが ならぶよ','从札幌去小樽，沿海坐车，到运河边找老仓库。')
-localStop('rail/hEastExpress','hAbashiri','あばしりの とっきゅう','网走方向特急','あばしり','网走','でんしゃを おりて こおりの うみへ','网走。下了特急再去港口，看看海面上的流冰。')
-localStop('lake/hIce','hPort','あばしりの さいひょうせん','网走破冰船','あばしりこう','网走港','しろい こおりの あいだに ふねの みちが できたよ','网走港。回头看，船开过的地方留下一条水路。')
+namedRide('rail/hBroom','hLibrary','さっぽろの ササラでんしゃ','札幌市电扫雪车','ゆき','雪','たけの ブラシで せんろの ゆきを はこう','札幌市电的扫雪车。转动竹刷，给后面的电车清出轨道。')
+namedRide('rail/hRapid','hOtaru','ほっかいどうの かいそく','JR北海道快速列车','おたる','小樽','うみを みながら おたるへ。うんがに そうこが ならぶよ','JR北海道。新千岁机场、札幌和小樽之间的快速列车，往小樽时能看到海。')
+namedRide('rail/hEastExpress','hAbashiri','せきほくほんせん とっきゅう','石北本线特急','あばしり','网走','でんしゃを おりて こおりの うみへ','JR北海道·石北本线。坐蓝色车头的柴油特急去网走，看海上的流冰。')
+namedRide('lake/hIce','hPort','どうとう かんこうきせん','道东观光汽船','あばしりこう','网走港','しろい こおりの あいだに ふねの みちが できたよ','道东观光汽船的破冰船。从网走港出发，看船头爬上冰面。')
 localStop('road/nGuide','nShidami','ゆとりーとライン','名古屋导轨巴士','しだみこうつうひろば','志段味交通广场','ちいさな よこの しゃりんを さがそう','名古屋导轨巴士。上专用道时，看看车身两侧的小导向轮。')
-localStop('rail/nChuo','nOzone','ちゅうおうせん','中央线','おおぞね','大曾根','おおぞねで バスに のりかえよう','中央线。在大曾根换乘会沿导轨行驶的巴士。')
+namedRide('rail/nChuo','nOzone','じぇいあーる ちゅうおうせん','JR中央线','おおぞね','大曾根','おおぞねで バスに のりかえよう','JR东海·中央本线。从名古屋到大曾根，换乘导轨巴士。')
 localStop('rail/nMaglev','nFloat','もけいの リニア','磁浮模型','うかぶ えき','悬浮站','しゃりんが ういたら すきまを みよう','名古屋的模型体验。找车底和轨道之间的空隙。')
 localStop('rail/nAonami','nKinjo','あおなみせん','青波线','きんじょうふとう','金城埠头','みなとに ついたら でんしゃの ひろばへ','青波线。金城埠头下车，去看列车模型。')
-localStop('rail/nHigashi','nSakae','ひがしやません','东山线','さかえ','荣','さかえで ちがう いろの ちかてつへ','名古屋地铁。在荣站换一条颜色不同的线。')
-localStop('rail/nMeijo','nCastle','めいじょうせん','名城线','なごやじょう','名古屋城','おしろの やねに きんいろの しゃちほこ！','名古屋城。抬头找屋顶上那一对金鯱。')
-localStop('rail/nMeiko','nPort','めいこうせん','名港线','なごやこう','名古屋港','ちかてつを おりたら なんきょくの ふねを さがそう','名港线。走出地铁，找去过南极的大船。')
-localStop('lake/nHarbor','nPier','みなとの ふね','名古屋港小船','きんじょうふとうの さんばし','金城埠头栈桥','みずの うえから みなとの クレーンを さがそう','名古屋港。从船上找岸边装卸货物的大吊机。')
-localStop('rail/kSteam','kTable','じょうききかんしゃ','京都蒸汽机车','てんしゃだい','转车台','くるりと まわして しゃこの いりぐちに あわせよう','京都梅小路。转动转车台，对准扇形车库的一扇门。')
-localStop('rail/kGorge','kKame','たにの トロッコ','峡谷观光列车','トロッコかめおか','观光列车龟冈站','たにの かわを うえから みよう','沿保津峡坐小火车。记住河道的弯，等会儿坐船找。')
-localStop('lake/kBoat','kLanding','かわの こぶね','京都峡谷木船','あらしやまの ふなつきば','岚山码头','さっきの せんろを ふねから さがそう','坐木船顺流到岚山。从水上找刚才的铁轨。')
-localStop('rail/kRanden','kArashi','らんでん','岚电','あらしやま','岚山','まちを はしる ちいさな でんしゃで あらしやまへ','岚电。看看小电车在哪里和汽车一起走。')
-localStop('rail/kKeihan','kInari','けいはん','京阪电车','とりい','鸟居','あかい とりいの トンネルを くぐろう','伏见稻荷。跟着一排排朱红鸟居往里走。')
-localStop('rail/kSagano','kSaga','さがのせん','嵯峨野线','さがあらしやま','嵯峨岚山','さがあらしやまで トロッコへ','嵯峨野线。走到隔壁的站，换乘峡谷小火车。')
-localStop('rail/kNara','kyoto','ならせん','奈良线','きょうと','京都','いなりから きょうとへ。えきの タワーを さがそう','奈良线。从稻荷回京都，找车站旁的白塔。')
-localStop('rail/fMetro','fAirRail','くうこうせん','福冈地铁机场线','ふくおかくうこうえき','福冈机场站','はかたから ふたえき。ひこうきが みえるかな？','福冈地铁机场线。从博多坐两站，去看飞机。')
-busStop('road/fBus','fWharf','にしてつバス きゅうじゅうきゅうばん','西铁巴士99路','はかたふとう','博多埠头','はかたえきから ふとうへ。つぎは ふね！','西铁巴士99路。从博多站到博多埠头，走去坐船。')
-localStop('lake/fBoat','fSaito','はかたの わたしぶね','福冈市营渡船','さいとざき','西户崎','はかたわんを わたって むこうぎしへ','福冈市营渡船。从博多横渡海湾到西户崎。')
+namedRide('rail/nHigashi','nSakae','なごや ひがしやません','名古屋地铁东山线','さかえ','荣','さかえで ちがう いろの ちかてつへ','名古屋市营地铁东山线。找黄色的站牌，在荣站换车。')
+namedRide('rail/nMeijo','nCastle','なごや めいじょうせん','名古屋地铁名城线','なごやじょう','名古屋城','おしろの やねに きんいろの しゃちほこ！','名古屋市营地铁名城线。紫色的环线绕城一圈。')
+namedRide('rail/nMeiko','nPort','なごや めいこうせん','名古屋地铁名港线','なごやこう','名古屋港','ちかてつを おりたら なんきょくの ふねを さがそう','名古屋市营地铁名港线。从金山出发，往名古屋港走。')
+namedRide('lake/nHarbor','nPier','なごやこう すいじょうバス','名古屋港水上巴士','きんじょうふとうの さんばし','金城埠头栈桥','みずの うえから みなとの クレーンを さがそう','名古屋港水上巴士。从花园码头往金城码头，找岸上的吊机。')
+namedRide('rail/kSteam','kTable','きょうとの じょうききかんしゃ','京都蒸汽机车','てんしゃだい','转车台','くるりと まわして しゃこの いりぐちに あわせよう','京都铁道博物馆的蒸汽机车。看转车台怎样让车头转向。')
+namedRide('rail/kGorge','kKame','さがの かんこうてつどう','嵯峨野观光铁道','トロッコかめおか','观光列车龟冈站','たにの かわを うえから みよう','嵯峨野观光铁道。坐小火车到龟冈，低头看看保津川的木船。')
+namedRide('lake/kBoat','kLanding','ほづがわの かわくだり','保津川游船','あらしやまの ふなつきば','岚山码头','さっきの せんろを ふねから さがそう','保津川游船。从龟冈顺流而下，船夫用长竹竿撑船去岚山。')
+namedRide('rail/kRanden','kArashi','らんでん あらしやまほんせん','岚电岚山本线','あらしやま','岚山','まちを はしる ちいさな でんしゃで あらしやまへ','京福电气铁道·岚山本线。看看小电车在哪里和汽车并排走。')
+namedRide('rail/kKeihan','kInari','けいはん ほんせん','京阪本线','とりい','鸟居','あかい とりいの トンネルを くぐろう','京阪本线。在伏见稻荷站下车，找山脚的红鸟居。')
+namedRide('rail/kSagano','kSaga','じぇいあーる さがのせん','JR嵯峨野线','さがあらしやま','嵯峨岚山','さがあらしやまで トロッコへ','JR西日本·嵯峨野线。从京都站坐到嵯峨岚山，去找观光小火车。')
+namedRide('rail/kNara','kyoto','じぇいあーる ならせん','JR奈良线','きょうと','京都','いなりから きょうとへ。えきの タワーを さがそう','JR西日本·奈良线。从稻荷站上车，回到京都站。')
+namedRide('rail/fMetro','fAirRail','ふくおか くうこうせん','福冈地铁机场线','ふくおかくうこうえき','福冈机场站','はかたから ふたえき。ひこうきが みえるかな？','福冈市地铁机场线。到机场站下车，抬头找飞机标记。')
+namedRide('road/fBus','fWharf','にしてつバス きゅうじゅうきゅうばん','西铁巴士99路','はかたふとう','博多埠头','はかたえきから ふとうへ。つぎは ふね！','西铁巴士99路。从博多站到博多埠头，走去坐船。')
+namedRide('lake/fBoat','fSaito','ふくおか しえいとせん','福冈市营渡船','さいとざき','西户崎','はかたわんを わたって むこうぎしへ','福冈市营渡船·志贺岛航线。从博多埠头过海，去西户崎。')
 localStop('rail/fRapid','fKokura','かごしまほんせん かいそく','鹿儿岛本线快速列车','こくら','小仓','こくらで つぎの のりものを さがそう','小仓站。去门司港换火车，去企救丘换单轨。')
-localStop('rail/fLocal','fMoji','もじこうの でんしゃ','门司港方向列车','もじこう','门司港','えきから うみの したの みちへ','门司港。下车后去关门海峡，走一段海底通道。')
+namedRide('rail/fLocal','fMoji','かごしまほんせん ふつう','鹿儿岛本线普通列车','もじこう','门司港','えきから うみの したの みちへ','JR九州·鹿儿岛本线。从小仓换普通列车，开到门司港。')
 localStop('rail/fMono','fKiku','きたきゅうしゅう モノレール','北九州单轨','きくがおか','企救丘','えきの ビルから とびだすよ！','北九州单轨。看列车怎样从小仓站的大楼里开出来。')
 localStop('rail/gTram','gStation','かごしま しでん','鹿儿岛市电','しばふの せんろ','草坪轨道','レールの あいだに みどりの しばふ！','鹿儿岛市电。看看哪一段轨道之间长着青草。')
 localStop('lake/gFerry','gIsland','さくらじま フェリー','樱岛渡轮','かざん','火山','くるまも いっしょに かざんの しまへ','樱岛渡轮。汽车排好队，和乘客一起过海。')
-localStop('rail/gDiesel','gIbu','いぶすきまくらざきせん','指宿枕崎线','すなむし','砂浴','あたたかい すなが おふとんに なるよ','指宿。海边的热砂像被子一样盖在身上。')
-busStop('road/gHillBus','gHill','かごしましバス','鹿儿岛市巴士','しろやま','城山','しろやまから さくらじまが みえるかな？','鹿儿岛市营观光巴士。到城山眺望樱岛。')
-localStop('rail/sTram','sMiyaguchi','ひろしま しでん','广岛电铁','みやじまぐち','宫岛口','まちの でんしゃから しまの ふねへ','广岛电铁。开到广电宫岛口，再走到渡轮码头。')
-localStop('lake/sMiyaBoat','sMiya','みやじまの フェリー','宫岛渡轮','とりい','鸟居','うみの うえに あかい とりいを さがそう','宫岛渡轮。靠岸前看看水面上的朱红鸟居。')
-localStop('rail/sRed','sTada','あかい でんしゃ','濑户内红色列车','ただのうみ','忠海','ただのうみで おりたら うさぎの しまへ','忠海站。走到码头，换船去大久野岛。')
-localStop('lake/sUsagiBoat','sUsagi','うさぎの しまの ふね','大久野岛渡船','うさぎ','兔子','うさぎを みつけたら そっと みよう','大久野岛。轻轻走，远远看小兔子。')
-localStop('lake/sOnoBoat','sMukai','おのみちの わたしぶね','尾道渡船','むかいしま','向岛','じてんしゃと いっしょに むこうぎしへ','尾道渡船。和自行车一起坐船过水道。')
+namedRide('rail/gDiesel','gIbu','いぶすきまくらざきせん','JR指宿枕崎线','すなむし','砂浴','あたたかい すなが おふとんに なるよ','JR九州·指宿枕崎线。坐柴油列车去指宿，体验热沙浴。')
+namedRide('road/gHillBus','gHill','かごしましバス','鹿儿岛市巴士','しろやま','城山','しろやまから さくらじまが みえるかな？','鹿儿岛市营观光巴士。到城山眺望樱岛。')
+namedRide('rail/sTram','sMiyaguchi','ひろでん にごうせん','广岛电铁2号线','みやじまぐち','宫岛口','まちの でんしゃから しまの ふねへ','广岛电铁2号线。从广岛站坐到广电宫岛口，走去换渡轮。')
+namedRide('lake/sMiyaBoat','sMiya','じぇいあーる みやじまフェリー','JR宫岛渡轮','とりい','鸟居','うみの うえに あかい とりいを さがそう','JR西日本宫岛渡轮。从宫岛口过海，找水面上的大鸟居。')
+namedRide('rail/sRed','sTada','ひろしまの あかいでんしゃ','广岛红色电车','ただのうみ','忠海','くれせんで ただのうみへ。さんようほんせんで おのみちへ','JR西日本。去忠海走吴线，去尾道走山阳本线。两趟车都有红色带子。')
+namedRide('lake/sUsagiBoat','sUsagi','おおみしま フェリー','大三岛渡轮','うさぎ','兔子','うさぎを みつけたら そっと みよう','大三岛渡轮。从忠海港上船，在大久野岛下船找兔子。')
+namedRide('lake/sOnoBoat','sMukai','おのみち えきまえとせん','尾道站前渡船','むかいしま','向岛','じてんしゃと いっしょに むこうぎしへ','尾道站前渡船。带上自行车，一起到对岸的向岛。')
 localStop('road/sBike','sInno','じてんしゃ','向岛自行车','いんのしまおおはし','因岛大桥','ペダルを こいで はしの したへ','向岛。踩动踏板，到因岛大桥下抬头看桥。')
-localStop('rail/tMarine','tSakaide','せとおおはしの でんしゃ','濑户大桥线','さかいで','坂出','うみを わたる でんしゃ。うえには くるま！','濑户大桥。火车在下层走，汽车在上层开。')
-busStop('road/tBridgeBus','tYoshima','ことさんバス','琴参巴士','よしま','与岛','さかいでから はしを わたって よしまへ','琴参巴士·濑户大桥线。从坂出出发，在大桥中途下到与岛。')
-localStop('rail/tKoto','tTakino','ことでん','琴电琴平线','うどん','乌冬面','たきのみやで おりて うどんを つるつる！','琴电琴平线。泷宫下车，看看赞岐乌冬面怎么煮。')
-localStop('rail/tExpress','tMatsuyama','まつやまの とっきゅう','松山方向特急','まつやま','松山','まつやまで ちいさな しでんに のりかえよう','到松山了。长途特急换成街上的小电车。')
-localStop('rail/tTram','tDogo','まつやま しでん','伊予铁道市内电车','ゆげ','热气','どうごおんせんで ほかほかの ゆげを さがそう','松山市内电车。道后温泉下车，看看屋边升起的热气。')
-busStop('coach/tCoach','tNaruto','しこくこうそくバス','四国高速巴士','なると','鸣门','たかまつから なるとへ。ふねに のりかえよう','四国高速巴士。从高松往鸣门方向，游戏里接着去坐观潮船。')
-localStop('lake/tWhirlBoat','tUzu','うずしおを みる ふね','鸣门观潮船','うずしお','漩涡','はしの したで うみが ぐるぐる！','鸣门海峡。潮水流过大桥下面，找旋转的水纹。')
-localStop('lake/sShodoBoat','sTono','しょうどしまの フェリー','小豆岛渡轮','とのしょうこう','土庄港','ふねを おりて しまの バスを さがそう','土庄港。下船后找绿色的岛上巴士。')
-busStop('road/sOliveBus','sAngel','しょうどしま オリーブバス','小豆岛橄榄巴士','すなの みち','沙路','とのしょうこうから すなの みちを みに いこう','小豆岛橄榄巴士。从土庄港出发，去看退潮时露出的沙路。')
-localStop('lake/tokashiki','oTokashiki','とかしきじまの フェリー','渡嘉敷岛渡轮','とかしきこう','渡嘉敷港','まちの みなとから あおい うみの しまへ','从那霸泊港出发。找找渡嘉敷港的码头。')
-busStop('coach/motobu','oParkGate','おきなわ エアポートシャトル','冲绳机场接驳巴士','きねんこうえんまえ','纪念公园前','あかい バスで きねんこうえんまえへ','冲绳机场接驳巴士。坐红车到纪念公园前，去看鲸鲨。')
+namedRide('rail/tMarine','tSakaide','せとおおはしせん','濑户大桥线','さかいで','坂出','うみを わたる でんしゃ。うえには くるま！','JR濑户大桥线。冈山和高松之间，火车从汽车下面过海。')
+namedRide('road/tBridgeBus','tYoshima','ことさんバス','琴参巴士','よしま','与岛','さかいでから はしを わたって よしまへ','琴参巴士·濑户大桥线。从坂出出发，在大桥中途下到与岛。')
+namedRide('rail/tKoto','tTakino','ことでん ことひらせん','琴电琴平线','うどん','乌冬面','きいろい ことでんで たきのみやへ。うどんを つるつる！','高松琴平电气铁道·琴平线。坐黄色电车去泷宫吃乌冬。')
+namedRide('rail/tExpress','tMatsuyama','よさんせん とっきゅう','予赞线特急','まつやま','松山','まつやまで ちいさな しでんに のりかえよう','JR四国·予赞线。从高松去松山，看看车窗外的濑户内海。')
+namedRide('rail/tTram','tDogo','いよてつ しないでんしゃ','伊予铁道市内电车','ゆげ','热气','どうごおんせんで ほかほかの ゆげを さがそう','伊予铁道5号线。从松山站前坐到道后温泉，找找热气。')
+namedRide('coach/tCoach','tNaruto','しこくこうそくバス','四国高速巴士','なると','鸣门','たかまつから なるとへ。ふねに のりかえよう','四国高速巴士。从高松往鸣门方向，游戏里接着去坐观潮船。')
+namedRide('lake/tWhirlBoat','tUzu','なると かんこうきせん','鸣门观光汽船','うずしお','漩涡','はしの したで うみが ぐるぐる！','鸣门观光汽船。坐船去大鸣门桥下，看看海水怎样打旋。')
+namedRide('lake/sShodoBoat','sTono','しょうどしま フェリー','小豆岛渡轮','とのしょうこう','土庄港','ふねを おりて しまの バスを さがそう','小豆岛渡轮。从高松港过海，到土庄港换橄榄巴士。')
+namedRide('road/sOliveBus','sAngel','しょうどしま オリーブバス','小豆岛橄榄巴士','すなの みち','沙路','とのしょうこうから すなの みちを みに いこう','小豆岛橄榄巴士。从土庄港出发，去看退潮时露出的沙路。')
+namedRide('lake/tokashiki','oTokashiki','とかしきそんの フェリー','渡嘉敷村营渡轮','とかしきこう','渡嘉敷港','まちの みなとから あおい うみの しまへ','渡嘉敷村营渡轮。从那霸泊港出发，去渡嘉敷岛。')
+namedRide('coach/motobu','oParkGate','おきなわ エアポートシャトル','冲绳机场接驳巴士','きねんこうえんまえ','纪念公园前','あかい バスで きねんこうえんまえへ','冲绳机场接驳巴士。坐红车到纪念公园前，去看鲸鲨。')
 localStop('rail/maglev','cLongyang','シャンハイ リニア','上海磁浮','ロンヤンルー','龙阳路','くうこうから すいっと うかんで はしるよ','从浦东机场坐磁浮到龙阳路，换乘地铁。')
-localStop('rail/metro2','cLujia','ちかてつ にごうせん','上海地铁2号线','ルージャーズイ','陆家嘴','ちかから でたら たかい タワーが いっぱい！','陆家嘴。从地下出来，抬头找江边的高楼。')
-localStop('lake/dongjin','cJinling','かわの わたしぶね','东金线轮渡','ジンリンドンルー','金陵东路','かわの りょうがんの ビルを くらべよう','东金线轮渡。过黄浦江时，看两岸房子的屋顶有什么不同。')
+namedRide('rail/metro2','cLujia','シャンハイ ちかてつ にごうせん','上海地铁2号线','ルージャーズイ','陆家嘴','ちかから でたら たかい タワーが いっぱい！','上海地铁2号线。在龙阳路换车，去陆家嘴找高楼。')
+namedRide('lake/dongjin','cJinling','シャンハイ ドンジンせん','上海轮渡东金线','ジンリンドンルー','金陵东路','かわの りょうがんの ビルを くらべよう','上海轮渡东金线。坐船横过黄浦江，连接东昌路和金陵东路。')
 localStop('road/trolley20','cJiujiang','にじゅうばん トロリーバス','上海20路无轨电车','ジウジアンルー','九江路','やねの ぼうは そらの でんせんに つながるよ','上海20路。沿着车顶的两根杆，找街道上方的电线。')
 // 长途或机场卡只在车库显示，不能从同一机场、枢纽的通用车号推断具体班次。
 const regionalRideKeys=Object.keys(localRides).filter(k=>localRides[k].ja);
-localStop('rail/inner','stokyo','やまのてせん','山手线','とうきょう','东京站','みどりの でんしゃ。ぐるっと まわって もとの えきへ','山手线。沿着环线开，看看能不能回到出发的车站。')
-localStop('rail/north','sfields','しんかんせん','北行新干线','たんぼのえき','田野车站','ビルが へって たんぼが ふえてきたよ','从东京向北开。窗外的高楼慢慢变成一块块稻田。')
-localStop('rail/hSnowBullet','hHokuto','ほっかいどう しんかんせん','北海道新干线','しんはこだてほくと','新函馆北斗','うみの したの トンネルで ほっかいどうへ','北海道新干线。穿过海底的青函隧道，到新函馆北斗换车。')
-localStop('rail/hBayExpress','hSapporo','さっぽろの とっきゅう','札幌方向特急','さっぽろ','札幌','うみに そって しろい とっきゅうが はしるよ','沿着海湾开往札幌。看看弯道后面能不能再看到海。')
+namedRide('rail/inner','stokyo','じぇいあーる やまのてせん','JR山手线','とうきょう','东京站','みどりの でんしゃ。ぐるっと まわって もとの えきへ','JR东日本·山手线。认一认E235系车头的黄绿色边框。')
+namedRide('rail/north','sfields','いーななけい しんかんせん','E7系新干线','たんぼのえき','田野车站','ビルが へって たんぼが ふえてきたよ','以JR东日本E7系为原型。蓝色车顶下，有一道铜色细带。')
+namedRide('rail/hSnowBullet','hHokuto','ほっかいどう しんかんせん','北海道新干线 H5系','しんはこだてほくと','新函馆北斗','えいちごけい。みどりの からだに むらさきの せん！','JR北海道·H5系。和东北的绿色车比一比，这一辆的细带是紫色。')
+namedRide('rail/hBayExpress','hSapporo','ほっかいどうの とっきゅう','JR北海道特急','さっぽろ','札幌','うみに そって しろい とっきゅうが はしるよ','JR北海道·261系特急。从新函馆北斗经东室兰开往札幌。')
 localStop('rail/gBullet','gCentral','きゅうしゅう しんかんせん','九州新干线','かごしまちゅうおう','鹿儿岛中央','しんかんせんから まちの しでんに のりかえよう','九州新干线。鹿儿岛中央站下车，去站前找市电。')
 localStop('rail/south','odawara','とうかいどう しんかんせん','东海道新干线','おだわら','小田原','おだわらで やまの ほうへ のりかえよう','东海道新干线。去箱根时，在小田原换乘进山的车。')
-localStop('rail/freight','sloading','かもつれっしゃ','货物列车','にもつ','货物','コンテナを のせて みなとへ はこぼう','货物列车。找找港口的吊机把集装箱放在哪里。')
-localStop('rail/tokaido','kawasaki','とうかいどうせん','东海道线','かわさき','川崎','おおきな かわを こえたら かわさきだよ','东海道线。从东京越过多摩川，来到川崎。')
-localStop('rail/seaside','kama','よこすかせん','横须贺线','かまくら','镰仓','かまくらで ちいさな えのでんを さがそう','横须贺线。镰仓站里找找开往海边的江之电。')
+namedRide('rail/freight','sloading','じぇいあーる かもつ','JR货物列车','にもつ','货物','コンテナを のせて みなとへ はこぼう','日本货物铁道。找找港口吊机把集装箱放在哪里。')
+namedRide('rail/tokaido','kawasaki','じぇいあーる とうかいどうせん','JR东海道线','かわさき','川崎','おおきな かわを こえたら かわさきだよ','JR东日本·东海道线。看橙绿两条色带，过多摩川到川崎。')
+namedRide('rail/seaside','kama','じぇいあーる よこすかせん','JR横须贺线','かまくら','镰仓','かまくらで ちいさな えのでんを さがそう','JR东日本·横须贺线。在镰仓换江之电去海边。')
 localStop('rail/odakyu','fujisawa','おだきゅうせん','小田急线','ふじさわ','藤泽','ふじさわで うみへ いく でんしゃを さがそう','小田急线。到藤泽看看去海边还能换哪一种车。')
-localStop('rail/uchibo','goi','うちぼうせん','内房线','ごい','五井','ごいで あかい きしゃに のりかえよう','内房线。在五井换乘小凑铁道的柴油小火车。')
-localStop('rail/observation','machida','てんぼう とっきゅう','展望特急','まちだ','町田','いちばん まえの まどから せんろを みよう','小田急展望特急。从车头的大窗看前方弯弯的轨道。')
+namedRide('rail/uchibo','goi','じぇいあーる うちぼうせん','JR内房线','ごい','五井','ごいで あかい きしゃに のりかえよう','JR东日本·内房线。到五井换乘小凑铁道的柴油列车。')
+namedRide('rail/observation','machida','おだきゅう てんぼうとっきゅう','小田急展望特急','まちだ','町田','いちばん まえの まどから せんろを みよう','小田急电铁。坐在展望席，从车头的大窗找弯弯的轨道。')
 localStop('rail/tokyoMono','shama','とうきょうモノレール','东京单轨','はままつちょう','滨松町','いっぽんの レールを またいで くうこうへ','东京单轨。车身跨在一条轨道上，和湘南单轨哪里不同？')
 localStop('rail/keikyu','sshinagawa','けいきゅう とっきゅう','京急特快','しながわ','品川','しながわから あかい でんしゃで はねだへ','京急电车。品川出发，坐红色列车去羽田机场。')
-localStop('rail/airportExpress','keiseiUeno','くうこう とっきゅう','京成机场特急','けいせいうえの','京成上野','うえのから なりたへ。スーツケースも いっしょ！','京成上野出发。带上行李箱，坐机场特急去成田。')
-busStop('coach/tAirBus','tAir','ことでんバス','琴电巴士','たかまつくうこう','高松机场','くうこうから たかまつえきへ。うどんを たべよう','琴电巴士·高松机场线。到高松站，去吃赞岐乌冬。')
-busStop('coach/sAirBus','sAir','ひろでん くうこうバス','广电机场巴士','ひろしまくうこう','广岛机场','くうこうから ひろしまえきへ。しでんは どこ？','广岛电铁·机场巴士。到广岛站找三段相连的市电。')
-busStop('coach/gAirport','gAir','なんごくこうつう くうこうバス','南国交通机场巴士','かごしまくうこう','鹿儿岛机场','くうこうから かごしまちゅうおうえきへ','南国交通·机场巴士。到鹿儿岛中央站换市电。')
+namedRide('rail/airportExpress','keiseiUeno','けいせい くうこうとっきゅう','京成机场特急','けいせいうえの','京成上野','うえのから なりたへ。スーツケースも いっしょ！','京成电铁。从京成上野出发，带上行李箱去成田机场。')
+namedRide('coach/tAirBus','tAir','ことでんバス','琴电巴士','たかまつくうこう','高松机场','くうこうから たかまつえきへ。うどんを たべよう','琴电巴士·高松机场线。到高松站，去吃赞岐乌冬。')
+namedRide('coach/sAirBus','sAir','ひろでん くうこうバス','广电机场巴士','ひろしまくうこう','广岛机场','くうこうから ひろしまえきへ。しでんは どこ？','广岛电铁·机场巴士。到广岛站找三段相连的市电。')
+namedRide('coach/gAirport','gAir','なんごくこうつう くうこうバス','南国交通机场巴士','かごしまくうこう','鹿儿岛机场','くうこうから かごしまちゅうおうえきへ','南国交通·机场巴士。到鹿儿岛中央站换市电。')
 localStop('coach/hakoneCoach','yumoto','はこねの こうそくバス','箱根高速巴士','はこねゆもと','箱根汤本','ビルの まちから やまの おんせんへ','箱根方向高速巴士。找一找，城市从哪里开始变成山谷？')
-busStop('coach/crossBayCoach','umihotaru','にっとうこうつう こうそくバス','日东交通高速巴士','うみほたる','海上休息区','とうきょうから きさらづへ。トンネルの さきは うみ！','日东交通·东京至木更津。出海底隧道，上跨海大桥。')
+namedRide('coach/crossBayCoach','umihotaru','にっとうこうつう こうそくバス','日东交通高速巴士','うみほたる','海上休息区','とうきょうから きさらづへ。トンネルの さきは うみ！','日东交通·东京至木更津。出海底隧道，上跨海大桥。')
 localStop('bay/family','kanaya','おでかけの くるま','金谷自驾车','かなや','金谷','くるまに のったまま ふねの なかへ','开车上渡轮。到了金谷，再把车开回陆地。')
-localStop('bay/ferry','kurihama','とうきょうわんの フェリー','东京湾渡轮','くりはま','久里滨','くるまを のせて わんを よこぎるよ','东京湾渡轮。久里滨和金谷之间，汽车也能坐船。')
+namedRide('bay/ferry','kurihama','とうきょうわん フェリー','东京湾渡轮','くりはま','久里滨','くるまを のせて わんを よこぎるよ','东京湾渡轮。从久里滨到金谷，汽车也能坐船。')
+namedRide('car/20','p31','とうきょうと かんこうきせん','东京都观光汽船','ひのでさんばし','日出码头','あさくさから ひのでさんばしへ。はしを くぐろう','东京都观光汽船。从浅草到日出码头，再去台场。')
 localStop('air/cargo','p13','にもつの ひこうき','货机','にもつ','行李','ひこうきの おなかに なにを のせよう？','机场货机。看看要把货箱送到机身哪一侧。')
-localStop('air/bayFlight','bayFlight','はねだの ひこうき','羽田湾岸客机','うみと はし','海湾与桥','うえから おおきな はしを さがそう','羽田起飞。找找海湾里刚刚开车经过的大桥。')
-localStop('air/longJet','longJet','おおきな ひこうき','成田远航客机','とおくへ とぼう','远航','ちいさな まどが いくつも ならんでいるよ','成田的大客机。数一数机身上排列的小窗。')
-localStop('air/freighter','p13','おおきな かもつき','成田大型货机','かもつき','货机','まどの かずを きゃくきと くらべてみよう','成田货机。和客机比一比，哪架的侧窗少？')
-localStop('air/tug','apron','にもつの くるま','行李牵引车','にもつ','行李','にもつを ひこうきまで はこぼう','机场牵引车。把旅客的行李送到飞机旁边。')
-localStop('air/push','apron','ひこうきを おす くるま','飞机牵引车','ひこうきを おす くるま','飞机牵引车','ちいさな くるまが おおきな ひこうきを おすよ','飞机牵引车。看看小小的车怎样把大飞机推出机位。')
+namedRide('air/bayFlight','bayFlight','ぜんにっくうの ひこうき','全日空客机','うみと はし','海湾与桥','うえから おおきな はしを さがそう','以全日空国内航班为原型。找找蓝尾巴，从羽田飞向日本各地。')
+namedRide('air/longJet','longJet','ちゅうごくとうほう こうくう','中国东方航空客机','とおくへ とぼう','远航','ちいさな まどが いくつも ならんでいるよ','以上海航线的中国东方航空为原型。坐双发宽体客机，从成田飞往浦东。')
+namedRide('air/freighter','p13','にっぽんかもつ こうくう','日本货物航空','かもつき','货机','つばさの したに エンジンが よっつ！','以日本货物航空747货机为原型。驾驶舱高高的，数数两边的四台发动机。')
+namedRide('air/tug','apron','トーイング トラクター','行李牵引车','にもつ','行李','にもつを ひこうきまで はこぼう','行李牵引车。把装着行李箱的小拖车一串串拉到飞机旁边。')
+namedRide('air/push','apron','トーイングカー','飞机牵引车','ひこうきを おす くるま','飞机牵引车','ちいさな くるまが おおきな ひこうきを おすよ','飞机牵引车。飞机出发前，它负责把大飞机推离停机位。')
 localStop('car/35','yokohama','よこはまの こうそくバス','横滨方向高速巴士','よこはま','横滨','まちから みなとへ。うみを さがそう','东京到横滨的高速巴士。沿途找找港口的方向。')
-busStop('car/36','p49','とうきょうくうこうこうつう','东京空港交通','くうこうバス','机场巴士','オレンジの バスで くうこうへ','东京空港交通。橙色机场巴士去羽田或成田，记得带上行李。')
+namedRide('car/36','p49','とうきょうくうこうこうつう','东京空港交通','くうこうバス','机场巴士','オレンジの バスで くうこうへ','东京空港交通。橙色机场巴士去羽田或成田，记得带上行李。')
+const seriesWords={'rail/neGreen':'いーごけい','rail/neRed':'いーろくけい','rail/hSnowBullet':'えいちごけい','rail/inner':'いーにひゃくさんじゅうごけい','rail/hBayExpress':'にひゃくろくじゅういちけい'};
+const redRoutes={usagiDay:['くれせん','吴线'],bikeDay:['さんようほんせん','山阳本线']};
 function rideNote(key){
  const info=localRides[key];
  return info?'<span class="rideNote">'+svg(stampInk[info.art],32)+tr(...info.note)+'</span>':''
 }
 function rideLabel(ja){
- return ja.replace('きゅうじゅうきゅうばん','99ばん').replace('とうきょうくうこうこうつう','とうきょう くうこうこうつう')
+ return ja.replace('いぶすきまくらざきせん','いぶすき まくらざきせん').replace('きゅうじゅうきゅうばん','99ばん').replace('とうきょうくうこうこうつう','とうきょう くうこうこうつう')
 }
 function stopStory(key,observe,action='openDoor'){
- const {art,look,name}=localRides[key];
- const label=observe?tr(...look):tr(rideLabel(localRides[key].ja||(key==='bus/3'?'れんせつバス':fleet.get(key)[2].replace(/！$/,''))),name);
+ const {art,look,name,ja}=localRides[key];
+ const route=key==='rail/sRed'&&redRoutes[outing.localDay];
+ const label=observe?tr(...look):route?tr(...route):tr(rideLabel(ja||(key==='bus/3'?'れんせつバス':fleet.get(key)[2].replace(/！$/,''))),name);
  $('#'+action).insertAdjacentHTML('afterbegin','<span class="stopStory">'+(observe?svg(stampInk[art],26):'')+label+'</span>');
  if(observe)sayNext(look[0])
 }
 function rideReading(key,station){
  const intro=rideIntros[key]||fleet.get(key)[2];
- const words=[station,...speechParts(intro),key==='bus/3'?'れんせつバス':null,localRides[key].look[0]];
+ const words=[station,...speechParts(intro),seriesWords[key],key==='bus/3'?'れんせつバス':null,localRides[key].look[0]];
  // 有些站名也是观察词，回看时同一段录音只读一次。
  const seen=new Set();
  return words.filter(word=>{
@@ -10115,11 +10119,13 @@ function dockBus(index){
  $('#bubbles').innerHTML=queue.map(r=>'<span>'+stopIcon(outing.bus.route.places[r.dest])+'</span>').join('');
  $('#request').textContent=index===4?tr('しゅうてん','终点站'):'';
  let intro=index===4?busWords.last:'';
+ if(!index&&outing.job==='waterBus')intro=rideIntros['car/20']+'\n';
  if(!index&&network==='road'){
   intro=busWords.line[outing.job==='tour'?3:outing.line-1];
   if(outing.job==='bus'&&outing.line===3)intro+='れんせつバス。'
  }
  rideAction('openDoor',intro+(ride.gangway?cruiseWords.lower:busWords.open));
+ if(outing.job==='waterBus'&&index<2)stopStory('car/20',index===1);
  if(outing.job==='bus'){
   const key='bus/'+outing.line,visit=outing.line===2?index===2:index===1||index===3;
   stopStory(key,visit);
@@ -10445,7 +10451,9 @@ function pauseRide(action){
  }
  ride.transfer=action;
  const place=(trip.flight===tripLinks.overseasFlight||trip.flight===tripLinks.snowFlight||connectingFlight(trip.flight))&&(action==='drop')!==trip.back?stationReading(trip.flight.terminus)+'\n':'';
- rideAction('openDoor',place+busWords.open)
+ const key=action==='board'&&outing.airDay?'air/'+outing.airDay:null;
+ rideAction('openDoor',(rideIntros[key]?rideIntros[key]+'\n':'')+place+busWords.open);
+ if(rideIntros[key])stopStory(key,false)
 }
 function openRide(){
  const action=ride.transfer;
@@ -13158,7 +13166,10 @@ const driverLines={
  mono:'つぎは モノレールを うんてんしよう。',incline:'つぎは ケーブルカーを うんてんしよう。'
 };
 function driverCall(r){
- if(r.port==='shanghai')return speak(stationReading(trip.from)+'\n'+fleet.get(drivenVehicle(r))[2]);
+ if(r.port==='shanghai'){
+  const key=drivenVehicle(r);
+  return speak(stationReading(trip.from)+'\n'+(rideIntros[key]||fleet.get(key)[2]))
+ }
  if(r.port==='okinawa'){speak(stationReading(trip.from)+'\n'+(r.coachLine?rideIntros['coach/motobu']:r.stage==='bus'?rideIntros['road/ryukyu99']:r.stage==='lake'?'しまの フェリー':'ゆいレール'));return}
  if(r.stage==='diesel')return sayEvent('こみなとてつどう',['W93'],false,()=>train===r&&driverFigure.obj.visible)
  if(r.stage==='rickshaw')return sayEvent('じんりきしゃ',['W96'],false,()=>train===r&&driverFigure.obj.visible)
@@ -15274,7 +15285,7 @@ function parkedCard(key,index,big=false){
  const line=key.startsWith('bus/')?Number(key.slice(4)):0;
  const badge=key==='rail/neGreen'?neFlake:key==='rail/neRed'?nePaw:'';
  const info=localRides[key];
- const label=line?busBoard(line,routes[line-1].places[2]):badge?svg(badge,22)+tr(name,key==='rail/neGreen'?'绿色新干线':'红色新干线'):info?.ja?tr(rideLabel(info.ja),info.name):name;
+ const label=line?busBoard(line,routes[line-1].places[2]):(badge?svg(badge,16):'')+(info?.ja?tr(rideLabel(info.ja),info.name):name);
  const wheels=svg('<g fill="#385370" stroke="#183c60" stroke-width="2"><circle cx="14" cy="24" r="11"/><circle cx="35" cy="24" r="11"/></g><path d="M14 24h0M35 24h0" stroke="white" stroke-width="8"/>');
  const marks=[icon('wheel'),count>=2&&wheels,night&&timeIcon(3),key.startsWith('special/')&&'とくべつ'];
  const row=marks.map((m,i)=>'<i'+(m?i===3?' class="earned special"':' class="earned"':'')+'>'+(m||'')+'</i>').join('');
@@ -18050,8 +18061,8 @@ function airportModel(id,fixedDoors=false){
  if(id==='apron')return apronTug(true);
  if(id==='push')return pushTractor();
  const g=new T.Group(),cargo=id==='freighter',wide=id==='longJet',large=cargo||wide;
- const paint=cargo?0x243e62:wide?0x136c70:0x0077b8,skinWhite=0xf6fafb;
- const belly=cargo?0x577896:wide?0x4ea29d:0xdbe6eb;
+ const paint=cargo?0x243e62:wide?0x153e89:0x1254aa,skinWhite=0xf6fafb;
+ const belly=cargo?0x577896:wide?0xe7ecf2:0xdbe6eb;
  const wingSpan=cargo?1.13:wide?1.10:.78,tailHeight=cargo?1.22:wide?1.04:.66;
  const rearScale=large?1.22:.74;
  const bodyX=x=>x<.3?.3+(x-.3)*rearScale:x;
@@ -18098,12 +18109,12 @@ function airportModel(id,fixedDoors=false){
    prev=row
   }
  }
- foil([[.91,-1.73,-2.82,0,.052],[1.28,-2.15,-2.86,0,.044],[1.98,-2.71,-2.95,0,.023]],paint,true);
+ foil([[.91,-1.73,-2.82,0,.052],[1.28,-2.15,-2.86,0,.044],[1.98,-2.71,-2.95,0,.023]],wide?skinWhite:paint,true);
  for(const s of [-1,1]){
   const root=large?.74:.63,elbow=large?.24:.16;
   foil([[s*.22,root,large?-1.12:-.93,.675,.097],[s*1.16*wingSpan,elbow,large?-1.1:-1,.748,.069],
    [s*2.88*wingSpan,-.79,-1.14,.91,.026]],0xbacdd8);
-  foil([[s*2.86*wingSpan,-.78,-1.14,.91,.024],[s*2.98*wingSpan,-1.01,-1.17,large?1.19:1.29,.012]],paint);
+  foil([[s*2.86*wingSpan,-.78,-1.14,.91,.024],[s*2.98*wingSpan,-1.01,-1.17,large?1.19:1.29,.012]],wide?0xd51f39:paint);
   foil([[s*.07,-2.13,-2.83,.99,.047],[s*(large?.92:.80),-2.53,-2.82,1.11,.022]],0xe8f2f7);
   bar(g,silver,[bodyX(.6),.69,s*.37],[bodyX(-.8),.92,s*2.88*wingSpan],.017);
   for(const z of [1.31,1.79,2.25])oval(g,silver,bodyX(-1),.75+(z-1)*.094,s*z*wingSpan,.32,.033,.044);
@@ -18113,7 +18124,7 @@ function airportModel(id,fixedDoors=false){
    const y=cargo?.385+(z-1.90)*.09:wide?.45:.437+(z-1.15)*.09;
    const r=cargo?(z>2?.252:.287):wide?.396:.202,length=wide?1.31:cargo?1.23:.88;
    box(g,silver,x-(cargo?.34:.18),y+(cargo?.27:.22),s*z,cargo?.70:.54,cargo?.36:.26,.105);
-   for(const [dx,rad,len,c] of [[-.33,.61,.22,navy],[-.24,.84,.24,silver],[0,1,.55,large?paint:0xe4eef3],
+   for(const [dx,rad,len,c] of [[-.33,.61,.22,navy],[-.24,.84,.24,silver],[0,1,.55,cargo?paint:0xe4eef3],
     [.264,.83,.033,navy],[.282,.22,.038,silver]]){
     tube(g,c,x+dx*length,y,s*z,r*rad,len*length).rotation.z=PI/2
    }
@@ -19202,7 +19213,9 @@ function fieldPrompt(r,id){
  else{
   const [mark,ja,zh]=airfieldActions[id];
   $('#doors').innerHTML=button(id,icon(mark,40)+tr(ja,zh),'coreAction mountainAction');
-  r.words=id==='climbHill'?rideIntros['air/hill']+'\n'+ja:ja
+  const key=({climbHill:'air/hill',luggage:'air/tug',pushJet:'air/push'})[id];
+  r.words=key?rideIntros[key]+'\n'+ja:ja;
+  if(key&&id!=='climbHill')stopStory(key,false,id)
  }
  const ids={luggage:['W87','W154','W158'],tanker:['W69','W158'],pushJet:['W88','W158','W392','W396'],
   park:['A07'],spotPlane:['V03'],taxiJet:['W128','W155','W427'],landJet:['W127','W111'],climbHill:['W132','W179'],downHill:['W133'],
@@ -20282,9 +20295,9 @@ function portState(r,phase){
  if((r.stage==='tTram'||r.stage==='gTram'||r.stage==='kRanden')&&phase==='green'){action='chime';words=railWords.green+railWords.bell}
  // 自动开门的站点等孩子关门时再展示，避免同一站提示两次。
  const autoDoor=i&&r.busService&&r.port!=='okinawa'&&r.port!=='shanghai';
- const localKey=action===(autoDoor?'closeDoor':'openDoor')&&!r.connector&&(r.highway&&!i||!trip.travel&&outing.localDay)?drivenVehicle(r):null;
+ const localKey=action===(autoDoor?'closeDoor':'openDoor')&&!r.connector&&r.stage!=='lake'&&(!i&&trip.travel||!trip.travel&&outing.localDay)?drivenVehicle(r):null;
  if(!i&&rideIntros[localKey]){
-  const intro=rideIntros[localKey];
+  const intro=(localKey==='rail/sRed'&&redRoutes[outing.localDay]?.[0])||rideIntros[localKey];
   words=intro+'\n'+(intro.startsWith(words.split('\n')[0]+'\n')?busWords.open:words)
  }else if(!i&&phase==='stopped'){
   if(r.line?.key==='gBullet'||r.line?.key==='tMarine')words=fleet.get(drivenVehicle(r))[2]+'\n'+words;
@@ -33927,7 +33940,7 @@ function* neZaoBus(r,back){
  stand(walkTo.at(0));
  yield neAction('neWalk','あるく',back?'走到巴士站':'走到东口站台',icon('feet',44),n.sign[0]+'\nあるく');
  yield walk(walkTo,back?0:undefined);
- yield neBusOpen(r);
+ yield neIntro(r,neAction('neOpen','あける','开门',icon('busOpen',44),'あける',['V04']));
  const slide=coach.userData.entry.slide;
  yield {time:.65,update:slide};
  yield neAction('neBoard','のる','上车',icon('arrow',44));
@@ -34345,7 +34358,8 @@ function* neZaoRope(r,down){
   c.leg=leg;c.distance=0;c.phase='board';
   const entry=mountainPath([platform(x,y,3.9),platform(x,y,.8)]);
   neParty(entry,0,true,.54);
-  yield neAction('neBoard','のる','上吊厢',cabinIcon(true,48),first?n.sign[0]+'\nのる':'のる');
+  const opening=neAction('neBoard','のる','上吊厢',cabinIcon(true,48),first?n.sign[0]+'\nのる':'のる');
+  yield first?neIntro(r,opening):opening;
   c.phase='boarding';
   yield neTween(c.doors,.38,{[leg]:1});
   yield {time:1.9,update:t=>neParty(entry,t,true,.54)};
@@ -34426,9 +34440,9 @@ function launchNortheast(stage,round){
  neNext(r);n.draw()
 }
 const neWait=(time=.5)=>({time});
-function neBusOpen(r){
- const key=drivenVehicle(r);
- return {...neAction('neOpen','あける','开门',icon('busOpen',44),rideIntros[key]+'\nあける',['V04']),busKey:key}
+function neIntro(r,step){
+ const rideKey=drivenVehicle(r);
+ return {...step,rideKey,words:rideIntros[rideKey]+'\n'+step.words}
 }
 const neAction=(id,ja,zh,art,words=ja,ids=[])=>({id,ja,zh,art,words,ids});
 function neTween(obj,time,values,curve=t=>t*t*(3-2*t)){
@@ -34460,7 +34474,7 @@ function neNext(r){
   bar.innerHTML='<div class="neToyOptions '+step.style+'">'+(step.clue||'')+cards+'</div>'
  }else if(step.id){
   bar.innerHTML=button(step.id,step.art+'<span>'+tr(step.ja,step.zh)+'</span>','coreAction neAction');
-  if(step.busKey)stopStory(step.busKey,false,step.id);
+  if(step.rideKey)stopStory(step.rideKey,false,step.id);
   if(n.plow||n.bay||n.rope){
    bar.firstElementChild.classList.add('neHarbor');
    if(step.hold)bar.firstElementChild.classList.add('neWork')
@@ -34778,7 +34792,8 @@ function* neRail(r,red,back){
   }
   const inside=path(false),outside=path(true);
   const from=stationReading(n.place);
-  yield neAction('neOpen','あける','开门',icon('busOpen',42),from+'\nあける',through?['W495']:boarding?['V15']:[]);
+  const opening=neAction('neOpen','あける','开门',icon('busOpen',42),from+'\nあける',through?['W495']:boarding?['V15']:[]);
+  yield boarding&&!ticket?neIntro(r,opening):opening;
   recording('doors',.5);
   yield neTween(n,.62,value(1));
   if(through){
@@ -35045,7 +35060,7 @@ function* neLake(r,boatTrip){
  if(!boatTrip){
   yield neAction('neWalk','あるく','走到车站',icon('arrow',44),'たざわこ\nあるく');
   yield {time:1.8,update:t=>neParty(onBus,t*.38,true,.62)};
-  yield neBusOpen(r);
+  yield neIntro(r,neAction('neOpen','あける','开门',icon('busOpen',44),'あける',['V04']));
   const {slide}=bus.userData.entry;
   recording('bus',.5);yield {time:.61,update:slide};yield {time:1.93,update:t=>neParty(onBus,.38+.62*t,true,.62)};
   yield neAction('neClose','しめる','关门',icon('closeDoor',44));
@@ -35060,7 +35075,7 @@ function* neLake(r,boatTrip){
   return
  }
  n.place='neDog';
- yield neAction('neBoard','のる','上船',icon('skiff',42),'しらはま\nふねに のる',['W384']);
+ yield neIntro(r,neAction('neBoard','のる','上船',icon('skiff',42),'しらはま\nふねに のる',['W384']));
  yield {time:2.84,update:t=>neParty(board,t,true,.62)};
  yield neAction('neCast','ほどく','解缆',icon('anchor',44),'ロープを ほどく');
  yield neTween(n,.62,{tied:0});
@@ -35533,7 +35548,7 @@ function* neCruise(r,back){
   yield {time:5.8,update:t=>{s.walk=t;neParty(path,t,true,.75)}};
   n.place='nePort'
  }
- yield neAction('neCast','ほどく','解缆',icon('anchor',44),stationReading(n.place)+'\nロープを ほどく',['W71']);
+ yield neIntro(r,neAction('neCast','ほどく','解缆',icon('anchor',44),stationReading(n.place)+'\nロープを ほどく',['W71']));
  s.depart=false;yield neWait();
  function sail(to,slow=false){
   const from=s.p;
@@ -35650,7 +35665,8 @@ function* neLocalRide(r){
  else if(!back)yield neAction('neWalk','あるく','下楼换车',svg('<path d="M3 9H14V19H25V29H36V39H45M29 6L42 19M31 19H42V8"/>',44),'せんだい\nあるく');
  yield {time:2,update:t=>neParty(on,.49*t,true,.52)};
  for(const boarding of [true,false]){
-  yield neAction('neOpen','あける','开门',icon('busOpen',42),(boarding?(senseki?'せんせきせん':'あおもりの でんしゃ'):stationReading(trip.end))+'\nあける',boarding?['W118']:[]);
+  const opening=neAction('neOpen','あける','开门',icon('busOpen',42),boarding?'あける':stationReading(trip.end)+'\nあける',boarding?['W118']:[]);
+  yield boarding?neIntro(r,opening):opening;
   recording('doors',.5);yield {time:.6,update:slide};
   yield {time:boarding?2.3:4,update:t=>neParty(boarding?on:off,boarding?.49+.51*t:t,boarding,.52)};
   yield neAction('neClose','しめる','关门',icon('closeDoor',42));
@@ -41091,7 +41107,13 @@ function mountainState(r,phase){
  const art=phase==='transferCabin'?cabinIcon(true,54):phase==='swap'?swapCabIcon(r.cabSignals?r.side:r.line?.otaru||r.line?.east?-r.sign:r.sign):icon(mark,44);
  $('#doors').innerHTML=button(phase==='tie'?'moor':phase,art+'<span>'+tr(ja,zh)+'</span>','coreAction mountainAction');
  r.words=(phase==='swap'||phase==='lowerPlank'?stationReading(r.stations[r.index].id)+'\n':'')+words;
- if((hornDeparture(r)||r.port==='okinawa'||r.port==='shanghai')&&phase==='lowerPlank'&&!r.index)r.words=fleet.get(drivenVehicle(r))[2]+'\n'+r.words;
+ if(phase==='lowerPlank'&&!r.index){
+  const key=drivenVehicle(r);
+  if(rideIntros[key]){
+   stopStory(key,false,phase);
+   r.words=rideIntros[key]+'\n'+r.words
+  }else if(hornDeparture(r)||r.port==='okinawa'||r.port==='shanghai')r.words=fleet.get(key)[2]+'\n'+r.words
+ }
  const ids={swap:['W43'],lowerPlank:['W129','W112'],liftPlank:['W130','W112'],castOff:['W113','W397'],tie:['W131','W113'],transferCabin:['V17','A23']}[phase]||[];
  if(phase==='liftPlank'&&r.port==='shanghai')ids.push('W376');
  if(phase==='lowerPlank'){
@@ -44589,8 +44611,11 @@ function railState(phase){
   if(phase==='stopped')words=stationReading(r.stations[i].id)+'\n'+busWords.open;
   if(phase==='ready')words='つぎは\n'+stationReading(target.id)+'\n'+busWords.go;
   if(travel)r.words='つぎは\n'+stationReading(target.id);
-  if(!i&&!slot&&phase==='stopped')words=harborNames[r.line.key][0]+'\n'+words
- }else if(!i&&r.car===28&&!outing.ticket&&phase===(slot?'ready':'stopped'))words=lines.loop(r.line.key)+words;
+  if(!i&&!slot&&phase==='stopped')words=(rideIntros[drivenVehicle(r)]||harborNames[r.line.key][0])+'\n'+words
+ }else if(!i&&!outing.ticket){
+  if(r.car===28&&phase===(slot?'ready':'stopped'))words=lines.loop(r.line.key)+words;
+  if(phase==='stopped'&&(outing.job==='commuter'||r.line?.key==='north'))words=rideIntros[drivenVehicle(r)]+'\n'+words
+ }
  if(words){r.words=words;sayEvent(words,stationWords(r,phase,words),false,()=>train===r&&r.phase===phase)}
  const enRoute=travel||phase==='red'||phase==='green'||r.dayRail&&(phase==='bell'||phase==='ready');
  const lead=enRoute?tr('つぎは','下一站'):'';
@@ -44610,7 +44635,7 @@ function railState(phase){
  if(phase==='swap'){mountainState(r,phase);return}
  if(tram&&phase==='departing')return;
  else showAction(action);
- if(action==='openDoor'&&!outing.ticket&&(r.harborRail||tram||outing.job==='bayline')){
+ if(action==='openDoor'&&!outing.ticket&&(r.harborRail||tram||outing.job==='bayline'||outing.job==='commuter'||r.line?.key==='north')){
   const key=drivenVehicle(r),stop=(r.harborRail?'':'s')+r.stations[i].id;
   if(localRides[key]&&(!i||localRides[key].art===stop))stopStory(key,i>0)
  }
