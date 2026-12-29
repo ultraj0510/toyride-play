@@ -174,7 +174,7 @@ button.primary{min-height:80px}
  #seats{margin:0 0 4px}.cockpit .controls{bottom:10px}.cockpit .turns{bottom:10px}
 }
 #bootStatus{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);text-align:center;padding:24px;width:min(90vw,520px);background:#fffdf3;border-radius:34px;box-shadow:0 8px 0 #92cce0;font-size:21px;line-height:1.6}
-#ageEdit,#ageSkip,#skipQuiz,#listen{background:#d9f3ff;color:var(--ink);border-radius:24px}
+#skipQuiz,#listen{background:#d9f3ff;color:var(--ink);border-radius:24px}
 #bootStatus strong{font-size:56px}#bootStatus button{background:#ffdc44;padding:0 30px}#bootStatus button[hidden]{display:none}
 details{background:#eaf7ff;border-radius:24px;padding:0 16px;margin-bottom:12px}
 summary{line-height:64px;color:#056698;cursor:pointer;touch-action:pan-y}
@@ -272,7 +272,7 @@ summary{line-height:64px;color:#056698;cursor:pointer;touch-action:pan-y}
 .status img{display:block;width:75px;object-fit:contain}
 @media(max-width:680px){
  .port img{height:clamp(62px,11vh,137px)}
- .sheet .actions{gap:6px}.birthday .actions,.surprise .actions,#exitPrompt .actions{gap:8px}
+ .sheet .actions{gap:6px}.surprise .actions,#exitPrompt .actions{gap:8px}
  .shelf{gap:12px}.chooser .either{gap:10px}.chooser .planOption{padding:5px 4px 12px}.planOption div{height:16vh}
  .stamps{gap:6px;grid-template-columns:repeat(2,minmax(0,1fr))}.stamps article div{height:7vh}.routeMap{height:24vh}
  .status{padding:2px;max-width:calc(100vw - 230px)}.status img{width:68px}.status svg{display:none}
@@ -297,14 +297,9 @@ summary{line-height:64px;color:#056698;cursor:pointer;touch-action:pan-y}
 }
 #detour{position:absolute;top:24%;width:max-content;max-width:95vw;left:50%;transform:translateX(-50%);padding:10px 15px;border-radius:24px;background:#fff8d9;font-size:clamp(16px,2vw,24px);text-align:center}
 @media(min-width:850px){.seaPins .roadPin span{width:170px;height:116px;flex-shrink:0}.seaPins .roadPin svg{width:46px;height:46px;flex-shrink:0}.seaPins .roadPin{width:170px;height:160px;margin:-38px 0 0 -45px}}
-.ageCards,.ageConfirm,.answers,.quizActions{display:flex;justify-content:center;align-items:center;gap:12px;flex-wrap:wrap}
-.ageCards,.ageConfirm{margin:24px auto}
-#ageEdit,#ageSkip,#skipQuiz,#skipView,#listen{flex-direction:column;gap:1px;line-height:1.1}
-.birthday button,.question button{min-width:80px;min-height:80px;font-size:20px;padding:8px 13px}
-.cakeCard{flex-direction:column;background:#d8f3ff;border:3px solid #99d8fc;border-radius:24px;gap:2px}
-.cakeCard b{font-size:44px;line-height:1.1}.cakeCard .cake{width:min(13vw,96px);height:min(13vw,88px)}
-.ageConfirm{align-items:stretch;flex-wrap:nowrap}
-.ageConfirm .cakeCard,.ageConfirm #ageEdit{flex:1;min-width:0;padding:8px;background:#d8f3ff;border:3px solid #99d8fc;border-radius:24px}
+.answers,.quizActions{display:flex;justify-content:center;align-items:center;gap:12px;flex-wrap:wrap}
+#skipQuiz,#skipView,#listen{flex-direction:column;gap:1px;line-height:1.1}
+.question button{min-width:80px;min-height:80px;font-size:20px;padding:8px 13px}
 #quiz{position:fixed;inset:0;background:linear-gradient(transparent 15%,#15335082);display:grid;place-items:end center;padding-bottom:var(--bottom);z-index:15;pointer-events:auto}
 .question{width:min(96vw,480px);max-height:94dvh;overflow:auto;touch-action:pan-y;background:#fffdf3;border:5px solid white;border-radius:36px;box-shadow:0 9px #a5c9dd,0 20px 42px #102e564d;padding:14px 14px 18px;text-align:center;animation:showQuestion .26s both}
 @keyframes showQuestion{from{opacity:0}}
@@ -317,8 +312,7 @@ summary{line-height:64px;color:#056698;cursor:pointer;touch-action:pan-y}
 .answers button.picked{background:#c8f7d8;border-color:#5cc4a2;box-shadow:0 4px #59aa91;opacity:.68}
 .quizActions{gap:18px}.quizActions button{background:#d9f3ff;color:var(--ink)}
 @media(max-width:600px){
- .birthday,.question{padding:16px 10px}.ageCards,.answers{gap:10px}
- .ageCards{max-width:316px}.cakeCard .cake{width:60px;height:56px}.birthday .cakeCard{padding:8px}
+ .question{padding:16px 10px}.answers{gap:10px}
  .answers button{padding:6px;min-width:80px;min-height:88px}
 }
 @media(max-height:540px){
@@ -326,7 +320,6 @@ summary{line-height:64px;color:#056698;cursor:pointer;touch-action:pan-y}
  .question h2{margin:0}.quizArt{min-height:0}
  .quizActions{gap:8px;grid-column:1/3}
  .answers{grid-area:1/2/3/3;margin:0;align-content:center}.answers button{min-height:80px;padding:4px}
- .ageCards{margin:8px auto 16px}.cakeCard .cake{height:48px;width:62px}.cakeCard b{font-size:28px}
 }
 
 @media(max-height:390px){
@@ -6800,8 +6793,6 @@ const lines={
  loop:key=>loopNames[key][0]+'で いこう！',
  boards:names=>names.join('？ それとも、')+'？',
  detour:'だいじょうぶ、こっちからも いけるよ！',
- age:n=>n?ageWords[n-2]+'さい だよね？':'なんさい？',
- birthday:n=>ageWords[n-2]+'さい！',
  mat:(car,name)=>readCar[car]+'。'+name+'へ いこう！',
  plan:(time,question,names)=>readTime[time]+'だよ。'+question+names.join('？ それとも、')+'？',
  park:i=>digits[i]+'ばんに、とめよう！',
@@ -7988,11 +7979,11 @@ function stopName(id){
  return placeName(id)
 }
 const stationId=id=>Object.keys(stationPlaces).find(key=>stationPlaces[key]===id);
-// 只保存出题偏好、同龄难度和最近几道题。单独跳过今天不会清除生日设置。
+// 暂停日期沿用旧档的 skipDay，年龄只由家长设置。
 const topics=['N','K','C','O'],ages=[2,3,4,5,6];
 const savedQuiz=read('puzzles')||{};
 const prefs={
- version:1,confirmed:savedQuiz.confirmed,skipDay:savedQuiz.skipDay,age:ages.includes(savedQuiz.age)?savedQuiz.age:0,
+ version:1,skipDay:savedQuiz.skipDay,age:ages.includes(savedQuiz.age)?savedQuiz.age:0,
  frequency:['off','few','many'].includes(savedQuiz.frequency)?savedQuiz.frequency:'normal',
  enabled:{},level:{},streak:{},alternate:!!savedQuiz.alternate,
  recent:Array.isArray(savedQuiz.recent)?savedQuiz.recent.filter(s=>typeof s==='string'&&s.length<96).slice(-12):[]
@@ -8004,55 +7995,18 @@ for(const k of topics){
 }
 const enabledTopics=()=>topics.filter(k=>prefs.enabled[k]);
 const today=()=>new Date().toDateString();
-function setAge(age){
- prefs.confirmed=age?today():null;prefs.skipDay=null;
- if(prefs.age!==age){
-  prefs.age=age;
-  for(const k of topics){prefs.level[k]=1;prefs.streak[k]=0}
- }
- save('puzzles',prefs)
-}
 const prefSelect=(id,label,items,value)=>'<label class="pref">'+label+'<select id="'+id+'">'+items.map(([key,name])=>'<option value="'+key+'"'+(key===value?' selected':'')+'>'+name+'</option>').join('')+'</select></label>';
 function puzzleSettings(){
  const labels=tr(['かず','かな','しんごう','あんない・みつける'],['数数','假名','信号灯','引路和找景']);
  return '<details id="puzzlePrefs"><summary>'+tr('うんてんの おてつだい','司机帮忙')+'</summary>'+
-  prefSelect('agePref',tr('年齢','年龄'),[[0,tr('きいてね','询问')],...ages.map(a=>[a,a+tr('さい','岁')])],prefs.age)+
+  prefSelect('agePref',tr('年齢','年龄'),[[0,tr('未設定 · 出題なし','未设置 · 不出题')],...ages.map(a=>[a,a+tr('さい','岁')])],prefs.age)+
+  prefSelect('pausePuzzles',tr('今日の出題','今天出题'),[[false,tr('設定どおり','按设置')],[true,tr('今日だけお休み','仅今天暂停')]],prefs.skipDay===today())+
   prefSelect('frequency',tr('回数','频率'),[['off',tr('なし','关')],['few',tr('少 · 2回まで','少 · 最多两次')],['normal',tr('普通 · 各区間1回','普通 · 每程一次')],['many',tr('多 · やってみる','多 · 可主动参加')]],prefs.frequency)+
   topics.map((k,i)=>prefSelect('topic'+k,labels[i],[[true,tr('あり','开启')],[false,tr('なし','关闭')]],prefs.enabled[k])).join('')+
   '<p>'+tr('2さいから　しんごう・おきゃくさんの あんない・ひこうき<br>3さいから　かもめを かぞえる<br>4さいから　みじかい えきめい<br>5さいから　ながい えきめい・カタカナ<br>6さい　ひらがなと カタカナを みくらべる',
   '2岁起　辨灯、帮乘客选车、找飞机<br>3岁起　数海鸥<br>4岁起　拼短站名<br>5岁起　拼长站名、片假名<br>6岁　对照平假名和片假名。每程最多一次，跳过也能盖章。')+'</p></details>'
 }
-const ageWords=['に','さん','よん','ご','ろく'];
-function cake(age){
- const candles=Array.from({length:age},(_,i)=>'<g transform="translate('+(age===6?24+i%3*26+(i>2?10:0):50+(i-(age-1)/2)*15)+' '+(age===6&&i>2?31:18)+')"><path fill="#ff9d26" d="M0 -16Q-10 0 0 0Q9 0 0 -16"/><rect x="-4" y="2" width="8" height="22" rx="2" fill="'+(i%2?'#00a897':'#e55468')+'"/></g>').join('');
- return svg(candles+'<rect x="6" y="39" width="88" height="34" rx="9" fill="#efa65c"/><path d="M7 57H93" stroke="#fff0b9" stroke-width="7"/><rect x="6" y="35" width="88" height="14" rx="7" fill="#ff8991"/>',98,'0 0 100 78','cake')
-}
-function askAge(change=false){
- mode='age';
- const n=change?0:prefs.age;
- storyLine=[lines.age(n),...(n?['うん','かえる']:ages.map(lines.birthday))].join('\n');
- const cakeCard=i=>cake(i)+'<b>'+i+'</b>';
- ui.innerHTML=sheet('<h1>'+(n?n+tr('さい だよね？','岁，对吗？'):tr(lines.age(n),'几岁啦？'))+'</h1>'+
-  (n?'<div class="ageConfirm">'+button('ageYes',cakeCard(n)+'<span>'+icon('yes',22)+' '+tr('うん','对')+'</span>','cakeCard')+button('ageEdit',icon('edit',28)+'<span>'+tr('かえる','改年龄')+'</span>')+'</div>':
-   '<div class="ageCards">'+ages.map(i=>button('age'+i,cakeCard(i),'cakeCard')).join('')+'</div>')+
-  '<div class="actions">'+(outing.working?workBack():homeButton())+replay()+button('ageSkip',icon('skip',26)+'<span>'+tr('とばす','跳过')+'</span>')+'</div>','birthday');
- speak(storyLine)
-}
-function ageInput(id){
- if(id==='ageEdit'){askAge(true);return}
- if(id==='ageSkip'){prefs.skipDay=today();save('puzzles',prefs);outing.skip=true;startOuting();return}
- const age=id==='ageYes'?prefs.age:Number(id.slice(3));
- if(!ages.includes(age))return;
- setAge(age);startOuting();
- // 日卡和连结票直接进驾驶位时，保留首个动作提示，避免重读上一页的年龄问题。
- if(id!=='ageYes'&&mode!=='dispatch'&&outing.ticket!=='sendai'&&!(outing.tokyoCard&&(mode==='rail'||mode==='drive'))){
-  // 初次选龄会重读目的地菜单。把同一个候选交给合并后的日语，不单独插播。
-  const place=mode==='jobs'&&voice?.text===storyLine&&voice.echo?.id;
-  sayEvent(lines.birthday(age)+storyLine,place?[place]:[])
- }
-}
 function startOuting(){
- if(outing.ticket){launchTicket();return}
  if(outing.kind==='worldMap'){
   if(!mat)prepareTasks();
   destination(outing.destination);return
@@ -8761,11 +8715,7 @@ function beginDay(kind,destination,working=false,card,draw){
  if(working&&destination)outing.pendingJob={to:destination,id:card};
  else outing.tokyoCard=card;
  outing.skip=prefs.skipDay===today();
- confirmAge()
-}
-function confirmAge(){
- if(mat||outing.skip||prefs.frequency==='off'||!enabledTopics().length||prefs.age&&prefs.confirmed===today())startOuting();
- else askAge()
+ startOuting()
 }
 const jaOnly=ja=>ja;
 function garageLine(rail,boat,swap,tr){
@@ -9203,7 +9153,12 @@ function parentSettings(){
   prefs.frequency=$('#frequency').value;
   for(const k of topics)prefs.enabled[k]=$('#topic'+k).value==='true';
   const age=Number($('#agePref').value);
-  if(age!==prefs.age)setAge(age);else save('puzzles',prefs);
+  if(age!==prefs.age){
+   prefs.age=age;
+   for(const k of topics){prefs.level[k]=1;prefs.streak[k]=0}
+  }
+  prefs.skipDay=$('#pausePuzzles').value==='true'?today():null;
+  save('puzzles',prefs);
   title()
  }
 }
@@ -16635,7 +16590,7 @@ function startTicket(line){
  if(line?!finaleReady()||!festivalLines.some(([key])=>key===line):!collection.rides.includes(ticket))return;
  const route=line||({tokyo:'express',chiba:'coastTrain',kamakura:'seaTram',hakone:'switch'})[ticket];
  outing={ticket,route,history:line?drivenLines():[],skip:prefs.skipDay===today(),job:'port',offered:[]};
- confirmAge()
+ launchTicket()
 }
 function launchTicket(){
  const {ticket,route}=outing;
@@ -45491,7 +45446,6 @@ ui.addEventListener('click',e=>{
   const work=b.classList.contains('workPort');
   beginDay(id,undefined,work,'free');return
  }
- if(mode==='age'&&id.startsWith('age'))ageInput(id);
  if(mode==='jobs'&&(id==='localBack'||id==='localNext')){
   harborMenu(Number($('.cityPage .harborMenu,.platformDays').dataset.page)+(id==='localNext'?1:-1));return
  }
