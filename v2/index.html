@@ -1194,11 +1194,11 @@ button .tripInset.north{height:88px;width:70px}
 .bayBar{width:100%;height:100%;overflow:auto;touch-action:pan-x pan-y;overscroll-behavior:contain}
 .bayBar>div{position:relative;min-width:264px;height:120px;display:flex;justify-content:space-between;padding:4px}
 .bayBar button{position:relative;flex:none;width:80px;height:80px;flex-direction:column;padding:0;gap:2px;font-size:14px;border:3px solid white;border-radius:22px;box-shadow:inset 0 -4px #cfdfdf;background:#fff9e7}
-.bayBar #omakase{position:absolute;left:calc(50% - 40px);box-shadow:inset 0 -4px #ffb733}
+.bayBar :is(#omakase,#wishHint){position:absolute;left:calc(50% - 40px);box-shadow:inset 0 -4px #ffb733}
 .bayBar .mapName{position:absolute;inset:92px 8px auto;display:flex;align-items:center;justify-content:center;gap:8px;font-size:18px;line-height:24px}
 .bayBar .mapName small{display:flex;align-items:center;font-size:12px}
 .side .bayBar>div{flex-direction:column;align-items:center;min-width:0;height:336px;padding:4px 0 32px}
-.side .bayBar #omakase{left:20px;top:114px}
+.side .bayBar :is(#omakase,#wishHint){left:20px;top:114px}
 .side .bayBar .mapName{inset:312px 4px auto;gap:4px;font-size:15px;background:#fff9e7eb;border-radius:12px}
 .mapWindow{position:relative;max-width:var(--paper-w);min-width:0;min-height:0;width:100%;height:100%}
 
@@ -1419,7 +1419,7 @@ button .tripInset.north{height:88px;width:70px}
 .atlas .toolGrid button{width:100%;min-height:80px;padding:0;flex-direction:column;font-size:13px}
 .atlas .toolGrid .lang svg{display:block;width:28px}
 .atlas .toolGrid #album{font-size:12px}
-.atlas .toolGrid #myGarage{font-size:11px}
+.atlas .toolGrid :is(#myGarage,#wishGuest){font-size:11px}
 .atlas .toolGrid #closeTools{background:#bfeaff}
 .atlas .go #pagesUpdate.ready{flex-wrap:wrap;justify-content:center;word-break:normal;margin:0 auto 12px}
 .atlas .go #pagesUpdate div{flex:1 1 90px}
@@ -1734,6 +1734,14 @@ button .tripInset.north{height:88px;width:70px}
  .kzChoice .actions{margin-top:10px}
 }
 
+#wishSand{padding:0;background:none;box-shadow:none}
+#ui .wishThanks{width:calc(100% - 210px);min-width:100px;max-width:300px;font-size:clamp(14px,4.4vw,20px);left:50%;transform:translateX(-50%);padding:2px;pointer-events:none}
+.wishBubble,.wishActions{position:absolute;left:50%;transform:translateX(-50%);display:flex;align-items:center;justify-content:center;gap:10px}
+.wishBubble{top:var(--top);width:min(94vw,380px);min-height:80px;border-radius:30px;background:#fffdf0;color:#17415c;border:3px solid white;box-shadow:inset 0 -4px #f6e3ba,0 5px #539ca7;font-size:clamp(15px,4.4vw,20px);padding:6px}
+.wishActions{bottom:var(--bottom)}
+#wishTake{min-width:180px;background:#ffda59}
+#familyWish{margin:8px auto;font-size:18px}
+@media(max-height:540px){.wishBubble{left:var(--left,10px);transform:none;width:auto;max-width:65vw;font-size:15px}.wishActions{left:auto;right:12px;transform:none}}
 </style>
 <meta name="theme-color" content="#66d1ff">
 <meta name="apple-mobile-web-app-title" content="うんてんごっこ">
@@ -9212,6 +9220,8 @@ function parentSettings(){
  mode='parent';
  if(bookUnsaved)saveCollection();
  ui.innerHTML=sheet('<h1>'+tr('おうちの ひとへ','家长设置')+'</h1><div class="downloads"></div><p>'+tr('スタンプ ','印章 ')+(collection.baseCount+collection.added)+'　'+icon('star',30)+tr(' ほし ',' 星星 ')+ticketCount+(bookUnsaved?'<br>'+tr('スタンプは未保存です','印章尚未保存'):'')+'</p>'+narrationSettings()+puzzleSettings()+preferences()+'<div class="actions">'+button('cancel',icon('close',26),'circle',tr('閉じる','关闭'))+button('save',icon('yes',24)+tr('決定','保存'),'primary')+'</div>','parent');
+ if(!mat)$('.downloads').insertAdjacentHTML('afterend',
+  button('familyWish',icon('hrPrint',38)+tr('おきゃくさんになる・きょうりゅう','我来当乘客 · 看恐龙')));
  const samples=$('#samples');
  samples.ontoggle=async()=>{
   if(!samples.open){cancelEcho();return}
@@ -9232,7 +9242,7 @@ function parentSettings(){
  $('#save').onclick=()=>{
   narration.mode=$('#narrationMode').value;saveNarration();
   if(narration.mode!=='ja')loadChinese();
-  mat=$('#matMode').value==='mat';save('mat',mat);
+  mat=$('#matMode').value==='mat';save('mat',mat);if(mat)delete mapViews.hokuriku.wish;
   hintDelay=Number($('#delay').value);save('delay',hintDelay);
   soloStops=$('#soloStops').value==='true';save('soloStops',soloStops);
   prefs.frequency=$('#frequency').value;
@@ -16755,6 +16765,7 @@ function startTicket(line){
  const ticket=line?'gold':stampRegions[region].id;
  if(ticket==='sendai'&&!sendaiTicketReady())return;
  if(line?!finaleReady()||!festivalLines.some(([key])=>key===line):!collection.rides.includes(ticket))return;
+ delete mapViews.hokuriku.wish;
  const route=line||({tokyo:'express',chiba:'coastTrain',kamakura:'seaTram',hakone:'switch'})[ticket];
  outing={ticket,route,history:line?drivenLines():[],skip:prefs.skipDay===today(),job:'port',offered:[]};
  launchTicket()
@@ -17593,8 +17604,10 @@ function worldMap(page,from=null,toolsAt=null){
  const nav=japanNav(page);
  const tools=button('lang',icon('globe',28)+tr('にほんご','中文'),'lang')+musicButton()+mute()+
   button('gear',icon('gear',30)+'<span>'+tr('にびょう','2秒')+'</span>','circle gear',tr('おうちの ひとへ','长按两秒进入家长设置'));
- const cards=bookCover()+garageDoor()+button('work',icon('case',45)+tr('おしごと','工作'));
- const roll=mat?'':button('omakase',dice(46)+tr('おまかせ','帮我选'));
+ const randomDay=mat?'':button('omakase',dice(46)+tr('おまかせ','帮我选'));
+ const cards=bookCover()+garageDoor()+button('work',icon('case',45)+tr('おしごと','工作'))+
+  (mat?'':button('wishGuest',icon('hrGuest',44)+tr('おきゃくさん','乘客')))+(mapViews.hokuriku.wish?randomDay:'');
+ const roll=mapViews.hokuriku.wish?button('wishHint',mapIcon(farRegions.fukui,42)+tr('きょうりゅう','恐龙')):randomDay;
  const controls=nav+roll+japanTools();
  const north='<small><svg width="15" height="20" viewBox="0 0 16 22" aria-hidden="true"><path d="M8 1L15 20L8 16L1 20Z" fill="#fff" stroke="#164665"/><path d="M8 1L8 16L1 20Z" fill="#e64d36"/></svg>'+tr('きた','北')+'</small>';
  const name='<strong class="mapName">'+tr(...heading)+north+'</strong>';
@@ -17611,7 +17624,7 @@ function worldMap(page,from=null,toolsAt=null){
  ui.innerHTML=sheet('<div class="mapStage">'+bar+'<div class="mapWindow">'+chart+hints+'</div></div>'+panel,
   'atlas '+(japan?'japanAtlas':page==='kanto'?'bayMap':page+'Map'));
  bindMap(toolsAt);
- if(toolsAt!==null)return;
+ if(toolsAt!==null||mapViews.hokuriku.wish&&page==='hokuriku')return;
  if(directPin)$('#place-'+directPin.id).focus({preventScroll:true});
  const names=japan&&view.visited&&from&&focus?[focus.name[0]]:cities.map(city=>city.name[0]);
  view.visited=true;
@@ -17960,7 +17973,7 @@ function startTravel(link,back=false,skipped=false){
  if(link===tripLinks.hiroshimaTrain||link===tripLinks.hakataTrain||link===tripLinks.kagoshimaTrain||link===tripLinks.shikokuTrain)planConnection(null,back,link);
  else if(!back&&connectingFlight(outing.flight))planConnection(link);
  const {snow,kyushu,shikoku}=outing;
- outing={kyushu,shikoku,draw:outing.draw,pendingJob,flight:outing.flight,tasks:outing.tasks,ticket:outing.ticket,route:outing.route,history:outing.history,kind:link.mode,port,link,job:'port',car:link.car,skip:outing.skip,local:back?(outing.local||outing):null,travelStamps:[],snow};
+ outing={kyushu,shikoku,wish:outing.wish,draw:outing.draw,pendingJob,flight:outing.flight,tasks:outing.tasks,ticket:outing.ticket,route:outing.route,history:outing.history,kind:link.mode,port,link,job:'port',car:link.car,skip:outing.skip,local:back?(outing.local||outing):null,travelStamps:[],snow};
  if(!back&&outing.flight===tripLinks.snowFlight)planSnow(link);
  if(back&&snow)snow.index=2;
  const home=link===tripLinks.observationExpress||link.line==='odakyu'?20:link.airportOrigin?stationPlaces[link.airportOrigin]:9;
@@ -21846,6 +21859,10 @@ function harborStopBoard(r){
  sign.scale.setScalar(style.width)
 }
 function renderDrive(){
+ if(train?.ne?.guest){
+  const n=train.ne;
+  n.guest.render(n.moment,n.moment==='sweep'?train.age:now()-n.since);return
+ }
  // 高速巴士会在本帧更新途中切入横滨，等分帧建城完成后再裁剪和绘制。
  if(city.queue)return;
  hibiyaBoard.visible=busPole.visible&&!!busPole.userData.hibiya&&!train;
@@ -34912,9 +34929,324 @@ function hrDigScene(p,x,y,z){
  return {dig,sand,brush,neck}
 }
 
-function hrSandButton(button,sand){
+// 乘客特写借用主画布。海报和沙盘在不同时间创建，离场时释放各自的几何体和阴影。
+function passengerStage(family,ask){
+ const scene=new T.Scene(),cam=new T.PerspectiveCamera(32,1,.05,120);
+ scene.background=new T.Color(0x89d7f6);scene.fog=new T.FogExp2(0xfff2de,.014);
+ scene.add(new T.HemisphereLight(0xfffaff,0xffe4d8,1.63));
+ const sun=new T.DirectionalLight(0xfff3db,2.05);sun.position.set(-6,10,4);scene.add(sun);
+ sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);
+ Object.assign(sun.shadow.camera,{left:-7,right:7,bottom:-7,top:7,near:1,far:28});
+ sun.shadow.normalBias=.025;sun.shadow.bias=-.0004;
+ const fill=new T.DirectionalLight(0xfff3df,1.2);fill.position.set(3,4,-6);scene.add(fill);
+ const mats=new Map(),sphere=new T.SphereGeometry(1,28,18),cube=new T.BoxGeometry();
+ function add(p,m,x=0,y=0,z=0){p.add(m);m.position.set(x,y,z);return m}
+ function group(p,...v){return add(p,new T.Group(),...v)}
+ function shape(g,p,c,x,y,z,a,b,d){
+  if(!mats.has(c))mats.set(c,new T.MeshStandardMaterial({color:c,roughness:.78}));
+  const m=add(p,new T.Mesh(g,mats.get(c)),x,y,z);m.scale.set(a,b,d);m.castShadow=true;m.receiveShadow=true;return m
+ }
+ const oval=(...a)=>shape(sphere,...a),box=(...a)=>shape(cube,...a);
+ function shadow(p,x,y,z,w,h){
+  const m=add(p,new T.Mesh(sphere,new T.MeshBasicMaterial({color:0x503933,opacity:.16,transparent:true,depthWrite:false})),x,y,z);
+  m.scale.set(w,.009,h);return m
+ }
+ function footprint(p,x,y,z,size,color){
+  const mark=group(p,x,y,z);mark.scale.setScalar(size);
+  oval(mark,color,0,0,.25,.37,.024,.31);
+  for(const [i,angle] of [.48,0,-.48].entries())
+   oval(mark,color,(i-1)*.42,0,i===1?-.38:-.19,.14,.023,.34).rotation.y=angle;
+  return mark
+ }
+ function dinosaur(root,x,y,z,size){
+  const d=group(root,x,y,z);d.scale.setScalar(size);
+  const tail=group(d),jade=0x259d85,mint=0xc5de82,ink=0x233d4e;
+  for(let i=0;i<5;i++){
+   const t=i/4;
+   oval(tail,jade,-1.28-i*.52,1.34+.77*t*t,.43*t*t,.91-.51*t,.51-.29*t,.55-.38*t).rotation.z=-.30*t
+  }
+
+
+  const body=group(d);
+  oval(body,jade,0,1.49,0,1.85,.94,.89);
+  oval(body,mint,.19,1.15,.02,1.54,.64,.77);
+  for(const [lx,lz] of [[-.9,-.49],[-.83,.54],[.76,-.49],[.88,.52]]){
+   oval(body,jade,lx,.72,lz,.36,.73,.34);
+   oval(body,mint,lx+.13,.18,lz,.44,.20,.36)
+  }
+  for(const [i,x] of [-1.01,-.50,.09,.66].entries())
+   oval(body,0x90d780,x,1.78+i*.085,.67,.20,.13,.15);
+
+  const neck=group(d,.85,1.55,0);
+  oval(neck,jade,.33,1.14,0,.55,1.48,.49).rotation.z=-.30;
+  oval(neck,mint,.63,1.16,.21,.26,1.12,.27).rotation.z=-.32;
+  oval(neck,jade,.83,2.49,0,.675,.47,.46);
+  for(let i=0;i<4;i++)oval(neck,0xf0a03a,-.24+i*.116,.91+i*.39,0,.145,.19,.145);
+  for(let i=0;i<5;i++)oval(body,0xf0a03a,-1.27+i*.36,2.45-.18*(-1.27+i*.36)**2,0,.165,.2,.13);
+  oval(neck,mint,1.17,2.37,0,.44,.23,.40);
+  for(const side of [-1,1]){
+   oval(neck,0x437662,1.47,2.475,side*.195,.035,.035,.045);
+   oval(neck,ink,.94,2.58,side*.442,.104,.13,.064);
+   oval(neck,0xfff8d9,.964,2.619,side*.503,.037,.037,.018);
+   oval(neck,0xff9973,.86,2.39,side*.455,.105,.054,.024)
+  }
+
+  return neck
+ }
+ function sandbox(p,x,y,z){
+  const site=group(p,x,y,z),dig=group(site,0,0,.30),frame=group(dig);
+  box(frame,0xa77b55,0,.20,0,4.8,.41,3.28);
+  for(const z of [-1.58,1.58])box(frame,0xd8ab6f,0,.46,z,4.95,.36,.23);
+  for(const x of [-2.36,2.36])box(frame,0xd8ab6f,x,.46,0,.24,.36,3.20);
+  box(frame,0xe1bb78,0,.44,0,4.43,.10,2.98);
+  footprint(frame,0,.507,.16,2.01,0x996c46);
+  const sand=group(dig);
+  const strips=[];
+  for(let i=0;i<38;i++){
+   const row=group(sand,0,.52,(i-18.5)*.078);
+   box(row,0xf1cd86,0,0,0,4.47,.095,.079);
+   for(let j=0;j<2;j++)oval(row,(i+j)%3?0xffdfa1:0xe4bc76,2.13*Math.cos(i*32+j*12),.049,0,.065,.01,.034);
+   strips.push(row)
+  }
+  for(const x of [-2.36,2.36])for(const z of [-1.58,1.58])oval(frame,0xa0673d,x,.643,z,.061,.016,.061);
+  const brush=group(dig);brush.visible=false;
+  oval(brush,0xe79037,.62,.14,0,.8,.12,.138);
+  box(brush,0x258d83,0,.1,0,.32,.2,.68);
+  box(brush,0xffcf56,.12,.1,0,.06,.204,.69);
+  for(let i=-6;i<=6;i++)oval(brush,0x87543c,-.245,.04,i*.051,.165+.014*Math.sin(i*2),.084,.033);
+  for(let i=0;i<3;i++)footprint(frame,-.7+i*.66,.013,-2.11-i*.95,.63,0xa58359);
+  const neck=dinosaur(site,1.20,.03,-7.25,1.24);
+
+  return {dig,sand,brush,neck,strips}
+ }
+ const yard=sandbox(scene,0,0,0),big=yard.neck.parent;
+ big.scale.x*=-1;
+ const grains=Array.from({length:26},(_,i)=>oval(yard.dig,i%2?0xffdfa2:0xbc8747,0,0,0,.024,.02,.023));
+ const fore=group(scene);
+ for(let i=0;i<32;i++){
+  const x=2.86+.38*Math.sin(i*19),z=-1.85+i*.165;
+  oval(fore,i%3?0x72b968:0x529b65,x,.041,z,.28,.18,.25);
+  if(i%4===1)oval(fore,i%3?0xffaa6c:0xffefc3,x,.235,z,.12,.09,.12)
+ }
+ for(let i=0;i<40;i++){
+  const side=i%2?1:-1,x=side*(3.78+Math.abs(Math.sin(i*11))*3),z=2.3+Math.cos(i*4)*1.7;
+  oval(fore,0x83b955,x,.03,z,.74,.36,.7);
+  for(let j=0;j<3;j++)oval(fore,j%2?0x4c9961:0x64ac59,x+.18*j,.44,z,.13,.47,.13).rotation.z=side*(j-1)*.7;
+  oval(fore,i%3===1?0xff9d79:0xfff2c3,x,.57,z+.38,.19,.16,.15)
+ }
+ for(let i=-3;i<=3;i++){
+  const cloud=group(scene,11*i+1,10+2*Math.sin(i*13),-29);
+  for(let j=-2;j<=2;j++)oval(cloud,0xfffdf4,j*1.34,.8*Math.cos(j),0,1.8,1.12,.9).castShadow=false
+ }
+ for(let i=0;i<60;i++){
+  const x=Math.sin(i*78)*5,z=2.2+Math.cos(i*27)*2.4;
+  if(Math.abs(x)<2.55&&z<2.01)continue;
+  oval(scene,i%4?0xd6ad79:0xffe3ad,x,.005,z,.035+i%5*.023,.013,.036)
+ }
+ box(scene,0xf1cf98,0,-.17,0,100,.33,80);
+ const dinoShadow=shadow(scene,1.2,.01,-7.25,2.7,1.06);shadow(scene,0,.01,.58,2.95,2.12);
+ for(let i=-9;i<=9;i++){
+  const x=i*3.1;
+  oval(scene,0x75b4af,x,-1,-24,6,6+Math.cos(i*2.2)*2,5);
+  if(i>0&&i<4)continue;
+  const t=group(scene,x,-.1,-11+Math.sin(i)*1.7);
+  box(t,0x926644,0,1.2,0,.29,2.6,.3);
+  for(let j=-1;j<=1;j++)oval(t,i%3?0x80b966:0xffacc4,j*.82,2.8+.7*Math.cos(j*2)+.5*Math.sin(i),0,1.23,1.38,1.25)
+ }
+ oval(scene,0xb4cdd5,5,.2,-14,4.8,6.9,4.8);
+ for(let i=1;i<9;i++){
+  const a=i*.15;
+  const ring=new T.Mesh(new T.TorusGeometry(4.82*Math.cos(a),.042,6,60),new T.MeshStandardMaterial({color:0xe5efed}));
+  add(scene,ring,5,.2+6.9*Math.sin(a),-14).rotation.x=Math.PI/2
+ }
+ for(let j=-4;j<5;j++){
+  const a=j*.3;
+  const rib=new T.Mesh(new T.TorusGeometry(1,.006,6,48,Math.PI),new T.MeshStandardMaterial({color:0xdaf3fa}));
+  add(scene,rib,5,.2,-14);rib.rotation.y=a;rib.scale.set(4.82,6.91,4.82)
+ }
+ for(let i=-12;i<=12;i++)box(scene,0xac7450,i*1.15,.66,-9.1,.19,1.32,.2);
+ for(let y of [.54,1.05])box(scene,0xe7aa68,0,y,-9.1,30,.16,.17);
+ for(let i=0;i<80;i++){
+  const x=Math.sin(i*371)*10,z=Math.cos(i*41)*6;
+  if(Math.abs(x)<3.5)continue;
+  oval(scene,0x90bd68,x,0,z,.6,.23,.45);
+  oval(scene,i%2?0xffb233:0xfff9dc,x,.21,z,.16,.13,.16)
+ }
+ // 小乘客与玩具分别绕肩关节和手掌转动。
+ const kid=group(scene,-2.66,0,-.94),coat=0xf07242,skin=0xffc18e,ink=0x322637,cap=0xffbb24;
+ shadow(kid,0,.012,0,.72,.48);
+ for(const side of [-1,1]){
+  oval(kid,0x325c77,side*.22,.41,0,.20,.42,.21);
+  oval(kid,0xffefd6,side*.23,.13,.09,.23,.12,.32);
+  oval(kid,0x216c72,side*.23,.21,.09,.22,.13,.30)
+ }
+ oval(kid,coat,0,.98,0,.52,.60,.39);
+ oval(kid,cap,-.24,1,-.32,.56,.58,.35);
+ oval(kid,0xffa31c,-.58,.96,-.19,.22,.35,.27);
+ for(let i of [-1,1])oval(kid,cap,i*.34,1.15,.23,.087,.36,.092).rotation.z=i*.16;
+ const badge=footprint(kid,-.35,1.12,.331,.18,0x653c2b);badge.rotation.x=Math.PI/2;
+ oval(kid,0xfff2ce,0,1.415,.09,.445,.136,.39);
+ for(let i=0;i<2;i++)oval(kid,0xffe7ae,0,1.11-i*.18,.399,.033,.032,.02);
+ const eyes=[],happy=[];
+ function curve(parent,color,points,r){
+  const path=new T.CatmullRomCurve3(points.map(v=>new T.Vector3(...v)));
+  return add(parent,new T.Mesh(new T.TubeGeometry(path,14,r,8,false),new T.MeshStandardMaterial({color})))
+ }
+ const head=group(kid,0,1.78,0);
+ oval(head,ink,0,.08,-.10,.687,.66,.60);
+ oval(head,skin,0,0,.04,.67,.60,.59);
+ for(let i of [-1,1]){
+  oval(head,skin,i*.64,-.03,.02,.13,.16,.14);
+  const eye=group(head,i*.237,.014,.591);eyes.push(eye);
+  oval(eye,ink,0,0,0,.071,.103,.048);
+  oval(eye,0xfffdfa,-.013,.031,.047,.021,.022,.01);
+  happy.push(curve(head,ink,[[i*.237-.09,-.013,.604],[i*.237,.048,.616],[i*.237+.09,-.013,.604]],.022));
+  oval(head,ink,i*.256,.194,.545,.073,.021,.026).rotation.z=-i*.19;
+  oval(head,0xf88769,i*.422,-.12,.475,.105,.047,.034).rotation.y=i*.67;
+  oval(head,ink,i*.53,.29,.29,.114,.225,.15).rotation.z=i*.46
+ }
+ const mouth=group(head,0,-.154,.614);
+ oval(mouth,0x762b2b,0,0,0,.10,.079,.024);
+ oval(mouth,0xff9487,0,-.03,.018,.065,.028,.012);
+ const smile=curve(head,0x79372d,[[-.093,-.133,.614],[0,-.18,.621],[.093,-.133,.614]],.017);
+ oval(head,cap,0,.455,-.04,.757,.414,.708);
+ oval(head,0xffab1c,0,.365,.44,.76,.072,.53);
+ oval(head,0xdd6539,0,.878,-.025,.093,.06,.09);
+ oval(head,0xffefcb,0,.56,.657,.15,.15,.03);
+ footprint(head,0,.565,.689,.131,0x356a62).rotation.x=Math.PI/2;
+ const arm=group(kid,.44,1.22,.09);
+ oval(arm,coat,.205,0,.04,.33,.177,.17);
+ oval(arm,skin,.50,0,.08,.19,.164,.17);
+ const free=group(kid,-.425,1.22,.08);
+ oval(free,coat,-.225,0,.02,.32,.166,.161);
+ oval(free,skin,-.51,0,.08,.153,.166,.143);
+ oval(free,skin,-.46,.115,.14,.077,.084,.074);
+ const palm=group(arm,.615,.115,.10);
+ const small=dinosaur(palm,.10,.01,.085,.255);
+ const glints=Array.from({length:4},(_,i)=>{
+  const g=group(scene,...[[-1.9,3.44,-.65],[-1.48,3.82,-.65],[-.43,4.9,-3.9],[.08,4.72,-3.9]][i]);
+  for(const a of [0,Math.PI/2])oval(g,0xffe34d,0,0,0,.042,.18,.04).rotation.z=a;
+  return g
+ });
+ // 站台边只看见玩具。进馆后才看见真正的大脚印。
+ const bus=group(scene,-2,0,-3.3);
+ box(bus,0xfff4d2,0,1.64,0,10,2.94,1.2);
+ box(bus,0x287e82,0,.61,.62,10,.91,.06);
+ box(bus,0xf27d3e,0,1.22,.62,10,.14,.06);
+ for(let i=-2;i<=2;i++){
+  box(bus,0x244357,i*1.65,2.32,.63,1.64,1.24,.09);
+  box(bus,0x65a6bb,i*1.65,2.32,.68,1.48,1.08,.045);
+  box(bus,0x96cddb,i*1.65-.32,2.32,.71,.15,1.1,.012).rotation.z=-.32
+ }
+ for(const [r,c] of [[.59,0x29394a],[.37,0xd7e3dc],[.19,0x708694]])oval(bus,c,1.91,.56,.8,r,r,r*.33);
+ shadow(bus,0,0,0,6,1.3);
+ for(let x of [-1.67,-.79]){
+  box(bus,0x223849,x,1.57,.701,.87,2.75,.1);
+  box(bus,0x74bece,x,1.74,.759,.742,2.26,.035);
+  box(bus,0x356979,x,1.34,.79,.75,.079,.03);
+  box(bus,0xffcb4b,x+.25,1.55,.81,.039,1.57,.04)
+ }
+ for(let y of [1.46,2.96])box(bus,0xffe7bd,1.62,y,.72,3.82,.047,.05);
+ for(let i=0;i<6;i++)oval(bus,0x4d6071,1.91+.24*Math.cos(i*1.047),.56+.24*Math.sin(i*1.047),.918,.039,.039,.02);
+
+ const paper=group(scene,-1.93,1.45,.25);
+ box(paper,0x24807d,0,0,-.07,2.24,2.08,.09);
+ box(paper,0xfff9e3,0,0,0,2.1,1.93,.095);
+ dinosaur(paper,.18,-.65,.42,.31);
+ const smooth=T.MathUtils.smoothstep,lerp=T.MathUtils.lerp;
+ const motion=matchMedia('(prefers-reduced-motion: reduce)');
+ function render(phase,t){
+  cam.aspect=ratio;cam.updateProjectionMatrix();
+  let u=phase==='sweep'?t:ask||phase==='dig'?0:5;
+  const still=motion.matches;
+  if(still)u=u<.7?0:u<1.9?1.54:u<2.9?2.69:5;
+  const sweep=smooth(u,0,1.5),rise=smooth(u,1.96,3.15),lift=smooth(u,2.71,3.54);
+  const bob=still?0:Math.sin(now()*3)*.022;
+  const brushX=-2.03+4.57*sweep;
+  yard.brush.visible=!ask&&u<1.5;
+  yard.brush.position.set(brushX,.661+.19*(1-smooth(u,0,.18)),.94*Math.sin(u*12));
+  yard.brush.rotation.y=-.28*Math.cos(u*12);
+  for(const [i,row] of yard.strips.entries()){
+   const edge=4.47*smooth(u-.042*Math.sin(i*.17)-.009*Math.cos(i*3),.085,1.47);
+   row.scale.x=Math.max(.001,1-edge/4.47);row.position.x=edge/2
+  }
+  for(const [i,g] of grains.entries()){
+   const f=(u*3.4+i*.618)%1;
+   g.visible=yard.brush.visible&&u>0;
+   g.position.set(brushX-.22-f*.63,.61+.25*Math.sin(f*Math.PI),yard.brush.position.z+(i%7-3)*.119)
+  }
+  yard.neck.rotation.z=-.94*(1-rise)-.35*smooth(u,3.28,3.77)+.115*lift+bob;
+  for(const [i,g] of glints.entries()){
+   const f=(u-2.95-.11*i)/.78;
+   g.visible=f>0&&f<1&&!still;
+   if(g.visible){g.scale.setScalar(Math.sin(f*Math.PI));g.rotation.z=f*.8}
+  }
+  kid.visible=!family;
+  const thanks=phase==='done',wave=thanks&&!still?Math.sin(t*10)*.24*Math.max(0,1-t/2):0;
+  const talking=!!voice&&!still&&(ask||thanks);
+  const joy=thanks||(u>3.19&&u<3.75),blink=!still&&t%3.55>1.68&&t%3.55<1.81;
+  for(const e of eyes){e.visible=!joy;e.scale.y=blink?.08:1}
+  for(const e of happy)e.visible=joy;
+  smile.visible=!talking&&(ask||u<2.3||joy);
+  mouth.visible=!smile.visible;
+  mouth.scale.set(joy?1.24:.91,talking?.76+.28*Math.sin(t*24):.92,1);
+  kid.rotation.y=ask?.12:.49-.43*lift;
+  arm.rotation.z=ask?.005+bob:-.85+1.43*lift+bob;
+  free.rotation.z=thanks?-1.08+wave:1.18+bob-.82*lift;
+  palm.rotation.z=-arm.rotation.z;
+  head.rotation.x=ask?-.035:.32-.62*rise+.235*lift+bob+(thanks&&!still?.18*Math.sin(Math.min(1,t/.65)*Math.PI):0);
+  head.rotation.z=-.055-.14*lift;head.rotation.y=ask?.06:.58*(1-lift);
+  small.rotation.z=lift*.12+bob;paper.position.y=1.48+lift*.55;
+  fore.visible=!ask;bus.visible=ask;
+  yard.dig.visible=!ask;
+  big.visible=!ask;dinoShadow.visible=big.visible;
+  paper.visible=family&&(ask||u>=2.5);
+  paper.position.x=ask?-1.89:-2.4;
+
+  const reveal=ask?0:smooth(u,1.54,3.12);
+
+  const center=new V(0,.53,1.16),finish=new V(-1.24,2.34,-2.42);
+  center.lerp(finish,reveal);
+  let width=lerp(5.94,6.39,reveal),angle=lerp(1.36,.115,reveal);
+  if(ask){center.set(family?-1.89:-2.28,1.46,-.75);width=family?3.38:3.46;angle=.083}
+  const dist=Math.max(width/cam.aspect,ask?4.4:6.9)/(2*Math.tan(cam.fov*Math.PI/360));
+  cam.position.copy(center).add(new V(0,Math.sin(angle)*dist,Math.cos(angle)*dist));
+  cam.lookAt(center);
+
+  const previous=renderer.shadowMap.enabled;
+  renderer.shadowMap.enabled=true;
+  try{renderer.render(scene,cam)}finally{renderer.shadowMap.enabled=previous}
+  if(phase==='dig')hrSandButton($('#wishSand'),yard.dig,cam)
+ }
+ function release(){
+  const geometry=new Set(),materials=new Set();
+  scene.traverse(m=>{if(m.isMesh){geometry.add(m.geometry);materials.add(m.material)}});
+  for(const g of geometry)g.dispose();
+  for(const m of materials)m.dispose();
+  sun.shadow.dispose()
+ }
+ return {render,release,family}
+}
+
+let passengerIntro=null;
+function invitePassenger(family){
+ leaveMap();cancelEcho();mode='passenger';
+ passengerIntro=passengerStage(family,true);
+ const ask=family?tr('うんてんしゅさんに おねがいしよう','请告诉小司机想去哪里'):tr('きょうりゅうを みに いきたいな','我想去看恐龙');
+ const speech=family?'<div class="wishBubble">'+ask+'</div>':button('wishAgain',icon('sound',30)+ask,'wishBubble');
+ ui.innerHTML=speech+'<div class="wishActions">'+button('wishBack',icon('map',42),'circle',tr('ちず','地图'))+
+  button('wishTake',icon('wheel',38)+tr('まかせて','交给我'))+'</div>';
+ if(!family)speak('きょうりゅうを みに いきたいな')
+}
+function acceptPassenger(take){
+ const {family}=passengerIntro;
+ passengerIntro.release();passengerIntro=null;cancelSpeech();
+ if(take){mapViews.hokuriku.wish=family?'family':'guest';mapPage='hokuriku'}
+ title()
+}
+function hrSandButton(button,sand,camera=driveCam){
  const corners=[[-2.45,-1.68],[2.45,-1.68],[-2.45,1.68],[2.45,1.68]].map(([x,z])=>
-  sand.localToWorld(new V(x,.61,z)).project(driveCam));
+  sand.localToWorld(new V(x,.61,z)).project(camera));
  const xs=corners.map(p=>(1+p.x)*innerWidth/2),ys=corners.map(p=>(1-p.y)*innerHeight/2);
  const width=Math.max(80,Math.max(...xs)-Math.min(...xs)),height=Math.max(80,Math.max(...ys)-Math.min(...ys));
  // #doors 的变换也会影响 fixed 子元素，因此从操作栏原点换算投影坐标。
@@ -34936,7 +35268,8 @@ function* hrLocal(r,leg){
  const platform=bus?.30:.87,people=guests.slice(0,2);
  const pack=group(scene);
  soft(pack,0x8c685b,0,.70,.30,.42,.42,.27,.07);
- soft(pack,0xca9a57,0,.66,.46,.34,.28,.14,.055);
+ soft(pack,outing.wish==='guest'?0xffbf29:0xca9a57,0,.66,.46,.34,.28,.14,.055);
+ if(outing.wish==='guest')hrFootprint(pack,0,.655,.54,.17,0x653c2b).rotation.x=PI/2;
  box(pack,0xeac689,0,.79,.548,.11,.067,.03);
  batch(pack);
  const yard=leg===1?hrDigScene(scene,end.x+7.35,end.y+.17,-6.1):null;
@@ -34998,7 +35331,7 @@ function* hrLocal(r,leg){
    mark.style.left=x+'px';mark.style.top=y+'px'
   }else $('#railMark')?.remove();
   const brush=$('#hrBrush');
-  if(brush)hrSandButton(brush,yard.dig)
+  if(brush&&!n.guest)hrSandButton(brush,yard.dig)
  };
  function line(path,t,boarding){
   neParty(path,t,boarding,.57,people)
@@ -35043,6 +35376,19 @@ function* hrLocal(r,leg){
   const path=mountainPath([off.at(off.length),new V(x,y+.30,3.30),new V(x,y+.02,2.87),
    new V(x,y+.02,-2.96),new V(x-1.35,y+.17,-3.78)]);
   yield {time:3.7,update:t=>line(path,.18+.82*t,false)};
+  if(outing.wish){
+   n.guest=passengerStage(outing.wish==='family',false);
+   n.moment='dig';n.since=now();
+   ui.insertAdjacentHTML('beforeend',button('wishSand','','',tr('はけで はく','用刷子扫沙')));
+   yield neAction('hrBrush','はけで はく','用刷子扫沙',icon('hrPrint',44),'すなを はいてみよう');
+   $('#wishSand').remove();
+   n.moment='sweep';
+   yield neWait(3.8);
+   n.moment='found';n.since=now();outing.wishSeen=true;
+   yield neAction('hrLook','みつけた','找到了',icon('yes',44),'きょうりゅう、みつけたね！');
+   n.moment='done';n.since=now();
+   return
+  }
   yield neTween(state,1.18,{view:1});
   const brush=svg('<path d="M31 5L16 24M25 7L34 13L20 31L11 25Z" fill="#eba350"/><path d="M11 25L20 31L13 42L3 36Z" fill="#f5d385"/>',44);
   yield neAction('hrBrush','はけで はく','用刷子扫沙',brush,'すなを はいてみよう');
@@ -36426,7 +36772,12 @@ function neArrive(r){
 }
 function neNext(r){
  const n=r.ne,{value:step,done}=n.steps.next();
- if(done){requestStamp();return}
+ if(done){
+  const thanks=n.guest&&outing.wish==='guest';
+  requestStamp(thanks?'ありがとう！\n':undefined);
+  if(thanks&&$('#stamp'))ui.insertAdjacentHTML('beforeend','<div class="wishBubble wishThanks">'+tr('ありがとう！','谢谢你！')+'</div>');
+  return
+ }
  n.step=step;r.age=0;r.words=step.words||'';
  r.phase=step.ride?'running':step.id==='depart'?'ready':step.id?'stopped':'motion';
  const bar=$('#doors');
@@ -43038,6 +43389,7 @@ function mountainMap(){
  }).join('');
  const stops=ids.map((id,i)=>{
   const x=78+i*111;
+  if(id==='hrMuseum'&&outing.wishSeen)return '<g transform="translate('+(x-39)+' 81)">'+portPic(id,78)+'<g transform="translate(54 -14)">'+icon('hrPrint',36)+'</g></g>';
   return '<g transform="translate('+x+' 120)"><g transform="translate(-39 -39)">'+portPic(id,78)+'</g></g>'
  }).join('');
  return svg('<rect x="1" y="46" width="598" height="148" rx="40" fill="#c0ecff" stroke="white"/>'+(coast?'<path d="M4 113Q90 75 180 113T360 113T596 113V164H4Z" stroke="none" fill="#5acfea"/>':'<path d="M10 180L95 65 187 167 308 55 470 172 592 90V173H10Z" stroke="none" fill="#93d597"/>')+'<path d="M49 120H555" stroke="white" stroke-width="43"/>'+stops+legs,600,'0 45 600 150','routeMap')
@@ -46509,7 +46861,7 @@ function lightPlatform(){
 }
 function clearTrain(){
  if(!train)return;
- if(train.ne){neRelease(train);train.ne.plow?.release();train.ne.hrView?.release?.()}
+ if(train.ne){train.ne.guest?.release();neRelease(train);train.ne.plow?.release();train.ne.hrView?.release?.()}
  stopWhirlSound();
  if(train.port==='gBay')delete outing.kyushu.gDeck;
  if(train.busKind==='gHillBus')delete outing.kyushu.hillLoop;
@@ -47375,6 +47727,16 @@ ui.addEventListener('click',e=>{
   if(id==='leave')leaveDay();
   return
  }
+ if(mode==='passenger'){
+  if(id==='wishAgain')speak('きょうりゅうを みに いきたいな');
+  if(id==='wishTake'||id==='wishBack')acceptPassenger(id==='wishTake');
+  return
+ }
+ if(id==='familyWish'||id==='wishGuest'){delete mapViews.hokuriku.wish;invitePassenger(id==='familyWish');return}
+ if(id==='wishHint'){
+  if(mapPage!=='hokuriku')worldMap('hokuriku');
+  speak(['ふくい','あしあとを さがそう'].join('\n'));return
+ }
  if(id==='railExit'||id==='cancel'&&mode==='planning'&&slot>0){
   endFinding();releaseHold();exitAt=now();guideHand.remove();cancelSpeech();
   if(fxBus)level(fxBus.gain,0);
@@ -47399,6 +47761,7 @@ ui.addEventListener('click',e=>{
  }
  if(id==='stamp'||(id==='matDone'&&mode==='mission')){pressStamp();return}
  if(id==='skipView'&&b.classList.contains('legSkip')){skipTravel();return}
+ if(id==='wishSand'){neInput('hrBrush');return}
  if(b.classList.contains('neAction')){neInput(id);return}
  if(id==='workTarget'){serviceInput(activity.kind);return}
  if(id==='stopHere'&&(train||ride).stopOffered&&train?.phase!=='approach'){
@@ -47441,8 +47804,8 @@ ui.addEventListener('click',e=>{
  }
 
  if(id==='again'){title();return}
- if(mode==='title'&&id==='omakase'){rollDay();return}
- if(mode==='title'&&id==='work'){if(mat)tokyoMenu(true);else workCards();return}
+ if(mode==='title'&&id==='omakase'){delete mapViews.hokuriku.wish;rollDay();return}
+ if(mode==='title'&&id==='work'){delete mapViews.hokuriku.wish;if(mat)tokyoMenu(true);else workCards();return}
  if(id==='workBack'){workCards(workPage);return}
  if(id==='today'){drawCards();return}
  if(b.classList.contains('lottery')){drawJob(b);return}
@@ -47477,6 +47840,7 @@ ui.addEventListener('click',e=>{
  if(mode==='title'&&b.dataset.place){
   if(b.classList.contains('closed')){construction(b);return}
   mapViews[mapPage].place=b.dataset.place;leaveMap();
+  if(!['fukui','kanazawa','toyama'].includes(b.dataset.place))delete mapViews.hokuriku.wish;
   if(b.dataset.place==='tokyo'){if(mat)tokyoMenu();else tokyoCards()}
   else beginDay('worldMap',b.dataset.place);
   return
@@ -47519,6 +47883,8 @@ ui.addEventListener('click',e=>{
  if(mode==='jobs'&&id==='westHome'){setTime(3);startTravel(connectionPlan()?tripLinks[connectionPlan().city+'Train']:outing.link,true);return}
  if(mode==='jobs'&&b.classList.contains('portTrain')){
   const place=connectingFlight(outing.flight)?outing.flight.to:tripLinks[id].to;
+  if(id==='fukuiTrain'&&mapViews.hokuriku.wish)outing.wish=mapViews.hokuriku.wish;
+  delete mapViews.hokuriku.wish;
   if(place==='sendai'||place==='hakata'||place==='kagoshima'||place==='shikoku'||place==='hiroshima')prepareKyushu(b,place,()=>startTravel(tripLinks[id]));
   else startTravel(tripLinks[id]);
   return
@@ -47710,7 +48076,8 @@ function frame(){
  const scene=driving?(base.userData.camera.shot||base.userData.camera):
   mode==='activity'?(activity.curb?base.userData.camera:activity.scene):mode==='title'||mode==='parent'?cover:'menu';
  if(showScene(scene,dt)){
-  if(driving){
+  if(passengerIntro)passengerIntro.render('ask',t);
+  else if(driving){
    renderDrive();
    if(city?.airView&&mode==='drive'&&sceneFade===1)flightWords();
    if(train?.reveal&&!city.queue){train.reveal=false;$('#gantry').classList.remove('covered')}
