@@ -1734,6 +1734,9 @@ button .tripInset.north{height:88px;width:70px}
  .kzChoice .actions{margin-top:10px}
 }
 
+#clamBack{position:absolute;bottom:var(--bottom);right:var(--right,14px);font-size:16px;padding:4px;flex-direction:column;gap:1px;min-width:80px;min-height:80px}
+#clamHit{position:absolute;padding:0;border:3px dashed #fffbd1;background:#fff8bf18;box-shadow:0 0 0 2px #8e582c55}
+#ui .clamWords{top:var(--top);left:50%;transform:translateX(-50%);max-width:calc(100% - 196px);word-break:normal;text-align:center;font-size:clamp(14px,4vw,19px);pointer-events:none}
 #wishSand{padding:0;background:none;box-shadow:none}
 #ui .wishThanks{width:calc(100% - 210px);min-width:100px;max-width:300px;font-size:clamp(14px,4.4vw,20px);left:50%;transform:translateX(-50%);padding:2px;pointer-events:none}
 .wishBubble,.wishActions{position:absolute;left:50%;transform:translateX(-50%);display:flex;align-items:center;justify-content:center;gap:10px}
@@ -6605,6 +6608,7 @@ const iconArt={
  kzPine:'<path fill="#9bd1ac" d="M4 32L24 6L44 32Q37 28 34 33Q28 28 24 33Q18 28 14 33Q10 28 4 32Z"/><path d="M24 6V41M14 32L24 6L34 32"/>',
  tyShip:'<path fill="#fff" d="M13 27V14H35V27Z"/><path d="M18 20H30"/><path fill="#65bddd" d="M4 26H44L37 36H12Z"/><path d="M5 41Q10 37 16 41T28 41T42 41"/>',
  tyLamp:'<rect x="9" y="5" width="30" height="32" rx="5" fill="#31485f"/><circle cx="24" cy="21" r="10" fill="#f65b42"/><path d="M24 37V44"/>',
+ clamPail:'<path d="M9 18Q24 -8 39 18" fill="none" stroke="#634838" stroke-width="4"/><path fill="#ec5042" d="M7 17H41L36 42H12Z"/><path d="M6 18H42M11 32H37" stroke="#ffd66a" stroke-width="5"/>',
  towel:'<rect x="5" y="19" width="38" height="22" rx="5" fill="#fff9dd"/><path d="M7 30H41M13 20V40M18 20V40" stroke="#16899c"/><path d="M14 14Q9 11 14 5M24 14Q19 11 24 5M34 14Q29 11 34 5" stroke="#e67742"/>',
  tyFish:'<path fill="#58b1ed" d="M4 24Q18 5 34 24L44 15V33L34 24Q18 43 4 24Z"/><circle cx="14" cy="23" r="2"/>',
  tyBird:'<path fill="white" d="M3 14Q18 12 24 22Q30 12 45 14Q32 20 24 34Q16 20 3 14Z"/>',
@@ -13168,6 +13172,7 @@ function nextButton(){
  if(quiz)return quiz.until?null:quiz.correct;
  if(exitAt!==null||train?.ne?.held!=null||train?.pilot?.held!=null||train?.stage==='sBike'&&train.held!==null||ui.classList.contains('switching'))return;
  // 只提示唯一的下一步。多选时不替孩子指向某个答案、方向或工作。
+ if(mode==='clam')return train.beach.phase==='done'?$('#clamBack'):$('#clamHit');
  const action=$('#doors button:not(:disabled):not([aria-disabled="true"])');
  if(action?.id==='pauseGuide')return;
  if($('#railHorn.guide'))return $('#railHorn');
@@ -17809,7 +17814,7 @@ function destination(to){
    return button(id,'<span class="harborPair">'+picture(28,false,'uchibo')+icon('arrow',28)+picture(28,false,'diesel')+'</span>'+tr(...link.name)+'<small>'+tr('こみなとてつどう','小凑铁道')+'</small>','jobCard portTrain viaTrain')
   }
   if(link===tripLinks.ferry)return button(id,'<span class="harborPair">'+picture(15,false,'family')+icon('arrow',28)+picture(15,false,'ferry')+'</span>'+tr(...link.name),'jobCard portTrain viaTrain');
-  if(link===tripLinks.crossBay)return button(id,'<span class="harborPair">'+picture(link.car,false,link.line)+icon('arrow',32)+portPic('kisarazu',54)+'</span>'+tr(...link.name)+'　'+tr(...cars[link.car]),'jobCard portTrain viaTrain');
+  if(link===tripLinks.crossBay)return button(id,'<span class="harborPair">'+picture(link.car,false,link.line)+icon('arrow',32)+portPic('kisarazu',54)+(mapViews.wish?.city==='kisarazu'?icon('clamPail',34):'')+'</span>'+tr(...link.name)+'　'+tr(...cars[link.car]),'jobCard portTrain viaTrain');
   if(link.open&&link===tripLinks.coastTrain)return button(id,'<span class="harborPair">'+picture(link.car,false,link.line)+icon('arrow',32)+portPic('chibaPort',54)+'</span>'+tr(...link.name),'jobCard portTrain viaTrain');
   if(!link.open)return '<div class="lockedLink">'+svg(tripModes[link.mode].art,54)+tr(...tripModes[link.mode].name)+'<small>'+tr('こうじちゅう','施工中')+'</small></div>';
   if(link===tripLinks.mountainTrain)return button(id,'<span class="harborPair">'+picture(29,false,'south')+icon('arrow',32)+picture(28,false,'odawara')+'</span>'+tr('おだわらで のりかえ','在小田原换乘'),'jobCard portTrain viaTrain');
@@ -17874,7 +17879,7 @@ function skipTravel(){
  if(train||ride)travelCue(train||ride,0,false);
  guideHand.remove();
  if(trip)trip.skipped=true;
- if(trip&&!trip.travel&&!outing.wishSeen&&(trip.end==='kzMarket'||trip.end==='tDogo'||outing.localDay==='tyCanalDay'&&slot===2))delete outing.wish;
+ if(trip&&!trip.travel&&!outing.wishSeen&&(trip.end==='clamBeach'||trip.end==='kzMarket'||trip.end==='tDogo'||outing.localDay==='tyCanalDay'&&slot===2))delete outing.wish;
  doorMotion=null;delete outing.walkUntil;
  ui.inert=true;
  document.body.insertAdjacentHTML('beforeend','<div id="travelFade">'+icon('skip',96)+'</div>');
@@ -20397,6 +20402,9 @@ function portState(r,phase){
   if(!i&&r.shuttle&&!r.highway&&(!slot||r.cable))r.meet=true;
   if(r.lineBus){
    r.exchange=busExchange(r.lineBus,slot+i);
+   // 首站第一位乘客在赶海站下车，渔港重新排队时保留同一人。
+   if(r.pail&&slot+i===2&&outing.wishSeen)r.exchange.queue[0].id=outing.clamRider;
+   if(r.pail&&slot+i===0)outing.clamRider=r.exchange.queue[0].id;
    r.out=r.exchange.out.length;r.in=r.exchange.queue.length
   }else{
    // 城际列车的三位家人一直同行，中途另有一名短程乘客换乘。
@@ -21874,6 +21882,7 @@ function renderDrive(){
  hibiyaBoard.visible=busPole.visible&&!!busPole.userData.hibiya&&!train;
  if(outing?.ticket&&train)festivalSky(train,now());
  if(train?.walks)walkPlatform(train);
+ if(train?.pail)showClamPail(train);
  const scene=train?.scene||(trip?.flight&&city.root);
  if(!scene){cull(driveCam);renderActors();renderer.render(world,driveCam);return}
  if(city.id==='yokohama'){harborCull(city,driveCam);harborStopBoard(train)}
@@ -26977,7 +26986,7 @@ function kisarazuMenu(){
  readMenu(stationReading('kisarazu'),Object.values(kisarazuDays).map(row=>row[0]));
  const cards=Object.entries(kisarazuDays).map(([id,[ja,zh]])=>{
   const boat=id==='redBridge',pic=boat?picture(21):picture(10,false,'harbor:kisarazu');
-  return button(id,'<span class="harborPair">'+portPic(boat?'nakanoshima':'clamBeach',46)+pic+(boat?'':portPic('tanuki',46))+'</span>'+tr(ja,zh),'jobCard harborCard')
+  return button(id,'<span class="harborPair">'+portPic(boat?'nakanoshima':'clamBeach',46)+pic+(boat?'':outing.wish?icon('clamPail',42):portPic('tanuki',46))+'</span>'+tr(ja,zh),'jobCard harborCard')
  }).join('');
  $('#doors').innerHTML='<div class="platformDays">'+cards+'</div>'
 }
@@ -26999,6 +27008,18 @@ function kisarazuVehicle(c,r){
   launchFerry(r,path,-.46);return
  }
  harborVehicle(r);
+ if(outing.wish&&outing.localDay==='clamBus'){
+  const pail=r.pail=group(r.effects);
+  const outfit=r.clamOutfit=group(r.effects);
+  oval(outfit,0xffd485,0,1.51,-.04,.43,.23,.43);
+  oval(outfit,0xec5944,0,1.49,-.04,.45,.083,.45);
+  oval(outfit,0xffe19b,0,1.43,0,.58,.055,.57);
+  oval(outfit,0x00a699,0,.65,0,.28,.31,.23);
+  batch(outfit);
+  wishItem(pail,'kisarazu',box,oval);
+  if(outing.wishSeen)clamShell(group(pail,0,.63,.05),oval);
+  batch(pail)
+ }
  const roads=outing.localDay==='clamBus'?[c.routes[slot]]:slot?c.routes.slice(2):c.routes.slice(0,2);
  scenicBoards(r,roads[0]);
  r.path=mountainPath(roads.flatMap(({points},i)=>i?points.slice(1):points));
@@ -27008,6 +27029,28 @@ function kisarazuVehicle(c,r){
   for(const [a,b] of road.bends)r.bends.push([distance+a,distance+b]);
   distance+=road.points.at(-1).d
  }
+}
+function showClamPail(r){
+ const bag=r.pail;
+ // 赶海站下车，渔港再上车。沿用原有座位和上下车队列。
+ const id=outing.clamRider,rider=guests[id]?.obj;
+ const aboard=r.lineBus.seats.some(seat=>seat&&seat.id===id);
+ const outfit=r.clamOutfit;
+ outfit.visible=!!rider?.visible;
+ if(outfit.visible){
+  outfit.position.copy(rider.position);outfit.scale.copy(rider.scale);outfit.quaternion.copy(rider.quaternion)
+ }
+ bag.visible=!!rider&&(rider.visible||aboard);
+ if(!bag.visible)return;
+ if(rider.visible){
+  bag.position.set(-.52*rider.scale.x,0,0).applyQuaternion(driveCam.quaternion).add(rider.position);
+  bag.position.y+=.27*rider.scale.x;
+  bag.scale.setScalar(.83*rider.scale.x)
+ }else{
+  bag.position.copy(base.localToWorld(new V(-.88,.76,r.side*.63)));
+  bag.scale.setScalar(.40)
+ }
+ bag.quaternion.copy(driveCam.quaternion)
 }
 function kisarazuView(r,p,yaw,dt){
  portRiders(r);
@@ -34995,11 +35038,25 @@ const passengerWishes={
  fukui:{art:'hrPrint',label:['きょうりゅう','恐龙'],ask:['きょうりゅうを みに いきたいな','我想去看恐龙'],hint:['ふくい','あしあとを さがそう']},
  kanazawa:{art:'tyFish',label:['さかな','小鱼'],ask:['いちばで おさかなを みたいな','我想去市场看鱼'],hint:['かなざわ','もんを さがそう']},
  toyama:{art:'tyShip',label:['ふね','小船'],ask:['ふねが あがるのを みたいな','我想看船升起来'],hint:['とやま','ふねを さがそう']},
- shikoku:{art:'towel',label:['おんせん','温泉'],ask:['おんせんで あったまりたいな','想去温泉暖和暖和'],hint:['しこく','はしを さがそう'],region:'setouchi'}
+ shikoku:{art:'towel',label:['おんせん','温泉'],ask:['おんせんで あったまりたいな','想去温泉暖和暖和'],hint:['しこく','はしを さがそう'],region:'setouchi'},
+ kisarazu:{art:'clamPail',label:['かいがら','贝壳'],ask:['うみで かいを さがしたいな','想去海边找贝壳'],hint:['ちば','きさらづの バスを さがそう'],region:'kanto'}
 };
 // 交接特写会自行释放材质，行程则用共用材质。两处只共享造型。
+function clamShell(p,oval){
+ oval(p,0xf68e69,0,.19,0,.36,.26,.108);
+ for(let i=-3;i<=3;i++)oval(p,i%2?0xffdb96:0xffb78a,i*.092,.22-.013*i*i,.04,.094,.237,.09).rotation.z=-i*.23;
+ oval(p,0xfff0c4,0,.015,.055,.16,.06,.085)
+}
 function wishItem(p,city,box,oval){
- if(city==='shikoku'){
+ if(city==='kisarazu'){
+  for(let i=0;i<6;i++)oval(p,i===2?0xffe288:0xde3429,0,.08+i*.09,0,.34+i*.018,.108,.31+i*.017);
+  oval(p,0xff5c42,0,.59,0,.475,.078,.44);
+  oval(p,0x951f2a,0,.618,0,.403,.055,.374);
+  for(let i=0;i<=12;i++){
+   const a=i*PI/12;
+   oval(p,0xffc342,.43*cos(a),.55+.44*sin(a),-.09,.073,.073,.046)
+  }
+ }else if(city==='shikoku'){
   for(const j of [0,1]){
    const y=.13+j*.24;
    box(p,0xfff6db,0,y,0,.8,.23,.48);
@@ -35170,16 +35227,17 @@ function passengerStage(family,ask,city='fukui'){
   oval(scene,i%2?0xffb233:0xfff9dc,x,.21,z,.16,.13,.16)
  }
  // 小乘客与玩具分别绕肩关节和手掌转动。
- const elder=city==='shikoku';
- const kid=group(scene,-2.66,0,-.94),coat=elder?0x3c588c:city==='toyama'?0x2587ae:city==='kanazawa'?0x1c9186:0xf07242,skin=0xffc18e,ink=0x322637,cap=city==='toyama'?0xcb452e:0xffbb24;
+ const elder=city==='shikoku',beach=city==='kisarazu';
+ const kid=group(scene,-2.66,0,-.94),coat=beach?0x00a699:elder?0x3c588c:city==='toyama'?0x2587ae:city==='kanazawa'?0x1c9186:0xf07242,skin=0xffc18e,ink=0x322637,cap=city==='toyama'?0xcb452e:0xffbb24;
  shadow(kid,0,.012,0,.72,.48);
  for(const side of [-1,1]){
   oval(kid,0x325c77,side*.22,.41,0,.20,.42,.21);
   oval(kid,0xffefd6,side*.23,.13,.09,.23,.12,.32);
-  oval(kid,0x216c72,side*.23,.21,.09,.22,.13,.30)
+  if(beach)box(kid,0xffbe23,side*.23,.32,.04,.39,.38,.45);
+  oval(kid,beach?0xffbe23:0x216c72,side*.23,.21,.09,.22,.13,.30)
  }
  oval(kid,coat,0,.98,0,.52,.60,.39);
- if(!elder){
+ if(!elder&&!beach){
   oval(kid,cap,-.24,1,-.32,.56,.58,.35);
   oval(kid,0xffa31c,-.58,.96,-.19,.22,.35,.27);
   for(let i of [-1,1])oval(kid,cap,i*.34,1.15,.23,.087,.36,.092).rotation.z=i*.16;
@@ -35218,6 +35276,15 @@ function passengerStage(family,ask,city='fukui'){
   box(head,ink,0,.022,.654,.14,.031,.03);
   oval(head,0xf19b71,0,-.044,.662,.087,.069,.07);
   for(let i=-2;i<=2;i++)oval(head,0xf5f1e6,i*.19,.564-.05*i*i,.19,.228,.134,.253)
+ }else if(beach){
+  for(const k of [-1,1]){
+   oval(head,ink,k*.65,-.21,-.09,.213,.305,.23).rotation.z=k*.51;
+   oval(head,0xf34a43,k*.623,-.075,.08,.115,.077,.111)
+  }
+  oval(head,0xffd485,0,.53,-.04,.704,.408,.69);
+  oval(head,0xec5944,0,.453,-.04,.737,.152,.724);
+  oval(head,0xf3b852,0,.366,0,.953,.083,.89);
+  oval(head,0xffe19b,0,.399,0,.945,.065,.886)
  }else{
   oval(head,cap,0,.455,-.04,.757,.414,.708);
   oval(head,0xffab1c,0,.365,.44,.76,.072,.53);
@@ -35235,6 +35302,7 @@ function passengerStage(family,ask,city='fukui'){
  const palm=group(arm,.615,.115,.10);
  const small=city==='fukui'?dinosaur(palm,.10,.01,.085,.255):group(palm,.16,.02,.12);
  if(city!=='fukui')wishItem(small,city,box,oval);
+ if(beach){small.scale.setScalar(.82);small.position.y=-.29}
  const glints=Array.from({length:4},(_,i)=>{
   const g=group(scene,...[[-1.9,3.44,-.65],[-1.48,3.82,-.65],[-.43,4.9,-3.9],[.08,4.72,-3.9]][i]);
   for(const a of [0,Math.PI/2])oval(g,0xffe34d,0,0,0,.042,.18,.04).rotation.z=a;
@@ -35271,8 +35339,89 @@ function passengerStage(family,ask,city='fukui'){
  }
  const smooth=T.MathUtils.smoothstep,lerp=T.MathUtils.lerp;
  const motion=matchMedia('(prefers-reduced-motion: reduce)');
+ const shore=beach&&!ask?tidalFlat():null;
+ function tidalFlat(){
+  // 保留交接时的小乘客和同一只桶，替换背景。所有网格由特写场景一起释放。
+  for(const child of scene.children)if(!child.isLight&&child!==kid)child.visible=false;
+  kid.visible=!family;kid.position.set(-1.36,0,-.92);
+  const sand=group(scene),sea=group(scene),pail=group(scene);
+  pail.add(small);small.position.set(0,0,0);small.scale.setScalar(1.24);
+  box(sand,0xf5cc83,0,-.18,0,80,.34,60);
+  box(sea,0x3bbac8,0,.015,-16,80,.05,27);
+  for(let i=0;i<28;i++){
+   oval(sea,0xe4ffff,i-14,.046,-2.55+.11*sin(i*3),.85,.024,.19);
+   oval(sea,0xb2f3ef,(i*7%17)-8,.055,-3-i%7,.44,.014,.086)
+  }
+  for(let i=-5;i<=5;i++){
+   oval(scene,0x6da89d,i*3,0,-13,3,1.1+.6*cos(i*9),2);
+   box(scene,0xc44639,i*2.6,1.13,-7,.17,2.3,.21)
+  }
+  box(scene,0xe85637,0,2.18,-7,30,.21,.36);
+  for(let i=0;i<74;i++){
+   const x=4*sin(i*7.8),z=2.4*cos(i*3.71);
+   if(Math.abs(x)>.96)oval(sand,i%3?0xdfae68:0xffe4ad,x,.01,z,.053,.023,.047)
+  }
+  const patch=group(scene,-.34,0,1.05),shell=group(scene),rake=group(scene);
+  oval(patch,0xc69055,0,.01,0,1.24,.06,.94);
+  oval(patch,0x996135,0,.04,0,.68,.073,.48);
+  const mound=oval(patch,0xe9b865,0,.1,0,.9,.21,.64);
+  for(const x of [-.41,0,.42])oval(patch,0x96602f,x,.296,.11+.13*cos(x*9),.085,.028,.062);
+  const bubbles=Array.from({length:6},(_,i)=>{
+   const g=group(patch,(i%3-1)*.42,0,.11+.13*cos((i%3-1)*3.78));
+   oval(g,0x9de3e6,0,0,0,.074,.074,.074);
+   oval(g,white,-.026,.03,.048,.023,.023,.023);return g
+  });
+  box(rake,0xff803b,0,.09,0,.94,.16,.14);
+  for(let i=-2;i<=2;i++)box(rake,0x437690,i*.19,0,.07,.075,.24,.11);
+  box(rake,0xf6a346,0,.4,-.39,.14,.14,1.06).rotation.x=.66;
+  box(rake,0x177e9e,0,.74,-.84,.21,.21,.43).rotation.x=.66;
+  clamShell(shell,oval);
+  const start=new V(-.34,.14,1.03),high=new V(-.3,1.55,1),rim=new V(1.18,.8,.51);
+  return (phase,t)=>{
+   const still=motion.matches,clock=still?0:now();
+   const progress=still?1:smooth(t,0,.85);
+   const dig=phase==='dig'?0:phase==='rake'?progress:1;
+   const pick=phase==='pick'?progress:['bucket','drop','done'].includes(phase)?1:0;
+   const drop=phase==='drop'?progress:phase==='done'?1:0;
+   const joy=phase==='done',lift=joy&&!family?progress:0;
+   sea.position.z=.14*sin(clock*1.2);
+   rake.visible=dig<1;rake.position.set(-.34,.36-.15*sin(dig*PI),.61+1.18*dig);
+   mound.position.z=.52*dig;mound.scale.y=.21-.19*dig;
+   bubbles.forEach((g,i)=>{
+    g.visible=dig<.35;g.position.y=.32+((clock*.64+i*.37)%1)*.46
+   });
+   shell.visible=dig>.35;
+   shell.position.copy(start).lerp(high,pick).lerp(rim,drop);
+   if(!family)kid.position.x=-1.36+1.21*drop;
+   shell.position.y+=.55*sin(drop*PI)+.92*lift;
+   shell.scale.setScalar(1.4-.34*drop);
+   shell.rotation.x=-.82*(1-pick);shell.rotation.z=.16*sin(clock*2)*pick*(1-drop);
+   pail.position.set(1.18,.04+.92*lift,.51);
+   if(!family){
+    kid.position.z=-.92+1.05*drop;
+    kid.rotation.y=.27;
+    pail.position.x-=.36*lift;shell.position.x-=.36*lift
+   }
+   head.rotation.x=.18-.43*lift;
+   arm.rotation.z=-.83+lift*1.04;free.rotation.z=-1.04+.21*lift*sin(clock*5);
+   for(const e of eyes)e.visible=!joy;
+   for(const e of happy)e.visible=joy;
+   mouth.visible=joy&&!!voice;smile.visible=!mouth.visible;
+   const center=new V(0,innerHeight<460?.66:1,.18),dist=Math.max(5.4/ratio,innerHeight<460?6.8:5.35)/(2*Math.tan(cam.fov*PI/360));
+   cam.position.set(0,1+dist*.47,.18+dist*.883);cam.lookAt(center);
+   renderer.render(scene,cam);
+   const hit=$('#clamHit');
+   if(hit){
+    const point=(phase==='dig'?new V(-.34,.28,1.05):phase==='shell'?start.clone():new V(1.18,.5,.51)).project(cam);
+    const size=Math.max(80,Math.min(145,innerWidth*.29,innerHeight*.29));
+    Object.assign(hit.style,{left:innerWidth*(1+point.x)/2-size/2+'px',top:innerHeight*(1-point.y)/2-size/2+'px',width:size+'px',height:size+'px'})
+   }
+  }
+ }
+
  function render(phase,t){
   cam.aspect=ratio;cam.updateProjectionMatrix();
+  if(shore){shore(phase,t);return}
   let u=phase==='sweep'?t:ask||phase==='dig'?0:5;
   const still=motion.matches;
   if(still)u=u<.7?0:u<1.9?1.54:u<2.9?2.69:5;
@@ -35342,6 +35491,38 @@ function passengerStage(family,ask,city='fukui'){
   sun.shadow.dispose()
  }
  return {render,release,family,city}
+}
+
+function startClam(){
+ stopEngine();cancelSpeech();mode='clam';
+ train.beach={stage:passengerStage(outing.wish==='family',false,'kisarazu')};
+ clamStep('dig')
+}
+function clamStep(phase){
+ const beach=train.beach;
+ beach.phase=phase;beach.age=0;
+ const prompt=({dig:['あわを ほってみよう','挖挖冒泡处'],shell:['かいを ひろおう','捡起贝壳'],bucket:['バケツに いれよう','放进小桶里'],
+  done:outing.wish==='guest'?['みて、みつけたよ！','看！我找到啦！']:null})[phase];
+ const target=['dig','shell','bucket'].includes(phase);
+ ui.innerHTML=exitButton()+(prompt?'<div class="railStatus clamWords">'+tr(...prompt)+'</div>':'')+
+  (target?button('clamHit','','circle',tr(...prompt)):'')+
+  button('clamBack',icon('feet',30)+tr('もどる','返回'),'circle');
+ if(prompt)speak(prompt[0])
+}
+function clamInput(id){
+ const b=train.beach;
+ if(id==='clamBack'){
+  b.stage.release();delete train.beach;cancelSpeech();requestStamp();return
+ }
+ const next=({dig:'rake',shell:'pick',bucket:'drop'})[b.phase];
+ if(id==='clamHit'&&next){cancelSpeech();clamStep(next)}
+}
+function drawClam(b,dt){
+ b.age+=dt;b.stage.render(b.phase,b.age);
+ if(b.age<.9)return;
+ const next=({rake:'shell',pick:'bucket',drop:'done'})[b.phase];
+ if(next==='done')outing.wishSeen=true;
+ if(next)clamStep(next)
 }
 
 let passengerIntro=null;
@@ -43571,7 +43752,7 @@ function mountainMap(){
  }).join('');
  const stops=ids.map((id,i)=>{
   const x=78+i*111;
-  if(outing.wishSeen&&(id==='hrMuseum'||id==='tDogo'||outing.localDay==='tyCanalDay'&&i===3))return '<g transform="translate('+(x-39)+' 81)">'+portPic(id,78)+'<g transform="translate(54 -14)">'+icon(passengerWishes[outing.port].art,36)+'</g></g>';
+  if(outing.wishSeen&&(id==='clamBeach'||id==='hrMuseum'||id==='tDogo'||outing.localDay==='tyCanalDay'&&i===3))return '<g transform="translate('+(x-39)+' 81)">'+portPic(id,78)+'<g transform="translate(54 -14)">'+icon(passengerWishes[outing.port].art,36)+'</g></g>';
   return '<g transform="translate('+x+' 120)"><g transform="translate(-39 -39)">'+portPic(id,78)+'</g></g>'
  }).join('');
  return svg('<rect x="1" y="46" width="598" height="148" rx="40" fill="#c0ecff" stroke="white"/>'+(coast?'<path d="M4 113Q90 75 180 113T360 113T596 113V164H4Z" stroke="none" fill="#5acfea"/>':'<path d="M10 180L95 65 187 167 308 55 470 172 592 90V173H10Z" stroke="none" fill="#93d597"/>')+'<path d="M49 120H555" stroke="white" stroke-width="43"/>'+stops+legs,600,'0 45 600 150','routeMap')
@@ -43778,6 +43959,7 @@ function mountainInput(r,id){
    else if(r.stage==='sapporoApproach'){stopEngine();railState('parked')}
    else if((r.stage==='yui'||r.stage==='metro2'||r.stage==='nMaglev')&&slot===1&&!outing.ticket)railState('swap');
    else if(r.stage==='switch'&&r.index===2)railState('swap');
+   else if(outing.wish&&trip.end==='clamBeach'&&!trip.skipped)startClam();
    else if(!outing.ticket&&(r.stage==='incline'||r.stage==='steam'))railState('transferCabin');
    else requestStamp()
   })
@@ -44259,6 +44441,7 @@ function connectDay(back){
  $('#connect').onclick=arrive;sayEvent(storyLine,['A23','W89'])
 }
 function localOuting(id){
+ if(outing.port==='kisarazu'&&id!=='clamBus')delete outing.wish;
  tripStarts=0;
  if(outing.port!=='yokohama'){
   prepareDay('road');
@@ -47875,6 +48058,7 @@ document.addEventListener('pointerup',guardTap,true);
 document.addEventListener('pointercancel',()=>{pressed=null},true);
 document.addEventListener('click',e=>{if(e.detail)guardTap(e);else if(e.target.closest('button'))cancelEcho()},true);
 function leaveDay(){
+ train?.beach?.stage.release();
  releaseHold();clearWork();clearTrain();removePlayer();
  for(const gate of buoyGates)gate.visible=false;
  for(const g of guests)g.obj.visible=false;
@@ -47909,6 +48093,7 @@ ui.addEventListener('click',e=>{
   if(id==='leave')leaveDay();
   return
  }
+ if(mode==='clam'&&id!=='railExit'){clamInput(id);return}
  if(mode==='passenger'){
   const {family,city}=passengerIntro;
   if(id==='wishAgain')speak(passengerWishes[city].ask[0]);
@@ -48074,7 +48259,7 @@ ui.addEventListener('click',e=>{
  if(mode==='jobs'&&b.classList.contains('portTrain')){
   const place=connectingFlight(outing.flight)?outing.flight.to:tripLinks[id].to;
   const pending=mapViews.wish;
-  if(pending&&(id===pending.city+'Train'||pending.city==='shikoku'&&place==='shikoku'))outing.wish=pending.source;
+  if(pending&&(id===pending.city+'Train'||pending.city==='shikoku'&&place==='shikoku'||pending.city==='kisarazu'&&id==='crossBay'))outing.wish=pending.source;
   delete mapViews.wish;
   if(place==='sendai'||place==='hakata'||place==='kagoshima'||place==='shikoku'||place==='hiroshima')prepareKyushu(b,place,()=>startTravel(tripLinks[id]));
   else startTravel(tripLinks[id]);
@@ -48267,7 +48452,8 @@ function frame(){
  const scene=driving?(base.userData.camera.shot||base.userData.camera):
   mode==='activity'?(activity.curb?base.userData.camera:activity.scene):mode==='title'||mode==='parent'?cover:'menu';
  if(showScene(scene,dt)){
-  if(passengerIntro)passengerIntro.render('ask',t);
+  if(train?.beach)drawClam(train.beach,dt);
+  else if(passengerIntro)passengerIntro.render('ask',t);
   else if(driving){
    renderDrive();
    if(city?.airView&&mode==='drive'&&sceneFade===1)flightWords();
