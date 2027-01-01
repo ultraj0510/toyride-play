@@ -1651,6 +1651,7 @@ button .tripInset.north{height:88px;width:70px}
 }
 
 /* 盛冈的两只车鼻固定在同一侧，箭头和车顶标记只做提示，不截获触点。 */
+#ui:has(#hrSpringCab) :is(.neHead,#repeat){display:none}
 #ui .neHead{top:var(--top);left:50%;transform:translateX(-50%);width:max-content;max-width:calc(100% - 188px);font-size:clamp(15px,4.1vw,22px);text-align:center;line-height:1.15;white-space:nowrap;pointer-events:none}
 #ui .neHead.neZaoHead{white-space:normal;overflow-wrap:anywhere}
 .neHead .nePair{display:flex;align-items:center;justify-content:center}
@@ -21873,6 +21874,7 @@ function harborStopBoard(r){
  sign.scale.setScalar(style.width)
 }
 function renderDrive(){
+ if(train?.ne?.cab){train.ne.cab.render();return}
  if(train?.ne?.guest){
   const n=train.ne;
   n.guest.render(n.moment,n.moment==='sweep'?train.age:now()-n.since);return
@@ -35557,6 +35559,451 @@ function hrSandButton(button,sand,camera=driveCam){
   border:'3px dashed #fff4c7',boxShadow:'none',color:'#593e2e',textShadow:'0 1px 2px #fff4c7'})
 }
 
+// 仅用于胜山站开往博物馆的驾驶段。复用主画布、音频总线和行程时钟。
+function hrSpringCab(r){
+ const host=document.createElement('div');
+ host.id='hrSpringCab';
+ const root=host.attachShadow({mode:'open'}),$=id=>root.getElementById(id);
+ root.innerHTML=`<style>
+*{box-sizing:border-box;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+:host{margin:0;color:#fff;font:800 16px system-ui;overflow:hidden;--panel:clamp(105px,25vh,200px);--wheel:min(44vw,51vh);--metal:linear-gradient(90deg,#302e28,#68625a 22%,#f6e2c1 43%,#928475 67%,#272523 88%,#111)}
+#glass{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+#glass{background:linear-gradient(#315a7566,transparent 20%),linear-gradient(116deg,transparent 15%,#fff1 15% 21%,transparent 21% 23%,#fff1 23% 24%,transparent 24%);border:solid #272522;border-width:10px 7px 0;box-shadow:inset 0 0 16px #39260e55}
+#glass:before,#glass:after{content:'';position:absolute;top:-15px;bottom:0;width:clamp(11px,2vw,24px);background:var(--metal);left:-3px;transform:rotate(1deg)}
+#glass:after{left:auto;right:-3px;transform:scaleX(-1) rotate(1deg)}
+#roof{position:fixed;top:0;left:0;right:0;height:max(17px,env(safe-area-inset-top));background:linear-gradient(#594e40,#a39073 38%,#50473e 84%,#241d1a);border-bottom:6px solid #2c2824;box-shadow:0 3px 8px #231d184d}
+#board{position:fixed;top:max(6px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);background:linear-gradient(#211c18,#403226);border-radius:15px;border:5px solid #373530;box-shadow:0 2px 0 #b5a892,0 5px 7px #0004,inset 0 3px 9px #120d08;padding:6px 15px 9px;color:#ffe6af;text-shadow:0 0 6px #ffb144a8;white-space:nowrap;text-align:center;font-size:clamp(14px,2.3vw,23px)}
+#track{height:4px;border-radius:4px;background:#88674d;position:relative;margin:7px 3px 1px}
+#track i{display:block;height:100%;border-radius:4px;background:#ffca5e;width:0}#track b{position:absolute;top:-3px;width:10px;height:10px;border-radius:50%;background:#ffcf77;box-shadow:0 0 6px orange;transform:translateX(-50%);left:0}
+#mirror{position:fixed;width:min(21vw,32vh);top:max(16px,env(safe-area-inset-top));left:max(22px,env(safe-area-inset-left));border:5px solid #252b2b;border-radius:20%/34%;box-shadow:0 2px 0 #857a6a,0 5px 7px #16222b55;transform:rotate(-3deg);overflow:hidden;background:#739bb0}
+#mirror svg{width:100%;display:block}
+#dash{position:fixed;bottom:0;width:100%;height:var(--panel);background:linear-gradient(176deg,#50796c,#203f39 35%,#183531 75%,#0f2420);box-shadow:inset 0 3px #77958a,inset 0 -10px 26px #02151077;border-top:7px solid #191f20}
+#dash:before{content:'';position:absolute;left:-5%;width:110%;top:-24px;height:22px;background:linear-gradient(#69695f 0 10%,#393c3a 24%,#202623);border-radius:50% 50% 0 0}
+#blade{position:absolute;left:8%;top:-34px;width:40%;height:6px;transform:rotate(-3deg);border-radius:5px;background:#252c30;box-shadow:0 2px #60635d}
+#cluster{position:absolute;bottom:0;left:65%;width:var(--wheel);transform:translateX(-50%);height:100%;border-radius:44% 44% 0 0;background:linear-gradient(#484842,#191d1c 22%);border-top:5px solid #7b786b;box-shadow:0 -6px #2d3331,0 -10px #363733;display:flex;justify-content:center}
+#meter{position:absolute;width:49%;top:0}
+#hub{width:100%;position:absolute;top:3%;filter:drop-shadow(0 4px 3px #0006)}
+button{pointer-events:auto;border:0;min-width:80px;min-height:80px;cursor:pointer;font:inherit;color:inherit;position:absolute;padding:0;outline-offset:2px}
+#horn{background:none;top:calc(var(--wheel)*.51 - 40px);width:42%;border-radius:50%}
+#keys{pointer-events:none;position:absolute;display:flex;gap:clamp(7px,1.5vw,18px);right:max(12px,env(safe-area-inset-right));bottom:max(12px,env(safe-area-inset-bottom));height:min(85%,136px)}
+.pedal{position:relative;width:clamp(80px,12vw,146px);background:linear-gradient(#111815,#263632);border-radius:22px;padding:5px;box-shadow:0 2px 1px #567269,inset 0 2px 4px #080d0a}
+.pedal span{display:grid;place-content:center;justify-items:center;height:100%;border-radius:17px;background:linear-gradient(#ff9575,#d84329);border:2px solid #ffd6b699;box-shadow:inset 0 -6px #8c261c,inset 0 3px #fff6,0 3px 3px #0009;text-shadow:0 1px 2px #0004;gap:3px;font-size:clamp(14px,2.1vw,21px)}
+#gas span{background:linear-gradient(#5bcda2,#008668);box-shadow:inset 0 -6px #005641,inset 0 3px #fff6,0 3px 3px #0009}
+.pedal svg{width:32px;height:28px;fill:white}
+.pedal.down span{transform:translateY(3px);filter:brightness(.87);box-shadow:inset 0 3px 6px #0005}
+#keys .cue span{border:3px solid #ffec8a;box-shadow:0 0 14px #ffdc54,inset 0 -5px #0003}
+#words{position:fixed;left:50%;bottom:calc(var(--panel) + 43px);transform:translateX(-50%);background:#fff9e7;color:#193a42;border-radius:24px;padding:9px 19px;white-space:nowrap;box-shadow:0 4px #c4ad80;pointer-events:none}
+#words:empty,[hidden]{display:none!important}
+@media(min-aspect-ratio:13/10){#cluster{left:52%}#keys{right:max(9px,env(safe-area-inset-right));bottom:8px}#horn{top:calc(var(--wheel)*.43 - 40px)}}
+@media(max-aspect-ratio:13/10){:host{--wheel:min(66vw,34vh);--panel:clamp(145px,26vh,290px)}#cluster{left:59%}#keys{width:100%;justify-content:space-between;right:0;padding:0 10px;height:min(14vh,135px)}#mirror{top:max(78px,calc(env(safe-area-inset-top) + 64px));width:29vw}#horn{top:calc(var(--wheel)*.43 - 40px)}#board{font-size:14px;padding:8px}}
+
+#words{top:max(72px,calc(env(safe-area-inset-top) + 62px));bottom:auto;font-size:clamp(15px,1.8vw,19px)}
+#cluster{height:108%}#horn{top:min(calc(var(--wheel)*.49 - 40px),calc(100% - 81px))}
+#plate{display:none}
+@media(min-aspect-ratio:13/10){
+#cluster{left:56%;width:min(29vw,45vh);height:111%}
+#meter{top:-4%}#hub{top:-3%}
+#plate{display:flex;flex-direction:column;align-items:center;justify-content:center;position:absolute;top:10%;left:max(94px,env(safe-area-inset-left));width:calc(40vw - 94px);height:80%;background:linear-gradient(#1b302d,#294640);border:2px solid #112926;border-radius:15px;box-shadow:inset 0 2px 5px #0008,0 2px #517168}
+#next{background:#202420;color:#ffe5a3;border-radius:7px;padding:5px 12px;font-size:clamp(14px,2vw,22px);box-shadow:inset 0 4px 5px #000a,0 1px #889b88;white-space:nowrap}
+#vents{width:80%;height:16px;background:repeating-linear-gradient(#112321 0 2px,#517369 3px 4px);border-radius:8px;margin-top:8px}
+#words{top:auto;bottom:calc(var(--panel) + 23px);left:20%;font-size:15px}
+}
+@media(max-aspect-ratio:13/10){#words{top:calc(max(78px,env(safe-area-inset-top)) + 80px)}#cluster{left:55%}}
+
+:host{position:fixed;inset:0;pointer-events:none}
+@media(min-aspect-ratio:13/10){#mirror{left:90px;width:min(15vw,130px)}}
+@media(max-width:680px) and (min-aspect-ratio:13/10){#mirror{top:88px;left:12px}#next{padding:5px}}
+@media(max-aspect-ratio:13/10){#mirror{left:50%;width:min(29vw,130px);transform:translateX(-50%) rotate(-3deg)}#board{font-size:clamp(10px,3.3vw,14px)}}
+</style><div id="glass"></div><div id="roof"></div>
+<div id="mirror"><svg viewBox="0 0 160 80"><rect width="160" height="80" fill="#384853"/><path fill="#a4deea" d="M0 3H37V48H0ZM123 3H160V48H123Z"/><path d="M0 40L24 18L45 50H0ZM160 31L135 23L126 45H160" fill="#9dbd6c"/><rect x="42" y="5" width="76" height="82" rx="20" fill="#397384"/><g id="boy"><circle cx="73" cy="39" r="28" fill="#432e29"/><rect x="50" y="59" width="49" height="38" rx="15" fill="#ec6932"/><ellipse cx="73" cy="42" rx="26" ry="21" fill="#ffc18b"/><path fill="#ffbf25" d="M42 29Q46 4 73 4T104 29Z"/><path d="M40 29H106" stroke="#ffcc40" stroke-width="7" stroke-linecap="round"/><g fill="#342323"><circle cx="62" cy="42" r="3.8"/><circle cx="84" cy="42" r="3.8"/></g><path d="M68 51q5 6 10 0" fill="none" stroke="#892e29" stroke-width="3" stroke-linecap="round"/></g><g id="toy" fill="#39b896"><ellipse cx="113" cy="72" rx="16" ry="9"/><path stroke="#39b896" stroke-width="10" d="M114 72Q129 66 127 48"/><ellipse cx="129" cy="48" rx="10" ry="7"/><circle cx="133" cy="47" r="2" fill="#222"/></g></svg></div>
+<div id="board"><span id="dest">${tr('きょうりゅうはくぶつかん','恐龙博物馆')}</span><div id="track"><i></i><b></b></div></div>
+<div id="dash"><div id="plate"><div id="next"></div><div id="vents"></div></div><div id="blade"></div><div id="cluster"><svg id="meter" viewBox="0 0 180 180"><circle cx="90" cy="90" r="85" fill="#152022" stroke="#aea795" stroke-width="6"/><g id="ticks"></g><path d="M90 90V30" id="needle" stroke="#ff763d" stroke-width="5"/><text id="speed" x="90" y="94" font-size="34" text-anchor="middle" fill="white">0</text></svg>
+<svg id="hub" viewBox="0 0 260 260"><defs><linearGradient id="rub" x2=".2" y2="1"><stop stop-color="#535652"/><stop offset=".6" stop-color="#222625"/><stop offset="1" stop-color="#111514"/></linearGradient></defs><circle cx="130" cy="130" r="118" fill="none" stroke="url(#rub)" stroke-width="23"/><path fill="url(#rub)" d="M9 101L89 108H171L251 101V127L176 152L152 246H108L84 152L9 127Z"/><rect x="78" y="92" width="104" height="77" rx="31" fill="#171d1b"/><rect x="81" y="92" width="98" height="71" rx="29" fill="url(#rub)" stroke="#716e62" stroke-width="2"/><path fill="#c1baaa" d="M114 124H123L139 117V140L123 133H114Z"/><path d="M145 122q6 6 0 12" fill="none" stroke="#c1baaa" stroke-width="3"/></svg><button id="horn" aria-label="${tr('ならす','按喇叭')}"></button></div>
+<div id="keys"><button class="pedal" id="brake"><span><svg viewBox="0 0 36 32"><rect x="5" y="3" width="26" height="26" rx="5"/></svg>${tr('ブレーキ','刹车')}</span></button><button class="pedal cue" id="gas"><span><svg viewBox="0 0 36 32"><path d="M4 14L18 2L32 14V21L18 10L4 21ZM4 25L18 13L32 25V32L18 21L4 32Z"/></svg>${tr('アクセル','油门')}</span></button></div></div>
+<div id="words">${tr("アクセルを おそう","按住油门")}</div>`;
+ ui.prepend(host);
+const scene=new T.Scene(),cam=new T.PerspectiveCamera(60,1,.08,550);
+scene.fog=new T.FogExp2(0xffefd2,.0054);
+const sky=document.createElement('canvas');sky.width=4;sky.height=512;
+const ctx=sky.getContext('2d'),blue=ctx.createLinearGradient(0,0,0,300);
+blue.addColorStop(0,'#63bff3');blue.addColorStop(.68,'#a2e1ff');blue.addColorStop(1,'#fff5d7');
+ctx.fillStyle=blue;ctx.fillRect(0,0,4,512);scene.background=new T.CanvasTexture(sky);scene.background.colorSpace=T.SRGBColorSpace;
+scene.add(new T.HemisphereLight(0xfffcfb,0xffe5cf,1.76));
+const sun=new T.DirectionalLight(0xfff5d8,2.05);sun.position.set(-6,10,4);scene.add(sun);
+let seed=47;const rand=()=>((seed=seed*16807%2147483647)/2147483647);
+const cubes=new T.BoxGeometry(),balls=new T.SphereGeometry(1,12,9),pole=new T.CylinderGeometry(1,1,1,12);
+const parts=new Map(),tmp=new T.Object3D(),mat=new T.MeshLambertMaterial();
+function part(geo,color,x,y,z,w,h,d,rx=0,ry=0,rz=0){
+ tmp.position.set(x,y,z);tmp.rotation.set(rx,ry,rz);tmp.scale.set(w,h,d);tmp.updateMatrix();
+ if(!parts.has(geo))parts.set(geo,[]);
+ parts.get(geo).push([tmp.matrix.clone(),new T.Color(color)])
+}
+const box=(...a)=>part(cubes,...a),ball=(...a)=>part(balls,...a);
+const cream=0xfff1c9,wood=0x995a37,blueGray=0x374b60,glass=0x497a91,red=0xd54531;
+const ease=(d,l,r)=>T.MathUtils.smoothstep(d,l,r);
+const end=464,warning=392;
+function road(d){
+ return 8*ease(d,20,78)-16*ease(d,84,156)+27*ease(d,168,246)-36*ease(d,252,330)+28*ease(d,336,420)
+}
+const level=d=>1.5*ease(d,80,160)+9*ease(d,180,275)+11*ease(d,285,395);
+const slope=d=>(road(d+.5)-road(d-.5)),lane=d=>road(d)-1.12;
+function strip(l,r,col,y=0,from=-20,to=544,raise=0){
+ const a=[],ix=[];
+ for(let s=from;s<=to;s++){
+  let n=a.length/3;
+  a.push(road(s)+l,level(s)+y,-s,road(s)+r,level(s)+y+raise,-s);
+  if(s>from)ix.push(n-2,n-1,n,n-1,n+1,n)
+ }
+ const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(a,3));g.setIndex(ix);g.computeVertexNormals();
+ scene.add(new T.Mesh(g,new T.MeshLambertMaterial({color:col})))
+}
+strip(-4.6,4.6,0x626771);strip(-4.95,-4.6,0xb6b7a6);strip(4.6,4.95,0xb6b7a6);
+strip(-55,-4.95,0x96c461,-.08,-20,544);strip(4.95,65,0x9eca65,-.08);
+for(const x of [-4.15,4.05])strip(x,x+.13,0xfff7d4,.025);
+for(let i=0;i<516;i+=7)strip(-.08,.08,0xfff6ce,.034,i,i+4);
+for(const s of [12,65,444])for(let i=-4;i<=4;i++)box(cream,road(s)+i*.92,level(s)+.042,-s,.52,.035,2.6);
+function tree(x,y,z,h,pink=false){
+ part(pole,0x875635,x,y+h*.29,z,.046*h,h*.58,.046*h);
+ for(let k=0;k<4;k++){
+  const r=h*(k?.265:.35);
+  ball(pink?[0xffa7ae,0xffc2c6,0xffb7bd,0xffd5c7][k]:[0x44965b,0x78b842,0x65af4a,0x8bc64d][k],x+(k?.234*h*cos(k*2):0),y+h*(k?.58:.78),z+(k?.22*h*sin(k*2):0),r,r*(pink?.83:1.11),r)
+ }
+ if(pink){
+  for(let k=0;k<7;k++){
+   const a=k*2.4,r=h*(.10+.025*cos(k));
+   ball(k%2?0xffd6db:0xffadb7,x+h*.31*sin(a),y+h*(.71+.16*sin(2*a)),z+h*.31*cos(a),r,r*.84,r)
+  }
+ }
+ ball(0x749f4d,x,y+.018,z,.37*h,.024,.29*h)
+}
+function house(s,side,station=false){
+ const x=road(s)+side*(station?10:10+rand()*3),z=-s,y=level(s),w=station?9:6,l=station?21:7,h=station?7:4+rand()*2;
+ box(station?0xfff3d9:[0xfbe5ba,0xf5bc85,0xfef5df][Math.floor(rand()*3)],x,y+h/2,z,w,h,l);
+ box(station?0xb36c43:0xc69b70,x,y+1.54,z,w+.06,3.08,l+.08);
+ for(const k of [-1,1])box(blueGray,x+k*w*.264,y+h+.72,z,w*.61,.25,l+1,-0,0,-k*.35);
+ box(0x59646b,x,y+h+1.52,z,.4,.35,l+1.3);
+ const front=x-side*w/2;
+ for(let i=-l/2+.72;i<l/2;i+=1.92){
+  box(wood,front,y+h*.49,z+i,.21,h,.14);
+  for(let j=0;j<2;j++){
+   box(glass,front-side*.076,y+1.62+j*2.86,z+i+.86,.12,1.51,1.34);
+   box(cream,front-side*.16,y+1.62+j*2.86,z+i+.86,.08,1.54,.074)
+  }
+ }
+ for(let j=0;j<3;j++){
+  const fx=front-side*.44,fz=z-l/2+1.7+j*1.7;
+  box(wood,fx,y+.29,fz,.62,.52,1.32);
+  for(let k=-1;k<=1;k++){
+   ball(0x4f914a,fx,y+.61,fz+k*.41,.34,.27,.32);
+   ball(k?0xffb824:0xff7964,fx-side*.14,y+.83,fz+k*.41,.17,.18,.18)
+  }
+ }
+ box(station?0x275459:red,front-side*.5,y+3.18,z,1.4,.24,l+.45,0,0,side*.22);
+ for(let i=-1;i<=1;i++)box(glass,x+i*1.8,y+1.7,z+l/2+.064,1.3,1.6,.11)
+}
+house(6,-1,true);
+for(let s=8;s<78;s+=12){if(s>18)house(s,-1);house(s,1)}
+for(let i=-3;i<39;i++){
+ const d=15*i;
+ for(const side of [-1,1]){
+  const x=road(d)+side*(53+rand()*48);
+  ball(i%2?0x579778:0x6bada1,x,level(d)-6,-d,32,13+rand()*21,34);
+  for(let k=0;k<5;k++){
+   const s=d+k*3;
+   if((s<77&&(k!==4||s<35))||(s>390&&side===-1)||(side<0&&s>85&&s<172))continue;
+   const gap=s<77?7:7+rand()*19;
+   const h=4+rand()*6;
+   if((side>0&&s>222&&s<308)||(s>164&&s<365&&k%2))continue;
+   tree(road(s)+side*gap,level(s),-s,h,i%4===0&&k<3||s>378&&s<420);
+  }
+ }
+}
+for(let i=0;i<24;i++){
+ const x=rand()*310-155,s=100+rand()*530;
+ for(let k=-1;k<2;k++)ball(0xfffdf5,x+9*k,63+9*sin(i),-s,10,k?3:5,6)
+}
+for(let i=-5;i<6;i++)ball(0x66a39e,i*33,9,-552,46,30+rand()*38,42);
+strip(-39,-6.9,0x37b1cb,.03,80,177);
+for(let i=0;i<105;i++){
+ const d=85+rand()*87;
+ box(0xa4e5e5,road(d)-9-rand()*25,level(d)+.071,-d,1+rand()*4,.04,.15)
+}
+for(let d=78;d<405;d+=4){
+ const x=road(d)-4.74,y=level(d);
+ part(pole,cream,x,y+.54,-d,.093,1.1,.093);
+ box(0xffaf24,x,y+1.06,-d,.14,.12,.14);
+ const dx=road(d+4)-road(d),dy=level(d+4)-y;
+ box(0xebeee2,x+dx/2,y+.76+dy/2,-d-2,.14,.26,Math.hypot(dx,dy,4)+.06,Math.atan2(dy,4),-Math.atan2(dx,4))
+}
+for(let i=0;i<650;i++){
+ const d=rand()*492,side=i%2?-1:1,x=road(d)+side*(5.35+rand()*1.4);
+ if(d<26||d>423)continue;
+ ball(i%3?0x68af47:0x84bd41,x,level(d),-d,.45,.17+rand()*.46,.54);
+ if(i%3===1)ball(i%2?0xffc440:0xfffcdf,x,level(d)+.48,-d,.12,.14,.13)
+}
+function sign(s,label,side=-1){
+ const x=road(s)+side*4.93,y=level(s);
+ part(pole,blueGray,x,y+1.8,-s,.09,3.6,.09);
+ const c=document.createElement('canvas');c.width=512;c.height=160;
+ const g=c.getContext('2d');g.fillStyle='#fffde6';g.fillRect(0,0,512,160);g.fillStyle='#116886';g.fillRect(6,6,500,148);
+ g.fillStyle='white';g.font='bold 61px sans-serif';g.textAlign='center';g.fillText(label,256,100,468);
+ const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;
+ const m=new T.Mesh(new T.PlaneGeometry(4.7,1.47),new T.MeshBasicMaterial({map:t}));scene.add(m);m.position.set(x,y+3.54,-s)
+}
+sign(19,tr('かつやまえき','胜山站'));sign(71,tr('↑ はくぶつかん','↑ 博物馆'),1);sign(187,tr('のぼりざか','上坡'));sign(362,tr('↑ きょうりゅう','↑ 恐龙'),1);sign(485,tr('はくぶつかん','博物馆'));
+// 馆前，银色穹顶和玻璃门厅。
+const mx=road(end)-23,my=level(end),mz=-513;
+box(0xddd6bd,mx,my+.05,mz+20,36,.17,78);
+for(const [x,z,r] of [[mx,mz,17],[mx+17,mz-6,10]]){
+ part(new T.SphereGeometry(1,48,28),0x9fb7ce,x,my+1,z,r,r*1.14,r);
+ for(let j=0;j<32;j++){
+  const a=j*PI/16;
+  for(let k=0;k<15;k++){
+   const u=(k+.5)*PI/30,b=(r+.08)*cos(u);
+   part(pole,0xeaf6f7,x+b*sin(a),my+1+(r*1.14+.08)*sin(u),z+b*cos(a),.055,r*.125,.055,-Math.atan2(sin(u),1.14*cos(u)),a)
+  }
+ }
+}
+box(blueGray,mx+6,my+2.5,mz+16,18,5,5);
+for(let i=-4;i<=4;i++)box(0x64a6b8,mx+6+i*1.94,my+2.36,mz+18.54,1.78,4.44,.16);
+box(cream,mx+6,my+5,mz+18,21,.5,5);
+for(let i=0;i<6;i++)tree(mx-16-i*2,my,mz+21+i*5,7+i%2,true);
+for(const d of [18,474]){
+ const x=road(d)-4.65,y=level(d);
+ part(pole,blueGray,x,y+1.1,-d,.09,2.2,.09);
+ ball(red,x,y+2.31,-d,.65,.65,.08);ball(cream,x,y+2.31,-d+.05,.53,.53,.08);
+ box(blueGray,x,y+2.33,-d+.14,.63,.58,.06);box(cream,x,y+2.39,-d+.18,.47,.28,.04);
+ for(const k of [-1,1])ball(blueGray,x+k*.2,y+2.02,-d+.14,.064,.12,.055)
+}
+// 门廊、分隔柱和人行道。
+for(let i=0;i<6;i++){
+ box(cream,mx-3+i*3.6,my+2.47,mz+19.7,.24,4.93,.24);
+ box(0xffc859,mx-3+i*3.6,my+.28,mz+22,.29,.49,.29)
+}
+for(let j=0;j<7;j++){
+ const x=road(end)-6.2-j*2.6;
+ box(0xf4ecda,x,my+.16,-470,1.8,.07,1);
+}
+for(let j=0;j<5;j++){
+ const x=road(end)-7.4-j*3.4;
+ tree(x,my,-454,6.8-(j%2),true);
+ ball(0x66a345,x,my+.46,-453,2.1,.78,1.02)
+}
+for(let i=0;i<6;i++){
+ const d=i*11+14,x=road(d)+4.85;
+ part(pole,0x545657,x,3.23,-d,.09,6.6,.09);
+ box(blueGray,x-.8,6.45,-d,1.7,.09,.14);box(cream,x-1.42,6.38,-d,.74,.15,.24)
+}
+// 入口前的台阶和绿色长颈龙剪影路牌。
+for(let j=0;j<3;j++)box(0xc9bda2,mx+6,my+.19+j*.12,mz+21-j,16,.21+j*.23,1.1);
+const mark=document.createElement('canvas');mark.width=mark.height=256;
+const mctx=mark.getContext('2d');mctx.fillStyle='#167c70';mctx.beginPath();mctx.arc(128,128,124,0,PI*2);mctx.fill();
+mctx.strokeStyle='#ffefb0';mctx.fillStyle='#ffefb0';mctx.lineWidth=23;mctx.lineCap='round';
+mctx.beginPath();mctx.moveTo(39,109);mctx.bezierCurveTo(67,170,145,186,158,120);mctx.quadraticCurveTo(163,54,184,66);mctx.stroke();
+for(const [x,y,w,h] of [[108,147,49,32],[186,65,23,16],[88,174,11,23],[134,174,11,23]]){mctx.beginPath();mctx.ellipse(x,y,w,h,0,0,PI*2);mctx.fill()}
+mctx.fillStyle='#163d39';mctx.beginPath();mctx.arc(185,61,4,0,PI*2);mctx.fill();
+const art=new T.CanvasTexture(mark);art.colorSpace=T.SRGBColorSpace;
+const emblem=new T.Mesh(new T.PlaneGeometry(5,5),new T.MeshBasicMaterial({map:art,alphaTest:.4}));
+emblem.position.set(mx+6,my+7.65,mz+19.4);scene.add(emblem);
+// 河对岸的山脊，雪线沿棱线起伏。
+const peak=new T.ConeGeometry(1,1,9);
+for(const i of [-4,-3,-2,-1,1,2,3,4]){
+ const x=Math.sign(i)*(50+Math.abs(i)*34),h=48+18*cos(i*2.2),z=-257-23*sin(i);
+ part(peak,0x719cba,x,h/2-4,z,57,h,43);
+ part(peak,0xfffcf4,x,h*.87-4,z,15,h*.26,11.3)
+}
+// 横跨河面的红桥。
+const bx=road(151)-23,by=level(151);
+for(const side of [-1,1]){
+ const z=-151+side*1.6;
+ box(0x973832,bx,by+1.8,z,33,.52,.36);
+ box(red,bx,by+2.8,z,33,.14,.15);
+ for(let j=-8;j<=8;j++){
+  const rise=i=>6*(1-i*i/64);
+  const x=bx+j*2,h=rise(j);
+  box(red,x,by+2.35,z,.12,1,.12);
+  if(h)box(0xffd3a3,x,by+2+h/2,z,.09,h,.09);
+  if(j===8)break;
+  const dy=rise(j+1)-h;
+  box(0xe8462a,x+1,by+2.1+h+dy/2,z,Math.hypot(2,dy)+.1,.42,.44,0,0,Math.atan2(dy,2))
+ }
+}
+for(const k of [-1,1]){
+ box(0xb4ab95,bx+15*k,by+.5,-151,2,2.5,4);
+ box(0xb4ab95,bx+16*k,by+1.35,-151,3,.5,4.3)
+}
+for(let i=0;i<12;i++){
+ const s=94+i*5;
+ tree(road(s)-40,level(s),-s,4+rand()*3,i%4!==0)
+}
+for(let i=0;i<42;i++){
+ const s=83+i*2.2,x=road(s)-7.6-.55*sin(i);
+ ball(i%3?0xabb5a6:0x828f84,x,level(s),-s,.65,.32+.23*cos(i),.88)
+}
+// 山里的杉木林保留几处空隙，让孩子看见远山。
+for(let i=0;i<108;i++){
+ const s=168+1.85*i,side=i%2?1:-1;
+ if(side===1&&s>222&&s<308)continue;
+ const h=6+6*rand(),x=road(s)+side*(8+rand()*16),y=level(s);
+ part(pole,wood,x,y+h*.21,-s,.15,h*.42,.15);
+ for(let k=0;k<3;k++){
+  const r=h*(.23-.042*k);
+  part(peak,[0x236451,0x2b8061,0x49966b][k],x,y+h*(.45+k*.19),-s,r,h*.47,r)
+ }
+}
+for(let i=0;i<6;i++)strip(6.9+3.2*i,9.8+3.2*i,i%2?0xe4da61:0xb8d759,.012,226,303);
+for(const d of [239,291])house(d,1);
+for(let i=0;i<8;i++){
+ const s=231+i*9;
+ tree(road(s)+28,level(s),-s,5+i%3,i%3===0)
+}
+// 山路转弯处的反光板。
+for(const s of [192,200,266,274,282,344,352]){
+ const side=s<230||s>320?-1:1,x=road(s)+side*5.1,y=level(s);
+ part(pole,blueGray,x,y+.77,-s,.066,1.54,.066);
+ box(0xffc127,x,y+1.54,-s,1.16,1.01,.1);
+ for(const k of [-1,1])box(0x283c43,x,y+1.54+k*.17,-s+.065,.57,.15,.05,0,0,side*k*.64)
+}
+// 田边的鲤鱼旗。
+for(const s of [252,280]){
+ const x=road(s)+7.6,y=level(s);
+ part(pole,cream,x,y+4,-s,.065,8,.065);
+ ball(0xffaf23,x,y+8,-s,.22,.22,.22);
+ for(const [i,c] of [0x325678,0xe55741,0x33a4ba].entries()){
+  const h=y+7.3-i*1.18,f=1-i*.13;
+  ball(c,x+1.64*f,h,-s,1.48*f,.43*f,.4*f);
+  for(const k of [-1,1])ball(c,x+3.04*f,h+k*.22*f,-s,.53*f,.2*f,.14*f,0,0,k*.48);
+  ball(cream,x+.81*f,h+.08*f,-s+.34*f,.16*f,.16*f,.08*f);
+  ball(blueGray,x+.79*f,h+.08*f,-s+.42*f,.084*f,.084*f,.04*f);
+  for(let j=0;j<3;j++)ball(cream,x+(1.4+j*.38)*f,h,-s+.385*f,.074*f,.15*f,.04*f)
+ }
+}
+// 馆前的长颈龙花园。
+const ax=mx-3,az=-481,green=0x359687;
+ball(0x7eac48,ax,my+.32,az,5,.69,2.8);
+ball(green,ax,my+2.65,az,2.38,1.42,1.2);
+for(const k of [-1,1])for(const j of [-1,1]){
+ part(pole,green,ax+k*1.25,my+1.52,az+j*.58,.41,2.45,.41);
+ ball(0x68b8a1,ax+k*1.25+.12,my+.56,az+j*.58,.53,.34,.46)
+}
+for(let i=0;i<=20;i++){
+ const t=i/20,r=.84-.37*t;
+ ball(green,ax+1.4+1.4*sin(t*1.8),my+2.96+t*4,az,r,r*1.25,r);
+ ball(green,ax-1.6-3.6*t,my+2.63-.76*sin(t*3.8),az,.92-.76*t,.84-.73*t,.82-.68*t)
+}
+ball(green,ax+3.22,my+7.17,az,1.07,.73,.7);
+ball(0xa5d89c,ax+3.67,my+7,az+.1,.81,.44,.67);
+ball(0x173941,ax+3.14,my+7.41,az+.66,.135,.16,.08);
+for(let i=0;i<5;i++)ball(0xffc150,ax-1.65+i*.72,my+3.93-.13*(i-2)**2,az,.3,.46,.29);
+for(let i=0;i<36;i++){
+ const a=i*PI/18;
+ ball([0xffbe30,0xff7964,cream][i%3],ax+4.65*cos(a),my+.68,az+2.6*sin(a),.39,.39,.39)
+}
+for(const [geometry,items] of parts){
+ const batch=new T.InstancedMesh(geometry,mat,items.length);
+ items.forEach(([m,c],i)=>{batch.setMatrixAt(i,m);batch.setColorAt(i,c)});scene.add(batch)
+}
+parts.clear();
+
+for(let j=-10;j<=10;j++)$('ticks').innerHTML+='<path stroke="'+(j>7?'#ff8554':'#f8e9c5')+'" stroke-width="3" d="M90 15V'+(j%5?22:28)+'" transform="rotate('+j*12+' 90 90)"/>';
+
+ let d=0,v=0,steer=0,phase='start',aspect=0;
+ const gas=$('gas'),brake=$('brake'),words=$('words'),held=new Map();
+ $('horn').onclick=()=>recording('horn',.36);
+ function release(){
+  for(const [b,id] of held){
+   b.classList.remove('down');touches.delete(id);
+   if(b.hasPointerCapture(id))b.releasePointerCapture(id)
+  }
+  held.clear()
+ }
+ for(const b of [gas,brake]){
+  b.onpointerdown=e=>{
+   if(e.button!==0||exitAt!==null||held.has(b)||phase==='done')return;
+   e.preventDefault();unlock();b.setPointerCapture(e.pointerId);
+   held.set(b,e.pointerId);b.classList.add('down');
+   if(b===gas){
+    if(phase==='start'){phase='drive';startEngine()}
+    if(!held.has(brake))v=Math.max(v,1.4);
+    gas.classList.remove('cue');words.textContent=''
+   }
+  };
+  b.onpointerup=b.onpointercancel=b.onlostpointercapture=e=>{
+   if(held.get(b)===e.pointerId){held.delete(b);b.classList.remove('down')}
+  };
+  b.oncontextmenu=e=>e.preventDefault()
+ }
+ function step(dt){
+  if(phase==='done')return (r.age+=dt)>=1.35;
+  if(phase==='start')return false;
+  const hill=(level(d+1)-level(d))*7;
+  if(held.has(brake))v=Math.max(0,v-6.7*dt);
+  else if(held.has(gas))v=Math.min(13,v+dt*(4.9-.13*v-hill));
+  else if(v>0)v=Math.max(0,v-dt*(.31+.026*v+hill));
+  if(phase==='approach'){
+   // 提前制动后低速靠站，最后一段才介入保护。
+   const left=end-d;
+   v=Math.min(v,Math.sqrt(5*left));
+   if(left<8)v=Math.max(v,Math.min(1.8,Math.sqrt(3*left)));
+   if(left<=.04){
+    release();phase='done';r.d=d=end;r.speed=v=0;stopEngine();r.age=0;
+    brake.classList.remove('cue');words.textContent=tr('ついたよ！','到站啦！');
+    return false
+   }
+  }
+  if(!v){
+   brake.classList.remove('cue');
+   gas.classList.add('cue');words.textContent=tr('アクセルで すすもう','踩油门继续')
+  }
+  d=Math.min(end,d+v*dt);
+  if(d>=warning&&phase==='drive'){
+   phase='approach';sayEvent('ブレーキ！',['A15'])
+  }
+  if(phase==='approach'&&v>0){
+   const near=end-d<8;
+   brake.classList.toggle('cue',!near);
+   words.textContent=near?tr('もうすぐ とうちゃく','快到啦'):v>7?tr('そろそろ ブレーキ','准备刹车'):tr('ゆっくり すすもう','慢慢开')
+  }
+
+  steer=T.MathUtils.damp(steer,clamp((slope(d+9)-slope(d))*145,-65,65),5,dt);
+  r.speed=v;r.d=d;rev(v);
+  if(d>0)recordDrive(r);
+  return false
+ }
+ function render(){
+  const a=innerWidth/innerHeight;
+  if(a!==aspect){
+   aspect=a;cam.aspect=a;cam.fov=a<1?Math.min(102,68/a**.43):58;cam.updateProjectionMatrix()
+  }
+  const x=lane(d),y=level(d)+2.28;
+  const look=ease(d,414,464)*-.36;
+  cam.position.set(x,y,-d);
+  const ahead=11;
+  cam.lookAt(lane(d+ahead)+look*ahead,level(d+ahead)+2.28-ahead*((cam.aspect<1?.105:.083)-ease(d,425,464)*.135),-d-ahead);
+  $('hub').style.transform='rotate('+steer+'deg)';
+  $('next').textContent=d<66?tr('かつやまえき','胜山站'):d<172?tr('かわぞい','河边'):d<350?tr('やまみち','山路'):tr('はくぶつかん','博物馆');
+  $('speed').textContent=Math.round(v*3.6);$('needle').setAttribute('transform','rotate('+(-120+v*17)+' 90 90)');
+  $('track').firstChild.style.width=$('track').lastChild.style.left=d/end*100+'%';
+  $('toy').setAttribute('transform','translate(0 '+(-13*ease(d,368,397))+')');
+  $('boy').setAttribute('transform','translate('+(ease(d,350,400)*6)+' 0)');
+  renderer.render(scene,cam)
+ }
+
+
+ function dispose(){
+  release();host.remove();scene.background.dispose();
+  const geometries=new Set(),materials=new Set();
+  scene.traverse(m=>{
+   if(!m.isMesh)return;
+   if(m.isInstancedMesh)m.dispose();
+   geometries.add(m.geometry);materials.add(m.material)
+  });
+  for(const g of geometries)g.dispose();
+  for(const m of materials){m.map?.dispose();m.dispose()}
+ }
+ return {render,release,dispose,step,length:end}
+}
+
 function* hrLocal(r,leg){
  const n=r.ne,bus=leg===1||leg===2,back=leg>=2,night=leg===3,dusk=leg===2;
  const scene=group(r.platform),rail=bus?null:hrRailScenery(scene,night);
@@ -35656,7 +36103,11 @@ function* hrLocal(r,leg){
  yield neAction('neClose','しめる','关门',icon('closeDoor',44),'しめる');
  recording(bus?'airdoor':'doors',.60);yield {time:.56,update:t=>entry.slide(1-t)};
  yield neAction('depart','しゅっぱつ','发车',icon('play',44),'しゅっぱつ',['A02']);
- yield {ride:length,update:d=>{state.d=d}};
+ if(leg===1){
+  r.maxSpeed=13;n.cab=hrSpringCab(r);
+  yield {ride:n.cab.length};
+  n.cab.dispose();n.cab=null;state.d=length
+ }else yield {ride:length,update:d=>{state.d=d}};
  n.sign=sign(trip.end);
  const arrival=[
   'かつやま。バスに のりかえよう',
@@ -37149,7 +37600,7 @@ function neNext(r){
  if(n.green)$('.nePair i').hidden=!n.linked;
  if(step.ride){
   r.d=r.speed=0;r.length=step.ride;n.braked=false;
-  railPilotState(r,'running');startEngine()
+  if(!n.cab){railPilotState(r,'running');startEngine()}
  }else if(step.options){
   const cards=step.options.map(o=>button(o.id,o.art+'<span>'+tr(o.ja,o.zh)+'</span>','coreAction neAction')).join('');
   bar.innerHTML='<div class="neToyOptions '+step.style+'">'+(step.clue||'')+cards+'</div>'
@@ -37176,6 +37627,7 @@ function neInput(id){
  if(s.choose?.(id)!==false&&train===r)neNext(r)
 }
 function neRelease(r){
+ r.ne.cab?.release();
  const n=r.ne;
  if(n.plow||n.bay)stopEngine();
  for(const [owner,el] of [[n,n.key],[r.pilot,r.pilot?.lever]]){
@@ -37202,7 +37654,10 @@ function neHold(r,key){
 }
 function neTick(r,dt){
  const n=r.ne,s=n.step;
- if(s.ride){
+ if(n.cab){
+  if(!n.cab.step(dt))return;
+  r.speed=0;neArrive(r);neNext(r)
+ }else if(s.ride){
   const p=r.pilot;
   if(r.phase==='perfect'){
    if(p.held==null){
@@ -47226,7 +47681,7 @@ function lightPlatform(){
 }
 function clearTrain(){
  if(!train)return;
- if(train.ne){train.ne.guest?.release();neRelease(train);train.ne.plow?.release();train.ne.hrView?.release?.()}
+ if(train.ne){train.ne.cab?.dispose();train.ne.guest?.release();neRelease(train);train.ne.plow?.release();train.ne.hrView?.release?.()}
  stopWhirlSound();
  if(train.port==='gBay')delete outing.kyushu.gDeck;
  if(train.busKind==='gHillBus')delete outing.kyushu.hillLoop;
